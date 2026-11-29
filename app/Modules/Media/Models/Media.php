@@ -9,6 +9,7 @@ use App\Modules\Media\Enums\MediaStatus;
 use App\Modules\Media\Support\ImagePreset;
 use App\Modules\Media\Support\MediaPathGenerator;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\Conversions\Conversion;
 use Spatie\MediaLibrary\Conversions\ConversionCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
 use Spatie\MediaLibrary\Support\UrlGenerator\UrlGeneratorFactory;
@@ -56,6 +57,8 @@ final class Media extends SpatieMedia implements StoredImage
     /**
      * The owner's conversions, built once per image: getUrl() would build them again for every link (about 0.5 ms
      * each, ten links per product card).
+     *
+     * @var ConversionCollection<int, Conversion>|null
      */
     private ?ConversionCollection $conversions = null;
 
