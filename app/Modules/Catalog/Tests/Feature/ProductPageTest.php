@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Modules\Catalog\Enums\ProductRelationType;
 use App\Modules\Catalog\Livewire\RecentlyViewed;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductFaq;
-use App\Modules\Catalog\Models\ProductRelation;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Catalog\Queries\ProductNeighbours;
 use App\Modules\Media\Actions\AttachImage;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
@@ -67,6 +67,18 @@ it('shows the product\'s shelf-life guarantee in months, and nothing when it has
     livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee(['تضمین اعتبار', 'حداقل ۶ ماه']);
 });
 
+it('offers the IRC code as a copy button, and no button when the product has none', function (): void {
+    ProductVariant::factory()->for($this->product)->create();
+
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertDontSee('کپی کد IRC');
+
+    $this->product->setIrcCode('1228104625417290')->save();
+
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])
+        ->assertSee('aria-label="کپی کد IRC 1228104625417290"', false)
+        ->assertSee('$copy(\'1228104625417290\')', false);
+});
+
 it('replaces add to cart with the coming-soon note on prescription products', function (): void {
     $rx = Product::factory()->active()->rx()->create([Product::COLUMN_SLUG => 'rx-drug']);
     ProductVariant::factory()->for($rx)->create();
@@ -74,16 +86,60 @@ it('replaces add to cart with the coming-soon note on prescription products', fu
     $this->get('/products/rx-drug')->assertOk()->assertSee('فروش آنلاین این دارو به‌زودی')->assertDontSee('به سبد خرید"', false);
 });
 
-it('lists only active related products', function (): void {
-    ProductVariant::factory()->for($this->product)->create();
-    $shown = Product::factory()->active()->withVariants()->create([Product::COLUMN_NAME_FA => 'ضدآفتاب مرتبط']);
-    $draft = Product::factory()->withVariants()->create([Product::COLUMN_NAME_FA => 'محصول پیش‌نویس']);
+describe('related and same-brand rails', function (): void {
+    it('waits until the visitor scrolls near them before querying anything', function (): void {
+        ProductVariant::factory()->for($this->product)->create();
 
-    foreach ([$shown, $draft] as $related) {
-        (new ProductRelation)->setProductId($this->product->getId())->setRelatedProductId($related->getId())->setType(ProductRelationType::Related)->save();
-    }
+        $this->get('/products/urea-cream')->assertSee('x-intersect.once.margin.300px="$wire.load()"', false)->assertDontSee('محصولات مرتبط');
+    });
 
-    $this->get('/products/urea-cream')->assertSee(['محصولات مرتبط', 'ضدآفتاب مرتبط'])->assertDontSee('محصول پیش‌نویس');
+    it('shows 6 buyable products of the same subcategory, then 6 of the brand without repeating them', function (): void {
+        ProductVariant::factory()->for($this->product)->create();
+        $sameSubcategory = [Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $this->product->getPrimarySubcategoryId()];
+        $sameBrand = [Product::COLUMN_BRAND_ID => $this->product->getBrandId()];
+
+        $related = Product::factory()->active()->withVariants()->count(7)->create($sameSubcategory + [Product::COLUMN_NAME_FA => 'هم‌زیردسته']);
+        $relatedAndBrand = Product::factory()->active()->withVariants()->create($sameSubcategory + $sameBrand + [Product::COLUMN_NAME_FA => 'هم‌زیردسته و هم‌برند']);
+        $brandOnly = Product::factory()->active()->withVariants()->create($sameBrand + [Product::COLUMN_NAME_FA => 'فقط هم‌برند']);
+        $draft = Product::factory()->withVariants()->create($sameSubcategory + [Product::COLUMN_NAME_FA => 'محصول پیش‌نویس']);
+
+        $rails = livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])->call('load')->get('rails');
+
+        expect($rails['related'])->toHaveCount(6)
+            ->and($rails['related']->modelKeys())->toContain($relatedAndBrand->getId())->not->toContain($this->product->getId(), $draft->getId())
+            ->and($rails['brand']->modelKeys())->toBe([$brandOnly->getId()]);
+
+        livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])->call('load')
+            ->assertSeeHtmlInOrder(['محصولات مرتبط', 'از همین برند', 'فقط هم‌برند'])
+            ->assertDontSee(['مشاهده بیشتر', 'مشاهده همه']);
+    });
+
+    it('fills «محصولات مرتبط» from the parent category when the subcategory has too few', function (): void {
+        ProductVariant::factory()->for($this->product)->create();
+        $otherSubcategory = Subcategory::factory()->of($this->product->getPrimaryCategory())->create();
+        $sameCategory = Product::factory()->active()->withVariants()->create([Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $otherSubcategory->getId(), Product::COLUMN_PRIMARY_CATEGORY_ID => $this->product->getPrimaryCategoryId()]);
+        Product::factory()->active()->withVariants()->create();
+
+        $rails = app(ProductNeighbours::class)->for($this->product);
+
+        expect($rails['related']->modelKeys())->toBe([$sameCategory->getId()]);
+    });
+
+    it('picks the rails through Meilisearch, in the same priority and without repeats', function (): void {
+        useSearchIndex();
+        ProductVariant::factory()->for($this->product)->create();
+        $related = Product::factory()->active()->withVariants()->create([Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $this->product->getPrimarySubcategoryId(), Product::COLUMN_PRIMARY_CATEGORY_ID => $this->product->getPrimaryCategoryId(), Product::COLUMN_BRAND_ID => $this->product->getBrandId()]);
+        $brand = Product::factory()->active()->withVariants()->create([Product::COLUMN_BRAND_ID => $this->product->getBrandId()]);
+        $viewed = Product::factory()->active()->withVariants()->create();
+        $draft = Product::factory()->withVariants()->create([Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $this->product->getPrimarySubcategoryId()]);
+        indexProductsForSearch();
+
+        $rails = app(ProductNeighbours::class)->for($this->product, [$this->product->getId(), $brand->getId(), $draft->getId(), $viewed->getId()]);
+
+        expect($rails['related']->modelKeys())->toBe([$related->getId()])
+            ->and($rails['brand']->modelKeys())->toBe([$brand->getId()])
+            ->and($rails['recent']->modelKeys())->toBe([$viewed->getId()]);
+    });
 });
 
 it('offers the WhatsApp question button only once the admin has set a number', function (): void {
@@ -160,5 +216,17 @@ describe('recently viewed', function (): void {
             ->call('show', [$this->product->getId(), $newer->getId(), 'x', $draft->getId(), $older->getId(), 999_999])
             ->assertSeeHtmlInOrder(['بازدیدهای اخیر', 'ضدآفتاب تازه', 'شامپو قدیمی‌تر'])
             ->assertDontSee(['کرم اوره', 'محصول پیش‌نویس']);
+    });
+
+    it('shows the 6 latest, leaving out what the related and brand rails above it show', function (): void {
+        $inRelatedRail = Product::factory()->active()->withVariants()->create([Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $this->product->getPrimarySubcategoryId(), Product::COLUMN_NAME_FA => 'در ریل مرتبط']);
+        $viewed = Product::factory()->active()->withVariants()->count(7)->create();
+
+        $shown = livewire(RecentlyViewed::class, ['productId' => $this->product->getId()])
+            ->call('show', [$inRelatedRail->getId(), ...$viewed->modelKeys()])
+            ->assertDontSee('در ریل مرتبط')
+            ->viewData('products');
+
+        expect($shown->modelKeys())->toBe(array_slice($viewed->modelKeys(), 0, 6));
     });
 });

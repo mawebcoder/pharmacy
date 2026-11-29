@@ -137,7 +137,7 @@ final class ProductDocument
             // and tags, so searching a brand or a category lists its products, below any whose name matches. The phonetic
             // field last, so it never outranks a real match.
             'searchableAttributes' => ['name_fa', 'name_en', 'codes', 'brand_fa', 'brand_en', 'subcategory_names', 'category_names', 'tags', 'attribute_values', 'ingredients', 'phonetic'],
-            'filterableAttributes' => ['is_visible', 'status', 'category_ids', 'subcategory_ids', 'brand_id', 'tag_ids', 'collection_ids', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal', 'product_type'],
+            'filterableAttributes' => ['id', 'is_visible', 'status', 'category_ids', 'subcategory_ids', 'brand_id', 'tag_ids', 'collection_ids', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal', 'product_type'],
             'sortableAttributes' => ['price', 'discount_pct', 'sales_30d', 'created_at'],
             // attributeRank (the field order above) right after words: a name match, even with a typo, comes before an
             // exact brand or category match.

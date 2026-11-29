@@ -1,14 +1,10 @@
 <?php
 
 use App\Modules\Catalog\Support\ProductSeo;
-use App\Modules\Catalog\Enums\ProductRelationType;
 use App\Modules\Catalog\Models\Product;
-use App\Modules\Catalog\Models\ProductRelation;
 use App\Modules\Catalog\Models\ProductVariant;
-use App\Modules\Catalog\Queries\ProductListing;
 use App\Modules\Settings\Queries\Pharmacists;
 use App\Modules\Settings\Queries\StoreSettings;
-use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -18,8 +14,9 @@ use Livewire\Component;
  * picker (only when there is more than one SKU), price, shelf-life guarantee, stock, shipping and add to cart, sticky on desktop
  * and repeated as a bottom bar on phones and tablets once scrolled past; tabs that show one section at a time
  * (description, ingredients, usage, side effects, drug interactions, warnings, questions); «سؤال خود را اینجا
- * بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation); related products. A SKU
- * with its own photo (S13) puts it first in the gallery while picked; «بازدیدهای اخیر» below (S13). Only active products and SKUs are shown.
+ * بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation). A SKU with its own photo
+ * (S13) puts it first in the gallery while picked. Below, loaded as they come near the screen: «محصولات مرتبط» (same
+ * subcategory), «از همین برند», then «بازدیدهای اخیر» (owner, 2026-11-29). Only active products and SKUs are shown.
  */
 new class extends Component
 {
@@ -56,27 +53,6 @@ new class extends Component
             ?? $this->product->getDefaultVariant();
 
         return $variant?->setRelation('product', $this->product);
-    }
-
-    /**
-     * The admin's «مرتبط» products that are active, in the admin's order (at most 12).
-     *
-     * @return Collection<int, Product>
-     */
-    #[Computed]
-    public function relatedProducts(): Collection
-    {
-        $ids = ProductRelation::query()
-            ->where(ProductRelation::COLUMN_PRODUCT_ID, $this->product->getId())
-            ->where(ProductRelation::COLUMN_TYPE, ProductRelationType::Related)
-            ->orderBy(ProductRelation::COLUMN_ID)
-            ->limit(12)
-            ->pluck(ProductRelation::COLUMN_RELATED_PRODUCT_ID)
-            ->all();
-
-        return Product::query()->active()->with(ProductListing::CARD_RELATIONS)->whereKey($ids)->get()
-            ->sortBy(fn (Product $product): int|false => array_search($product->getId(), $ids, true))
-            ->values();
     }
 
     public function render(StoreSettings $settings, Pharmacists $pharmacists): \Illuminate\Contracts\View\View
@@ -245,7 +221,16 @@ new class extends Component
                     <li class="inline-flex items-center gap-1 rounded-full bg-warning-500 px-2.5 leading-7 text-ink-900">زودمصرف</li>
                 @endif
                 @if ($product->getIrcCode())
-                    <li class="inline-flex items-center gap-1 rounded-full border border-line-300 px-2.5 leading-6 text-ink-500">IRC <bdi dir="ltr">{{ $product->getIrcCode() }}</bdi></li>
+                    {{-- Copyable (owner, 2026-11-29): shoppers check the code on the health ministry's lookup. The tap
+                         area reaches 44 px above and below the chip without making the row taller. --}}
+                    <li x-data="{ copied: false }">
+                        <button type="button" x-on:click="$copy(@js($product->getIrcCode())).then((ok) => { copied = ok; setTimeout(() => (copied = false), 2000) })" class="relative inline-flex items-center gap-1 rounded-full border border-line-300 px-2.5 leading-6 text-ink-500 after:absolute after:inset-x-0 after:-inset-y-2.5 hover:border-primary-700 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700" aria-label="کپی کد IRC {{ $product->getIrcCode() }}">
+                            IRC <bdi dir="ltr" class="select-all">{{ $product->getIrcCode() }}</bdi>
+                            <x-heroicon-s-clipboard-document class="size-3.5" x-show="! copied" />
+                            <x-heroicon-s-check class="size-3.5 text-primary-700" x-show="copied" x-cloak />
+                        </button>
+                        <span class="sr-only" role="status" x-text="copied ? 'کد IRC کپی شد' : ''"></span>
+                    </li>
                 @endif
             </ul>
 
@@ -427,24 +412,7 @@ new class extends Component
         </section>
     @endif
 
-
-    @if ($this->relatedProducts->isNotEmpty())
-        <section aria-labelledby="related-products">
-            <h2 id="related-products" class="mb-3 text-lg font-bold text-ink-900">محصولات مرتبط</h2>
-            <div class="relative" wire:ignore x-data="slider({ slidesPerView: 2.15, spaceBetween: 12, breakpoints: { 768: { slidesPerView: 3, spaceBetween: 16 }, 1280: { slidesPerView: 5, spaceBetween: 16 } } })">
-                <div x-ref="slider" class="swiper">
-                    <ul class="swiper-wrapper">
-                        @foreach ($this->relatedProducts as $related)
-                            <li wire:key="related-{{ $related->getId() }}" class="swiper-slide h-auto! w-[45%] md:w-[calc((100%-32px)/3)] xl:w-[calc((100%-64px)/5)]">
-                                <x-catalog::product-card :product="$related" />
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-                <x-content::slider-arrows previous="محصولات قبلی" next="محصولات بعدی" />
-            </div>
-        </section>
-    @endif
+    <livewire:catalog::product-neighbours :product-id="$product->getId()" wire:key="neighbours-{{ $product->getId() }}" />
 
     <livewire:catalog::recently-viewed :product-id="$product->getId()" wire:key="recent-{{ $product->getId() }}" />
 
