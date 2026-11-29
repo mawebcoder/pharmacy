@@ -8,8 +8,9 @@
     product; only the heart and the cart row act on their own (owner, 2026-11-15: no quick view on cards).
     <x-catalog::product-card :product="$product" />  (product with media and active variants loaded: ProductListing::CARD_RELATIONS)
     :href overrides the product link, e.g. to record clicks from search results.
+    :priority="true" loads the photo at once (first row of a list, above the fold: the page's largest paint).
 --}}
-@props(['product', 'href' => null])
+@props(['product', 'href' => null, 'priority' => false])
 
 @use('App\Modules\Catalog\Support\ProductCardData')
 
@@ -24,7 +25,7 @@
 <article {{ $attributes->class('group relative flex h-full flex-col overflow-hidden rounded-card border border-line-200 bg-card transition-colors duration-200 ease-out hover:border-primary-700 motion-reduce:transition-none') }}>
     <div class="relative mx-2.5 mt-2.5 h-24 overflow-hidden rounded-lg bg-media md:mx-3 md:mt-3 md:h-32">
         @if ($product->getMainImage())
-            <x-media::picture :media="$product->getMainImage()" slot-name="product-card" :alt="$product->getNameFa()" class="size-full object-contain p-2" />
+            <x-media::picture :media="$product->getMainImage()" slot-name="product-card" :alt="$product->getNameFa()" :priority="$priority" class="size-full object-contain p-2" />
         @else
             <div class="grid size-full place-items-center bg-surface-50 text-ink-500" aria-hidden="true">
                 <x-ts-icon icon="photo" class="size-10" />

@@ -118,6 +118,18 @@ describe('storefront', function (): void {
         expect($panel)->toContain($menuIcon?->url(48, 'webp') ?? $icon->url(96, 'webp'));
     })->with(['menu icon' => [true], 'category icon' => [false]]);
 
+    it('loads the first row of listing photos at once and lazy loads the rest', function (): void {
+        Product::factory()->active()->count(5)->create()->each(function (Product $product): void {
+            ProductVariant::factory()->for($product)->create([ProductVariant::COLUMN_OFFICIAL_PRICE => null, ProductVariant::COLUMN_PRICE => 1_000_000]);
+            (void) app(AttachImage::class)($product, Product::IMAGE_GALLERY, testImage(1200, 1200));
+        });
+
+        $content = $this->get(route('products.index'))->assertOk()->getContent();
+
+        expect(substr_count($content, 'fetchpriority="high"'))->toBe(4)
+            ->and(substr_count($content, 'loading="lazy"'))->toBe(1);
+    });
+
     it('still shows brands without a logo', function (): void {
         Brand::factory()->create([Brand::COLUMN_NAME_FA => 'سینره']);
 

@@ -59,6 +59,46 @@ const dropDarkRules = () => ({
     },
 });
 
+/**
+ * The fonts plugin writes a separate @font-face for each .woff2 and its .woff twin with the same range, so browsers
+ * download both (GTmetrix / PageSpeed, 2026-11-29: about 95 KB more, and the late .woff files held back the mobile
+ * LCP text). Every browser the shop supports reads WOFF2, so this drops the .woff faces and files from the build.
+ */
+const woffFace = /@font-face\s*\{[^}]*format\("woff"\)[^}]*\}\s*/g;
+
+const dropWoffFonts = () => ({
+    name: 'drop-woff-fonts',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(options, bundle) {
+        for (const [fileName, asset] of Object.entries(bundle)) {
+            if (asset.type !== 'asset') {
+                continue;
+            }
+
+            if (fileName.endsWith('.woff')) {
+                delete bundle[fileName];
+            } else if (fileName === 'fonts-manifest.json') {
+                const manifest = JSON.parse(asset.source.toString());
+
+                for (const [alias, css] of Object.entries(manifest.style.familyStyles)) {
+                    manifest.style.familyStyles[alias] = css.replace(woffFace, '');
+                }
+
+                for (const family of Object.values(manifest.families)) {
+                    for (const variant of Object.values(family.variants)) {
+                        variant.files = variant.files.filter((file) => file.format !== 'woff');
+                    }
+                }
+
+                asset.source = JSON.stringify(manifest, null, 2);
+            } else if (/(^|\/)fonts-[^/]*\.css$/.test(fileName)) {
+                asset.source = asset.source.toString().replace(woffFace, '');
+            }
+        }
+    },
+});
+
 export default defineConfig({
     plugins: [
         laravel({
@@ -77,6 +117,8 @@ export default defineConfig({
         }),
         tailwindcss(),
         dropDarkRules(),
+        // Listed after laravel(), so it runs once the fonts plugin has emitted its CSS and manifest.
+        dropWoffFonts(),
     ],
     server: {
         // Listen on all interfaces so the dev server is reachable from the app container's published port.

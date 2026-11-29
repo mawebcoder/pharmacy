@@ -10,6 +10,11 @@
         <link rel="icon" href="/favicon.ico" sizes="48x48">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- Photos come from the CDN host (static.hutana.ir): open that connection while the CSS and fonts load. --}}
+        @php($mediaOrigin = Illuminate\Support\Uri::of(Illuminate\Support\Facades\Storage::disk(config('media-library.conversions_disk_name'))->url('')))
+        @if ($mediaOrigin->host() && $mediaOrigin->host() !== request()->getHost())
+            <link rel="preconnect" href="{{ $mediaOrigin->scheme() }}://{{ $mediaOrigin->host() }}">
+        @endif
 
         <x-seo::head :title="$title ?? null" :description="$description ?? null" :seo="$seo ?? null" />
 
