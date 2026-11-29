@@ -7,7 +7,8 @@ const persianDigits = (value) => String(value).replace(/\d/g, (digit) => '۰۱۲
 /**
  * Alpine state for the product page gallery (roadmap B9.5): a Swiper of the photos (swipe on touch, arrows on the
  * keyboard; right to left follows the page), thumbnails and dots that pick a photo, a «۱ / ۳» counter, hover zoom
- * on desktop and a full-screen view that zooms on tap. <div x-data="productGallery(3)"> with x-ref="slider".
+ * on desktop and a full-screen view that zooms on tap and changes photo on a sideways swipe (owner, 2026-11-29).
+ * <div x-data="productGallery(3)"> with x-ref="slider".
  */
 export default (count = 0) => ({
     swiper: null,
@@ -15,6 +16,7 @@ export default (count = 0) => ({
     active: 0,
     fullscreen: false,
     zoomed: false,
+    touch: null,
 
     init() {
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,6 +83,32 @@ export default (count = 0) => ({
 
         if (image) {
             image.style.transform = '';
+        }
+    },
+
+    swipeStart(event) {
+        const point = event.changedTouches[0];
+        this.touch = { x: point.clientX, y: point.clientY };
+    },
+
+    /**
+     * Full-screen view: a sideways swipe of at least 50 px, more across than down, shows the next or previous photo.
+     * Right to left like the gallery: the next photo comes in from the left, so a swipe to the right shows it.
+     */
+    swipeEnd(event) {
+        if (!this.touch || this.count < 2) {
+            this.touch = null;
+
+            return;
+        }
+
+        const point = event.changedTouches[0];
+        const across = point.clientX - this.touch.x;
+        const down = point.clientY - this.touch.y;
+        this.touch = null;
+
+        if (Math.abs(across) >= 50 && Math.abs(across) > Math.abs(down) * 1.5) {
+            this.step(across > 0 ? 1 : -1);
         }
     },
 

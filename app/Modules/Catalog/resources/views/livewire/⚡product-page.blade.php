@@ -119,14 +119,14 @@ new class extends Component
         {{-- Keyed by the SKU photo, so picking a SKU with its own photo rebuilds the gallery with that photo first. --}}
         <div class="min-w-0 xl:col-span-5" wire:ignore wire:key="gallery-{{ $skuPhoto ? 'sku-'.$variant->getId() : 'product' }}" x-data="productGallery({{ count($images) }})">
             @if ($images === [])
-                <div class="grid aspect-square place-items-center rounded-card border border-line-200 bg-media text-ink-500">
+                <div class="grid aspect-square place-items-center rounded-card bg-media text-ink-500">
                     <x-heroicon-s-photo class="size-12" />
                 </div>
             @else
                 <div class="flex flex-col gap-3 xl:flex-row-reverse">
                     <div class="min-w-0 flex-1">
                         <div class="relative">
-                        <div x-ref="slider" class="swiper overflow-hidden rounded-card border border-line-200 bg-media" tabindex="0" aria-roledescription="گالری" aria-label="تصاویر {{ $product->getNameFa() }}">
+                        <div x-ref="slider" class="swiper overflow-hidden rounded-card bg-media" tabindex="0" aria-roledescription="گالری" aria-label="تصاویر {{ $product->getNameFa() }}">
                             <ul class="swiper-wrapper">
                                 @foreach ($images as $index => $image)
                                     <li class="swiper-slide">
@@ -164,7 +164,7 @@ new class extends Component
                     @endif
                 </div>
 
-                {{-- Full-screen view: arrows, Escape, tap to zoom. Its large photos load only once it opens. --}}
+                {{-- Full-screen view: swipe, arrows, Escape, tap to zoom. Its large photos load only once it opens. --}}
                 <template x-teleport="body">
                     <div x-show="fullscreen" x-cloak x-trap.noscroll="fullscreen" x-on:keydown.escape.window="fullscreen && close()" x-on:keydown.left.window="fullscreen && step(1)" x-on:keydown.right.window="fullscreen && step(-1)" class="fixed inset-0 z-[60] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="تصاویر {{ $product->getNameFa() }}" dir="rtl">
                         <div class="flex items-center justify-between p-3 text-white">
@@ -173,7 +173,7 @@ new class extends Component
                                 <x-heroicon-s-x-mark class="size-6" />
                             </button>
                         </div>
-                        <div class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+                        <div x-on:touchstart.passive="swipeStart($event)" x-on:touchend="swipeEnd($event)" class="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center overflow-hidden">
                             <template x-if="fullscreen">
                                 <div class="size-full">
                                     @foreach ($images as $index => $image)
