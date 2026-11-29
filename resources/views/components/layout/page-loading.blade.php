@@ -396,7 +396,7 @@
                         </div>
                     </div>
 
-                    <div class="space-y-4 xl:col-span-9">
+                    <div class="min-w-0 space-y-4 xl:col-span-9">
                         <div class="flex gap-2 overflow-hidden xl:hidden">@foreach ([24, 20, 24, 20] as $width)<div class="h-11 shrink-0 rounded-full bg-line-200" style="width: {{ $width * 4 }}px"></div>@endforeach</div>
                         <div class="h-7 w-40 {{ $bar }}"></div>
 

@@ -35,7 +35,8 @@
         </div>
     </aside>
 
-    <section class="space-y-4 xl:col-span-9">
+    {{-- min-w-0: a grid item is as wide as its content by default, and the tab row below is wider than a phone. --}}
+    <section class="min-w-0 space-y-4 xl:col-span-9">
         <nav aria-label="منوی حساب" class="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] xl:hidden">
             <ul class="flex w-max gap-2">
                 @foreach ($items as $item)
