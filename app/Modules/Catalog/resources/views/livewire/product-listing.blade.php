@@ -121,7 +121,8 @@
                 <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4" wire:loading.class="opacity-60 xl:hidden" wire:target.except="loadMore">
                     @foreach ($products as $product)
                         <li wire:key="listing-product-{{ $product->getId() }}">
-                            <x-catalog::product-card :product="$product" :href="$this->productHref($product)" />
+                            {{-- The first row is above the fold, so its photos load at once (GTmetrix: lazy LCP image). --}}
+                            <x-catalog::product-card :product="$product" :href="$this->productHref($product)" :priority="$loop->index < 4" />
                         </li>
                     @endforeach
                 </ul>
