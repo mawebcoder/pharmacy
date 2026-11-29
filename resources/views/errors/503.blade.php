@@ -12,8 +12,8 @@
         <meta name="theme-color" content="#0f766e">
         <meta name="robots" content="noindex">
         <meta http-equiv="refresh" content="60">
-        <link rel="icon" href="/favicon.ico" sizes="48x48">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.ico') }}" sizes="48x48">
+        <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.svg') }}" type="image/svg+xml">
         <title>در حال به‌روزرسانی | {{ config('app.display_name') }}</title>
         @fonts
         @vite(['resources/css/app.css'])

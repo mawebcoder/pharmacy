@@ -8,6 +8,7 @@ use App\Modules\Identity\Filament\Auth\EditAdminProfile;
 use App\Modules\Identity\Http\Middleware\LogOutIdleAdmins;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Shared\Support\Modules;
+use App\Modules\Shared\Support\SiteIcon;
 use App\Modules\Shared\Support\Toman;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -135,7 +136,7 @@ class AdminPanelProvider extends PanelProvider
             // Staff alerts under the bell, e.g. low SMS credit (S37).
             ->databaseNotifications()
             ->brandName((string) config('app.display_name'))
-            ->favicon(asset('favicon.svg'))
+            ->favicon(asset(ltrim(SiteIcon::url('favicon.svg'), '/')))
             ->font('Vazirmatn')
             ->colors([
                 'primary' => Color::hex('#0F766E'),
