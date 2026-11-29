@@ -38,11 +38,11 @@
                     <span aria-hidden="true" class="absolute inset-0 rounded-full bg-primary-700/20 motion-safe:animate-ping"></span>
                 @endif
                 @if ($checkpoint->isPassed())
-                    <x-ts-icon icon="check" class="size-5" />
+                    <x-heroicon-s-check class="size-5" />
                 @elseif ($checkpoint->isCurrent())
                     <x-ts-icon :icon="$ongoingIcons[$checkpoint->status->value] ?? 'arrow-path'" class="relative size-5" />
                 @else
-                    <x-ts-icon icon="clock" class="size-5" />
+                    <x-heroicon-s-clock class="size-5" />
                 @endif
             </span>
 

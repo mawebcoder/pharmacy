@@ -7,7 +7,7 @@
     <x-layout.header-backdrop show="open" close="open = false" class="hidden xl:block" />
 
     <a href="{{ route('cart') }}" wire:navigate class="relative flex h-11 items-center gap-2 rounded-full px-3 text-ink-900 hover:bg-surface-50 xl:hidden" aria-label="سبد خرید">
-        <x-ts-icon icon="shopping-bag" class="size-6" />
+        <x-heroicon-s-shopping-bag class="size-6" />
         <x-cart::count-badge class="!end-1 !top-0" />
     </a>
 
@@ -19,7 +19,7 @@
         x-on:click="open = ! open; if (open && ! $wire.loaded) $wire.load()"
     >
         <span class="relative">
-            <x-ts-icon icon="shopping-bag" class="size-6" />
+            <x-heroicon-s-shopping-bag class="size-6" />
             <x-cart::count-badge />
         </span>
         <span class="text-sm" x-data x-text="$store.cart.count > 0 ? new Intl.NumberFormat('fa-IR').format(Math.floor($store.cart.total / 10)) + ' تومان' : 'سبد خرید'">سبد خرید</span>
@@ -65,7 +65,7 @@
                             @endif
                         </div>
                         <button type="button" x-show="! $store.cartRemoval.isPending({{ $line->variant->variantId }})" x-on:click="$store.cartRemoval.start({{ $line->variant->variantId }})" class="grid size-11 shrink-0 place-items-center self-start rounded-card text-ink-500 hover:bg-surface-50 hover:text-danger-600 focus-visible:outline-2 focus-visible:outline-primary-700" aria-label="حذف {{ $line->variant->productName }} از سبد">
-                            <x-ts-icon icon="trash" class="size-5" />
+                            <x-heroicon-s-trash class="size-5" />
                         </button>
                         @unless ($line->isAvailable())
                             <x-cart::removal-countdown :variant-id="$line->variant->variantId" :label="$line->variant->productName" class="h-9 shrink-0 self-start" />
@@ -77,7 +77,7 @@
                 <div class="flex items-center justify-between text-sm">
                     <span><span class="text-ink-500">جمع سبد</span> <span class="font-bold text-ink-900">@toman($summary->subtotal)</span></span>
                     <button type="button" x-on:click="$store.confirm.ask({ title: 'خالی کردن سبد خرید', message: 'همه کالاها از سبد خرید حذف شوند؟', confirm: 'حذف همه' }).then((ok) => ok && $store.cartRemoval.clearAll())" class="-me-2 inline-flex min-h-11 items-center gap-1 rounded-card px-2 text-danger-600 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                        <x-ts-icon icon="trash" class="size-4" />
+                        <x-heroicon-s-trash class="size-4" />
                         حذف همه
                     </button>
                 </div>

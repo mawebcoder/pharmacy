@@ -73,7 +73,7 @@
                     x-bind:aria-expanded="open"
                     aria-controls="mega-menu"
                 >
-                    <x-ts-icon icon="bars-3" class="size-5" />
+                    <x-heroicon-s-bars-3 class="size-5" />
                     دسته‌بندی کالاها
                 </button>
             @endif
@@ -122,11 +122,11 @@
                                         @if ($categoryIcons[$root->id] ?? null)
                                             <x-media::picture :media="$categoryIcons[$root->id][0]" :slot-name="$categoryIcons[$root->id][1]" alt="" class="size-6 object-contain" />
                                         @else
-                                            <x-ts-icon icon="squares-2x2" class="size-5 text-ink-500" />
+                                            <x-heroicon-s-squares-2x2 class="size-5 text-ink-500" />
                                         @endif
                                     </span>
                                     <span class="min-w-0 flex-1 truncate">{{ $root->nameFa }}</span>
-                                    <x-ts-icon icon="chevron-left" class="size-4 shrink-0 opacity-0" x-bind:class="active === {{ $root->id }} && 'opacity-100'" />
+                                    <x-heroicon-s-chevron-left class="size-4 shrink-0 opacity-0" x-bind:class="active === {{ $root->id }} && 'opacity-100'" />
                                 </a>
                             </li>
                         @endforeach
@@ -136,7 +136,7 @@
                         <div x-show="active === {{ $root->id }}" class="min-w-0 flex-1 overflow-y-auto p-6">
                             <a href="{{ $root->url() }}" wire:navigate class="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline">
                                 همه محصولات {{ $root->nameFa }}
-                                <x-ts-icon icon="chevron-left" class="size-4" />
+                                <x-heroicon-s-chevron-left class="size-4" />
                             </a>
 
                             @if ($root->children !== [])
@@ -148,7 +148,7 @@
                                                     @if ($subcategoryIcons[$subcategory->id] ?? null)
                                                         <x-media::picture :media="$subcategoryIcons[$subcategory->id]" slot-name="category-icon" alt="" class="size-10 object-contain" />
                                                     @else
-                                                        <x-ts-icon icon="squares-2x2" class="size-7 text-ink-500" />
+                                                        <x-heroicon-s-squares-2x2 class="size-7 text-ink-500" />
                                                     @endif
                                                 </span>
                                                 <span class="line-clamp-2 leading-6">{{ $subcategory->nameFa }}</span>

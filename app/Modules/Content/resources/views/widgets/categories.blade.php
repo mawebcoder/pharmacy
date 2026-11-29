@@ -20,7 +20,7 @@
                                     @if ($category->getIcon())
                                         <x-media::picture :media="$category->getIcon()" slot-name="category-icon" alt="" class="size-12 object-contain xl:size-14" />
                                     @else
-                                        <x-ts-icon icon="squares-2x2" class="size-8 text-primary-700" />
+                                        <x-heroicon-s-squares-2x2 class="size-8 text-primary-700" />
                                     @endif
                                 </span>
                                 <span class="line-clamp-2 text-sm text-ink-900">{{ $category->getNameFa() }}</span>

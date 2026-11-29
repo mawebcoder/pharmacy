@@ -144,7 +144,7 @@ new class extends Component
         <div class="min-w-0 xl:col-span-5" wire:ignore wire:key="gallery-{{ $skuPhoto ? 'sku-'.$variant->getId() : 'product' }}" x-data="productGallery({{ count($images) }})">
             @if ($images === [])
                 <div class="grid aspect-square place-items-center rounded-card border border-line-200 bg-media text-ink-500">
-                    <x-ts-icon icon="photo" class="size-12" />
+                    <x-heroicon-s-photo class="size-12" />
                 </div>
             @else
                 <div class="flex flex-col gap-3 xl:flex-row-reverse">
@@ -194,7 +194,7 @@ new class extends Component
                         <div class="flex items-center justify-between p-3 text-white">
                             <span class="text-sm" x-text="counter()"></span>
                             <button type="button" x-on:click="close()" class="grid size-11 place-items-center rounded-full hover:bg-white/10" aria-label="بستن">
-                                <x-ts-icon icon="x-mark" class="size-6" />
+                                <x-heroicon-s-x-mark class="size-6" />
                             </button>
                         </div>
                         <div class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
@@ -211,10 +211,10 @@ new class extends Component
                             </template>
                             @if (count($images) > 1)
                                 <button type="button" x-on:click="step(-1)" class="absolute start-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80" aria-label="تصویر قبلی">
-                                    <x-ts-icon icon="chevron-right" class="size-6" />
+                                    <x-heroicon-s-chevron-right class="size-6" />
                                 </button>
                                 <button type="button" x-on:click="step(1)" class="absolute end-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80" aria-label="تصویر بعدی">
-                                    <x-ts-icon icon="chevron-left" class="size-6" />
+                                    <x-heroicon-s-chevron-left class="size-6" />
                                 </button>
                             @endif
                         </div>
@@ -237,9 +237,9 @@ new class extends Component
             @endif
 
             <ul class="flex flex-wrap gap-2 text-xs font-medium">
-                <li class="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 leading-7 text-primary-700"><x-ts-icon icon="shield-check" class="size-4" />اصالت کالا</li>
+                <li class="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 leading-7 text-primary-700"><x-heroicon-s-shield-check class="size-4" />اصالت کالا</li>
                 @if ($isRx)
-                    <li class="inline-flex items-center gap-1 rounded-full border border-rx-600 px-2.5 leading-6 text-rx-600"><x-ts-icon icon="document-text" class="size-4" />نسخه‌ای</li>
+                    <li class="inline-flex items-center gap-1 rounded-full border border-rx-600 px-2.5 leading-6 text-rx-600"><x-heroicon-s-document-text class="size-4" />نسخه‌ای</li>
                 @endif
                 @if ($variant?->isNearExpiry())
                     <li class="inline-flex items-center gap-1 rounded-full bg-warning-500 px-2.5 leading-7 text-ink-900">زودمصرف</li>
@@ -253,7 +253,7 @@ new class extends Component
                  (owner, 2026-11-17). --}}
             @if ($variant?->isNearExpiry())
                 <p class="flex items-start gap-2 rounded-card border border-warning-500 bg-warning-500/10 p-3 text-sm leading-7 text-ink-900" role="note">
-                    <x-ts-icon icon="clock" class="mt-1 size-5 shrink-0 text-warning-500" />
+                    <x-heroicon-s-clock class="mt-1 size-5 shrink-0 text-warning-500" />
                     @if ($variant->getExpiryDate())
                         <span><strong>زودمصرف:</strong> تاریخ انقضای این کالا <strong>@jalali($variant->getExpiryDate())</strong> است و به همین دلیل با تخفیف عرضه می‌شود.</span>
                     @else
@@ -314,12 +314,12 @@ new class extends Component
                          after the order, so no exact date is promised: only a minimum (owner, 2026-11-16). --}}
                     @if ($variant->isNearExpiry() && $variant->getExpiryDate())
                         <p class="inline-flex items-center gap-1.5 text-sm text-ink-500">
-                            <x-ts-icon icon="calendar-days" class="size-5 text-warning-500" />
+                            <x-heroicon-s-calendar-days class="size-5 text-warning-500" />
                             تاریخ انقضا: <span class="font-bold text-ink-900">@jalali($variant->getExpiryDate())</span>
                         </p>
                     @elseif ($product->getMinShelfLifeMonths())
                         <p class="inline-flex items-center gap-1.5 text-sm text-ink-500">
-                            <x-ts-icon icon="calendar-days" class="size-5 text-primary-700" />
+                            <x-heroicon-s-calendar-days class="size-5 text-primary-700" />
                             تضمین اعتبار: <span class="font-medium text-ink-900">حداقل {{ PersianDigits::toPersian($product->getMinShelfLifeMonths()) }} ماه</span>
                         </p>
                     @endif
@@ -333,12 +333,12 @@ new class extends Component
                 @endif
 
                 <ul class="space-y-2 border-t border-line-200 pt-3 text-sm text-ink-500">
-                    <li class="flex gap-2"><x-ts-icon icon="truck" class="size-5 shrink-0 text-primary-700" /><span>هزینه ارسال @toman($shippingRate)؛ رایگان برای خرید بالای @toman($freeShippingThreshold)</span></li>
-                    <li class="flex gap-2"><x-ts-icon icon="shield-check" class="size-5 shrink-0 text-primary-700" /><span>خرید مستقیم از شرکت‌های پخش معتبر</span></li>
+                    <li class="flex gap-2"><x-heroicon-s-truck class="size-5 shrink-0 text-primary-700" /><span>هزینه ارسال @toman($shippingRate)؛ رایگان برای خرید بالای @toman($freeShippingThreshold)</span></li>
+                    <li class="flex gap-2"><x-heroicon-s-shield-check class="size-5 shrink-0 text-primary-700" /><span>خرید مستقیم از شرکت‌های پخش معتبر</span></li>
                     {{-- B2 rule 3: the pharmacist in charge on every product (S30). --}}
                     @if ($pharmacist !== null)
                         <li class="flex gap-2">
-                            <x-ts-icon icon="user-circle" class="size-5 shrink-0 text-primary-700" />
+                            <x-heroicon-s-user-circle class="size-5 shrink-0 text-primary-700" />
                             <a href="{{ route('pharmacist') }}" wire:navigate class="hover:text-primary-700 hover:underline">زیر نظر {{ $pharmacist['name'] }}، شماره نظام پزشکی <span dir="ltr">{{ PersianDigits::toPersian($pharmacist['licenseNumber']) }}</span></a>
                         </li>
                     @endif
@@ -415,7 +415,7 @@ new class extends Component
                                 <details class="group py-1">
                                     <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-medium text-ink-900">
                                         {{ $faq->getQuestion() }}
-                                        <x-ts-icon icon="chevron-down" class="size-5 shrink-0 text-ink-500 transition-transform group-open:rotate-180" />
+                                        <x-heroicon-s-chevron-down class="size-5 shrink-0 text-ink-500 transition-transform group-open:rotate-180" />
                                     </summary>
                                     <p class="pb-3 leading-8 whitespace-pre-line text-ink-500">{{ $faq->getAnswer() }}</p>
                                 </details>

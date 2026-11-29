@@ -9,7 +9,9 @@ use App\Modules\Media\Enums\MediaStatus;
 use App\Modules\Media\Support\ImagePreset;
 use App\Modules\Media\Support\MediaPathGenerator;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\Conversions\ConversionCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
+use Spatie\MediaLibrary\Support\UrlGenerator\UrlGeneratorFactory;
 use Thumbhash\Thumbhash;
 
 /**
@@ -50,6 +52,12 @@ final class Media extends SpatieMedia implements StoredImage
     public const string PROPERTY_CONTENT_HASH = 'content_hash';
 
     public const string PROPERTY_ALT_FA = 'alt_fa';
+
+    /**
+     * The owner's conversions, built once per image: getUrl() would build them again for every link (about 0.5 ms
+     * each, ten links per product card).
+     */
+    private ?ConversionCollection $conversions = null;
 
     public function getId(): int
     {
@@ -240,7 +248,15 @@ final class Media extends SpatieMedia implements StoredImage
     {
         $preset = $this->getPreset();
 
-        return $preset instanceof ImagePreset ? $this->getUrl($preset->conversionName($width, $format)) : null;
+        if (! $preset instanceof ImagePreset) {
+            return null;
+        }
+
+        $this->conversions ??= ConversionCollection::createForMedia($this);
+
+        return UrlGeneratorFactory::createForMedia($this)
+            ->setConversion($this->conversions->getByName($preset->conversionName($width, $format)))
+            ->getUrl();
     }
 
     public function hasFile(int $width, string $format): bool

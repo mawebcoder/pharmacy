@@ -30,7 +30,7 @@
                                     @if ($item->getIcon())
                                         <x-media::picture :media="$item->getIcon()" slot-name="category-icon" alt="" class="size-9 object-contain" />
                                     @else
-                                        <x-ts-icon icon="squares-2x2" class="size-6 text-primary-700" />
+                                        <x-heroicon-s-squares-2x2 class="size-6 text-primary-700" />
                                     @endif
                                 </span>
                             @else

@@ -10,7 +10,7 @@
         <div class="rounded-card border border-line-200 bg-card p-6 md:p-8">
             <div class="flex flex-col items-center gap-3 text-center">
                 <span class="grid size-12 place-items-center rounded-card bg-primary-50 text-primary-700">
-                    <x-ts-icon icon="truck" class="size-6" />
+                    <x-heroicon-s-truck class="size-6" />
                 </span>
                 <h1 class="text-xl font-bold text-ink-900">پیگیری سفارش</h1>
                 <p class="text-sm text-ink-500">شماره سفارش و موبایلی را که با آن سفارش داده‌اید (یا موبایل گیرنده) وارد کنید.</p>
@@ -24,7 +24,7 @@
                         @class([$input, 'border-line-300' => ! $errors->has('number'), 'border-danger-600' => $errors->has('number')])>
                     @error('number')
                         <p id="track-number-error" class="flex items-center gap-1 text-sm text-danger-600" role="alert">
-                            <x-ts-icon icon="exclamation-circle" class="size-4 shrink-0" />
+                            <x-heroicon-s-exclamation-circle class="size-4 shrink-0" />
                             {{ $message }}
                         </p>
                     @enderror
@@ -36,7 +36,7 @@
                         @class([$input, 'border-line-300' => ! $errors->has('mobile'), 'border-danger-600' => $errors->has('mobile')])>
                     @error('mobile')
                         <p id="track-mobile-error" class="flex items-center gap-1 text-sm text-danger-600">
-                            <x-ts-icon icon="exclamation-circle" class="size-4 shrink-0" />
+                            <x-heroicon-s-exclamation-circle class="size-4 shrink-0" />
                             {{ $message }}
                         </p>
                     @enderror

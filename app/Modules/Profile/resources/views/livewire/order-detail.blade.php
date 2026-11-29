@@ -18,8 +18,8 @@
             <div class="flex items-center gap-1">
                 <p class="text-lg font-bold text-ink-900 select-all" dir="ltr">{{ $order->getNumber() }}</p>
                 <button type="button" x-on:click="$copy(@js($order->getNumber())).then((ok) => { copied = ok; setTimeout(() => (copied = false), 2000) })" class="grid size-11 place-items-center rounded-full text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-700" aria-label="کپی شماره سفارش">
-                    <x-ts-icon icon="clipboard-document" class="size-5" x-show="! copied" />
-                    <x-ts-icon icon="check" class="size-5" x-show="copied" x-cloak />
+                    <x-heroicon-s-clipboard-document class="size-5" x-show="! copied" />
+                    <x-heroicon-s-check class="size-5" x-show="copied" x-cloak />
                 </button>
             </div>
             <x-orders::status-badge :status="$status" />
@@ -38,7 +38,7 @@
         @if ($order->canBePaid())
             @if (! $editing)
                 <button type="button" wire:click="startEdit" class="mt-3 inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm font-medium text-primary-700 ring-1 ring-primary-700/20 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                    <x-ts-icon icon="pencil-square" class="size-5" />
+                    <x-heroicon-s-pencil-square class="size-5" />
                     ویرایش سفارش
                 </button>
             @else
@@ -75,13 +75,13 @@
             <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line-200 pt-4">
                 @if ($order->canBePaid() || $order->canPayDifference())
                     <button type="button" wire:click="pay({{ $order->getId() }})" class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-4 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                        <x-ts-icon icon="credit-card" class="size-5" />
+                        <x-heroicon-s-credit-card class="size-5" />
                         {{ $order->canPayDifference() ? 'پرداخت تفاوت مبلغ' : 'پرداخت' }}
                     </button>
                 @else
                     {{-- «سفارش دوباره» is the page's main action, filled, at the top (owner, 2026-11-17). --}}
                     <button type="button" wire:click="reorder({{ $order->getId() }})" wire:loading.attr="disabled" wire:target="reorder" data-own-loading class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-4 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:opacity-60">
-                        <x-ts-icon icon="arrow-path" class="size-5" wire:loading.remove wire:target="reorder" />
+                        <x-heroicon-s-arrow-path class="size-5" wire:loading.remove wire:target="reorder" />
                         <x-ui.spinner class="size-5" wire:loading wire:target="reorder" />
                         سفارش دوباره
                     </button>
@@ -102,7 +102,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex min-w-0 items-center gap-3">
                             <span class="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary-700">
-                                <x-ts-icon icon="truck" class="size-5" />
+                                <x-heroicon-s-truck class="size-5" />
                             </span>
                             <div class="min-w-0">
                                 <p class="text-xs text-primary-800">کد رهگیری مرسوله</p>
@@ -122,7 +122,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-primary-800">وضعیت مرسوله: <span class="font-bold text-ink-900">{{ $parcel?->status ?? 'هنوز استعلام نشده' }}</span></p>
                                 <button type="button" wire:click="inquireParcel" wire:loading.attr="disabled" wire:target="inquireParcel" class="inline-flex min-h-11 items-center gap-1 rounded-card bg-card px-3 text-sm font-medium text-primary-700 ring-1 ring-primary-700/20 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 disabled:opacity-60">
-                                    <x-ts-icon icon="arrow-path" class="size-5" wire:loading.class="animate-spin" wire:target="inquireParcel" />
+                                    <x-heroicon-s-arrow-path class="size-5" wire:loading.class="animate-spin" wire:target="inquireParcel" />
                                     استعلام از سرویس ارسال
                                 </button>
                             </div>
@@ -195,7 +195,7 @@
                 @endif
                 <div class="mt-3 flex items-center justify-between gap-3 border-t border-line-200 pt-3 text-sm">
                     <span class="inline-flex items-center gap-1.5 text-ink-500">
-                        <x-ts-icon icon="truck" class="size-5" />
+                        <x-heroicon-s-truck class="size-5" />
                         هزینه ارسال
                     </span>
                     <span class="font-bold text-ink-900">@if ($order->getShippingTotal() === 0) رایگان @else @toman($order->getShippingTotal()) @endif</span>
@@ -218,7 +218,7 @@
                 {{-- «فاکتور فروش» of a paid order (owner, 2026-11-19): opens the print dialog on this page, no new tab. --}}
                 @if ($order->getPaidAt())
                     <button type="button" x-data x-on:click="{{ PrintFrame::script(route('account.orders.invoice', $order->getId())) }}" class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-card px-3 text-sm font-medium text-primary-700 ring-1 ring-primary-700/20 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                        <x-ts-icon icon="printer" class="size-5" />
+                        <x-heroicon-s-printer class="size-5" />
                         چاپ فاکتور
                     </button>
                 @endif
@@ -242,7 +242,7 @@
                 <h2 id="order-returns" class="font-bold text-ink-900">مرجوعی</h2>
                 @if ($mayRequestReturn && $returnRows === [])
                     <button type="button" wire:click="startReturn" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm font-medium text-primary-700 ring-1 ring-primary-700/20 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                        <x-ts-icon icon="arrow-uturn-left" class="size-5" />
+                        <x-heroicon-s-arrow-uturn-left class="size-5" />
                         درخواست مرجوعی
                     </button>
                 @endif
@@ -291,7 +291,7 @@
                                 </div>
                                 @if (count($returnRows) > 1)
                                     <button type="button" wire:click="removeReturnRow({{ $index }})" class="grid size-11 shrink-0 place-items-center rounded-card text-danger-600 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700" aria-label="حذف ردیف">
-                                        <x-ts-icon icon="trash" class="size-5" />
+                                        <x-heroicon-s-trash class="size-5" />
                                     </button>
                                 @endif
                             </div>
@@ -304,7 +304,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" wire:click="addReturnRow" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm font-medium text-primary-700 ring-1 ring-primary-700/20 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                            <x-ts-icon icon="plus" class="size-5" />
+                            <x-heroicon-s-plus class="size-5" />
                             افزودن ردیف
                         </button>
                         <button type="submit" wire:loading.attr="disabled" wire:target="requestReturn" class="inline-flex min-h-11 items-center gap-1 rounded-card bg-primary-700 px-4 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:opacity-60">
@@ -341,7 +341,7 @@
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line-200 bg-card p-4">
             <p class="text-sm text-ink-500">فقط تا پیش از «در راه» (تحویل به سرویس ارسال) می‌توانید سفارش را لغو کنید؛ مبلغ پرداختی بازگردانده می‌شود. پس از آن، مرجوعی فقط پس از دریافت کالاها ممکن است.</p>
             <button type="button" x-data="{ working: false }" x-bind:disabled="working" x-bind:aria-busy="working" x-on:click="$store.confirm.ask({ title: 'لغو سفارش', message: @js('سفارش '.$order->getNumber().' لغو شود؟ مبلغ پرداختی بازگردانده می‌شود.'), confirm: 'لغو سفارش', cancel: 'منصرف شدم', icon: 'cancel' }).then((ok) => { if (! ok) return; working = true; $wire.cancel({{ $order->getId() }}).finally(() => (working = false)); })" class="inline-flex min-h-11 items-center gap-1 rounded-card border border-danger-600 px-4 text-sm font-medium text-danger-600 hover:bg-surface-50 disabled:cursor-wait disabled:opacity-60">
-                <x-ts-icon icon="x-circle" class="size-5" x-show="! working" />
+                <x-heroicon-s-x-circle class="size-5" x-show="! working" />
                 <x-ui.spinner class="size-5" x-show="working" x-cloak />
                 لغو سفارش
             </button>

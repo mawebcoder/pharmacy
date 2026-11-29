@@ -24,7 +24,7 @@
         <h1 class="text-xl font-bold text-ink-900 xl:text-2xl">سبد خرید</h1>
         @unless ($summary->isEmpty())
             <button type="button" x-on:click="$store.confirm.ask({ title: 'خالی کردن سبد خرید', message: 'همه کالاها از سبد خرید حذف شوند؟', confirm: 'حذف همه' }).then((ok) => ok && $store.cartRemoval.clearAll())" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm text-danger-600 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                <x-ts-icon icon="trash" class="size-4" />
+                <x-heroicon-s-trash class="size-4" />
                 حذف همه
             </button>
         @endunless
@@ -32,7 +32,7 @@
 
     @if (session('reorder.message'))
         <p role="status" class="flex items-start gap-2 rounded-card bg-primary-50 px-4 py-3 text-sm text-primary-800">
-            <x-ts-icon icon="information-circle" class="mt-0.5 size-5 shrink-0" />
+            <x-heroicon-s-information-circle class="mt-0.5 size-5 shrink-0" />
             {{ session('reorder.message') }}
         </p>
     @endif
@@ -41,7 +41,7 @@
         {{-- The emptied cart ends the «حذف همه» blur. --}}
         <div class="rounded-card border border-line-200 bg-card px-6 py-12 text-center" x-data x-init="$store.cartRemoval.stopClearing()">
             <span class="mx-auto grid size-14 place-items-center rounded-full bg-primary-50 text-primary-700">
-                <x-ts-icon icon="shopping-bag" class="size-7" />
+                <x-heroicon-s-shopping-bag class="size-7" />
             </span>
             <p class="mt-4 font-bold text-ink-900">سبد خرید شما خالی است</p>
             <p class="mt-1 text-sm text-ink-500">از دسته‌بندی‌های پرطرفدار شروع کنید:</p>
@@ -59,11 +59,11 @@
                 @if ($summary->hasUnavailable())
                     <div class="flex flex-col gap-3 rounded-card border border-danger-600 bg-card p-4 md:flex-row md:items-center md:justify-between" role="alert">
                         <p class="flex items-start gap-2 text-sm leading-7 text-ink-900">
-                            <x-ts-icon icon="exclamation-triangle" class="mt-1 size-5 shrink-0 text-danger-600" />
+                            <x-heroicon-s-exclamation-triangle class="mt-1 size-5 shrink-0 text-danger-600" />
                             برخی کالاهای سبد شما دیگر قابل فروش نیستند. برای ادامه، سبد را به‌روزرسانی کنید تا حذف شوند.
                         </p>
                         <button type="button" wire:click="removeUnavailable" wire:loading.attr="disabled" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-card bg-danger-600 px-4 text-sm font-bold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600">
-                            <x-ts-icon icon="arrow-path" class="size-4" />
+                            <x-heroicon-s-arrow-path class="size-4" />
                             به‌روزرسانی سبد
                         </button>
                     </div>
@@ -97,12 +97,12 @@
                                         <div class="-me-3 flex items-center gap-1">
                                             <p class="text-sm font-bold text-ink-900">@toman($line->lineTotal)</p>
                                             <button type="button" x-on:click="$store.cartRemoval.start({{ $variant->variantId }})" x-bind:class="$store.cartRemoval.isPending({{ $variant->variantId }}) && 'invisible'" class="grid size-11 place-items-center rounded-card text-ink-500 hover:bg-surface-50 hover:text-danger-600 focus-visible:outline-2 focus-visible:outline-primary-700" aria-label="حذف {{ $variant->productName }} از سبد">
-                                                <x-ts-icon icon="trash" class="size-5" />
+                                                <x-heroicon-s-trash class="size-5" />
                                             </button>
                                         </div>
                                     @else
                                         <button type="button" x-show="! $store.cartRemoval.isPending({{ $variant->variantId }})" x-on:click="$store.cartRemoval.start({{ $variant->variantId }})" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm text-danger-600 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                                            <x-ts-icon icon="trash" class="size-4" />
+                                            <x-heroicon-s-trash class="size-4" />
                                             حذف
                                         </button>
                                         <x-cart::removal-countdown :variant-id="$variant->variantId" :label="$variant->productName" class="h-11" />
@@ -112,12 +112,12 @@
 
                             @if (! $line->isAvailable())
                                 <p class="mt-3 flex items-center gap-2 rounded-md bg-surface-50 px-3 py-2 text-sm text-danger-600">
-                                    <x-ts-icon icon="no-symbol" class="size-4 shrink-0" />
+                                    <x-heroicon-s-no-symbol class="size-4 shrink-0" />
                                     {{ $variant->refusalMessage() }}
                                 </p>
                             @elseif ($before !== null && $before !== $variant->price)
                                 <p class="mt-3 flex items-center gap-2 rounded-md bg-surface-50 px-3 py-2 text-sm text-ink-900" role="status">
-                                    <x-ts-icon icon="information-circle" @class(['size-4 shrink-0', 'text-success-600' => $variant->price < $before, 'text-danger-600' => $variant->price > $before]) />
+                                    <x-heroicon-s-information-circle @class(['size-4 shrink-0', 'text-success-600' => $variant->price < $before, 'text-danger-600' => $variant->price > $before]) />
                                     قیمت این کالا از {{ Toman::format($before) }} به {{ Toman::format($variant->price) }} {{ $variant->price < $before ? 'کاهش' : 'افزایش' }} یافت.
                                 </p>
                             @endif
@@ -160,7 +160,7 @@
                     >
                         <p class="text-sm text-ink-900">
                             @if ($summary->hasFreeShipping())
-                                <x-ts-icon icon="truck" class="inline size-5 text-success-600" /> ارسال این سفارش رایگان است.
+                                <x-heroicon-s-truck class="inline size-5 text-success-600" /> ارسال این سفارش رایگان است.
                             @else
                                 {{ Toman::format($summary->remainingForFreeShipping()) }} تا ارسال رایگان
                             @endif

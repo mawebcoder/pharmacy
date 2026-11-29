@@ -12,7 +12,7 @@
             @if ($canDeliver)
                 <div class="mt-5">
                     <button type="button" wire:click="create" class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-5 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                        <x-ts-icon icon="plus" class="size-5" />
+                        <x-heroicon-s-plus class="size-5" />
                         افزودن آدرس
                     </button>
                 </div>
@@ -23,7 +23,7 @@
             <p class="text-sm text-ink-500">{{ PersianDigits::toPersian($this->addresses->count()) }} از {{ PersianDigits::toPersian($maxAddresses) }} آدرس</p>
             @if ($canDeliver && $this->addresses->count() < $maxAddresses)
                 <button type="button" wire:click="create" class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-4 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                    <x-ts-icon icon="plus" class="size-5" />
+                    <x-heroicon-s-plus class="size-5" />
                     افزودن آدرس
                 </button>
             @endif
@@ -64,17 +64,17 @@
                     @endif
                     <div class="mt-auto flex flex-wrap gap-2 pt-3">
                         <button type="button" wire:click="edit({{ $address->getId() }})" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                            <x-ts-icon icon="pencil-square" class="size-4" />
+                            <x-heroicon-s-pencil-square class="size-4" />
                             ویرایش
                         </button>
                         @unless ($address->isDefault())
                             <button type="button" wire:click="makeDefault({{ $address->getId() }})" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                                <x-ts-icon icon="check-circle" class="size-4" />
+                                <x-heroicon-s-check-circle class="size-4" />
                                 پیش‌فرض شود
                             </button>
                         @endunless
                         <button type="button" x-data="{ working: false }" x-bind:disabled="working" x-bind:aria-busy="working" x-on:click="$store.confirm.ask({ title: 'حذف آدرس', message: @js('آدرس «'.$address->getTitle().'» حذف شود؟'), confirm: 'حذف' }).then((ok) => { if (! ok) return; working = true; $wire.delete({{ $address->getId() }}).finally(() => (working = false)); })" class="ms-auto inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm text-danger-600 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 disabled:cursor-wait disabled:opacity-60">
-                            <x-ts-icon icon="trash" class="size-4" x-show="! working" />
+                            <x-heroicon-s-trash class="size-4" x-show="! working" />
                             <x-ui.spinner class="size-4" x-show="working" x-cloak />
                             حذف
                         </button>
@@ -208,7 +208,7 @@
         <x-slot:footer>
             <div class="flex w-full gap-2">
                 <button type="submit" form="address-form" wire:loading.attr="disabled" wire:target="save" data-own-loading class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-card bg-primary-700 px-5 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:opacity-60 md:flex-none">
-                    <x-ts-icon icon="arrow-path" class="size-4 animate-spin" wire:loading wire:target="save" />
+                    <x-heroicon-s-arrow-path class="size-4 animate-spin" wire:loading wire:target="save" />
                     ذخیره آدرس
                 </button>
                 <button type="button" wire:click="$set('showForm', false)" class="inline-flex min-h-11 items-center justify-center rounded-card border border-line-200 px-5 text-sm text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">

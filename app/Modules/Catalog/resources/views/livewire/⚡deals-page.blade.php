@@ -59,16 +59,16 @@ new #[Title('تخفیف‌ها')] class extends Component
     <section aria-labelledby="flash-deals" class="space-y-3">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 id="flash-deals" class="flex items-center gap-1.5 text-lg font-bold text-ink-900 xl:text-xl">
-                <x-ts-icon icon="bolt" class="size-6 text-accent-600" />
+                <x-heroicon-s-bolt class="size-6 text-accent-600" />
                 پیشنهاد لحظه‌ای
             </h2>
             <a href="{{ route('products.index', ['deal' => 1]) }}" wire:navigate class="ms-auto order-last flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline">
                 مشاهده همه با فیلتر
-                <x-ts-icon icon="chevron-left" class="size-4" />
+                <x-heroicon-s-chevron-left class="size-4" />
             </a>
             @if ($this->endsAt)
                 <p class="inline-flex items-center gap-1.5 rounded-full bg-accent-500/10 px-3 text-sm leading-8 text-accent-600" x-data="countdown(@js($this->endsAt->toIso8601String()), () => $wire.$refresh())">
-                    <x-ts-icon icon="clock" class="size-4" />
+                    <x-heroicon-s-clock class="size-4" />
                     <span class="sr-only">زمان باقی‌مانده:</span>
                     <span class="font-bold tabular-nums" dir="ltr" x-text="remaining"></span>
                 </p>

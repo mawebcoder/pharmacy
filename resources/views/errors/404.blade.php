@@ -30,7 +30,7 @@
         </p>
 
         <a href="{{ route('products.index') }}" class="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-card bg-primary-700 px-8 font-bold text-white shadow-card hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-            <x-ts-icon icon="shopping-bag" class="size-5" />
+            <x-heroicon-s-shopping-bag class="size-5" />
             مشاهده همه کالاها
         </a>
     </section>

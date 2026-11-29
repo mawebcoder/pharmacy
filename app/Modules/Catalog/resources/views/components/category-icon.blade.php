@@ -5,6 +5,6 @@
     @if ($icon)
         <x-media::picture :media="$icon" slot-name="category-icon" alt="" class="size-full object-contain" />
     @else
-        <x-ts-icon icon="squares-2x2" class="size-5 text-ink-500" />
+        <x-heroicon-s-squares-2x2 class="size-5 text-ink-500" />
     @endif
 </span>

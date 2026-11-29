@@ -53,7 +53,7 @@
         'bg-gray-100!' => $disabled,
     ])>
         <span class="ps-3 text-gray-400">
-            <x-ts-icon icon="calendar-days" class="size-5" />
+            <x-heroicon-s-calendar-days class="size-5" />
         </span>
 
         <input
@@ -73,7 +73,7 @@
 
         @if ($clearable && ! $disabled)
             <button type="button" x-show="value" x-cloak x-on:click="clear()" class="pe-3 text-gray-400 hover:text-red-500" aria-label="پاک کردن تاریخ">
-                <x-ts-icon icon="x-mark" class="size-5" />
+                <x-heroicon-s-x-mark class="size-5" />
             </button>
         @endif
     </div>
@@ -94,10 +94,10 @@
         {{-- Header: in RTL the first button sits on the right, so "previous" points right. --}}
         <div class="mb-3 flex items-center justify-between">
             <button type="button" x-show="view !== 'months'" x-on:click="view === 'days' ? move(-1) : yearPage -= 12" class="rounded-full p-1 text-gray-600 hover:bg-gray-100" aria-label="قبلی">
-                <x-ts-icon icon="chevron-right" class="size-5" />
+                <x-heroicon-s-chevron-right class="size-5" />
             </button>
             <button type="button" x-show="view === 'months'" x-on:click="cursor.jy--" class="rounded-full p-1 text-gray-600 hover:bg-gray-100" aria-label="سال قبل">
-                <x-ts-icon icon="chevron-right" class="size-5" />
+                <x-heroicon-s-chevron-right class="size-5" />
             </button>
 
             <div class="flex items-center gap-1 text-sm font-bold text-gray-800">
@@ -107,10 +107,10 @@
             </div>
 
             <button type="button" x-show="view !== 'months'" x-on:click="view === 'days' ? move(1) : yearPage += 12" class="rounded-full p-1 text-gray-600 hover:bg-gray-100" aria-label="بعدی">
-                <x-ts-icon icon="chevron-left" class="size-5" />
+                <x-heroicon-s-chevron-left class="size-5" />
             </button>
             <button type="button" x-show="view === 'months'" x-on:click="cursor.jy++" class="rounded-full p-1 text-gray-600 hover:bg-gray-100" aria-label="سال بعد">
-                <x-ts-icon icon="chevron-left" class="size-5" />
+                <x-heroicon-s-chevron-left class="size-5" />
             </button>
         </div>
 

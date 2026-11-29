@@ -8,7 +8,7 @@
 
     @if ($notice)
         <div role="alert" class="flex items-start gap-2 rounded-card border border-warning-500 bg-card p-4 text-sm leading-7 text-ink-900">
-            <x-ts-icon icon="exclamation-triangle" class="mt-0.5 size-5 shrink-0 text-warning-500" />
+            <x-heroicon-s-exclamation-triangle class="mt-0.5 size-5 shrink-0 text-warning-500" />
             {{ $notice }}
         </div>
     @endif
@@ -22,7 +22,7 @@
                 <section class="rounded-card border border-line-200 bg-card p-4" aria-labelledby="checkout-address">
                     <div class="flex items-center justify-between gap-3">
                         <h2 id="checkout-address" class="flex items-center gap-2 font-bold text-ink-900">
-                            <x-ts-icon icon="map-pin" class="size-5 text-primary-700" />
+                            <x-heroicon-s-map-pin class="size-5 text-primary-700" />
                             آدرس ارسال
                         </h2>
                         <a href="{{ route('checkout.address') }}" wire:navigate class="min-h-11 content-center text-sm text-primary-700 hover:underline">تغییر آدرس</a>
@@ -43,7 +43,7 @@
                 <section class="rounded-card border border-line-200 bg-card p-4" aria-labelledby="checkout-shipping">
                     <div class="flex items-center justify-between gap-3">
                         <h2 id="checkout-shipping" class="flex items-center gap-2 font-bold text-ink-900">
-                            <x-ts-icon icon="truck" class="size-5 text-primary-700" />
+                            <x-heroicon-s-truck class="size-5 text-primary-700" />
                             هزینه ارسال
                         </h2>
                         @if ($quote->shippingPrice === 0)
@@ -79,7 +79,7 @@
                     @endunless
                     {{-- Where to follow the parcel (owner, 2026-11-15); plain text, nothing on checkout leads away from paying. --}}
                     <p class="mt-2 flex items-start gap-1.5 text-xs leading-6 text-ink-500">
-                        <x-ts-icon icon="information-circle" class="mt-0.5 size-4 shrink-0" />
+                        <x-heroicon-s-information-circle class="mt-0.5 size-4 shrink-0" />
                         <span>پس از ارسال، کد رهگیری مرسوله در «حساب کاربری › سفارش‌ها»، در جزئیات همین سفارش نمایش داده می‌شود.</span>
                     </p>
                 </section>
@@ -88,7 +88,7 @@
                 <section class="rounded-card border border-line-200 bg-card" x-data="{ open: window.matchMedia('(min-width: 768px)').matches }" aria-labelledby="checkout-items">
                     <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-controls="checkout-items-list" class="flex min-h-12 w-full items-center justify-between gap-2 px-4 text-start">
                         <h2 id="checkout-items" class="font-bold text-ink-900">کالاها ({{ PersianDigits::toPersian($quote->cart->itemCount) }})</h2>
-                        <x-ts-icon icon="chevron-down" class="size-4 text-ink-500 transition" x-bind:class="open && 'rotate-180'" />
+                        <x-heroicon-s-chevron-down class="size-4 text-ink-500 transition" x-bind:class="open && 'rotate-180'" />
                     </button>
                     <ul id="checkout-items-list" x-show="open" x-cloak class="divide-y divide-line-200 border-t border-line-200">
                         @foreach ($quote->cart->lines as $line)
@@ -134,7 +134,7 @@
                 <div class="rounded-card border border-line-200 bg-card" x-data="{ open: @js($errors->has('couponInput')) }">
                     @if ($quote->coupon)
                         <div class="flex items-start gap-3 p-4">
-                            <x-ts-icon icon="check-circle" class="mt-0.5 size-5 shrink-0 text-success-600" />
+                            <x-heroicon-s-check-circle class="mt-0.5 size-5 shrink-0 text-success-600" />
                             <div class="min-w-0 flex-1 text-sm">
                                 <p class="font-bold text-ink-900">کد <span dir="ltr">{{ $quote->coupon->code }}</span></p>
                                 <p class="mt-0.5 text-success-600">{{ $quote->coupon->freeShipping ? 'ارسال رایگان' : Toman::format($quote->coupon->discount).' تخفیف' }}</p>
@@ -144,13 +144,13 @@
                     @else
                         @if ($quote->couponProblem)
                             <p role="status" class="flex items-start gap-2 p-4 pb-0 text-sm text-ink-900">
-                                <x-ts-icon icon="exclamation-triangle" class="mt-0.5 size-5 shrink-0 text-warning-500" />
+                                <x-heroicon-s-exclamation-triangle class="mt-0.5 size-5 shrink-0 text-warning-500" />
                                 {{ $quote->couponProblem }}
                             </p>
                         @endif
                         <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-controls="checkout-coupon" class="flex min-h-12 w-full items-center justify-between gap-2 px-4 text-sm text-ink-900 hover:bg-surface-50">
-                            <span class="flex items-center gap-2"><x-ts-icon icon="ticket" class="size-5 text-primary-700" /> کد تخفیف دارید؟</span>
-                            <x-ts-icon icon="chevron-down" class="size-4 text-ink-500 transition" x-bind:class="open && 'rotate-180'" />
+                            <span class="flex items-center gap-2"><x-heroicon-s-ticket class="size-5 text-primary-700" /> کد تخفیف دارید؟</span>
+                            <x-heroicon-s-chevron-down class="size-4 text-ink-500 transition" x-bind:class="open && 'rotate-180'" />
                         </button>
                         <form id="checkout-coupon" x-show="open" x-cloak wire:submit="applyCoupon" class="border-t border-line-200 p-4" novalidate>
                             <label for="checkout-coupon-code" class="sr-only">کد تخفیف</label>
@@ -197,7 +197,7 @@
                             @disabled($quote->unavailableNames() !== [] || ! $quote->address?->isDeliveryEnabled)
                             class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:bg-line-200 disabled:text-ink-500"
                         >
-                            <x-ts-icon icon="arrow-path" class="size-5 animate-spin" wire:loading wire:target="pay" />
+                            <x-heroicon-s-arrow-path class="size-5 animate-spin" wire:loading wire:target="pay" />
                             @if ($quote->unavailableNames() !== [])
                                 ابتدا سبد خرید را اصلاح کنید
                             @else

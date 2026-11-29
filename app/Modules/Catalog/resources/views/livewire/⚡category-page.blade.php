@@ -127,11 +127,11 @@ new class extends Component
                             >
                                 <span class="grid size-12 place-items-center overflow-hidden rounded-full bg-media p-1.5">
                                     @if ($isAll)
-                                        <x-ts-icon icon="squares-2x2" class="size-6 text-primary-700" />
+                                        <x-heroicon-s-squares-2x2 class="size-6 text-primary-700" />
                                     @elseif ($box->getIcon())
                                         <x-media::picture :media="$box->getIcon()" slot-name="category-icon" alt="" class="size-full object-contain" />
                                     @else
-                                        <x-ts-icon icon="squares-2x2" class="size-6 text-ink-500" />
+                                        <x-heroicon-s-squares-2x2 class="size-6 text-ink-500" />
                                     @endif
                                 </span>
                                 <span @class(['line-clamp-2 text-xs leading-5', 'font-bold' => $isOpen])>{{ $isAll ? 'همه' : $box->getNameFa() }}</span>

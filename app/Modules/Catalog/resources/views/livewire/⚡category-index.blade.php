@@ -56,7 +56,7 @@ new #[Title('دسته‌بندی‌ها')] class extends Component
                             @if ($icon)
                                 <x-media::picture :media="$icon" slot-name="category-icon" alt="" class="size-10 object-contain md:size-12" />
                             @else
-                                <x-ts-icon icon="squares-2x2" class="size-7 text-primary-700" />
+                                <x-heroicon-s-squares-2x2 class="size-7 text-primary-700" />
                             @endif
                         </span>
                         <span class="line-clamp-2 text-sm font-medium text-ink-900">{{ $root->nameFa }}</span>

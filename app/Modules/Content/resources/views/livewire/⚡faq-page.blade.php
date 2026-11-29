@@ -35,7 +35,7 @@ new class extends Component
     <nav aria-label="مسیر صفحه" class="mb-4 text-sm text-ink-500">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700 hover:underline">خانه</a></li>
-            <li aria-hidden="true"><x-ts-icon icon="chevron-left" class="size-3" /></li>
+            <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
             <li aria-current="page" class="text-ink-900">پرسش‌های متداول</li>
         </ol>
     </nav>
@@ -51,7 +51,7 @@ new class extends Component
                     <details class="group" wire:key="faq-{{ $faq->getId() }}">
                         <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700 md:text-base [&::-webkit-details-marker]:hidden">
                             <span>{{ $faq->getQuestion() }}</span>
-                            <x-ts-icon icon="chevron-down" class="size-5 shrink-0 text-ink-500 transition-transform group-open:rotate-180" />
+                            <x-heroicon-s-chevron-down class="size-5 shrink-0 text-ink-500 transition-transform group-open:rotate-180" />
                         </summary>
                         <p class="whitespace-pre-line px-4 pb-4 text-sm leading-7 text-ink-900">{{ $faq->getAnswer() }}</p>
                     </details>
@@ -65,7 +65,7 @@ new class extends Component
     <div class="mt-8 flex flex-col items-start gap-3 rounded-card border border-line-200 bg-card p-4 md:flex-row md:items-center md:justify-between md:p-6">
         <p class="text-sm text-ink-900">پاسخ پرسش خود را پیدا نکردید؟</p>
         <a href="{{ route('contact') }}" wire:navigate class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-5 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-            <x-ts-icon icon="chat-bubble-left-right" class="size-5" />
+            <x-heroicon-s-chat-bubble-left-right class="size-5" />
             تماس با ما
         </a>
     </div>

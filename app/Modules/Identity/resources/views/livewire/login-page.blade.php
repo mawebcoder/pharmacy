@@ -3,7 +3,7 @@
     <div class="w-full max-w-[400px] rounded-card border border-line-200 bg-card p-6 md:p-8">
         <div class="flex flex-col items-center gap-3 text-center">
             <span class="grid size-12 place-items-center rounded-card bg-primary-700 text-white">
-                <x-ts-icon icon="plus" class="size-6" />
+                <x-heroicon-s-plus class="size-6" />
             </span>
             <h1 class="text-xl font-bold text-ink-900">
                 @if ($step === 'name')
@@ -39,14 +39,14 @@
                     >
                     @error('mobile')
                         <p id="login-mobile-error" class="flex items-center gap-1 text-sm text-danger-600">
-                            <x-ts-icon icon="exclamation-circle" class="size-4 shrink-0" />
+                            <x-heroicon-s-exclamation-circle class="size-4 shrink-0" />
                             {{ $message }}
                         </p>
                     @enderror
                 </div>
 
                 <button type="submit" wire:loading.attr="disabled" wire:target="sendCode" data-own-loading class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-60">
-                    <x-ts-icon icon="arrow-path" class="size-5 animate-spin" wire:loading wire:target="sendCode" />
+                    <x-heroicon-s-arrow-path class="size-5 animate-spin" wire:loading wire:target="sendCode" />
                     دریافت کد تأیید
                 </button>
 
@@ -121,7 +121,7 @@
             >
                 @if ($notice)
                     <p role="status" class="flex items-start gap-2 rounded-card bg-primary-50 px-3 py-2.5 text-sm leading-6 text-primary-800">
-                        <x-ts-icon icon="information-circle" class="mt-0.5 size-5 shrink-0" />
+                        <x-heroicon-s-information-circle class="mt-0.5 size-5 shrink-0" />
                         {{ $notice }}
                     </p>
                 @endif
@@ -163,20 +163,20 @@
                     </div>
                     @error('code')
                         <p role="alert" class="flex items-center justify-center gap-1 text-sm text-danger-600">
-                            <x-ts-icon icon="exclamation-circle" class="size-4 shrink-0" />
+                            <x-heroicon-s-exclamation-circle class="size-4 shrink-0" />
                             {{ $message }}
                         </p>
                     @enderror
                 </fieldset>
 
                 <button type="submit" wire:loading.attr="disabled" wire:target="verify" data-own-loading x-bind:disabled="digits.join('').length !== 5" class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-60">
-                    <x-ts-icon icon="arrow-path" class="size-5 animate-spin" wire:loading wire:target="verify" />
+                    <x-heroicon-s-arrow-path class="size-5 animate-spin" wire:loading wire:target="verify" />
                     ورود
                 </button>
 
                 <div class="flex items-center justify-between text-sm">
                     <button type="button" wire:click="editMobile" class="flex min-h-11 items-center gap-1 text-primary-700 hover:underline">
-                        <x-ts-icon icon="pencil-square" class="size-4" />
+                        <x-heroicon-s-pencil-square class="size-4" />
                         ویرایش شماره
                     </button>
 
@@ -205,7 +205,7 @@
 
                 <div class="flex gap-3">
                     <button type="submit" wire:loading.attr="disabled" wire:target="saveName" data-own-loading class="flex h-12 flex-1 items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-60">
-                    <x-ts-icon icon="arrow-path" class="size-5 animate-spin" wire:loading wire:target="saveName" />
+                    <x-heroicon-s-arrow-path class="size-5 animate-spin" wire:loading wire:target="saveName" />
                     ذخیره
                 </button>
                     <button type="button" wire:click="finish" class="h-12 rounded-card px-5 font-medium text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-700">بعداً</button>

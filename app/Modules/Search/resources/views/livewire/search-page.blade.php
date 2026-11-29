@@ -39,7 +39,7 @@
         {{-- Like the empty cart and an empty list (owner, 2026-11-15): one clear way on. --}}
         <div class="rounded-card border border-line-200 bg-card px-6 py-12 text-center">
             <span class="mx-auto grid size-14 place-items-center rounded-full bg-primary-50 text-primary-700">
-                <x-ts-icon icon="magnifying-glass" class="size-7" />
+                <x-heroicon-s-magnifying-glass class="size-7" />
             </span>
             <p class="mt-4 font-bold text-ink-900">کالایی برای «{{ $q }}» پیدا نشد</p>
             @if ($didYouMean)
@@ -47,7 +47,7 @@
             @endif
             <p class="mt-1 text-sm text-ink-500">املای کلمه را بررسی کنید، از کلمه‌های کوتاه‌تر استفاده کنید یا از پیشنهادهای زیر کمک بگیرید.</p>
             <a href="{{ route('categories.index') }}" wire:navigate class="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-card bg-primary-700 px-6 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                <x-ts-icon icon="squares-2x2" class="size-5" />
+                <x-heroicon-s-squares-2x2 class="size-5" />
                 مشاهده همه دسته‌بندی‌ها
             </a>
         </div>

@@ -12,7 +12,7 @@
         <details class="group py-3" open>
             <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-ink-900">
                 {{ $group->label }}
-                <x-ts-icon icon="chevron-down" class="size-4 text-ink-500 transition group-open:rotate-180 motion-reduce:transition-none" />
+                <x-heroicon-s-chevron-down class="size-4 text-ink-500 transition group-open:rotate-180 motion-reduce:transition-none" />
             </summary>
 
             <div x-data="{ search: '' }" class="space-y-1 pt-1">
@@ -51,7 +51,7 @@
     <details class="group py-3" open>
         <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-ink-900">
             قیمت (تومان)
-            <x-ts-icon icon="chevron-down" class="size-4 text-ink-500 transition group-open:rotate-180 motion-reduce:transition-none" />
+            <x-heroicon-s-chevron-down class="size-4 text-ink-500 transition group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
         <div class="grid grid-cols-2 gap-2 pt-1">
             <label class="space-y-1 text-xs text-ink-500">
@@ -72,7 +72,7 @@
     <details class="group py-3" open>
         <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold text-ink-900">
             تخفیف
-            <x-ts-icon icon="chevron-down" class="size-4 text-ink-500 transition group-open:rotate-180 motion-reduce:transition-none" />
+            <x-heroicon-s-chevron-down class="size-4 text-ink-500 transition group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
         <div class="flex flex-wrap gap-2 pt-1">
             {{-- A second click on the picked step clears it (owner, 2026-11-15); a radio alone cannot be unticked. --}}

@@ -15,7 +15,7 @@
         @class(['flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card border border-warning-500/40 bg-warning-500/10 text-ink-900', 'p-3 text-sm' => ! $compact, 'px-3 py-2 text-xs' => $compact])
         data-test="payment-countdown"
     >
-        <x-ts-icon icon="clock" @class(['shrink-0', 'size-5' => ! $compact, 'size-4' => $compact]) />
+        <x-heroicon-s-clock @class(['shrink-0', 'size-5' => ! $compact, 'size-4' => $compact]) />
         <span>
             @if ($difference)
                 سفارش شما ویرایش شد و {{ Toman::format($order->getDifferenceDue()) }} باید پرداخت کنید؛
