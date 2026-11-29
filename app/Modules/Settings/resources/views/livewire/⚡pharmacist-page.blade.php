@@ -25,7 +25,7 @@ new class extends Component
     <nav aria-label="مسیر صفحه" class="mb-4 text-sm text-ink-500">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700 hover:underline">خانه</a></li>
-            <li aria-hidden="true"><x-ts-icon icon="chevron-left" class="size-3" /></li>
+            <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
             <li aria-current="page" class="text-ink-900">داروساز مسئول</li>
         </ol>
     </nav>
@@ -39,13 +39,13 @@ new class extends Component
                 @if ($pharmacist->getPhoto() !== null)
                     <x-media::picture :media="$pharmacist->getPhoto()" slot-name="pharmacist-photo" :alt="$pharmacist->getFullName()" class="size-full object-cover" />
                 @else
-                    <x-ts-icon icon="user-circle" class="size-full text-line-300" />
+                    <x-heroicon-s-user-circle class="size-full text-line-300" />
                 @endif
             </div>
             <div class="space-y-2">
                 @if ($pharmacist->isResponsible())
                     <span class="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-bold text-primary-700">
-                        <x-ts-icon icon="shield-check" class="size-4" />
+                        <x-heroicon-s-shield-check class="size-4" />
                         داروساز مسئول
                     </span>
                 @endif

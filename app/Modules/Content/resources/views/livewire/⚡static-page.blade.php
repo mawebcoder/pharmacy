@@ -33,7 +33,7 @@ new class extends Component
     <nav aria-label="مسیر صفحه" class="mb-4 text-sm text-ink-500">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700 hover:underline">خانه</a></li>
-            <li aria-hidden="true"><x-ts-icon icon="chevron-left" class="size-3" /></li>
+            <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
             <li aria-current="page" class="text-ink-900">{{ $page->getTitle() }}</li>
         </ol>
     </nav>

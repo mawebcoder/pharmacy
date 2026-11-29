@@ -38,6 +38,9 @@
 | Type: Vazirmatn; 12 / 14 / 16 / 18 / 20 / 24 px (text-xs … text-2xl) with line-height 1.7 for Persian body text
 |   (headings leading-9 / leading-10). Emphasis with weight (medium, bold), never italics.
 |
+| Icons: Heroicons solid, rendered directly: <x-heroicon-s-name class="size-5" />. <x-ts-icon> only when the name is
+|   chosen at runtime (menu items, settings): it costs about 1 ms per icon, against a fraction of that (2026-11-29).
+|
 | Spacing: the 4 px Tailwind scale. Page gutter 16 px (px-4) on phones, 24 px on tablets, 32 px on desktop; content
 |   max width 1280 px (max-w-7xl). Touch targets at least 44 × 44 px (size-11, min-h-11).
 |

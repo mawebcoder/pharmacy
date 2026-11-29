@@ -9,7 +9,7 @@
         @if ($unread > 0)
             <div class="flex justify-end">
                 <button type="button" wire:click="markAllRead" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm font-medium text-primary-700 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
-                    <x-ts-icon icon="check" class="size-5" />
+                    <x-heroicon-s-check class="size-5" />
                     همه خوانده شد
                 </button>
             </div>

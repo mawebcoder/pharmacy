@@ -51,14 +51,14 @@ new #[Title('کالکشن‌ها')] class extends Component
                             @if ($collection->getIcon())
                                 <x-media::picture :media="$collection->getIcon()" slot-name="category-chip" alt="" class="size-6 object-contain" />
                             @else
-                                <x-ts-icon icon="squares-2x2" class="size-5 text-primary-700" />
+                                <x-heroicon-s-squares-2x2 class="size-5 text-primary-700" />
                             @endif
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block font-bold text-ink-900">{{ $collection->getNameFa() }}</span>
                             <span class="block text-xs text-ink-500">{{ PersianDigits::toPersian($collection->products_count) }} محصول</span>
                         </span>
-                        <x-ts-icon icon="chevron-left" class="size-5 text-ink-500" />
+                        <x-heroicon-s-chevron-left class="size-5 text-ink-500" />
                     </a>
                 </li>
             @endforeach

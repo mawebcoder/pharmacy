@@ -67,12 +67,12 @@
         {{-- Full screen (phones, tablets): the back arrow and the box on top, the content below. --}}
         <div class="flex items-center gap-1" x-bind:class="open && 'max-xl:border-b max-xl:border-line-200 max-xl:p-2 max-xl:pe-3'">
             <button type="button" x-show="open" x-cloak x-on:click="close()" class="grid size-11 shrink-0 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:hidden" aria-label="بستن جستجو">
-                <x-ts-icon icon="arrow-right" class="size-6" />
+                <x-heroicon-s-arrow-right class="size-6" />
             </button>
             <div class="relative min-w-0 flex-1">
                 <label for="{{ $inputId }}" class="sr-only">جستجو در محصولات</label>
                 {{-- The magnifier turns into a spinner while suggestions load (the browser's own «×» keeps the end side). --}}
-                <x-ts-icon icon="magnifying-glass" wire:loading.remove wire:target="value" class="pointer-events-none absolute inset-y-0 start-3 z-[51] my-auto size-5 text-ink-500" />
+                <x-heroicon-s-magnifying-glass wire:loading.remove wire:target="value" class="pointer-events-none absolute inset-y-0 start-3 z-[51] my-auto size-5 text-ink-500" />
                 <span wire:loading.flex wire:target="value" class="pointer-events-none absolute inset-y-0 start-3 z-[51] items-center text-primary-700" role="status">
                     <x-ui.spinner class="size-5" />
                     <span class="sr-only">در حال جستجو…</span>
@@ -114,7 +114,7 @@
                         <div class="mb-2 flex items-center justify-between gap-2">
                             <p class="text-sm font-bold text-ink-900">جستجوهای اخیر</p>
                             <button type="button" x-on:click="clearRecent()" class="flex min-h-11 items-center gap-1 text-sm text-ink-500 hover:text-danger-600 focus-visible:outline-2 focus-visible:outline-primary-700">
-                                <x-ts-icon icon="trash" class="size-4" />
+                                <x-heroicon-s-trash class="size-4" />
                                 پاک کردن
                             </button>
                         </div>
@@ -122,7 +122,7 @@
                             <template x-for="item in $store.searchHistory.items" x-bind:key="item.q">
                                 <li>
                                     <a role="option" x-bind:href="searchUrl(item.q)" wire:navigate class="inline-flex h-9 max-w-56 items-center gap-1.5 rounded-full border border-line-300 px-3 text-sm text-ink-900 hover:border-primary-700 hover:text-primary-700 focus:border-primary-700 focus:bg-primary-50 focus:outline-none">
-                                        <x-ts-icon icon="clock" class="size-4 shrink-0 text-ink-500" />
+                                        <x-heroicon-s-clock class="size-4 shrink-0 text-ink-500" />
                                         <span class="truncate" x-text="item.q"></span>
                                     </a>
                                 </li>
@@ -149,7 +149,7 @@
                             <p class="text-sm font-bold text-ink-900">محصولات محبوب</p>
                             <a href="{{ route('collections.show', 'popular') }}" wire:navigate class="flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline">
                                 مشاهده همه
-                                <x-ts-icon icon="chevron-left" class="size-4" />
+                                <x-heroicon-s-chevron-left class="size-4" />
                             </a>
                         </div>
                         <div class="relative" wire:ignore x-data="slider({ slidesPerView: 'auto', spaceBetween: 12, observer: true, observeParents: true })">
@@ -210,7 +210,7 @@
                             <p class="text-sm font-bold text-ink-900">محصولات</p>
                             <a href="{{ route('search', ['q' => $value]) }}" class="flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline">
                                 مشاهده همه
-                                <x-ts-icon icon="chevron-left" class="size-4" />
+                                <x-heroicon-s-chevron-left class="size-4" />
                             </a>
                         </div>
                         <div wire:key="suggest-products-{{ $suggestions->products->modelKeys() === [] ? 'none' : implode('-', $suggestions->products->modelKeys()) }}" class="relative" wire:ignore x-data="slider({ slidesPerView: 'auto', spaceBetween: 12, observer: true, observeParents: true })">

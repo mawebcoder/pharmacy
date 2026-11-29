@@ -25,8 +25,8 @@
                 </div>
                 <div class="flex items-start gap-3">
                     <span class="grid size-11 shrink-0 place-items-center rounded-full bg-danger-600/10 text-danger-600" aria-hidden="true">
-                        <x-ts-icon icon="trash" class="size-5" x-show="$store.confirm.icon !== 'cancel'" />
-                        <x-ts-icon icon="x-circle" class="size-5" x-show="$store.confirm.icon === 'cancel'" x-cloak />
+                        <x-heroicon-s-trash class="size-5" x-show="$store.confirm.icon !== 'cancel'" />
+                        <x-heroicon-s-x-circle class="size-5" x-show="$store.confirm.icon === 'cancel'" x-cloak />
                     </span>
                     <div class="min-w-0">
                         <p id="confirm-dialog-title" class="text-lg font-bold text-ink-900" x-text="$store.confirm.title"></p>

@@ -54,7 +54,7 @@
         ])
         aria-label="افزودن {{ $label }} به سبد خرید"
     >
-        <x-ts-icon icon="plus" class="{{ $icon }}" x-show="! busy" />
+        <x-heroicon-s-plus class="{{ $icon }}" x-show="! busy" />
         <x-ui.spinner class="{{ $icon }}" x-show="busy" x-cloak />
         @if ($wide)
             افزودن به سبد
@@ -74,8 +74,8 @@
         aria-label="تعداد {{ $label }} در سبد"
     >
         <button type="button" x-on:click.prevent.stop="quantity > 1 ? send('cart-set', { quantity: quantity - 1 }) : $store.cartRemoval.start(id)" x-bind:disabled="busy" class="grid {{ $box }} place-items-center rounded-full transition-opacity hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-700 disabled:cursor-wait motion-reduce:transition-none" x-bind:aria-label="quantity === 1 ? 'حذف از سبد' : 'کم کردن یکی'">
-            <x-ts-icon icon="trash" class="size-4" x-show="quantity === 1" />
-            <x-ts-icon icon="minus" class="size-4" x-show="quantity > 1" x-cloak />
+            <x-heroicon-s-trash class="size-4" x-show="quantity === 1" />
+            <x-heroicon-s-minus class="size-4" x-show="quantity > 1" x-cloak />
         </button>
         @if ($card)
             {{-- The number between two thin separators. --}}
@@ -99,7 +99,7 @@
             class="grid {{ $box }} place-items-center rounded-full transition-opacity hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:text-ink-500 disabled:opacity-50 disabled:hover:bg-transparent motion-reduce:transition-none"
             x-bind:aria-label="$store.cart.atLimit(id) ? 'به حداکثر تعداد مجاز رسیده‌اید' : 'افزودن یکی'"
         >
-            <x-ts-icon icon="plus" class="size-4" />
+            <x-heroicon-s-plus class="size-4" />
         </button>
     </div>
 

@@ -107,7 +107,7 @@ new class extends Component
     <nav aria-label="مسیر صفحه" class="mb-4 text-sm text-ink-500">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700 hover:underline">خانه</a></li>
-            <li aria-hidden="true"><x-ts-icon icon="chevron-left" class="size-3" /></li>
+            <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
             <li aria-current="page" class="text-ink-900">تماس با ما</li>
         </ol>
     </nav>
@@ -119,7 +119,7 @@ new class extends Component
         <div class="xl:col-span-2">
             @if ($sent)
                 <div class="rounded-card border border-success-600/30 bg-card p-6 text-center" role="status">
-                    <x-ts-icon icon="check-circle" class="mx-auto size-12 text-success-600" />
+                    <x-heroicon-s-check-circle class="mx-auto size-12 text-success-600" />
                     <p class="mt-3 font-bold text-ink-900">پیام شما رسید.</p>
                     <p class="mt-1 text-sm text-ink-500">به‌زودی با شماره {{ \App\Modules\Shared\Support\PersianDigits::toPersian($form[ContactMessage::COLUMN_MOBILE]) }} تماس می‌گیریم.</p>
                     <button type="button" wire:click="writeAnother" class="mt-4 inline-flex min-h-11 items-center rounded-card border border-line-300 px-5 text-sm font-medium text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">پیام دیگر</button>
@@ -154,7 +154,7 @@ new class extends Component
                     </div>
 
                     <button type="submit" wire:loading.attr="disabled" wire:target="send" data-own-loading class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-card bg-primary-700 px-6 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:opacity-60 md:w-auto">
-                        <x-ts-icon icon="arrow-path" class="size-4 animate-spin" wire:loading wire:target="send" />
+                        <x-heroicon-s-arrow-path class="size-4 animate-spin" wire:loading wire:target="send" />
                         ارسال پیام
                     </button>
                 </form>
@@ -186,10 +186,10 @@ new class extends Component
             @if ($workingHours !== null || $address !== null)
                 <dl class="space-y-2 border-t border-line-200 pt-3 text-sm">
                     @if ($workingHours !== null)
-                        <div class="flex gap-3"><dt class="sr-only">ساعت پاسخ‌گویی</dt><x-ts-icon icon="clock" class="size-5 shrink-0 text-primary-700" /><dd class="text-ink-900">{{ $workingHours }}</dd></div>
+                        <div class="flex gap-3"><dt class="sr-only">ساعت پاسخ‌گویی</dt><x-heroicon-s-clock class="size-5 shrink-0 text-primary-700" /><dd class="text-ink-900">{{ $workingHours }}</dd></div>
                     @endif
                     @if ($address !== null)
-                        <div class="flex gap-3"><dt class="sr-only">نشانی</dt><x-ts-icon icon="map-pin" class="size-5 shrink-0 text-primary-700" /><dd class="whitespace-pre-line text-ink-900">{{ $address }}</dd></div>
+                        <div class="flex gap-3"><dt class="sr-only">نشانی</dt><x-heroicon-s-map-pin class="size-5 shrink-0 text-primary-700" /><dd class="whitespace-pre-line text-ink-900">{{ $address }}</dd></div>
                     @endif
                 </dl>
             @endif

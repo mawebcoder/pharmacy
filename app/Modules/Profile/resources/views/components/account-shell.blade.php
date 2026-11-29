@@ -24,7 +24,7 @@
         <div class="sticky top-[calc(var(--header-height,72px)+1rem)] rounded-card border border-line-200 bg-card">
             <div class="flex items-center gap-3 border-b border-line-200 p-4">
                 <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-50 text-primary-700">
-                    <x-ts-icon icon="user" class="size-6" />
+                    <x-heroicon-s-user class="size-6" />
                 </span>
                 <div class="min-w-0">
                     <p class="truncate font-bold text-ink-900">{{ \App\Modules\Shared\Support\PersianDigits::toPersian($customer->displayName()) }}</p>
@@ -57,7 +57,7 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-line-200 bg-card px-4 text-sm text-danger-600 hover:border-danger-600 focus-visible:outline-2 focus-visible:outline-primary-700">
-                            <x-ts-icon icon="arrow-right-start-on-rectangle" class="size-4" />
+                            <x-heroicon-s-arrow-right-start-on-rectangle class="size-4" />
                             خروج
                         </button>
                     </form>
@@ -67,7 +67,7 @@
 
         @if ($back)
             <a href="{{ $back }}" wire:navigate class="inline-flex min-h-11 items-center gap-1 text-sm text-primary-700 hover:underline">
-                <x-ts-icon icon="chevron-right" class="size-4" />
+                <x-heroicon-s-chevron-right class="size-4" />
                 {{ $backLabel ?? 'بازگشت' }}
             </a>
         @endif

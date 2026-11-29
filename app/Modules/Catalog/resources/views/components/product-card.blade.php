@@ -28,7 +28,7 @@
             <x-media::picture :media="$product->getMainImage()" slot-name="product-card" :alt="$product->getNameFa()" :priority="$priority" class="size-full object-contain p-2" />
         @else
             <div class="grid size-full place-items-center bg-surface-50 text-ink-500" aria-hidden="true">
-                <x-ts-icon icon="photo" class="size-10" />
+                <x-heroicon-s-photo class="size-10" />
             </div>
         @endif
 

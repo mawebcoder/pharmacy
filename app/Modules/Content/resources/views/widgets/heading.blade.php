@@ -7,7 +7,7 @@
         @if ($href !== null)
             <a href="{{ $href }}" wire:navigate.hover class="ms-auto flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline">
                 مشاهده همه
-                <x-ts-icon icon="chevron-left" class="size-4" />
+                <x-heroicon-s-chevron-left class="size-4" />
             </a>
         @endif
     </div>

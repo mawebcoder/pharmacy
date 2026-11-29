@@ -16,7 +16,7 @@
     <div class="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 md:h-16 md:gap-6 md:px-6 xl:h-18 xl:px-8">
         {{-- Phones and tablets: «منو» opens the site menu (x-layout.mobile-menu, S29). --}}
         <button type="button" x-on:click="$tsui.open.slide('site-menu')" class="-ms-2 grid size-11 shrink-0 place-items-center rounded-card text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:hidden" aria-label="منو" aria-controls="site-menu">
-            <x-ts-icon icon="bars-3" class="size-6" />
+            <x-heroicon-s-bars-3 class="size-6" />
         </button>
 
         <a href="{{ route('home') }}" class="flex h-11 shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-primary-700">
@@ -48,7 +48,7 @@
                         x-on:click="open = ! open"
                     >
                         <span class="relative">
-                            <x-ts-icon icon="user-circle" class="size-6 text-primary-700" />
+                            <x-heroicon-s-user-circle class="size-6 text-primary-700" />
                             {{-- Unread «اعلان‌ها» (owner, 2026-11-21). --}}
                             @if ($unreadNotifications > 0)
                                 <span class="absolute -end-1.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-danger-600 px-1 text-[10px] font-bold leading-4 text-white">{{ \App\Modules\Shared\Support\PersianDigits::toPersian(min($unreadNotifications, 99)) }}</span>
@@ -56,7 +56,7 @@
                             @endif
                         </span>
                         <span class="hidden max-w-32 truncate text-sm xl:inline">{{ \App\Modules\Shared\Support\PersianDigits::toPersian(auth('customer')->user()->displayName()) }}</span>
-                        <x-ts-icon icon="chevron-down" class="hidden size-4 xl:block" />
+                        <x-heroicon-s-chevron-down class="hidden size-4 xl:block" />
                     </button>
                     <div
                         x-show="open"
@@ -86,7 +86,7 @@
                         <form method="POST" action="{{ route('logout') }}" class="border-t border-line-200 pt-1">
                             @csrf
                             <button type="submit" role="menuitem" class="flex min-h-11 w-full items-center gap-2 px-4 text-sm text-danger-600 hover:bg-surface-50">
-                                <x-ts-icon icon="arrow-right-start-on-rectangle" class="size-5" />
+                                <x-heroicon-s-arrow-right-start-on-rectangle class="size-5" />
                                 خروج
                             </button>
                         </form>
@@ -94,7 +94,7 @@
                 </div>
             @else
                 <a href="{{ route('login') }}" class="flex h-11 items-center gap-2 rounded-full px-2 text-ink-900 hover:bg-surface-50 xl:px-3" aria-label="ورود یا ثبت‌نام">
-                    <x-ts-icon icon="user" class="size-6" />
+                    <x-heroicon-s-user class="size-6" />
                     <span class="hidden text-sm xl:inline">ورود | ثبت‌نام</span>
                 </a>
             @endauth

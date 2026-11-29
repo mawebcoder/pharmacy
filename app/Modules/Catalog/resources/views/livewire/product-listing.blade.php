@@ -69,7 +69,7 @@
             @foreach ($applied as $chip)
                 <button type="button" wire:click="{{ $chip['action'] }}" class="flex h-9 shrink-0 items-center gap-1 rounded-full bg-primary-50 px-3 text-sm text-primary-800 hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-primary-700">
                     {{ $chip['label'] }}
-                    <x-ts-icon icon="x-mark" class="size-4" />
+                    <x-heroicon-s-x-mark class="size-4" />
                     <span class="sr-only">حذف فیلتر</span>
                 </button>
             @endforeach
@@ -101,13 +101,13 @@
                      or the shop when nothing was filtered. --}}
                 <div class="rounded-card border border-line-200 bg-card px-6 py-12 text-center" wire:loading.class="xl:hidden" wire:target.except="loadMore">
                     <span class="mx-auto grid size-14 place-items-center rounded-full bg-primary-50 text-primary-700">
-                        <x-ts-icon icon="magnifying-glass" class="size-7" />
+                        <x-heroicon-s-magnifying-glass class="size-7" />
                     </span>
                     <p class="mt-4 font-bold text-ink-900">کالایی با این مشخصات پیدا نشد</p>
                     @if ($applied !== [])
                         <p class="mt-1 text-sm text-ink-500">فیلترها را بردارید تا همه کالاهای این بخش را ببینید.</p>
                         <button type="button" wire:click="clearFilters" class="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-card bg-primary-700 px-6 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                            <x-ts-icon icon="funnel" class="size-5" />
+                            <x-heroicon-s-funnel class="size-5" />
                             نمایش همه کالاها
                         </button>
                     @else

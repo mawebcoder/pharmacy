@@ -31,7 +31,7 @@
         @php($unpaid = $orders->filter(fn ($order) => $order->canBePaid() || $order->canPayDifference())->count())
         @if ($unpaid > 0)
             <p class="mb-3 flex items-center gap-2 rounded-card border border-warning-500/40 bg-warning-500/10 p-3 text-sm text-ink-900" role="alert">
-                <x-ts-icon icon="exclamation-triangle" class="size-5 shrink-0" />
+                <x-heroicon-s-exclamation-triangle class="size-5 shrink-0" />
                 {{ PersianDigits::toPersian($unpaid) }} سفارش در انتظار پرداخت دارید؛ پیش از پایان مهلت پرداخت کنید، وگرنه لغو می‌شوند.
             </p>
         @endif
@@ -87,13 +87,13 @@
                     <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2 border-t border-line-200 pt-3">
                         @if ($order->canBePaid() || $order->canPayDifference())
                             <button type="button" wire:click="pay({{ $order->getId() }})" wire:loading.attr="disabled" wire:target="pay({{ $order->getId() }})" class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-4 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                                <x-ts-icon icon="credit-card" class="size-5" />
+                                <x-heroicon-s-credit-card class="size-5" />
                                 {{ $order->canPayDifference() ? 'پرداخت تفاوت مبلغ' : 'پرداخت' }}
                             </button>
                         @else
                             @if ($status !== OrderStatus::Pending)
                                 <button type="button" wire:click="reorder({{ $order->getId() }})" class="inline-flex min-h-11 items-center gap-1 rounded-card px-3 text-sm text-primary-700 hover:bg-primary-50">
-                                    <x-ts-icon icon="arrow-path" class="size-5" />
+                                    <x-heroicon-s-arrow-path class="size-5" />
                                     سفارش دوباره
                                 </button>
                             @endif
@@ -101,7 +101,7 @@
                         {{-- A visible way into the order beside the card link (owner, 2026-11-17). --}}
                         <a href="{{ route('account.orders.show', $order->getId()) }}" wire:navigate class="ms-auto inline-flex min-h-11 items-center gap-1 rounded-card border border-line-300 px-3 text-sm font-medium text-ink-900 hover:border-primary-700 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
                             جزئیات سفارش
-                            <x-ts-icon icon="chevron-left" class="size-4" />
+                            <x-heroicon-s-chevron-left class="size-4" />
                         </a>
                     </div>
                 </li>

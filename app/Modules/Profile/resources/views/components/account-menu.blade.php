@@ -20,7 +20,7 @@
                     @if (($item['badge'] ?? 0) > 0)
                         <span class="rounded-full bg-danger-600 px-1.5 text-xs font-bold text-white" aria-label="{{ $item['badge'] }} خوانده نشده">{{ \App\Modules\Shared\Support\PersianDigits::toPersian($item['badge']) }}</span>
                     @endif
-                    <x-ts-icon icon="chevron-left" class="size-4 text-ink-500" />
+                    <x-heroicon-s-chevron-left class="size-4 text-ink-500" />
                 </a>
             </li>
         @endforeach
@@ -28,7 +28,7 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="flex min-h-12 w-full items-center gap-3 px-4 text-sm text-danger-600 hover:bg-surface-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700">
-                    <x-ts-icon icon="arrow-right-start-on-rectangle" class="size-5 shrink-0" />
+                    <x-heroicon-s-arrow-right-start-on-rectangle class="size-5 shrink-0" />
                     خروج
                 </button>
             </form>
