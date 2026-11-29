@@ -173,7 +173,7 @@ fi
 # The release script may only reload PHP-FPM, start, stop or restart the app's Supervisor programs, and stop or start
 # Meilisearch (no longer stopped by release.sh; the commands stay allowed).
 cat > /etc/sudoers.d/hutana-deploy <<EOF
-${DEPLOY_USER} ALL=(root) NOPASSWD: /usr/bin/systemctl reload php${PHP_VERSION}-fpm, /usr/bin/supervisorctl start hutana\:hutana-horizon, /usr/bin/supervisorctl restart hutana\:hutana-scheduler, /usr/bin/supervisorctl stop hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/supervisorctl start hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/systemctl stop meilisearch, /usr/bin/systemctl start meilisearch
+${DEPLOY_USER} ALL=(root) NOPASSWD: /usr/bin/systemctl restart php${PHP_VERSION}-fpm, /usr/bin/supervisorctl start hutana\:hutana-horizon, /usr/bin/supervisorctl restart hutana\:hutana-scheduler, /usr/bin/supervisorctl stop hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/supervisorctl start hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/systemctl stop meilisearch, /usr/bin/systemctl start meilisearch
 EOF
 chmod 440 /etc/sudoers.d/hutana-deploy
 visudo -cf /etc/sudoers.d/hutana-deploy > /dev/null

@@ -69,10 +69,13 @@ activate() {
     ln -sfn "${release}" "${APP_ROOT}/current.next"
     mv -Tf "${APP_ROOT}/current.next" "${CURRENT}"
     touch "${release}/.went-live"
-    log "Switched; reloading PHP-FPM, Horizon and the scheduler"
+    log "Switched; restarting PHP-FPM, Horizon and the scheduler"
 
-    # OPcache never re-checks files (deploy/php/production.ini): a reload loads the new release.
-    sudo systemctl reload "${PHP_FPM_SERVICE}"
+    # OPcache never re-checks files (deploy/php/production.ini), so PHP-FPM must start over to load the new release.
+    # A full restart, not a reload: after the 2026-11-29 release every product page crashed the workers (SIGSEGV) until
+    # PHP-FPM was restarted, since a reload kept the old opcache and JIT memory. Requests in flight for about a second
+    # get a 502.
+    sudo systemctl restart "${PHP_FPM_SERVICE}"
     # Horizon finishes its running jobs and Supervisor starts it again from the new release; "start" also brings it
     # up when a deploy stopped it, or on the first release (until then Supervisor has nothing to run).
     artisan "${CURRENT}" horizon:terminate || true
