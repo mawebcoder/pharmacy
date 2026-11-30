@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Catalog\Models\Brand;
+use App\Modules\Catalog\Queries\FlashDealProducts;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
@@ -10,22 +12,38 @@ use Livewire\Component;
  * «همه کالاها»: every product for sale in one list, with the usual filters and sort and no filter applied (owner,
  * 2026-11-15: where the 404 page sends people). Filtered by one brand (the brands menu links here; owner,
  * 2026-11-30), the page is headed by that brand: its name and its description, two lines and «مشاهده بیشتر».
+ * Filtered to flash deals (the home row's «مشاهده همه», ?deal=1), a banner counts down to the deals' end (owner,
+ * 2026-11-30).
  */
 new #[Title('همه کالاها')] class extends Component
 {
     /** @var list<int> the list's brand filter (?brand[]=id), kept in step with it through "listing-filtered" */
     public array $brandIds = [];
 
+    /** The list's deal filter (?deal=1), kept in step like the brands. */
+    public bool $flashDeal = false;
+
     public function mount(): void
     {
         $this->brandIds = $this->ids(request()->query('brand', []));
+        $this->flashDeal = request()->boolean('deal');
     }
 
     #[On('listing-filtered')]
-    public function syncBrands(mixed $brands = []): void
+    public function syncHeader(mixed $brands = [], bool $flashDeal = false): void
     {
         $this->brandIds = $this->ids($brands);
-        unset($this->brand);
+        $this->flashDeal = $flashDeal;
+        unset($this->brand, $this->dealsEndAt);
+    }
+
+    /**
+     * When the last live deal ends, while the list shows deals; null otherwise or without a live deal.
+     */
+    #[Computed]
+    public function dealsEndAt(): ?Carbon
+    {
+        return $this->flashDeal ? app(FlashDealProducts::class)->countdownEnd() : null;
     }
 
     /**
@@ -57,7 +75,47 @@ new #[Title('همه کالاها')] class extends Component
     </nav>
 
     <header class="space-y-3">
-        <h1 class="text-2xl font-bold text-ink-900 xl:text-3xl">{{ $this->brand?->getNameFa() ?? 'همه کالاها' }}</h1>
+        <h1 class="text-2xl font-bold text-ink-900 xl:text-3xl">{{ $this->brand?->getNameFa() ?? ($flashDeal ? 'پیشنهاد لحظه‌ای' : 'همه کالاها') }}</h1>
+
+        @if ($this->dealsEndAt)
+            {{-- The deals' countdown: hours, minutes and seconds in tiles; at zero the page reloads without the ended deals. --}}
+            <section
+                wire:key="deals-countdown-{{ $this->dealsEndAt->getTimestamp() }}"
+                x-data="countdown(@js($this->dealsEndAt->toIso8601String()), () => window.location.reload())"
+                aria-label="زمان باقی‌مانده پیشنهاد لحظه‌ای"
+                class="relative isolate overflow-hidden rounded-card bg-gradient-to-l from-accent-500 via-accent-500 to-accent-600 p-5 text-white shadow-card md:p-6"
+            >
+                <x-heroicon-s-bolt class="pointer-events-none absolute -bottom-10 end-4 -z-10 size-48 rotate-12 text-white/10" aria-hidden="true" />
+                <span class="pointer-events-none absolute -top-16 start-1/3 -z-10 size-40 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></span>
+
+                <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                    <div class="flex items-center gap-4">
+                        <span class="grid size-14 shrink-0 place-items-center rounded-full bg-white/20 ring-4 ring-white/10">
+                            <x-heroicon-s-bolt class="size-8 animate-pulse text-white motion-reduce:animate-none" />
+                        </span>
+                        <div class="space-y-1">
+                            <p class="text-xl font-black">پیشنهاد لحظه‌ای</p>
+                            <p class="text-sm text-white/85">فرصت محدود؛ این قیمت‌ها فقط تا پایان زمان می‌مانند.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <p class="text-xs font-medium text-white/85 md:text-center">تا پایان پیشنهادها</p>
+                        <div class="flex items-start justify-end gap-2 md:justify-start" dir="ltr" role="timer" aria-live="off">
+                            @foreach (['ساعت', 'دقیقه', 'ثانیه'] as $index => $unit)
+                                @if ($index > 0)
+                                    <span class="pt-3 text-2xl font-black text-white/80" aria-hidden="true">:</span>
+                                @endif
+                                <div class="flex flex-col items-center gap-1">
+                                    <span class="grid h-14 min-w-14 place-items-center rounded-xl bg-white px-2 text-2xl font-black text-accent-600 tabular-nums shadow-md md:h-16 md:min-w-16 md:text-3xl" x-text="parts[{{ $index }}]"></span>
+                                    <span class="text-[11px] text-white/85">{{ $unit }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
 
         {{-- The first two lines in full and a third faded under a blur (measured from the text, so a title or a
              paragraph gap never cuts a line in half), until «مشاهده بیشتر» slides the rest open. --}}
