@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 
 /**
  * Shared kernel: base classes and conventions every module relies on.
@@ -25,6 +27,16 @@ final class SharedServiceProvider extends ModuleServiceProvider
         $this->guessModulePolicyNames();
         $this->guessModuleFactoryNames();
         $this->registerDisplayHelpers();
+        $this->throttleLivewireRequests();
+    }
+
+    /**
+     * Every Livewire call, storefront and admin, takes a token from the visitor's «livewire» bucket
+     * (config/rate-limits.php; owner, 2026-11-30). After «web», so the signed-in customer or admin is known; Livewire adds its header check itself.
+     */
+    private function throttleLivewireRequests(): void
+    {
+        Livewire::setUpdateRoute(fn (array $handle, string $path): \Illuminate\Routing\Route => Route::post($path, $handle)->middleware(['web', 'bucket:livewire']));
     }
 
     /**

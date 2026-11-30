@@ -9,4 +9,4 @@ use Illuminate\Support\Facades\Route;
 Route::livewire('/cart', 'cart::cart-page')->name('cart');
 
 // How many of each SKU is in the shopper's cart, for the product cards (lightweight JSON, S21).
-Route::get('/cart/quantities', CartQuantitiesController::class)->middleware('throttle:120,1')->name('cart.quantities');
+Route::get('/cart/quantities', CartQuantitiesController::class)->middleware('bucket:cart')->name('cart.quantities');

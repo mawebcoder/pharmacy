@@ -55,7 +55,6 @@ beforeEach(function (): void {
     RateLimiter::clear('otp:mobile-day:09123456789');
     RateLimiter::clear('otp:ip:127.0.0.1');
     RateLimiter::clear('contact:ip:127.0.0.1');
-    RateLimiter::clear('track-order:127.0.0.1');
 
     foreach ([Recaptcha::ACTION_LOGIN, Recaptcha::ACTION_CONTACT, Recaptcha::ACTION_TRACK_ORDER] as $action) {
         RateLimiter::clear('recaptcha:no-token:'.$action.':127.0.0.1');

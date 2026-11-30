@@ -13,6 +13,7 @@ use App\Modules\Identity\Http\Requests\SaveAddressRequest;
 use App\Modules\Identity\Livewire\Concerns\InteractsWithCustomer;
 use App\Modules\Identity\Models\Address;
 use App\Modules\Locations\Queries\DeliveryLocations;
+use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use App\Modules\Shared\Support\PersianDigits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,6 +36,7 @@ final class Addresses extends Component
 {
     use Interactions;
     use InteractsWithCustomer;
+    use ThrottlesForms;
 
     public bool $showForm = false;
 
@@ -140,6 +142,10 @@ final class Addresses extends Component
 
     public function save(SaveAddress $saveAddress): void
     {
+        if (! $this->passesFormThrottle('address', 'form.'.Address::COLUMN_TITLE)) {
+            return;
+        }
+
         $input = array_map(fn (mixed $value): mixed => $value === '' ? null : $value, $this->form);
         $validator = validator($input, SaveAddressRequest::baseRules($input), [], SaveAddressRequest::attributeNames());
 

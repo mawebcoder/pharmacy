@@ -9,5 +9,5 @@ use Illuminate\Support\Facades\Route;
 Route::livewire('/search', 'search::search-page')->name('search');
 Route::get('/search/open/{searchLog}/{product}/{slug}', OpenSearchResultController::class)
     ->whereNumber(['searchLog', 'product'])
-    ->middleware('throttle:60,1')
+    ->middleware('bucket:search')
     ->name('search.open');

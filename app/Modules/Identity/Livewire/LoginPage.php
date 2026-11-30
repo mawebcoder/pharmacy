@@ -11,6 +11,7 @@ use App\Modules\Identity\Exceptions\OtpRefused;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\OtpCode;
 use App\Modules\Shared\Livewire\Concerns\ChecksRecaptcha;
+use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use App\Modules\Shared\Rules\IranianMobile;
 use App\Modules\Shared\Support\IranMobile;
 use App\Modules\Shared\Support\Recaptcha;
@@ -22,18 +23,26 @@ use Livewire\Component;
 
 /**
  * Sign in or sign up with a one-time SMS code (roadmap B9.10, D13.1): mobile → 5-digit code → (first sign-in only)
- * an optional name. Afterwards the customer returns to the page they came from, or the home page. Sending and resending
- * the code pass reCAPTCHA first (owner, 2026-11-30), since each sends a paid SMS.
+ * an optional name. Afterwards the customer returns to the page they came from, or the home page. A reload during the
+ * code step stays on it while the code is valid (SESSION_PENDING). Sending and resending the code pass reCAPTCHA first
+ * (owner, 2026-11-30), since each sends a paid SMS. Every step shares one bucket of 10 submits a minute (ThrottlesForms).
  */
 final class LoginPage extends Component
 {
     use ChecksRecaptcha;
+    use ThrottlesForms;
 
     public const string STEP_MOBILE = 'mobile';
 
     public const string STEP_CODE = 'code';
 
     public const string STEP_NAME = 'name';
+
+    /**
+     * The code step while its code is valid (owner, 2026-11-30): ['mobile' => «09…», 'until' => unix time], so a
+     * reload stays on the code step with the same countdown and sends no new SMS.
+     */
+    public const string SESSION_PENDING = 'login.pending_code';
 
     #[Locked]
     public string $step = self::STEP_MOBILE;
@@ -64,11 +73,38 @@ final class LoginPage extends Component
         if (! session()->has('url.intended') && Str::startsWith($previous, url('/')) && ! Str::startsWith($previous, route('login'))) {
             session()->put('url.intended', $previous);
         }
+
+        $this->restorePendingCode();
+    }
+
+    /**
+     * Back on the code step after a reload, while the code sent earlier is still valid.
+     */
+    private function restorePendingCode(): void
+    {
+        /** @var array{mobile?: string, until?: int}|null $pending */
+        $pending = session(self::SESSION_PENDING);
+
+        if (! is_array($pending) || ! isset($pending['mobile'], $pending['until']) || $pending['until'] <= now()->getTimestamp()) {
+            session()->forget(self::SESSION_PENDING);
+
+            return;
+        }
+
+        $this->verifiedMobile = $pending['mobile'];
+        $this->mobile = $pending['mobile'];
+        $this->step = self::STEP_CODE;
+        $this->resendAvailableAt = $pending['until'];
     }
 
     public function sendCode(SendOtp $sendOtp): void
     {
         $this->resetErrorBag();
+
+        if (! $this->passesFormThrottle('login', 'mobile')) {
+            return;
+        }
+
         $this->validate(['mobile' => ['required', new IranianMobile]], ['mobile.required' => 'شماره موبایل را وارد کنید.']);
 
         $this->notice = null;
@@ -101,6 +137,10 @@ final class LoginPage extends Component
     {
         $this->resetErrorBag();
 
+        if (! $this->passesFormThrottle('login', 'code')) {
+            return;
+        }
+
         $this->notice = null;
 
         if (! $this->passesRecaptcha(Recaptcha::ACTION_LOGIN, 'code')) {
@@ -132,6 +172,7 @@ final class LoginPage extends Component
         $this->code = '';
         $this->step = self::STEP_CODE;
         $this->resendAvailableAt = now()->addSeconds($validForSeconds)->getTimestamp();
+        session()->put(self::SESSION_PENDING, ['mobile' => $this->verifiedMobile, 'until' => $this->resendAvailableAt]);
     }
 
     public function editMobile(): void
@@ -140,11 +181,19 @@ final class LoginPage extends Component
         $this->notice = null;
         $this->code = '';
         $this->step = self::STEP_MOBILE;
+        session()->forget(self::SESSION_PENDING);
     }
 
     public function verify(VerifyOtp $verifyOtp): void
     {
         $this->resetErrorBag();
+
+        if (! $this->passesFormThrottle('login', 'code')) {
+            $this->code = '';
+            $this->dispatch('otp-rejected');
+
+            return;
+        }
 
         try {
             $customer = $verifyOtp($this->verifiedMobile, $this->code);
@@ -156,6 +205,7 @@ final class LoginPage extends Component
             return;
         }
 
+        session()->forget(self::SESSION_PENDING);
         session()->regenerate();
 
         if ($customer->getFirstName() === null) {
@@ -169,6 +219,10 @@ final class LoginPage extends Component
 
     public function saveName(UpdateCustomerName $updateName): void
     {
+        if (! $this->passesFormThrottle('login', 'firstName')) {
+            return;
+        }
+
         $this->validate([
             'firstName' => ['required', 'string', 'max:60'],
             'lastName' => ['required', 'string', 'max:60'],

@@ -18,6 +18,7 @@ use App\Modules\Orders\Livewire\Concerns\HandlesOrderActions;
 use App\Modules\Orders\Queries\OrderReturns;
 use App\Modules\Orders\Support\OrderCheckpoints;
 use App\Modules\Payments\Queries\OrderPayments;
+use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Exceptions\ParcelCheckTooSoon;
@@ -37,6 +38,7 @@ final class OrderDetail extends Component
 {
     use HandlesOrderActions;
     use Interactions;
+    use ThrottlesForms;
 
     #[Locked]
     public int $orderId;
@@ -101,6 +103,10 @@ final class OrderDetail extends Component
      */
     public function saveEdit(ReviseUnpaidOrder $revise): void
     {
+        if (! $this->passesFormThrottle('order_edit')) {
+            return;
+        }
+
         $this->validate([
             'editQuantities.*' => ['required', 'integer', 'min:0', 'max:100'],
             'editAddressId' => ['required', 'integer'],
@@ -157,6 +163,10 @@ final class OrderDetail extends Component
      */
     public function requestReturn(RequestOrderReturn $request): void
     {
+        if (! $this->passesFormThrottle('order_return')) {
+            return;
+        }
+
         $this->validate([
             'returnRows' => ['required', 'array', 'min:1', 'max:20'],
             'returnRows.*.order_item_id' => ['required', 'integer'],
