@@ -1,6 +1,6 @@
 {{--
     Heart button (roadmap S20): saves or removes a product from the wishlist; its state comes from the Alpine
-    «wishlist» store. Guests are asked to sign in first. <x-catalog::wishlist-button :product-id="$product->getId()" />
+    «wishlist» store. Guests get a toast asking whether to sign in to save it. <x-catalog::wishlist-button :product-id="$product->getId()" />
 --}}
 @props(['productId'])
 

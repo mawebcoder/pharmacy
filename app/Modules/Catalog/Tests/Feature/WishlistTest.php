@@ -48,8 +48,13 @@ it('keeps one row per product and refuses products that are not on the shop', fu
         ->and(savedProductIds($this->customer->getId()))->toBe([$this->product->getId()]);
 });
 
-it('sends a guest to sign in and saves the product once they are signed in', function (): void {
-    livewire(WishlistToggle::class)->call('toggle', $this->product->getId())->assertRedirect(route('login'));
+it('asks a guest in a toast to sign in, and on «بله» sends them there and saves the product once they are signed in', function (): void {
+    livewire(WishlistToggle::class)
+        ->call('toggle', $this->product->getId())
+        ->assertNoRedirect()
+        ->assertDispatched('ts-ui:toast', fn (string $name, array $params): bool => str_contains((string) json_encode($params, JSON_UNESCAPED_UNICODE), 'کرم اوره'))
+        ->call('signInToSave', $this->product->getId())
+        ->assertRedirect(route('login'));
 
     event(new CustomerLoggedIn($this->customer->getId(), isNewCustomer: false));
 
