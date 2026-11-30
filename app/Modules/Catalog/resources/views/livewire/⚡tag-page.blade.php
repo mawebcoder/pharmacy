@@ -26,7 +26,7 @@ new class extends Component
 ?>
 
 <div class="space-y-6">
-    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500">
+    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500 max-md:hidden">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
             <li aria-hidden="true">/</li>
@@ -43,7 +43,7 @@ new class extends Component
             </span>
         @endif
         <div class="space-y-1">
-            <h1 class="text-2xl font-bold text-ink-900 xl:text-3xl">{{ $tag->getNameFa() }}</h1>
+            <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $tag->getNameFa() }}</h1>
             <p class="text-sm text-ink-500">{{ $tag->getType()->label() }}</p>
         </div>
     </header>

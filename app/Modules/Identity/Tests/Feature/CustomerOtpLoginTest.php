@@ -223,6 +223,16 @@ it('walks a new customer through mobile, code and name back to where they came f
         ->and($customer->displayName())->toBe('سارا رضایی');
 });
 
+it('offers the code step to the phone\'s SMS autofill: WebOTP on Android, one-time-code on iPhone', function (): void {
+    livewire(LoginPage::class)
+        ->set('mobile', '09123456789')
+        ->call('sendCode')
+        ->assertSet('step', LoginPage::STEP_CODE)
+        ->assertSeeHtml('autocomplete="one-time-code"')
+        ->assertSeeHtml('readSms()')
+        ->assertSeeHtml("'OTPCredential' in window");
+});
+
 it('sends a returning customer with a name straight on', function (): void {
     Customer::factory()->named()->create([Customer::COLUMN_MOBILE => '09123456789']);
     $page = livewire(LoginPage::class)->set('mobile', '09123456789')->call('sendCode');
@@ -327,4 +337,34 @@ it('refuses the bypass code when the flag is off, even locally', function (): vo
 
     expect(fn (): Customer => app(VerifyOtp::class)('09123456789', $code === '11111' ? '22222' : '11111'))
         ->toThrow(OtpRefused::class);
+});
+
+it('stays on the code step after a reload while the code is valid, with the same countdown and no new SMS', function (): void {
+    $sent = livewire(LoginPage::class)->set('mobile', '۰۹۱۲ ۳۴۵ ۶۷۸۹')->call('sendCode')->assertSet('step', LoginPage::STEP_CODE);
+    $resendAt = $sent->get('resendAvailableAt');
+
+    $this->travel(30)->seconds();
+
+    livewire(LoginPage::class)
+        ->assertSet('step', LoginPage::STEP_CODE)
+        ->assertSet('verifiedMobile', '09123456789')
+        ->assertSet('resendAvailableAt', $resendAt)
+        ->assertSee('۰۹۱۲۳۴۵۶۷۸۹');
+    Queue::assertPushed(SendSmsJob::class, 1);
+
+    $this->travel(SendOtp::CODE_TTL_SECONDS)->seconds();
+    livewire(LoginPage::class)->assertSet('step', LoginPage::STEP_MOBILE);
+    expect(session()->has(LoginPage::SESSION_PENDING))->toBeFalse();
+});
+
+it('forgets the pending code step on «ویرایش شماره» and after signing in', function (): void {
+    livewire(LoginPage::class)->set('mobile', '09123456789')->call('sendCode')->call('editMobile');
+    livewire(LoginPage::class)->assertSet('step', LoginPage::STEP_MOBILE);
+
+    $this->travel(3)->minutes();
+    $page = livewire(LoginPage::class)->set('mobile', '09123456789')->call('sendCode');
+    $code = Queue::pushed(SendSmsJob::class)->last()->message->args[0];
+    $page->set('code', $code)->call('verify')->assertHasNoErrors();
+
+    expect(session()->has(LoginPage::SESSION_PENDING))->toBeFalse();
 });

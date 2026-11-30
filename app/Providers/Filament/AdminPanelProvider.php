@@ -136,6 +136,10 @@ class AdminPanelProvider extends PanelProvider
             // Staff alerts under the bell, e.g. low SMS credit (S37).
             ->databaseNotifications()
             ->brandName((string) config('app.display_name'))
+            // The logo on the sign-in screen and in the sidebar (owner, 2026-11-30): teal and ink, white in dark mode.
+            ->brandLogo(asset('brand/hutana-horizontal.svg'))
+            ->darkModeBrandLogo(asset('brand/hutana-horizontal-reversed.svg'))
+            ->brandLogoHeight('2.25rem')
             ->favicon(asset(ltrim(SiteIcon::url('favicon.svg'), '/')))
             ->font('Vazirmatn')
             ->colors([

@@ -12,7 +12,7 @@ Route::middleware('auth:customer')->prefix('account')->group(function (): void {
     Route::redirect('/', '/account/orders')->name('account');
     Route::livewire('/orders', 'profile::order-list')->name('account.orders');
     Route::livewire('/orders/{order}', 'profile::order-detail')->whereNumber('order')->name('account.orders.show');
-    Route::get('/orders/{order}/invoice', OrderInvoiceController::class)->whereNumber('order')->name('account.orders.invoice');
+    Route::get('/orders/{order}/invoice', OrderInvoiceController::class)->middleware('bucket:account')->whereNumber('order')->name('account.orders.invoice');
     Route::livewire('/addresses', 'profile::addresses')->name('account.addresses');
     Route::livewire('/wishlist', 'profile::wishlist')->name('account.wishlist');
     Route::livewire('/reviews', 'profile::reviews')->name('account.reviews');

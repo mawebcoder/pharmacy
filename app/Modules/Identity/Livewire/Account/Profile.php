@@ -10,6 +10,7 @@ use App\Modules\Identity\Enums\Gender;
 use App\Modules\Identity\Http\Requests\UpdateCustomerProfileRequest;
 use App\Modules\Identity\Livewire\Concerns\InteractsWithCustomer;
 use App\Modules\Identity\Models\Customer;
+use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use App\Modules\Shared\Support\PersianDigits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
@@ -25,6 +26,7 @@ final class Profile extends Component
 {
     use Interactions;
     use InteractsWithCustomer;
+    use ThrottlesForms;
 
     /**
      * Keyed by the customers columns (Customer::COLUMN_*); birth_date is a Gregorian Y-m-d.
@@ -48,6 +50,10 @@ final class Profile extends Component
 
     public function save(UpdateCustomerProfile $updateProfile): void
     {
+        if (! $this->passesFormThrottle('profile')) {
+            return;
+        }
+
         $input = array_map(fn (mixed $value): mixed => $value === '' ? null : $value, $this->form);
         $validator = validator($input, UpdateCustomerProfileRequest::baseRules($input), [], UpdateCustomerProfileRequest::attributeNames());
 

@@ -40,16 +40,33 @@ new class extends Component
 
         return ['related' => $rails['related'], 'brand' => $rails['brand']];
     }
+
+    /**
+     * «مشاهده بیشتر» of each rail (owner, 2026-11-30): the product's subcategory page, and the product list filtered by
+     * its brand.
+     *
+     * @return array{related: string|null, brand: string|null}
+     */
+    #[Computed]
+    public function moreLinks(): array
+    {
+        $product = Product::query()->with('primarySubcategory.category')->find($this->productId);
+
+        return [
+            'related' => $product?->getPrimarySubcategory()?->url(),
+            'brand' => $product?->getBrandId() === null ? null : route('products.index', ['brand' => [$product->getBrandId()]]),
+        ];
+    }
 };
 ?>
 
 <div class="space-y-8">
     @if ($ready)
         @if ($this->rails['related']->isNotEmpty())
-            <x-catalog::product-rail id="related-products" title="محصولات مرتبط" :products="$this->rails['related']" />
+            <x-catalog::product-rail id="related-products" title="محصولات مرتبط" :products="$this->rails['related']" :more-href="$this->moreLinks['related']" />
         @endif
         @if ($this->rails['brand']->isNotEmpty())
-            <x-catalog::product-rail id="brand-products" title="از همین برند" :products="$this->rails['brand']" />
+            <x-catalog::product-rail id="brand-products" title="از همین برند" :products="$this->rails['brand']" :more-href="$this->moreLinks['brand']" />
         @endif
     @else
         {{-- Same height as a home collection rail with its heading. --}}

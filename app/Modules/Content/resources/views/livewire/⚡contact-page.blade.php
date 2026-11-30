@@ -9,6 +9,7 @@ use App\Modules\Content\Models\ContactMessage;
 use App\Modules\Identity\Queries\CustomerContact;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Livewire\Concerns\ChecksRecaptcha;
+use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use App\Modules\Shared\Support\Recaptcha;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -22,6 +23,7 @@ use Livewire\Component;
 new class extends Component
 {
     use ChecksRecaptcha;
+    use ThrottlesForms;
 
     /** @var array<string, string> */
     public array $form = [
@@ -47,6 +49,10 @@ new class extends Component
 
     public function send(SendContactMessage $sendMessage): void
     {
+        if (! $this->passesFormThrottle('contact', 'form.'.ContactMessage::COLUMN_BODY)) {
+            return;
+        }
+
         $rules = [];
 
         foreach (SendContactMessageRequest::baseRules() as $field => $fieldRules) {

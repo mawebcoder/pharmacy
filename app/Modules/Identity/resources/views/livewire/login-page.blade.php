@@ -2,9 +2,8 @@
 <div class="flex justify-center py-6 md:py-12">
     <div class="w-full max-w-[400px] rounded-card border border-line-200 bg-card p-6 md:p-8">
         <div class="flex flex-col items-center gap-3 text-center">
-            <span class="grid size-12 place-items-center rounded-card bg-primary-700 text-white">
-                <x-heroicon-s-plus class="size-6" />
-            </span>
+            {{-- The brand at the top of the card (owner, 2026-11-30). --}}
+            <x-ui.logo class="h-10 w-auto" />
             <h1 class="text-xl font-bold text-ink-900">
                 @if ($step === 'name')
                     خوش آمدید!
@@ -124,10 +123,26 @@
                         this.digits = ['', '', '', '', ''];
                         this.$nextTick(() => this.boxes()[0].focus());
                     },
+                    reader: null,
+                    // Android Chrome (WebOTP, owner 2026-11-29): once the SMS arrives, Chrome asks the shopper to allow
+                    // reading the code, then the boxes fill and the form sends itself. Needs the SMS to end with the
+                    // line «@hutana.ir #code». iPhones offer the code above the keyboard (one-time-code on box 1).
+                    readSms() {
+                        if (! ('OTPCredential' in window)) return;
+                        this.reader?.abort();
+                        this.reader = new AbortController();
+                        navigator.credentials.get({ otp: { transport: ['sms'] }, signal: this.reader.signal })
+                            .then((otp) => otp?.code && this.fill(0, otp.code))
+                            .catch(() => {});
+                    },
+                    destroy() {
+                        this.reader?.abort();
+                        clearInterval(this.timer);
+                    },
                 }"
-                x-init="startTimer(); $nextTick(() => boxes()[0].focus())"
+                x-init="startTimer(); readSms(); $nextTick(() => boxes()[0].focus())"
                 x-on:otp-rejected.window="clear()"
-                x-on:otp-resent.window="clear(); startTimer()"
+                x-on:otp-resent.window="clear(); startTimer(); readSms()"
             >
                 @if ($notice)
                     <p role="status" class="flex items-start gap-2 rounded-card bg-primary-50 px-3 py-2.5 text-sm leading-6 text-primary-800">

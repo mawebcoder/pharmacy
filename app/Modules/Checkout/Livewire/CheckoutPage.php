@@ -14,6 +14,7 @@ use App\Modules\Checkout\Data\PlaceOrderData;
 use App\Modules\Checkout\Exceptions\CheckoutRefused;
 use App\Modules\Checkout\Queries\CheckoutQuote;
 use App\Modules\Identity\Data\AddressSnapshotData;
+use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -26,6 +27,8 @@ use Livewire\Component;
  */
 final class CheckoutPage extends Component
 {
+    use ThrottlesForms;
+
     public const string COUPON_SESSION_KEY = 'checkout.coupon_code';
 
     public string $couponInput = '';
@@ -54,6 +57,11 @@ final class CheckoutPage extends Component
     public function applyCoupon(ApplyCouponAtCheckout $applyCoupon, CheckoutQuote $quotes): void
     {
         $this->resetErrorBag('couponInput');
+
+        if (! $this->passesFormThrottle('coupon', 'couponInput')) {
+            return;
+        }
+
         $this->couponInput = CouponCodeData::normalize($this->couponInput);
         $messages = [];
 

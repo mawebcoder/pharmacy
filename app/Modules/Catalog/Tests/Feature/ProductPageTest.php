@@ -110,8 +110,11 @@ describe('related and same-brand rails', function (): void {
             ->and($rails['brand']->modelKeys())->toBe([$brandOnly->getId()]);
 
         livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])->call('load')
-            ->assertSeeHtmlInOrder(['محصولات مرتبط', 'از همین برند', 'فقط هم‌برند'])
-            ->assertDontSee(['مشاهده بیشتر', 'مشاهده همه']);
+            ->assertSeeHtmlInOrder([
+                'محصولات مرتبط', e($this->product->getPrimarySubcategory()->url()), 'مشاهده بیشتر',
+                'از همین برند', e(route('products.index', ['brand' => [$this->product->getBrandId()]])), 'مشاهده بیشتر',
+                'فقط هم‌برند',
+            ]);
     });
 
     it('fills «محصولات مرتبط» from the parent category when the subcategory has too few', function (): void {

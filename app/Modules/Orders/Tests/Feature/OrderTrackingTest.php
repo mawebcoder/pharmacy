@@ -9,12 +9,10 @@ use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Livewire\TrackOrder;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Profile\Livewire\OrderDetail;
-use Illuminate\Support\Facades\RateLimiter;
 
 use function Pest\Livewire\livewire;
 
 beforeEach(function (): void {
-    RateLimiter::clear('track-order:127.0.0.1');
     $this->order = Order::factory()->paid()->create([
         Order::COLUMN_NUMBER => 'PH-140508-000123',
         Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'سارا رضایی', 'mobile' => '09121112233'],
@@ -54,12 +52,12 @@ it('gives the same answer for a wrong number and a wrong mobile', function (stri
 it('allows ten tries a minute', function (): void {
     $component = livewire(TrackOrder::class)->set('number', 'PH-140508-000999')->set('mobile', '09121112233');
 
-    foreach (range(1, TrackOrder::MAX_TRIES_PER_MINUTE) as $try) {
+    foreach (range(1, 10) as $try) {
         $component->call('track');
     }
 
     $component->set('number', 'PH-140508-000123')->call('track')
-        ->assertSee('تلاش‌های شما زیاد بود')
+        ->assertSee('درخواست‌های شما زیاد بود')
         ->assertDontSee('TPX-778812');
 });
 

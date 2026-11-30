@@ -27,7 +27,8 @@ it('shows the category page with a box for each subcategory that has a product f
 
     // The page component alone: the header menu lists every active subcategory.
     livewire('catalog::category-page', ['slug' => 'supplements'])
-        ->assertSeeInOrder(['خانه', 'مکمل‌ها', 'همه', 'ویتامین‌ها'])
+        ->assertSeeInOrder(['خانه', 'مکمل‌ها', 'ویتامین‌ها'])
+        ->assertDontSeeHtml('wire:key="all"')
         ->assertSeeHtml(route('subcategory.show', ['supplements', 'vitamins']))
         ->assertDontSee('زیردسته بدون فروش')
         ->assertDontSee('زیردسته غیرفعال');

@@ -42,8 +42,12 @@
         <livewire:catalog::wishlist-toggle />
         <livewire:cart::cart-state />
 
-        <x-layout.announcement />
-        <x-layout.header />
+        {{-- Product lists get the compact phone header and no announcement there (owner, 2026-11-30). --}}
+        @php($compactTitle = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show', 'deals') ? \Illuminate\Support\Str::before((string) ($title ?? ''), ' | ') : null)
+        <div @class(['max-md:hidden' => $compactTitle !== null])>
+            <x-layout.announcement />
+        </div>
+        <x-layout.header :compact-title="$compactTitle" />
 
         <main id="content" class="mx-auto max-w-7xl px-4 py-6 md:px-6 xl:px-8">
             {{ $slot }}
