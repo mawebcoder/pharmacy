@@ -6,7 +6,7 @@
 
 @if ($brands->isNotEmpty())
     <section aria-label="{{ $widget->getTitleFa() ?? 'برندها' }}">
-        @include('content::widgets.heading', ['title' => $widget->getTitleFa(), 'href' => route('brands.index')])
+        @include('content::widgets.heading', ['title' => $widget->getTitleFa(), 'href' => null])
         <div
             class="relative"
             x-data="slider({ slidesPerView: 3.3, spaceBetween: 12, breakpoints: { 768: { slidesPerView: 5, spaceBetween: 16 }, 1280: { slidesPerView: 6, spaceBetween: 16 } } })"

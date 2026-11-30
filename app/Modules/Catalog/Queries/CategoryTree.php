@@ -37,6 +37,19 @@ final class CategoryTree
     }
 
     /**
+     * The first $limit categories the storefront shows that have a product for sale (search's «پیشنهاد ما»).
+     *
+     * @return list<CategoryNode>
+     */
+    public function rootsWithProductsForSale(int $limit): array
+    {
+        $roots = $this->roots();
+        $forSale = Category::query()->withProductsForSale()->whereKey(array_map(fn (CategoryNode $root): int => $root->id, $roots))->pluck(Category::COLUMN_ID)->map(fn (mixed $id): int => (int) $id)->all();
+
+        return array_slice(array_values(array_filter($roots, fn (CategoryNode $root): bool => in_array($root->id, $forSale, true))), 0, $limit);
+    }
+
+    /**
      * Ids of the categories the storefront shows.
      *
      * @return list<int>

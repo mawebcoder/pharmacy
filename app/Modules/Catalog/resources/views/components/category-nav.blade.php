@@ -3,18 +3,20 @@
     Tablet: a horizontal bar of the categories (links).
     Desktop (owner, 2026-11-15, like Digikala's): «دسته‌بندی کالاها» opens one panel — the categories with their icons in
     a column on the start side, and the hovered one's subcategories as tiles with icons beside it, under «همه محصولات …».
-    After the trigger come the site links ($links: «همه کالاها», «برندها» straight to /brands, and pages such as «درباره
-    ما» and «تماس با ما» once they are live). Opens on hover or click (a click never closes it, so hover-then-click
+    After the trigger come the site links ($links: «همه کالاها», «برندها», and pages such as «درباره ما» and «تماس با
+    ما» once they are live). A «منوی برندها» link (brands) opens its own panel the same way: the brands with a product
+    for sale (BrandMenu), each to the product list filtered by it (owner, 2026-11-30). Opens on hover or click (a click never closes it, so hover-then-click
     works); closes on Escape, a click outside, a click on a link, scrolling, or when the pointer leaves. While it is open
     the page below the header is dimmed and blurred like behind the search panel.
     Mobile uses the "دسته‌ها" tab (/categories) instead. The tree comes from the cache (CategoryTree).
-    <x-catalog::category-nav :links="[['label' => 'برندها', 'href' => route('brands.index'), 'icon' => 'tag'], …]" />
+    <x-catalog::category-nav :links="[['label' => 'برندها', 'href' => route('products.index'), 'icon' => 'tag', 'brands' => true], …]" />
 --}}
 @props(['links' => []])
 
 @use('App\Modules\Catalog\Data\CategoryNode')
 @use('App\Modules\Catalog\Models\Category')
 @use('App\Modules\Catalog\Models\Subcategory')
+@use('App\Modules\Catalog\Queries\BrandMenu')
 @use('App\Modules\Catalog\Queries\CategoryTree')
 
 @php
@@ -36,6 +38,7 @@
             $category->getIcon() !== null => [$category->getIcon(), 'category-chip'],
             default => null,
         }])->all();
+    $brandLinks = collect($links)->contains(fn (array $link): bool => $link['brands'] ?? false) ? app(BrandMenu::class)->links() : [];
     $linkClass = 'flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm text-ink-900 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700';
 @endphp
 
@@ -43,16 +46,16 @@
     <nav
         aria-label="دسته‌بندی محصولات"
         class="relative hidden border-t border-line-200 md:block"
-        x-data="{ open: false, active: {{ $menuRoots[0]->id ?? 0 }} }"
-        x-on:scroll.window.passive="open = false"
-        x-on:keydown.escape.window="open = false"
-        x-on:click.outside="open = false"
-        x-on:mouseleave="open = false"
-        x-on:click="$event.target.closest('a[href]') && (open = false)"
+        x-data="{ open: false, brands: false, active: {{ $menuRoots[0]->id ?? 0 }} }"
+        x-on:scroll.window.passive="open = false; brands = false"
+        x-on:keydown.escape.window="open = false; brands = false"
+        x-on:click.outside="open = false; brands = false"
+        x-on:mouseleave="open = false; brands = false"
+        x-on:click="$event.target.closest('a[href]') && (open = false, brands = false)"
     >
         {{-- Inside the nav so moving onto it from the panel is not a mouseleave; the pointer on it or a click closes the
              panel. --}}
-        <x-layout.header-backdrop show="open" close="open = false" x-on:mouseenter="open = false" class="hidden xl:block" />
+        <x-layout.header-backdrop show="open || brands" close="open = false; brands = false" x-on:mouseenter="open = false; brands = false" class="hidden xl:block" />
 
         <div class="scrollbar-none mx-auto flex h-11 max-w-7xl items-center gap-1 overflow-x-auto px-6 xl:overflow-visible xl:px-8">
             {{-- Tablet: the categories as links. --}}
@@ -67,8 +70,8 @@
                 <button
                     type="button"
                     class="relative hidden h-11 shrink-0 items-center gap-2 px-1 text-sm font-bold text-ink-900 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary-700 after:opacity-0 after:transition-opacity hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700 xl:flex"
-                    x-on:mouseenter="open = true"
-                    x-on:click="open = true"
+                    x-on:mouseenter="open = true; brands = false"
+                    x-on:click="open = true; brands = false"
                     x-bind:class="open && 'text-primary-700 after:opacity-100'"
                     x-bind:aria-expanded="open"
                     aria-controls="mega-menu"
@@ -81,14 +84,34 @@
                 <span class="mx-3 hidden h-5 w-px bg-line-200 xl:block" aria-hidden="true"></span>
                 <ul class="hidden items-center gap-1 xl:flex" x-on:mouseenter="open = false">
                     @foreach ($links as $link)
-                        <li>
-                            <a href="{{ $link['href'] }}" @if ($link['newTab'] ?? false) target="_blank" rel="noopener" @else wire:navigate @endif class="{{ $linkClass }} text-ink-500">
-                                @isset($link['icon'])
-                                    <x-ts-icon :icon="$link['icon']" class="size-5" />
-                                @endisset
-                                {{ $link['label'] }}
-                            </a>
-                        </li>
+                        @if (($link['brands'] ?? false) && $brandLinks !== [])
+                            <li x-on:mouseenter="brands = true">
+                                <a
+                                    href="{{ $link['href'] }}"
+                                    wire:navigate
+                                    x-on:focus="brands = true"
+                                    x-bind:class="brands && 'text-primary-700'"
+                                    x-bind:aria-expanded="brands"
+                                    aria-controls="brands-menu"
+                                    class="{{ $linkClass }} text-ink-500"
+                                >
+                                    @isset($link['icon'])
+                                        <x-ts-icon :icon="$link['icon']" class="size-5" />
+                                    @endisset
+                                    {{ $link['label'] }}
+                                    <x-heroicon-s-chevron-down class="size-4" />
+                                </a>
+                            </li>
+                        @else
+                            <li x-on:mouseenter="brands = false">
+                                <a href="{{ $link['href'] }}" @if ($link['newTab'] ?? false) target="_blank" rel="noopener" @else wire:navigate @endif class="{{ $linkClass }} text-ink-500">
+                                    @isset($link['icon'])
+                                        <x-ts-icon :icon="$link['icon']" class="size-5" />
+                                    @endisset
+                                    {{ $link['label'] }}
+                                </a>
+                            </li>
+                        @endif
                     @endforeach
                 </ul>
             @endif
@@ -162,5 +185,28 @@
                 </div>
             </div>
         </div>
+
+        {{-- Desktop brands panel: every brand with a product for sale, in columns, each to the filtered product list. --}}
+        @if ($brandLinks !== [])
+            <div
+                id="brands-menu"
+                x-show="brands"
+                x-cloak
+                x-transition:enter="transition-opacity duration-150 ease-out motion-reduce:transition-none"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                class="absolute inset-x-0 top-full z-40 hidden xl:block"
+            >
+                <div class="mx-auto max-w-7xl px-8">
+                    <ul class="grid max-h-[70vh] grid-cols-6 gap-x-4 overflow-y-auto rounded-b-card border border-t-0 border-line-200 bg-card p-6 shadow-lg">
+                        @foreach ($brandLinks as $brand)
+                            <li>
+                                <a href="{{ $brand['url'] }}" wire:navigate class="flex min-h-10 items-center truncate rounded-md px-2 text-sm text-ink-900 hover:bg-surface-50 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700">{{ $brand['name'] }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
     </nav>
 @endif

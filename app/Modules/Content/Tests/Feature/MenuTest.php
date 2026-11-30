@@ -112,7 +112,7 @@ describe('admin', function (): void {
 
         $links = app(MenuLinks::class)->for(MenuLocation::Header)['links'];
 
-        expect(end($links))->toBe(['label' => 'قوانین', 'href' => $terms->url(), 'icon' => 'document-text', 'newTab' => false]);
+        expect(end($links))->toBe(['label' => 'قوانین', 'href' => $terms->url(), 'icon' => 'document-text', 'newTab' => false, 'brands' => false]);
     });
 
     it('reorders a menu by drag and drop', function (): void {

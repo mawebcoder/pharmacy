@@ -2090,7 +2090,7 @@ public function registerMediaConversions(?Media $media = null): void
 | GET | `/categories/{slug}` | `catalog::category-page` | category.show |
 | GET | `/categories/{slug}/{subcategorySlug}` | `catalog::category-page` | subcategory.show |
 | GET | `/products` | `catalog::product-index` | products.index |
-| GET | `/brands` | `catalog::brand-index` | brands.index |
+| GET | `/brands` | 301 → `/products` (list page removed 2026-11-30, owner: brands are in the header mega menu and the mobile menu, each to `/products?brand[]=id`) | — |
 | GET | `/brands/{slug}` | `catalog::brand-page` | brands.show |
 | GET | `/collections` | `catalog::collection-index` | collections.index |
 | GET | `/collections/{slug}` | `catalog::collection-page` | collections.show |

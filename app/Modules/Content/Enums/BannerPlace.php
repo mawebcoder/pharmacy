@@ -23,7 +23,6 @@ enum BannerPlace: string implements HasLabel
     case Tag = 'tag';
     case CategoriesList = 'categories_list';
     case CollectionsList = 'collections_list';
-    case BrandsList = 'brands_list';
 
     public const int MAX_BANNERS = 6;
 
@@ -38,7 +37,6 @@ enum BannerPlace: string implements HasLabel
             self::Tag => 'بالای صفحه یک برچسب',
             self::CategoriesList => 'بالای فهرست دسته‌بندی‌ها',
             self::CollectionsList => 'بالای فهرست کالکشن‌ها',
-            self::BrandsList => 'بالای فهرست برندها',
         };
     }
 

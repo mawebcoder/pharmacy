@@ -46,7 +46,7 @@ enum LinkType: string implements HasLabel
             self::Page => 'یک صفحه ثابت',
             self::CategoriesList => 'فهرست دسته‌بندی‌ها',
             self::CollectionsList => 'فهرست کالکشن‌ها',
-            self::BrandsList => 'فهرست برندها',
+            self::BrandsList => 'منوی برندها',
             self::AllProducts => 'همه کالاها',
             self::Deals => 'پیشنهادهای لحظه‌ای',
             self::Faq => 'پرسش‌های متداول',
@@ -81,7 +81,8 @@ enum LinkType: string implements HasLabel
         return match ($this) {
             self::CategoriesList => 'categories.index',
             self::CollectionsList => 'collections.index',
-            self::BrandsList => 'brands.index',
+            // In the header and mobile menus it opens the brands list (BrandMenu); elsewhere it is the product list.
+            self::BrandsList => 'products.index',
             self::AllProducts => 'products.index',
             self::Deals => 'deals',
             self::Faq => 'faq',

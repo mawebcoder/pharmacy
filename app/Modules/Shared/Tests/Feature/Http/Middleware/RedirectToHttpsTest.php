@@ -40,5 +40,5 @@ it('builds every link on APP_URL\'s domain, also for a request sent straight to 
 
     $this->get('https://185.221.237.81/up')->assertOk();
 
-    expect(route('brands.index'))->toBe('https://hutana.ir/brands');
+    expect(route('products.index'))->toBe('https://hutana.ir/products');
 });

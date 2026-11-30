@@ -4,7 +4,7 @@
     strip saying why it is discounted), then the name (2 lines), the price
     (old price and discount on a second line when on sale) and the cart row (the square «+», then the quantity bar).
     Every part has a fixed height, so a card is as tall on the home page as in a list or after an add (owner,
-    2026-11-15), whatever its width or sale. No brand line. The whole card links to the
+    2026-11-15), whatever its width or sale. The brand's name above the product's (owner, 2026-11-30). The whole card links to the
     product; only the heart and the cart row act on their own (owner, 2026-11-15: no quick view on cards).
     <x-catalog::product-card :product="$product" />  (product with media and active variants loaded: ProductListing::CARD_RELATIONS)
     :href overrides the product link, e.g. to record clicks from search results.
@@ -45,6 +45,7 @@
     </div>
 
     <div class="flex flex-1 flex-col gap-0.5 p-2.5 md:p-3">
+        <p class="h-5 truncate text-xs leading-5 text-ink-500">{{ $product->getBrand()?->getNameFa() }}</p>
         <h3 class="line-clamp-2 h-10 text-sm leading-5 text-ink-900">
             <a href="{{ $href ?? route('products.show', $product) }}" @unless ($href) wire:navigate.hover @endunless class="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-card after:focus-visible:outline-2 after:focus-visible:outline-primary-700">
                 {{ $product->getNameFa() }}

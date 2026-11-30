@@ -59,8 +59,6 @@ new class extends Component
     {
         return $this->view([
             'pharmacist' => $pharmacists->responsible(),
-            'shippingRate' => $settings->shippingFlatRate(),
-            'freeShippingThreshold' => $settings->freeShippingThreshold(),
             'chatMessage' => $settings->productChatMessage(
                 $this->product->getNameFa(),
                 $this->product->getVariants()->count() > 1 ? $this->selectedVariant?->getTitleFa() : null,
@@ -317,17 +315,16 @@ new class extends Component
                     @endif
                 @endif
 
-                <ul class="space-y-2 border-t border-line-200 pt-3 text-sm text-ink-500">
-                    <li class="flex gap-2"><x-heroicon-s-truck class="size-5 shrink-0 text-primary-700" /><span>هزینه ارسال @toman($shippingRate)؛ رایگان برای خرید بالای @toman($freeShippingThreshold)</span></li>
-                    <li class="flex gap-2"><x-heroicon-s-shield-check class="size-5 shrink-0 text-primary-700" /><span>خرید مستقیم از شرکت‌های پخش معتبر</span></li>
-                    {{-- B2 rule 3: the pharmacist in charge on every product (S30). --}}
-                    @if ($pharmacist !== null)
+                {{-- B2 rule 3: the pharmacist in charge on every product (S30). The shipping and «خرید مستقیم» lines are gone
+                     (owner, 2026-11-30). --}}
+                @if ($pharmacist !== null)
+                    <ul class="space-y-2 border-t border-line-200 pt-3 text-sm text-ink-500">
                         <li class="flex gap-2">
                             <x-heroicon-s-user-circle class="size-5 shrink-0 text-primary-700" />
                             <a href="{{ route('pharmacist') }}" wire:navigate class="hover:text-primary-700 hover:underline">زیر نظر {{ $pharmacist['name'] }}، شماره نظام پزشکی <span dir="ltr">{{ PersianDigits::toPersian($pharmacist['licenseNumber']) }}</span></a>
                         </li>
-                    @endif
-                </ul>
+                    </ul>
+                @endif
                 <x-ui.pharmacist-chat wire:key="chat-{{ $variant?->getId() }}" :text="$chatMessage" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-card border border-primary-700 px-4 text-sm font-bold text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700" />
             </div>
         </div>

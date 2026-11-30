@@ -3,33 +3,37 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Models\Brand;
+use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Content\Database\Seeders\DraftPagesSeeder;
+use App\Modules\Content\Database\Seeders\MenusSeeder;
+use App\Modules\Content\Enums\MenuLocation;
+use App\Modules\Content\Queries\MenuLinks;
 
 use function Pest\Livewire\livewire;
 
-it('lists only active brands in one list, in Persian alphabet order, without letter headings', function (): void {
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'سینره', Brand::COLUMN_NAME_EN => 'Cinere']);
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'آردن', Brand::COLUMN_NAME_EN => 'Arden']);
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'اوسرین', Brand::COLUMN_NAME_EN => 'Eucerin']);
-    Brand::factory()->inactive()->create([Brand::COLUMN_NAME_FA => 'برند غیرفعال']);
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'برند حذف‌شده'])->delete();
-
-    $this->get(route('brands.index'))
-        ->assertOk()
-        ->assertSeeInOrder(['آردن', 'اوسرین', 'سینره'])
-        ->assertDontSee('فهرست حروف')
-        ->assertDontSee('برند غیرفعال')
-        ->assertDontSee('برند حذف‌شده');
+it('sends the old brand list to the product list', function (): void {
+    $this->get('/brands')->assertMovedPermanently()->assertRedirect('/products');
 });
 
-it('shows 20 brands and loads the next 20 as the shopper scrolls', function (): void {
-    Brand::factory()->count(25)->create();
+it('lists the active brands with a product for sale in the header and mobile menus, in Persian order, each to the product list', function (): void {
+    $this->seed(DraftPagesSeeder::class);
+    $this->seed(MenusSeeder::class);
+    $forSale = fn (Brand $brand): Brand => tap($brand, fn (Brand $brand) => ProductVariant::factory()->for(Product::factory()->active()->for($brand)->create())->create());
+    $cinere = $forSale(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'سینره']));
+    $arden = $forSale(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'آردن']));
+    $forSale(Brand::factory()->inactive()->create([Brand::COLUMN_NAME_FA => 'برند غیرفعال']));
+    Product::factory()->for(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'برند پیش‌نویس']))->create();
+    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'برند بی‌کالا']);
 
-    livewire('catalog::brand-index')
-        ->assertSet('shown', 20)
-        ->assertSeeHtml('$wire.loadMore()')
-        ->call('loadMore')
-        ->assertSet('shown', 25)
-        ->assertDontSeeHtml('$wire.loadMore()');
+    $header = (string) $this->blade('<x-catalog::category-nav :links="$links" />', ['links' => app(MenuLinks::class)->for(MenuLocation::Header)['links']]);
+    $mobile = view('components.layout.mobile-menu')->render();
+
+    foreach ([$header, $mobile] as $html) {
+        expect($html)->toMatch('/آردن.*سینره/su')
+            ->toContain(e(route('products.index', ['brand' => [$arden->getId()]])), e(route('products.index', ['brand' => [$cinere->getId()]])))
+            ->not->toContain('برند غیرفعال')->not->toContain('برند پیش‌نویس')->not->toContain('برند بی‌کالا');
+    }
 });
 
 it('shows the brand page by slug', function (): void {
@@ -73,4 +77,21 @@ it('shows the brand description with its rich-editor formatting and without scri
         ->assertOk()
         ->assertSee(['<h2>درباره اوسرین</h2>', '<em>از ۱۹۰۰</em>'], false)
         ->assertDontSee('<script>alert(1)</script>', false);
+});
+
+it('heads the product list filtered by one brand with its name and description, two lines and «مشاهده بیشتر»', function (): void {
+    $brand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'اوسرین', Brand::COLUMN_DESCRIPTION => 'برند آلمانی مراقبت از پوست.']);
+    $other = Brand::factory()->create();
+
+    $this->get(route('products.index', ['brand' => [$brand->getId()]]))
+        ->assertOk()
+        ->assertSee(['اوسرین', 'برند آلمانی مراقبت از پوست.', 'مشاهده بیشتر'])
+        ->assertSee('x-collapse.min.56px', escape: false);
+
+    livewire('catalog::product-index')
+        ->assertSee('همه کالاها')
+        ->dispatch('listing-filtered', brands: [(string) $brand->getId()])
+        ->assertSee('برند آلمانی مراقبت از پوست.')
+        ->dispatch('listing-filtered', brands: [$brand->getId(), $other->getId()])
+        ->assertDontSee('برند آلمانی مراقبت از پوست.');
 });

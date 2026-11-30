@@ -130,14 +130,15 @@ final class ProductListing extends Component
 
     /**
      * A changed filter, sort or search starts the list again from its first page, and the page glides back to the top
-     * of the list (owner, 2026-11-28; the view listens for "listing-filtered").
+     * of the list (owner, 2026-11-28; the view listens for "listing-filtered"). The brands go along, so «همه کالاها»
+     * can show the picked brand's description (owner, 2026-11-30).
      */
     public function updated(string $property): void
     {
         if ($property !== 'shown') {
             $this->shown = self::PER_PAGE;
             unset($this->result);
-            $this->dispatch('listing-filtered');
+            $this->dispatch('listing-filtered', brands: $this->brands);
         }
     }
 

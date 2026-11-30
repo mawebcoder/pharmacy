@@ -27,14 +27,14 @@ beforeEach(function (): void {
     ]);
 });
 
-it('shows the buy box, shipping line and a tab for each section that has content', function (): void {
+it('shows the buy box without the shipping line, and a tab for each section that has content', function (): void {
     ProductVariant::factory()->for($this->product)->create([ProductVariant::COLUMN_PRICE => 250_000, ProductVariant::COLUMN_OFFICIAL_PRICE => 250_000]);
     ProductFaq::factory()->for($this->product)->create([ProductFaq::COLUMN_QUESTION => 'برای پوست حساس مناسب است؟']);
 
     $this->get('/products/urea-cream')
         ->assertOk()
         ->assertSee('۲۵٬۰۰۰ تومان')
-        ->assertSee('هزینه ارسال')
+        ->assertDontSee('هزینه ارسال')
         ->assertSee(['id="tab-usage"', 'id="tab-side-effects"', 'id="tab-interactions"', 'id="tab-warnings"', 'id="tab-questions"'], false)
         ->assertSee(['قرمزی خفیف پوست.', 'همراه رتینول مصرف نشود.', 'برای پوست حساس مناسب است؟'])
         ->assertDontSee('id="tab-ingredients"', false)
