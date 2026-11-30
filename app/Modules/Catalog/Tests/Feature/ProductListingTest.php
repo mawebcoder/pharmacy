@@ -292,18 +292,18 @@ it('falls back to the newest products from the database when search is down', fu
         ->and($result->products->getCollection()->map->getNameFa()->all())->toBe(['جدید', 'قدیمی']);
 });
 
-it('leaves the brand off product cards and out of their query', function (): void {
+it('shows the brand on product cards, loaded with the list', function (): void {
     $subcategory = Subcategory::factory()->create();
     $category = $subcategory->category;
-    $brand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'برند پنهان']);
+    $brand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'اوسرین']);
     sellable([Product::COLUMN_NAME_FA => 'کرم', Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $subcategory->getId(), Product::COLUMN_BRAND_ID => $brand->getId()]);
     indexProductsForSearch();
 
     $product = app(ProductListing::class)->get(new ListingCriteria(categoryId: $category->getId()))->products->getCollection()->first();
 
-    expect($product?->relationLoaded('brand'))->toBeFalse()
+    expect($product?->relationLoaded('brand'))->toBeTrue()
         ->and(view('catalog::components.product-card', ['product' => $product, 'href' => null, 'attributes' => new ComponentAttributeBag])->render())
-        ->toContain('کرم')->not->toContain('برند پنهان');
+        ->toContain('کرم')->toContain('اوسرین');
 });
 
 it('renders a listing page in a fixed number of queries', function (int $products): void {
