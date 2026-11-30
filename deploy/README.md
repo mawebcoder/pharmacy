@@ -1,8 +1,9 @@
 # Production server and deploys
 
 Production runs natively on one Ubuntu 24.04 server (roadmap D19), with the same versions and settings as the local
-Docker stack: PHP 8.5-FPM, MySQL 8.4 LTS, Redis 7.4, Nginx 1.28, Meilisearch 1.55.1, Supervisor (Horizon and the
-scheduler). CI runs every check inside `docker-compose.yml`, so local, CI and the server behave the same.
+Docker stack: PHP 8.5, MySQL 8.4 LTS, Redis 7.4, Nginx 1.28, Meilisearch 1.55.1, Supervisor (Octane, Horizon and the
+scheduler). One difference: the server runs the site on Laravel Octane (FrankenPHP 1.14, behind Nginx), while local
+and CI keep PHP-FPM, so code edits show at once without restarting workers. CI runs every check inside `docker-compose.yml`, so local, CI and the server behave the same.
 
 | Branch | What runs |
 |---|---|
@@ -17,12 +18,12 @@ scheduler). CI runs every check inside `docker-compose.yml`, so local, CI and th
 | `release.sh` | Copied and run by CI on every deploy; also `rollback`. |
 | `nginx/hutana.conf` | → `/etc/nginx/sites-available/hutana.conf` (written once; certbot adds HTTPS to it) |
 | `nginx/00-catch-all.conf` | → `/etc/nginx/sites-available/00-catch-all.conf`: closes connections for any host but hutana.ir (the server IP); installed once the certificate exists |
-| `php/production.ini` | → `/etc/php/8.5/{fpm,cli}/conf.d/99-hutana-production.ini` |
-| `../docker/php/conf.d/app.ini` | → `/etc/php/8.5/{fpm,cli}/conf.d/98-hutana.ini` (shared with local) |
-| `php/hutana-fpm.conf` | → `/etc/php/8.5/fpm/pool.d/hutana.conf` |
+| `php/production.ini` | → `/etc/php/8.5/{fpm,cli}/conf.d/` and `/etc/php-zts/conf.d/` (FrankenPHP), as `99-hutana-production.ini` |
+| `../docker/php/conf.d/app.ini` | → the same folders as `98-hutana.ini` (shared with local) |
+| `php/hutana-fpm.conf` | → `/etc/php/8.5/fpm/pool.d/hutana.conf` (PHP-FPM stays installed as the way back from Octane) |
 | `../docker/mysql/conf.d/my.cnf` | → `/etc/mysql/mysql.conf.d/zz-hutana.cnf` (shared with local; larger buffer pool) |
 | `redis/hutana.conf` | → `/etc/redis/hutana.conf` (password from the app's `.env`) |
-| `supervisor/hutana.conf` | → `/etc/supervisor/conf.d/hutana.conf` |
+| `supervisor/hutana.conf` | → `/etc/supervisor/conf.d/hutana.conf` (Octane, Horizon, scheduler, commands worker) |
 | `meilisearch/meilisearch.service` | → `/etc/systemd/system/meilisearch.service` (key from the app's `.env`) |
 | `.env.production.example` | → `/var/www/hutana/shared/.env` (first run only) |
 
@@ -75,8 +76,38 @@ Server layout: `/var/www/hutana/releases/<commit>/` (the last 5), `current` → 
   not undone, so keep each migration compatible with the release before it.
 - **Changed a server config** (Nginx, PHP, MySQL, Redis, Supervisor, Meilisearch): copy the files again (step 2) and
   re-run `setup.sh` with the same variables.
-- **Logs:** `/var/www/hutana/shared/storage/logs/` (Laravel, Horizon, scheduler), `journalctl -u php8.5-fpm`,
-  `/var/log/nginx/`.
+- **Logs:** `/var/www/hutana/shared/storage/logs/` (Laravel, `octane.log`, Horizon, scheduler), `/var/log/nginx/`.
+- **Octane:** `supervisorctl status hutana:hutana-octane`. Every deploy and rollback restarts it from the new
+  release. Code must not keep request state between requests: no static properties holding data, and a binding with
+  properties is `scoped()`, never `singleton()` (Octane clears scoped instances and `once()` after each request).
 - **Horizon:** `/horizon` in the browser (super admins with 2FA); `supervisorctl status hutana:*` on the server. Two
   workers, one process each (`config/horizon.php`): `sms`, `default`, `pricing`, `search` in that order, and the slow
   `media`, `catalog-import`, `price-import`.
+
+## Moving to Octane (once)
+
+Before this, Nginx sent PHP to PHP-FPM. The order below keeps the site up the whole way:
+
+1. **Copy the setup files** again (First-time setup, step 2: the copy in `/root/hutana-setup` is from 2026-11-27) and
+   **re-run `setup.sh`** with the same variables. It installs FrankenPHP and its PHP extensions, the PHP settings for
+   it, the `hutana-octane` program and the new sudoers line. PHP-FPM keeps serving the site: `hutana-octane` fails
+   to start until a release with Octane is live (`supervisorctl status` shows it as FATAL; that is expected).
+   Check the image formats once: `php-zts -r 'echo implode(" ", Imagick::queryFormats("AVIF")), PHP_EOL;'`.
+2. **Deploy** (merge `dev` into `main`). `release.sh` starts Octane from the new release on 127.0.0.1:8000 and,
+   while PHP-FPM is still running, restarts it too, so both serve the new release.
+3. **Check Octane** on the server before switching: `curl -sI -H 'Host: hutana.ir' http://127.0.0.1:8000/up`.
+4. **Switch Nginx** in `/etc/nginx/sites-available/hutana.conf` (setup.sh never rewrites it, to keep certbot's
+   HTTPS lines). Back it up first, then copy from `nginx/hutana.conf`: the three `map` blocks and the `upstream`
+   above `server {`, and inside it the `try_files … @octane` lines, `error_page 404 = @octane;`, the `\.php` location
+   and `location @octane`, in place of the old `location ~ ^/index\.php` block. Then `nginx -t && systemctl reload
+   nginx`.
+5. **Stop PHP-FPM:** `systemctl disable --now php8.5-fpm` (re-running `setup.sh` does the same, as the site no
+   longer has `fastcgi_pass`). That frees its memory for the 4 Octane workers.
+
+Rollbacks (the workflow and CI's own) only go back to releases with Octane; for an older one, go back to PHP-FPM.
+
+### Back to PHP-FPM
+
+Restore the Nginx site from its backup (`fastcgi_pass unix:/run/php/hutana.sock`), then
+`systemctl enable --now php8.5-fpm`, `nginx -t && systemctl reload nginx` and
+`supervisorctl stop hutana:hutana-octane`.

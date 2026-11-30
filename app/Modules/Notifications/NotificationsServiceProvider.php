@@ -31,8 +31,9 @@ final class NotificationsServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
-        // Picks the SMS sender per provider (roadmap D11.6); one instance so senders are built once per request.
-        $this->app->singleton(SmsManager::class);
+        // Picks the SMS sender per provider (roadmap D11.6); scoped, so senders are built once per request or job and an
+        // Octane worker never keeps them (or the SMS settings they were built from) for the next one.
+        $this->app->scoped(SmsManager::class);
 
         // Kavenegar's client from its package, with the key from «تنظیمات پیامک» or .env and the address from
         // config/sms.php; tests swap it.

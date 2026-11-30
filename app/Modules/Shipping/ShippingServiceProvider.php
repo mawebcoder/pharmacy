@@ -35,7 +35,7 @@ final class ShippingServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         // The Tipax client from config/shipping.php (roadmap D11.3).
-        $this->app->singleton(TipaxClient::class, fn (): TipaxClient => new TipaxClient(
+        $this->app->scoped(TipaxClient::class, fn (): TipaxClient => new TipaxClient(
             baseUrl: (string) config('shipping.tipax.base_url'),
             username: config('shipping.tipax.username'),
             password: config('shipping.tipax.password'),
@@ -65,7 +65,7 @@ final class ShippingServiceProvider extends ModuleServiceProvider
                 minWeightKg: (float) config('shipping.tipax.pricing.min_weight_kg'),
             );
         });
-        $this->app->singleton(TipaxPriceResponseAdapter::class, fn (): TipaxPriceResponseAdapter => new TipaxPriceResponseAdapter(
+        $this->app->scoped(TipaxPriceResponseAdapter::class, fn (): TipaxPriceResponseAdapter => new TipaxPriceResponseAdapter(
             priceUnit: TipaxPriceUnit::from((string) config('shipping.tipax.pricing.price_unit')),
         ));
         $this->app->bind(TipaxShippingPrice::class, fn (Application $app): TipaxShippingPrice => new TipaxShippingPrice(

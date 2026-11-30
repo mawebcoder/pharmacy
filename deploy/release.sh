@@ -7,7 +7,7 @@
 #   releases/<commit>/   one folder per release (code, vendor without dev packages, built assets)
 #   shared/.env          the production environment, written by hand once
 #   shared/storage/      uploads, logs, cache: kept across releases
-#   current -> releases/<commit>   what Nginx, PHP-FPM, Horizon and the scheduler run
+#   current -> releases/<commit>   what Nginx, Octane, Horizon and the scheduler run
 #   releases/<commit>/.went-live   set when a release goes live; a rollback only goes back to these
 #
 # Migrations run before the switch and are not undone by a rollback: keep each migration compatible with the
@@ -69,10 +69,18 @@ activate() {
     ln -sfn "${release}" "${APP_ROOT}/current.next"
     mv -Tf "${APP_ROOT}/current.next" "${CURRENT}"
     touch "${release}/.went-live"
-    log "Switched; reloading PHP-FPM, Horizon and the scheduler"
+    log "Switched; restarting Octane, Horizon and the scheduler"
 
-    # OPcache never re-checks files (deploy/php/production.ini): a reload loads the new release.
-    sudo systemctl reload "${PHP_FPM_SERVICE}"
+    # While Nginx still sends requests to PHP-FPM (the move to Octane, deploy/README.md), it starts over too.
+    if systemctl is-active --quiet "${PHP_FPM_SERVICE}"; then
+        sudo systemctl restart "${PHP_FPM_SERVICE}"
+    fi
+    # Octane's workers keep the release folder they booted from (and OPcache never re-checks files,
+    # deploy/php/production.ini), so on every deploy Supervisor starts them over from the new release: a restart, not
+    # "octane:reload", which would boot the old release again and keep its OPcache and JIT memory (on 2026-11-29 a
+    # PHP-FPM reload left that memory corrupted and product pages crashed). Requests while the workers boot (about
+    # two seconds) get a 502.
+    sudo supervisorctl restart hutana:hutana-octane > /dev/null
     # Horizon finishes its running jobs and Supervisor starts it again from the new release; "start" also brings it
     # up when a deploy stopped it, or on the first release (until then Supervisor has nothing to run).
     artisan "${CURRENT}" horizon:terminate || true
@@ -178,6 +186,9 @@ rollback() {
     fi
 
     [[ -n "${target}" && -d "${target}" ]] || { echo "No release that went live before to roll back to." >&2; exit 1; }
+    # Releases from before Octane ran on PHP-FPM and cannot be started by Octane: going back to one is by
+    # hand (deploy/README.md, "Back to PHP-FPM").
+    [[ -d "${target}/vendor/laravel/octane" ]] || { echo "$(basename "${target}") has no Octane: roll back to it by hand (deploy/README.md)." >&2; exit 1; }
 
     log "Rolling back to $(basename "${target}")"
     # The release being left failed: it is no longer a rollback target itself.
