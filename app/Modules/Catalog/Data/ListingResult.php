@@ -17,6 +17,7 @@ final readonly class ListingResult
      * @param  LengthAwarePaginator<int, Product>  $products
      * @param  list<FacetGroup>  $facets  brands first, then attributes in their order
      * @param  array{in_stock: int, near_expiry: int, flash_deal: int}  $flagCounts
+     * @param  int|null  $maxDiscount  the highest discount percent among the products, for the discount steps
      */
     public function __construct(
         public LengthAwarePaginator $products,
@@ -26,6 +27,7 @@ final readonly class ListingResult
         public array $flagCounts,
         public bool $degraded,
         public ?string $searchedFor = null,
+        public ?int $maxDiscount = null,
     ) {}
 
     /**
@@ -33,6 +35,6 @@ final readonly class ListingResult
      */
     public function searchedFor(string $text): self
     {
-        return new self($this->products, $this->facets, $this->priceFloor, $this->priceCeiling, $this->flagCounts, $this->degraded, $text);
+        return new self($this->products, $this->facets, $this->priceFloor, $this->priceCeiling, $this->flagCounts, $this->degraded, $text, $this->maxDiscount);
     }
 }

@@ -22,6 +22,7 @@ use App\Modules\Pricing\Actions\SaveProviderPrice;
 use App\Modules\Pricing\Data\ProviderPriceData;
 use App\Modules\Pricing\Models\Provider;
 use App\Modules\Pricing\Models\ProviderPrice;
+use App\Modules\Shared\Support\Toman;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\ComponentAttributeBag;
 use Meilisearch\Client;
@@ -193,6 +194,42 @@ describe('filters', function (): void {
             ->and($listing->instance()->result->products->getCollection()->map->getNameFa()->all())->toEqualCanonicalizing(['کرم اوسرین', 'کرم سینره']);
 
         $listing->call('toggleAttributeValue', 'form', $this->cream->getId())->assertSet('filters', []);
+    });
+
+    it('starts the price range at the cheapest and dearest product, and names a price filter in Persian digits', function (): void {
+        $listing = livewire(ProductListingComponent::class);
+        $result = $listing->viewData('result');
+
+        $listing->assertSeeHtml('priceRange({ floor: '.Toman::fromRial($result->priceFloor).', ceiling: '.Toman::fromRial($result->priceCeiling).' })')
+            ->assertSeeHtml('role="switch"')
+            ->set('minPrice', 150_000)
+            ->assertSee('از ۱۵۰٬۰۰۰ تومان');
+    });
+
+    it('resets one filter group with «بازنشانی», leaving the others', function (): void {
+        $listing = livewire(ProductListingComponent::class)
+            ->assertDontSee('بازنشانی')
+            ->set('brands', [$this->eucerin->getId()])
+            ->set('minPrice', 150_000)
+            ->set('maxPrice', 350_000)
+            ->set('discount', 20)
+            ->call('toggleAttributeValue', 'form', $this->cream->getId())
+            ->assertSee('بازنشانی');
+
+        $listing->call('resetFilter', 'price')->assertSet('minPrice', null)->assertSet('maxPrice', null)->assertSet('brands', [$this->eucerin->getId()]);
+        $listing->call('resetFilter', 'discount')->assertSet('discount', null);
+        $listing->call('resetFilter', 'form')->assertSet('filters', [])->assertSet('brands', [$this->eucerin->getId()]);
+        $listing->call('resetFilter', 'brand')->assertSet('brands', [])->assertDontSee('بازنشانی');
+    });
+
+    it('offers only the discount steps the listed products reach, keeping a picked one so it can be cleared', function (): void {
+        $steps = fn ($listing): array => array_values(array_unique(array_map(intval(...), preg_match_all('/name="[^"]*-discount" value="(\d+)"/', $listing->html(), $found) > 0 ? $found[1] : [])));
+
+        $listing = livewire(ProductListingComponent::class);
+        expect($listing->viewData('result')->maxDiscount)->toBe(25)
+            ->and($steps($listing))->toBe([10, 20]);
+
+        expect($steps($listing->set('discount', 50)))->toBe([10, 20, 50]);
     });
 
     it('counts each brand and value as if only its own group were not filtered', function (): void {

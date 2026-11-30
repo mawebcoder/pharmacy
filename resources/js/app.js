@@ -4,6 +4,7 @@ import copyText from './components/copy-text';
 import countdown from './components/countdown';
 import imagePlaceholders from './components/image-placeholders';
 import jalaliDate from './components/jalali-date';
+import priceRange from './components/price-range';
 import productGallery from './components/product-gallery';
 import recentlyViewed from './components/recently-viewed';
 import searchHistory from './components/search-history';
@@ -17,6 +18,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('slider', slider);
     window.Alpine.data('countdown', countdown);
     window.Alpine.data('productGallery', productGallery);
+    window.Alpine.data('priceRange', priceRange);
     window.Alpine.store('searchHistory', searchHistory);
     window.Alpine.store('recentlyViewed', recentlyViewed);
     window.Alpine.directive('swipe-close', swipeClose);

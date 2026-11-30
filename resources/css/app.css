@@ -224,6 +224,21 @@
 /* Static page bodies and long catalog descriptions from the admin's rich editor (roadmap S29): readable Persian
    text, B3 tokens only. */
 @layer components {
+    /* The price filter's two handles (owner, 2026-11-30): two range inputs on one track; only the thumbs take the
+       pointer, so each handle can be dragged past where the other input's track lies. */
+    .price-range input[type='range'] {
+        @apply pointer-events-none absolute inset-0 m-0 h-full w-full appearance-none bg-transparent;
+
+        &::-webkit-slider-runnable-track { @apply h-full bg-transparent; }
+        &::-moz-range-track { @apply bg-transparent; }
+        &::-webkit-slider-thumb { @apply pointer-events-auto mt-0.5 size-5 cursor-grab appearance-none rounded-full border-2 border-card bg-primary-700 shadow-md; }
+        &::-moz-range-thumb { @apply pointer-events-auto size-5 cursor-grab rounded-full border-2 border-card bg-primary-700 shadow-md; }
+        &:active::-webkit-slider-thumb { @apply cursor-grabbing; }
+        &:focus-visible { @apply outline-none; }
+        &:focus-visible::-webkit-slider-thumb { @apply outline-2 outline-offset-2 outline-primary-700; }
+        &:focus-visible::-moz-range-thumb { @apply outline-2 outline-offset-2 outline-primary-700; }
+    }
+
     .page-content {
         @apply space-y-4 text-base leading-8 text-ink-900;
 
