@@ -2,9 +2,8 @@
 <div class="flex justify-center py-6 md:py-12">
     <div class="w-full max-w-[400px] rounded-card border border-line-200 bg-card p-6 md:p-8">
         <div class="flex flex-col items-center gap-3 text-center">
-            <span class="grid size-12 place-items-center rounded-card bg-primary-700 text-white">
-                <x-heroicon-s-plus class="size-6" />
-            </span>
+            {{-- The brand at the top of the card (owner, 2026-11-30). --}}
+            <x-ui.logo class="h-10 w-auto" />
             <h1 class="text-xl font-bold text-ink-900">
                 @if ($step === 'name')
                     خوش آمدید!
