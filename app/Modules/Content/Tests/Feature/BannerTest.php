@@ -59,7 +59,7 @@ describe('links', function (): void {
     })->with([
         'categories list' => [LinkType::CategoriesList, null, '/categories'],
         'collections list' => [LinkType::CollectionsList, null, '/collections'],
-        'brands list' => [LinkType::BrandsList, null, '/brands'],
+        'brands menu, as a link' => [LinkType::BrandsList, null, '/products'],
         'external' => [LinkType::External, 'https://example.com/sale', 'https://example.com/sale'],
     ]);
 
@@ -192,7 +192,6 @@ describe('catalog pages', function (): void {
             ->assertSee('aria-label="حراج تابستان (1 از 1)"', escape: false)
             ->assertSee('href="https://example.com/sale"', escape: false);
     })->with([
-        'brands list' => [fn (): array => [route('brands.index'), BannerPlace::BrandsList, null]],
         'categories list' => [fn (): array => [route('categories.index'), BannerPlace::CategoriesList, null]],
         'collections list' => [fn (): array => [route('collections.index'), BannerPlace::CollectionsList, null]],
         'brand' => [fn (): array => [route('brands.show', ($brand = Brand::factory()->create())->getSlug()), BannerPlace::Brand, $brand->getId()]],

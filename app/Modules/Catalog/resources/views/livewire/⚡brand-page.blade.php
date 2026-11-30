@@ -29,7 +29,6 @@ new class extends Component
                 image: StructuredData::absolute($brand->getLogo()?->url(320, 'webp')),
                 structuredData: [StructuredData::breadcrumbs([
                     ['name' => (string) config('app.display_name'), 'url' => route('home')],
-                    ['name' => 'برندها', 'url' => route('brands.index')],
                     ['name' => $brand->getNameFa(), 'url' => route('brands.show', $brand)],
                 ])],
             )]);
@@ -41,8 +40,6 @@ new class extends Component
     <nav aria-label="مسیر صفحه" class="text-sm text-ink-500">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
-            <li aria-hidden="true">/</li>
-            <li><a href="{{ route('brands.index') }}" wire:navigate class="hover:text-primary-700">برندها</a></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" class="text-ink-900">{{ $brand->getNameFa() }}</li>
         </ol>

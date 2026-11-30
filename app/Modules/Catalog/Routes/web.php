@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 
-// Brand index and brand page (roadmap B5). Full words in addresses (decided 2026-11-07 in S14): /brands, /categories, /products.
-Route::livewire('/brands', 'catalog::brand-index')->name('brands.index');
+// Brand page (roadmap B5). Full words in addresses (decided 2026-11-07 in S14): /brands, /categories, /products.
+// The brand list page is gone (owner, 2026-11-30): brands are in the menus, each linking to the product list.
+Route::permanentRedirect('/brands', '/products');
 Route::livewire('/brands/{slug}', 'catalog::brand-page')->name('brands.show');
 
 // Category list for the mobile "دسته‌ها" tab (roadmap B9.1) and the category page (B5, PLP shell until S12).
@@ -30,7 +31,7 @@ Route::livewire('/products/{slug}', 'catalog::product-page')->name('products.sho
 Route::livewire('/deals', 'catalog::deals-page')->name('deals');
 
 // The first short addresses (/b, /c, /p) keep working: permanent redirects to the new ones.
-Route::permanentRedirect('/b', '/brands');
+Route::permanentRedirect('/b', '/products');
 Route::permanentRedirect('/b/{slug}', '/brands/{slug}');
 Route::permanentRedirect('/c/{slug}', '/categories/{slug}');
 Route::permanentRedirect('/p/{slug}', '/products/{slug}');

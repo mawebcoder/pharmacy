@@ -84,7 +84,7 @@ it('puts «همه کالاها» and «برندها» in the category bar, and �
 
     $this->get('/')->assertOk()
         ->assertSeeInOrder(['همه کالاها', 'برندها'])
-        ->assertSee(route('brands.index'), escape: false)
+        ->assertSee(route('products.index'), escape: false)
         ->assertDontSee($about->url(), escape: false);
 
     $about->setIsActive(true)->save();

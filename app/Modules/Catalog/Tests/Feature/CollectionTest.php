@@ -190,7 +190,7 @@ describe('storefront', function (): void {
 it('redirects the first short addresses permanently to the new ones', function (string $old, string $new): void {
     $this->get($old)->assertMovedPermanently()->assertRedirect($new);
 })->with([
-    'brands list' => ['/b', '/brands'],
+    'brands list, now the product list' => ['/b', '/products'],
     'brand' => ['/b/eucerin', '/brands/eucerin'],
     'category' => ['/c/skin', '/categories/skin'],
     'product' => ['/p/urea-cream', '/products/urea-cream'],

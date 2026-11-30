@@ -84,11 +84,10 @@ describe('admin forms', function (): void {
 });
 
 describe('storefront', function (): void {
-    it('shows brand logos on the brand list and the brand page', function (): void {
+    it('shows the brand logo on the brand page', function (): void {
         $brand = Brand::factory()->create([Brand::COLUMN_SLUG => 'eucerin']);
         $logo = app(AttachImage::class)($brand, Brand::IMAGE_LOGO, testImage(800, 800))->fresh();
 
-        $this->get(route('brands.index'))->assertOk()->assertSee($logo->url(320, 'webp'), escape: false);
         $this->get('/brands/eucerin')->assertOk()->assertSee($logo->url(320, 'webp'), escape: false)->assertSee('fetchpriority="high"', escape: false);
     });
 
@@ -131,8 +130,8 @@ describe('storefront', function (): void {
     });
 
     it('still shows brands without a logo', function (): void {
-        Brand::factory()->create([Brand::COLUMN_NAME_FA => 'سینره']);
+        Brand::factory()->create([Brand::COLUMN_NAME_FA => 'سینره', Brand::COLUMN_SLUG => 'cinere']);
 
-        $this->get(route('brands.index'))->assertOk()->assertSee('سینره')->assertDontSee('<picture>', escape: false);
+        $this->get('/brands/cinere')->assertOk()->assertSee('سینره')->assertDontSee('<picture>', escape: false);
     });
 });

@@ -43,7 +43,7 @@ final readonly class SitemapUrls
 
         $fixed = array_map(
             fn (string $route): array => ['loc' => route($route), 'lastmod' => null],
-            ['home', 'products.index', 'brands.index', 'categories.index', 'collections.index', 'deals', 'faq', 'contact', 'pharmacist'],
+            ['home', 'products.index', 'categories.index', 'collections.index', 'deals', 'faq', 'contact', 'pharmacist'],
         );
 
         return [...$fixed, ...$this->pages->active()];
