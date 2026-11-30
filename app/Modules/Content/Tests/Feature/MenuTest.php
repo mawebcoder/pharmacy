@@ -54,6 +54,21 @@ it('starts with the links the header and footer had, leaving out pages still in 
         ->and(menuLabels(MenuLocation::Mobile))->toBe(['همه کالاها', 'برندها', 'پیشنهادهای لحظه‌ای', 'پیگیری سفارش', 'پرسش‌های متداول', 'تماس با ما']);
 });
 
+it('renames the old «داروخانه» footer column to «فروشگاه», leaving a title the admin chose', function (): void {
+    $column = menuOf(MenuLocation::Footer2);
+    $column->setTitle('داروخانه')->save();
+
+    $this->seed(MenusSeeder::class);
+
+    expect($column->fresh()->getTitle())->toBe('فروشگاه')
+        ->and(app(MenuLinks::class)->for(MenuLocation::Footer2)['title'])->toBe('فروشگاه');
+
+    $column->setTitle('درباره هوتانا')->save();
+    $this->seed(MenusSeeder::class);
+
+    expect($column->fresh()->getTitle())->toBe('درباره هوتانا');
+});
+
 it('shows a page link once the page is published, at its current address', function (): void {
     menuLabels(MenuLocation::Header);
     $about = Page::query()->where(Page::COLUMN_SLUG, 'about')->sole();
@@ -85,7 +100,7 @@ it('renders the menus on every page: header with icons, footer columns and the p
     $this->get(route('faq'))
         ->assertOk()
         ->assertSeeInOrder(['همه کالاها', 'برندها', 'تماس با ما'])
-        ->assertSee(['راهنمای خرید', 'داروخانه', 'قوانین', 'پیشنهادهای لحظه‌ای', 'aria-controls="site-menu"'], false)
+        ->assertSee(['راهنمای خرید', 'فروشگاه', 'قوانین', 'پیشنهادهای لحظه‌ای', 'aria-controls="site-menu"'], false)
         ->assertSeeInOrder(['href="https://instagram.com/hutana"', 'target="_blank" rel="noopener"', 'اینستاگرام'], false);
 });
 

@@ -14,7 +14,7 @@ new class extends Component
     {
         return $this->view(['pharmacists' => $pharmacists->all()])
             ->title('داروساز مسئول')
-            ->layoutData(['description' => 'داروساز مسئول و داروسازان داروخانه، با شماره نظام پزشکی.']);
+            ->layoutData(['description' => 'داروساز مسئول و داروسازان فروشگاه، با شماره نظام پزشکی.']);
     }
 };
 ?>

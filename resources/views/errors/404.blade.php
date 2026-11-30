@@ -26,7 +26,7 @@
 
         <h1 id="not-found-title" class="mt-6 text-2xl font-bold text-ink-900 md:text-3xl">این صفحه پیدا نشد</h1>
         <p class="mt-3 max-w-md leading-8 text-ink-500">
-            شاید آدرس اشتباه وارد شده یا این صفحه جابه‌جا شده است. نگران نباشید؛ همه کالاهای داروخانه یک قدم آن‌طرف‌تر است.
+            شاید آدرس اشتباه وارد شده یا این صفحه جابه‌جا شده است. نگران نباشید؛ همه کالاهای فروشگاه یک قدم آن‌طرف‌تر است.
         </p>
 
         <a href="{{ route('products.index') }}" class="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-card bg-primary-700 px-8 font-bold text-white shadow-card hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">

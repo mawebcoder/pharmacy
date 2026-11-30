@@ -1691,7 +1691,7 @@ $this->app->singleton(PaymentGateway::class, fn ($app) => $app->make(ZarinpalGat
 **Decision:** all SMS (OTP and order notifications) go through **Melli Payamak** (melipayamak.com), using its **shared service line with approved patterns** (خط خدماتی اشتراکی – پیامک پترن). Pattern messages are delivered even to numbers on the operators' advertising blacklist, which makes them right for OTP and transactional messages.
 
 **How it works**
-- In the Melli Payamak panel you create a **pattern** (predefined text) with variables, e.g. `کد ورود شما به داروخانه: {0}` and submit it for approval. Each approved pattern gets a numeric **bodyId**.
+- In the Melli Payamak panel you create a **pattern** (predefined text) with variables, e.g. `کد ورود شما به فروشگاه: {0}` and submit it for approval. Each approved pattern gets a numeric **bodyId**.
 - To send, you call the API with the recipient, the bodyId and the variable values joined by `;` (e.g. `text = "48213"` or `"PH-140508-000123;3920418377"`). Only **one mobile number per call**.
 
 **API (REST, from Melli Payamak docs, method SendByBaseNumber, last updated 22 Azar 1404)**
@@ -1736,7 +1736,7 @@ SOAP alternative: `http://api.payamak-panel.com/post/Send.asmx?wsdl`, method `Se
 
 | Template key | Example text | Variables |
 |---|---|---|
-| `otp` | کد ورود شما به داروخانه {0} است. این کد را در اختیار کسی قرار ندهید. | code |
+| `otp` | کد ورود شما به فروشگاه {0} است. این کد را در اختیار کسی قرار ندهید. | code |
 | `order_paid` | سفارش {0} با موفقیت پرداخت شد. مبلغ: {1} تومان | order number, amount |
 | `order_shipped` | سفارش {0} تحویل تیپاکس شد. کد رهگیری: {1} | order number, tracking code |
 | `order_out_for_delivery` | سفارش {0} امروز توسط پیک ما تحویل می‌شود. | order number |
@@ -3070,7 +3070,7 @@ Each step lists: **Refs** (sections to read), **Build**, **Tests**, **Done when*
     - Exactly one is «داروساز مسئول»; marking another takes it over.
     - `/pharmacist` lists the pharmacist in charge first.
     - Every product page shows «زیر نظر …، شماره نظام پزشکی …» (B2 rule 3) from the cached `Pharmacists::responsible()`.
-    - «داروساز مسئول» is a menu target and is back in the footer's «داروخانه» column.
+    - «داروساز مسئول» is a menu target and is back in the footer's «فروشگاه» column (called «داروخانه» until 2026-11-30).
   - **Trust counters:** delivered orders and cities delivered to (from the order address snapshot), cached for an hour.
     - Orders show from 100, cities from 10.
     - No product count anywhere on the site (owner, 2026-11-17).

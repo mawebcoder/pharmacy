@@ -206,11 +206,11 @@ describe('the admin', function (): void {
         $page = Page::query()->where(Page::COLUMN_SLUG, 'about')->sole();
 
         livewire(EditPage::class, ['record' => $page->getKey()])
-            ->fillForm([Page::COLUMN_BODY => '<p>داروخانه آنلاین از ۱۴۰۵.</p>', Page::COLUMN_IS_ACTIVE => true])
+            ->fillForm([Page::COLUMN_BODY => '<p>فروشگاه آنلاین از ۱۴۰۵.</p>', Page::COLUMN_IS_ACTIVE => true])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->get('/pages/about')->assertOk()->assertSee('داروخانه آنلاین از ۱۴۰۵.');
+        $this->get('/pages/about')->assertOk()->assertSee('فروشگاه آنلاین از ۱۴۰۵.');
     });
 
     it('keeps the page list from operators', function (): void {
@@ -231,7 +231,7 @@ describe('page images', function (): void {
         return app(SavePage::class)(PageData::fromArray([
             Page::COLUMN_TITLE => 'درباره ما',
             Page::COLUMN_SLUG => 'with-photo',
-            Page::COLUMN_BODY => '<p>متن</p><img data-id="pages/photo.png" src="/storage/pages/photo.png" alt="داروخانه">',
+            Page::COLUMN_BODY => '<p>متن</p><img data-id="pages/photo.png" src="/storage/pages/photo.png" alt="فروشگاه">',
             Page::COLUMN_IS_ACTIVE => true,
         ]));
     }
