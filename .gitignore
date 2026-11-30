@@ -41,3 +41,7 @@ graphify-out/
 
 # medialibrary scratch space for image conversions (left behind when a conversion fails)
 /storage/media-library/
+
+# FrankenPHP binary and Caddy state from Laravel Octane (the server installs its own binary)
+/frankenphp
+**/caddy

@@ -45,7 +45,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
             return;
         }
 
-        $this->app->singleton(EntriesRepository::class, fn (): QueuedTelescopeRepository => new QueuedTelescopeRepository(
+        $this->app->scoped(EntriesRepository::class, fn (): QueuedTelescopeRepository => new QueuedTelescopeRepository(
             (string) config('telescope.storage.database.connection'),
             (int) config('telescope.storage.database.chunk'),
         ));

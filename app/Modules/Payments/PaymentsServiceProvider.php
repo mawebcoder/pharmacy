@@ -21,7 +21,7 @@ final class PaymentsServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         // Zarinpal through its SDK (S36): sandbox or production and every address from config/payments.php (.env).
-        $this->app->singleton(ZarinpalClient::class, fn (): ZarinpalClient => new ZarinpalClient(
+        $this->app->scoped(ZarinpalClient::class, fn (): ZarinpalClient => new ZarinpalClient(
             settings: [
                 'merchant_id' => config('payments.zarinpal.merchant_id'),
                 'sandbox' => (bool) config('payments.zarinpal.sandbox'),

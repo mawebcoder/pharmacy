@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Sets up a fresh Ubuntu 24.04 server for Hutana (roadmap D19.2), with the same versions and settings as the local
-# Docker stack: PHP 8.5-FPM, MySQL 8.4 LTS, Redis 7.4, Nginx 1.28, Meilisearch 1.55.1, Supervisor (Horizon + scheduler).
+# Docker stack: PHP 8.5 (CLI; FrankenPHP 1.14 for Laravel Octane), MySQL 8.4 LTS, Redis 7.4, Nginx 1.28,
+# Meilisearch 1.55.1, Supervisor (Octane, Horizon, scheduler).
 # Safe to run again: it installs what is missing and re-copies the config files (run it after changing one).
 #
 # Run as root from a copy of the repository's deploy/ and shared config files (deploy/README.md, step 2):
@@ -30,6 +31,8 @@ PHP_VERSION=8.5
 NGINX_VERSION=1.28
 REDIS_VERSION=7.4
 MEILISEARCH_VERSION=v1.55.1
+# Octane needs 1.13.2 or later (vendor/laravel/octane).
+FRANKENPHP_VERSION=1.14
 
 APP_ROOT=/var/www/hutana
 SHARED="${APP_ROOT}/shared"
@@ -106,6 +109,20 @@ rm -f "/etc/php/${PHP_VERSION}/fpm/pool.d/www.conf"
 install -d "/etc/systemd/system/php${PHP_VERSION}-fpm.service.d"
 printf '[Service]\nUMask=0002\n' > "/etc/systemd/system/php${PHP_VERSION}-fpm.service.d/umask.conf"
 
+log "FrankenPHP ${FRANKENPHP_VERSION} (Laravel Octane)"
+# FrankenPHP links its own thread-safe PHP 8.5 ("php-zts", /etc/php-zts), from the packages its docs point to
+# (frankenphp.dev/docs, maintained by a FrankenPHP maintainer); Horizon, the scheduler and artisan keep the CLI above.
+# Octane starts FrankenPHP itself under Supervisor, so the package's own service (a Caddyfile on ports 80 and 443) is
+# masked before the install can start it.
+curl -fsSL https://pkg.henderkes.com/api/packages/85/debian/repository.key -o /etc/apt/keyrings/static-php85.asc
+echo "deb [signed-by=/etc/apt/keyrings/static-php85.asc] https://pkg.henderkes.com/api/packages/85/debian php-zts main" > /etc/apt/sources.list.d/static-php85.list
+printf 'Package: frankenphp\nPin: version %s.*\nPin-Priority: 1001\n' "${FRANKENPHP_VERSION}" > /etc/apt/preferences.d/99frankenphp
+apt-get update -q
+systemctl mask frankenphp.service > /dev/null 2>&1 || true
+apt-get install -yq frankenphp php-zts-cli php-zts-{bcmath,curl,fileinfo,gd,imagick,intl,mysqlnd,pdo-mysql,redis,zip}
+install -m 0644 "${REPO}/docker/php/conf.d/app.ini" /etc/php-zts/conf.d/98-hutana.ini
+install -m 0644 "${REPO}/deploy/php/production.ini" /etc/php-zts/conf.d/99-hutana-production.ini
+
 log "Nginx ${NGINX_VERSION}"
 apt-get install -yq "nginx=${NGINX_VERSION}.*"
 install -d /etc/nginx/sites-available /etc/nginx/sites-enabled
@@ -170,10 +187,10 @@ if [[ -n "${DEPLOY_PUBLIC_KEY}" ]]; then
     chown "${DEPLOY_USER}:${DEPLOY_USER}" "/home/${DEPLOY_USER}/.ssh/authorized_keys"
     chmod 600 "/home/${DEPLOY_USER}/.ssh/authorized_keys"
 fi
-# The release script may only reload PHP-FPM, start, stop or restart the app's Supervisor programs, and stop or start
-# Meilisearch (no longer stopped by release.sh; the commands stay allowed).
+# The release script may only restart Octane and PHP-FPM, start, stop or restart the app's Supervisor programs, and stop
+# or start Meilisearch (no longer stopped by release.sh; the commands stay allowed).
 cat > /etc/sudoers.d/hutana-deploy <<EOF
-${DEPLOY_USER} ALL=(root) NOPASSWD: /usr/bin/systemctl restart php${PHP_VERSION}-fpm, /usr/bin/supervisorctl start hutana\:hutana-horizon, /usr/bin/supervisorctl restart hutana\:hutana-scheduler, /usr/bin/supervisorctl stop hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/supervisorctl start hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/systemctl stop meilisearch, /usr/bin/systemctl start meilisearch
+${DEPLOY_USER} ALL=(root) NOPASSWD: /usr/bin/supervisorctl restart hutana\:hutana-octane, /usr/bin/systemctl restart php${PHP_VERSION}-fpm, /usr/bin/supervisorctl start hutana\:hutana-horizon, /usr/bin/supervisorctl restart hutana\:hutana-scheduler, /usr/bin/supervisorctl stop hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/supervisorctl start hutana\:hutana-horizon hutana\:hutana-scheduler, /usr/bin/systemctl stop meilisearch, /usr/bin/systemctl start meilisearch
 EOF
 chmod 440 /etc/sudoers.d/hutana-deploy
 visudo -cf /etc/sudoers.d/hutana-deploy > /dev/null
@@ -182,6 +199,8 @@ install -d -m 2775 -o "${DEPLOY_USER}" -g www-data "${APP_ROOT}" "${APP_ROOT}/re
 for dir in app/public app/private framework/cache/data framework/sessions framework/views framework/testing logs; do
     install -d -m 2775 -o "${DEPLOY_USER}" -g www-data "${SHARED}/storage/${dir}"
 done
+# Caddy's state for Octane (XDG_CONFIG_HOME and XDG_DATA_HOME in deploy/supervisor/hutana.conf).
+install -d -m 2775 -o www-data -g www-data "${SHARED}/caddy" "${SHARED}/caddy/config" "${SHARED}/caddy/data"
 # Whoever writes in storage (PHP-FPM, Horizon, the deploy user), the others can still change it.
 setfacl -R -m "u:${DEPLOY_USER}:rwX,g:www-data:rwX" "${SHARED}/storage"
 setfacl -R -d -m "u:${DEPLOY_USER}:rwX,g:www-data:rwX" "${SHARED}/storage"
@@ -220,13 +239,21 @@ GRANT ALL PRIVILEGES ON \`${db_name}\`.* TO '${db_user}'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
 
-log "Supervisor (Horizon + scheduler)"
+log "Supervisor (Octane, Horizon, scheduler)"
 install -m 0644 "${REPO}/deploy/supervisor/hutana.conf" /etc/supervisor/conf.d/hutana.conf
 
 log "Starting the services"
 systemctl daemon-reload
-systemctl enable --now redis-server meilisearch "php${PHP_VERSION}-fpm" nginx supervisor > /dev/null
-systemctl restart mysql redis-server meilisearch "php${PHP_VERSION}-fpm"
+systemctl enable --now redis-server meilisearch nginx supervisor > /dev/null
+systemctl restart mysql redis-server meilisearch
+# PHP-FPM runs only while the Nginx site still sends requests to it (before the move to Octane, deploy/README.md);
+# it stays installed as the way back.
+if grep -q 'fastcgi_pass' /etc/nginx/sites-available/hutana.conf; then
+    systemctl enable --now "php${PHP_VERSION}-fpm" > /dev/null
+    systemctl restart "php${PHP_VERSION}-fpm"
+else
+    systemctl disable --now "php${PHP_VERSION}-fpm" > /dev/null 2>&1 || true
+fi
 nginx -t && systemctl reload nginx
 supervisorctl reread > /dev/null && supervisorctl update > /dev/null
 
@@ -246,7 +273,7 @@ fi
 
 log "Done"
 cat <<EOF
-Versions: $(php -r 'echo "PHP ".PHP_VERSION;') · $(nginx -v 2>&1 | cut -d/ -f2 | sed 's/^/Nginx /') · $(mysqld --version | awk '{print "MySQL "$3}') · $(redis-server --version | awk '{print "Redis "$3}' | tr -d 'v=') · Meilisearch $(/usr/local/bin/meilisearch --version | awk '{print $2}')
+Versions: $(php -r 'echo "PHP ".PHP_VERSION;') · $(frankenphp version | awk '{print "FrankenPHP "$2}') · $(nginx -v 2>&1 | cut -d/ -f2 | sed 's/^/Nginx /') · $(mysqld --version | awk '{print "MySQL "$3}') · $(redis-server --version | awk '{print "Redis "$3}' | tr -d 'v=') · Meilisearch $(/usr/local/bin/meilisearch --version | awk '{print $2}')
 
 Next (deploy/README.md):
   1. Fill in ${ENV_FILE}: SUPERADMIN_PASSWORD, SMS, Tipax, Zarinpal and mail settings.

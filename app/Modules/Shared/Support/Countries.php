@@ -17,20 +17,22 @@ final class Countries
      */
     private const array NOT_COUNTRIES = ['EU', 'EZ', 'UN', 'ZZ', 'QO'];
 
-    /** @var array<string, string>|null */
-    private static ?array $options = null;
-
     /**
-     * ISO code => Persian name, sorted in Persian alphabetical order: ['DE' => 'آلمان', …].
+     * ISO code => Persian name, sorted in Persian alphabetical order: ['DE' => 'آلمان', …]. Built once per request
+     * (once(), cleared by Octane after each one).
      *
      * @return array<string, string>
      */
     public static function options(): array
     {
-        if (self::$options !== null) {
-            return self::$options;
-        }
+        return once(fn (): array => self::buildOptions());
+    }
 
+    /**
+     * @return array<string, string>
+     */
+    private static function buildOptions(): array
+    {
         $options = [];
         $bundle = ResourceBundle::create('fa', 'ICUDATA-region');
         $countries = $bundle?->get('Countries');
@@ -46,7 +48,7 @@ final class Countries
         $collator = new Collator('fa');
         uasort($options, fn (string $first, string $second): int => (int) $collator->compare($first, $second));
 
-        return self::$options = $options;
+        return $options;
     }
 
     /**

@@ -53,6 +53,53 @@ arch('models declare no fillable attributes')
     ->not->toHaveAttribute(Fillable::class);
 
 /*
+| Production runs on Octane (deploy/README.md): a worker serves many requests, so nothing may carry one request's state
+| into the next (owner, 2026-11-29).
+*/
+
+/**
+ * The application's PHP files outside its tests, as path => contents.
+ *
+ * @return array<string, string>
+ */
+function applicationSourceFiles(): array
+{
+    $files = [];
+    $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2).'/app', FilesystemIterator::SKIP_DOTS));
+
+    foreach ($directory as $file) {
+        if ($file instanceof SplFileInfo && $file->getExtension() === 'php' && ! str_contains($file->getPathname(), '/Tests/')) {
+            $files[$file->getPathname()] = (string) file_get_contents($file->getPathname());
+        }
+    }
+
+    return $files;
+}
+
+test('container bindings are scoped, never singletons', function (): void {
+    $singletons = array_keys(array_filter(
+        applicationSourceFiles(),
+        fn (string $source): bool => preg_match('/->singleton(If)?\(|#\[Singleton\b/', $source) === 1,
+    ));
+
+    expect($singletons)->toBe([]);
+});
+
+// Filament's static properties are its declarative page and resource settings, and factories only run in tests and
+// seeders; anything else keeps per-request values in once() or a scoped binding.
+test('classes keep no values in static properties', function (): void {
+    $staticProperties = array_keys(array_filter(
+        applicationSourceFiles(),
+        fn (string $source, string $path): bool => ! str_contains($path, '/Filament/')
+            && ! str_contains($path, '/Database/Factories/')
+            && preg_match('/^\s*(public|protected|private)\s+static\s+(?!function\b)[^;(]*\$/m', $source) === 1,
+        ARRAY_FILTER_USE_BOTH,
+    ));
+
+    expect($staticProperties)->toBe([]);
+});
+
+/*
 | Module boundaries (roadmap C3 rule 1) and the C5 building blocks, generated for every module in app/Modules.
 */
 $modules = array_map(basename(...), glob(dirname(__DIR__, 2).'/app/Modules/*', GLOB_ONLYDIR) ?: []);
