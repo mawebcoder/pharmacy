@@ -54,7 +54,7 @@ new #[Title('تخفیف‌ها')] class extends Component
 @use('App\Modules\Shared\Support\PersianDigits')
 
 <div class="space-y-8">
-    <h1 class="text-2xl font-bold text-ink-900">تخفیف‌ها</h1>
+    <h1 class="max-md:sr-only text-2xl font-bold text-ink-900">تخفیف‌ها</h1>
 
     <section aria-labelledby="flash-deals" class="space-y-3">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">

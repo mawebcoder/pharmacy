@@ -104,14 +104,14 @@ it('counts down to the deals\' end above the product list filtered to flash deal
 
     $this->get(route('products.index', ['deal' => 1]))
         ->assertOk()
-        ->assertSee(['پیشنهاد لحظه‌ای', 'تا پایان پیشنهادها', 'ساعت', 'دقیقه', 'ثانیه'])
+        ->assertSee(['پیشنهاد لحظه‌ای', 'role="timer"'], false)
         ->assertSee(now()->addHours(5)->toIso8601String(), escape: false);
 
-    $this->get(route('products.index'))->assertOk()->assertDontSee('تا پایان پیشنهادها');
+    $this->get(route('products.index'))->assertOk()->assertDontSee('role="timer"', false);
 
     livewire('catalog::product-index')
         ->dispatch('listing-filtered', flashDeal: true)
-        ->assertSee('تا پایان پیشنهادها')
+        ->assertSeeHtml('role="timer"')
         ->dispatch('listing-filtered', flashDeal: false)
-        ->assertDontSee('تا پایان پیشنهادها');
+        ->assertDontSee('role="timer"', false);
 });

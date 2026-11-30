@@ -29,25 +29,12 @@
         </div>
     @endif
 
-    {{-- Toolbar: count, filters button (phone/tablet), sort --}}
+    {{-- Toolbar: the count, and on desktop the sort; phones and tablets get the floating bar at the bottom instead. --}}
     <div class="flex flex-wrap items-center gap-2">
-        <p class="text-sm text-ink-500" aria-live="polite">{{ PersianDigits::toPersian($products->total()) }} کالا</p>
-
-        @if ($hasFilters)
-            <x-ts-button color="secondary" outline icon="adjustments-horizontal" class="ms-auto xl:hidden" x-on:click="$tsui.open.slide('listing-filters')">
-                فیلترها
-                @if ($applied !== [])
-                    <span class="rounded-full bg-primary-700 px-2 text-xs text-white">{{ PersianDigits::toPersian(count($applied)) }}</span>
-                @endif
-            </x-ts-button>
-        @endif
-
-        <label class="sr-only" for="listing-sort">مرتب‌سازی</label>
-        <select id="listing-sort" wire:model.live="sort" class="h-11 rounded-md border-0 bg-card px-3 text-sm ring-1 ring-line-300 focus:ring-2 focus:ring-primary-700 xl:hidden @unless ($hasFilters) ms-auto @endunless">
-            @foreach ($sorts as $option)
-                <option value="{{ $option->value }}" @selected($option === $currentSort)>{{ $option->label() }}</option>
-            @endforeach
-        </select>
+        <p class="text-sm text-ink-500" aria-live="polite">
+            {{ PersianDigits::toPersian($products->total()) }} کالا
+            <span class="xl:hidden">· {{ $currentSort->label() }}</span>
+        </p>
 
         <nav aria-label="مرتب‌سازی" class="ms-auto hidden items-center gap-1 xl:flex">
             <span class="text-sm text-ink-500">مرتب‌سازی:</span>
@@ -147,17 +134,62 @@
         </div>
     </div>
 
+    {{-- Phones and tablets (owner, 2026-11-30): sort and filter icons (no words) float above the bottom bar, each
+         opening a bottom sheet; a dot says the sort was changed, a count how many filters are on. --}}
+    <div class="h-16 xl:hidden" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-30 flex justify-center px-4 md:bottom-6 xl:hidden">
+        <div class="pointer-events-auto flex items-center gap-1 rounded-full border border-line-200 bg-card/95 p-1 shadow-lg backdrop-blur">
+            <button type="button" x-on:click="$tsui.open.modal('listing-sort')" aria-label="مرتب‌سازی: {{ $currentSort->label() }}" class="relative grid size-12 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
+                <x-heroicon-o-bars-arrow-down class="size-6" />
+                @if ($this->sort !== '')
+                    <span class="absolute end-2.5 top-2.5 size-2.5 rounded-full bg-primary-700 ring-2 ring-card" aria-hidden="true"></span>
+                @endif
+            </button>
+            @if ($hasFilters)
+                <span class="h-6 w-px bg-line-200" aria-hidden="true"></span>
+                <button type="button" x-on:click="$tsui.open.modal('listing-filters')" aria-label="فیلترها{{ $applied === [] ? '' : ' ('.PersianDigits::toPersian(count($applied)).' فیلتر)' }}" class="relative grid size-12 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
+                    <x-heroicon-o-adjustments-horizontal class="size-6" />
+                    @if ($applied !== [])
+                        <span class="absolute end-1 top-1 grid min-w-5 place-items-center rounded-full bg-primary-700 px-1 text-[11px] leading-5 text-white ring-2 ring-card" aria-hidden="true">{{ PersianDigits::toPersian(count($applied)) }}</span>
+                    @endif
+                </button>
+            @endif
+        </div>
+    </div>
+
+    <x-ts-modal id="listing-sort" title="مرتب‌سازی" handle size="lg">
+        <ul class="-mx-2 space-y-1">
+            @foreach ($sorts as $option)
+                <li>
+                    <button
+                        type="button"
+                        wire:click="$set('sort', '{{ $option->value }}')"
+                        x-on:click="$tsui.close.modal('listing-sort')"
+                        @if ($option === $currentSort) aria-current="true" @endif
+                        @class([
+                            'flex min-h-12 w-full items-center justify-between rounded-card px-3 text-start text-sm focus-visible:outline-2 focus-visible:outline-primary-700',
+                            'bg-primary-50 font-bold text-primary-700' => $option === $currentSort,
+                            'text-ink-900 hover:bg-surface-50' => $option !== $currentSort,
+                        ])
+                    >
+                        {{ $option->label() }}
+                        @if ($option === $currentSort)
+                            <x-heroicon-s-check class="size-5" />
+                        @endif
+                    </button>
+                </li>
+            @endforeach
+        </ul>
+    </x-ts-modal>
+
     @if ($hasFilters)
-        <x-ts-slide id="listing-filters" title="فیلترها" bottom size="full">
-            {{-- Drag this handle or the title row down to close (owner, 2026-11-15); «×» and the buttons close it too. --}}
-            <div x-swipe-close="$tsui.close.slide('listing-filters')" class="-mt-2 mb-2 flex h-8 cursor-grab items-center justify-center" aria-hidden="true">
-                <span class="h-1.5 w-12 rounded-full bg-line-300"></span>
-            </div>
+        <x-ts-modal id="listing-filters" title="فیلترها" handle size="lg">
+            {{-- A bottom sheet on phones (owner, 2026-11-30): drag its handle down, «×» or the buttons close it. --}}
             @include('catalog::partials.filters', ['result' => $result, 'idPrefix' => 'sheet'])
             <x-slot:footer>
                 <div class="flex w-full gap-2">
                     {{-- While a filter change loads, a small spinner stands in for the count (owner, 2026-11-15). --}}
-                    <x-ts-button color="primary" class="flex-1" x-on:click="$tsui.close.slide('listing-filters')" wire:loading.attr="disabled" data-own-loading>
+                    <x-ts-button color="primary" class="flex-1" x-on:click="$tsui.close.modal('listing-filters')" wire:loading.attr="disabled" data-own-loading>
                         <span wire:loading.remove>نمایش {{ PersianDigits::toPersian($products->total()) }} کالا</span>
                         <span wire:loading.flex class="items-center gap-2" role="status">
                             <x-ui.spinner class="size-4" />
@@ -167,6 +199,6 @@
                     <x-ts-button color="secondary" outline wire:click="clearFilters">حذف فیلترها</x-ts-button>
                 </div>
             </x-slot:footer>
-        </x-ts-slide>
+        </x-ts-modal>
     @endif
 </section>

@@ -55,6 +55,19 @@ new #[Title('همه کالاها')] class extends Component
         return count($this->brandIds) === 1 ? Brand::query()->active()->find($this->brandIds[0]) : null;
     }
 
+    public function render(): \Illuminate\Contracts\View\View
+    {
+        return $this->view()->title($this->heading());
+    }
+
+    /**
+     * The page's name: the brand filtered by, «پیشنهاد لحظه‌ای» for the deals, else «همه کالاها».
+     */
+    public function heading(): string
+    {
+        return $this->brand?->getNameFa() ?? ($this->flashDeal ? 'پیشنهاد لحظه‌ای' : 'همه کالاها');
+    }
+
     /**
      * @return list<int>
      */
@@ -66,7 +79,7 @@ new #[Title('همه کالاها')] class extends Component
 ?>
 
 <div class="space-y-6">
-    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500">
+    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500 max-md:hidden">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
             <li aria-hidden="true">/</li>
@@ -75,44 +88,29 @@ new #[Title('همه کالاها')] class extends Component
     </nav>
 
     <header class="space-y-3">
-        <h1 class="text-2xl font-bold text-ink-900 xl:text-3xl">{{ $this->brand?->getNameFa() ?? ($flashDeal ? 'پیشنهاد لحظه‌ای' : 'همه کالاها') }}</h1>
+        <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $this->heading() }}</h1>
 
         @if ($this->dealsEndAt)
-            {{-- The deals' countdown: hours, minutes and seconds in tiles; at zero the page reloads without the ended deals. --}}
+            {{-- The deals' countdown as one slim strip (owner, 2026-11-30: minimal, leave room for the products); at zero
+                 the page reloads without the ended deals. --}}
             <section
                 wire:key="deals-countdown-{{ $this->dealsEndAt->getTimestamp() }}"
                 x-data="countdown(@js($this->dealsEndAt->toIso8601String()), () => window.location.reload())"
                 aria-label="زمان باقی‌مانده پیشنهاد لحظه‌ای"
-                class="relative isolate overflow-hidden rounded-card bg-gradient-to-l from-accent-500 via-accent-500 to-accent-600 p-5 text-white shadow-card md:p-6"
+                class="flex min-h-12 items-center gap-2 rounded-card bg-gradient-to-l from-accent-500 to-accent-600 px-3 py-2 text-white shadow-card"
             >
-                <x-heroicon-s-bolt class="pointer-events-none absolute -bottom-10 end-4 -z-10 size-48 rotate-12 text-white/10" aria-hidden="true" />
-                <span class="pointer-events-none absolute -top-16 start-1/3 -z-10 size-40 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></span>
-
-                <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                    <div class="flex items-center gap-4">
-                        <span class="grid size-14 shrink-0 place-items-center rounded-full bg-white/20 ring-4 ring-white/10">
-                            <x-heroicon-s-bolt class="size-8 animate-pulse text-white motion-reduce:animate-none" />
-                        </span>
-                        <div class="space-y-1">
-                            <p class="text-xl font-black">پیشنهاد لحظه‌ای</p>
-                            <p class="text-sm text-white/85">فرصت محدود؛ این قیمت‌ها فقط تا پایان زمان می‌مانند.</p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2">
-                        <p class="text-xs font-medium text-white/85 md:text-center">تا پایان پیشنهادها</p>
-                        <div class="flex items-start justify-end gap-2 md:justify-start" dir="ltr" role="timer" aria-live="off">
-                            @foreach (['ساعت', 'دقیقه', 'ثانیه'] as $index => $unit)
-                                @if ($index > 0)
-                                    <span class="pt-3 text-2xl font-black text-white/80" aria-hidden="true">:</span>
-                                @endif
-                                <div class="flex flex-col items-center gap-1">
-                                    <span class="grid h-14 min-w-14 place-items-center rounded-xl bg-white px-2 text-2xl font-black text-accent-600 tabular-nums shadow-md md:h-16 md:min-w-16 md:text-3xl" x-text="parts[{{ $index }}]"></span>
-                                    <span class="text-[11px] text-white/85">{{ $unit }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
+                <x-heroicon-s-bolt class="size-5 shrink-0 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+                <p class="min-w-0 flex-1 truncate text-sm font-bold">
+                    پیشنهاد لحظه‌ای
+                    <span class="hidden font-normal text-white/85 sm:inline">· فرصت محدود</span>
+                </p>
+                <div class="flex shrink-0 items-center gap-0.5" dir="ltr" role="timer" aria-live="off">
+                    @foreach (['ساعت', 'دقیقه', 'ثانیه'] as $index => $unit)
+                        @if ($index > 0)
+                            <span class="text-sm font-black text-white/80" aria-hidden="true">:</span>
+                        @endif
+                        <span class="min-w-7 rounded-md bg-white px-1 text-center text-sm leading-7 font-black text-accent-600 tabular-nums" x-text="parts[{{ $index }}]" title="{{ $unit }}"></span>
+                    @endforeach
                 </div>
             </section>
         @endif

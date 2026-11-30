@@ -9,8 +9,9 @@ use Livewire\Component;
 
 /**
  * Category page (roadmap B5, B9.3), also a subcategory's page (owner, 2026-11-15: /categories/{category}/{subcategory},
- * subcategories in their own table): breadcrumb, banner, title, a swipeable row of boxes — «همه» (the category) and
- * its subcategories, the open one marked — and the product list (a category lists its subcategories' products too).
+ * subcategories in their own table): breadcrumb, banner, title, a swipeable row of its subcategories, the open one
+ * marked (no box for the category itself: this page is it; owner, 2026-11-30), and the product list (a category lists
+ * its subcategories' products too).
  * Found only while the category, and the subcategory, are active.
  */
 new class extends Component
@@ -71,7 +72,7 @@ new class extends Component
 ?>
 
 <div class="space-y-6">
-    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500">
+    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500 max-md:hidden">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
             @if ($subcategory)
@@ -100,21 +101,20 @@ new class extends Component
     @endif
 
     <header class="space-y-2">
-        <h1 class="text-2xl font-bold text-ink-900 xl:text-3xl">{{ $page->getNameFa() }}</h1>
+        <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $page->getNameFa() }}</h1>
         @if ($page->getDescription())
             <div class="page-content max-w-3xl text-ink-500">{!! \App\Modules\Catalog\Support\DescriptionHtml::toHtml($page->getDescription()) !!}</div>
         @endif
     </header>
 
-    {{-- «همه» and the subcategories as a swipeable row of boxes; the open one is marked (owner, 2026-11-15). --}}
+    {{-- The subcategories as a swipeable row of boxes; the open one is marked (owner, 2026-11-15). --}}
     @if ($subcategories->isNotEmpty())
-        @php($boxes = [[$category, true], ...$subcategories->map(fn ($box): array => [$box->setRelation('category', $category), false])->all()])
         <nav aria-label="زیردسته‌ها" class="relative -mx-4 md:mx-0" x-data="slider({ slidesPerView: 'auto', spaceBetween: 8 })">
             <div x-ref="slider" class="swiper px-4! md:px-0!">
                 <ul class="swiper-wrapper">
-                    @foreach ($boxes as [$box, $isAll])
-                        @php($isOpen = $isAll ? $subcategory === null : $box->getId() === $subcategory?->getId())
-                        <li wire:key="{{ $isAll ? 'all' : 'subcategory-'.$box->getId() }}" class="swiper-slide w-24! md:w-28!">
+                    @foreach ($subcategories as $box)
+                        @php($isOpen = $box->setRelation('category', $category)->getId() === $subcategory?->getId())
+                        <li wire:key="subcategory-{{ $box->getId() }}" class="swiper-slide w-24! md:w-28!">
                             <a
                                 href="{{ $box->url() }}"
                                 wire:navigate
@@ -126,15 +126,13 @@ new class extends Component
                                 ])
                             >
                                 <span class="grid size-12 place-items-center overflow-hidden rounded-full bg-media p-1.5">
-                                    @if ($isAll)
-                                        <x-heroicon-s-squares-2x2 class="size-6 text-primary-700" />
-                                    @elseif ($box->getIcon())
+                                    @if ($box->getIcon())
                                         <x-media::picture :media="$box->getIcon()" slot-name="category-icon" alt="" class="size-full object-contain" />
                                     @else
                                         <x-heroicon-s-squares-2x2 class="size-6 text-ink-500" />
                                     @endif
                                 </span>
-                                <span @class(['line-clamp-2 text-xs leading-5', 'font-bold' => $isOpen])>{{ $isAll ? 'همه' : $box->getNameFa() }}</span>
+                                <span @class(['line-clamp-2 text-xs leading-5', 'font-bold' => $isOpen])>{{ $box->getNameFa() }}</span>
                             </a>
                         </li>
                     @endforeach

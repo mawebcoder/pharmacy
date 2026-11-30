@@ -206,6 +206,23 @@ describe('filters', function (): void {
             ->assertSee('از ۱۵۰٬۰۰۰ تومان');
     });
 
+    it('starts every filter group collapsed, except one that already filters the list', function (): void {
+        $openGroups = fn ($listing): int => preg_match_all('/<details[^>]*\sopen[\s>]/', $listing->html());
+
+        expect($openGroups(livewire(ProductListingComponent::class)))->toBe(0)
+            ->and($openGroups(livewire(ProductListingComponent::class)->set('discount', 20)))->toBe(1);
+    });
+
+    it('lists only the first level in the phone sheet, with what is picked, each opening its own panel', function (): void {
+        $html = livewire(ProductListingComponent::class)
+            ->set('discount', 20)
+            ->set('brands', [$this->eucerin->getId()])
+            ->html();
+
+        expect($html)->toContain('x-on:click="panel = \'brand\'"', 'x-show="panel === \'discount\'"')
+            ->toMatch('/برند<\/span>.{0,200}?>اوسرین<\/span>.*تخفیف<\/span>.{0,200}?>۲۰٪ و بیشتر<\/span>/su');
+    });
+
     it('resets one filter group with «بازنشانی», leaving the others', function (): void {
         $listing = livewire(ProductListingComponent::class)
             ->assertDontSee('بازنشانی')

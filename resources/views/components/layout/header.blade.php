@@ -1,7 +1,11 @@
 {{--
     Site header (roadmap B9.1). Mobile 56px with search below, tablet 64px, desktop 72px.
     Below the header row: the category bar and mega-menu (Catalog module, S08). The mini-cart total plugs in with S21.
+    $compactTitle (product lists; owner, 2026-11-30): on phones only a back arrow, the page title, a search icon and the
+    cart, to leave the screen to the products; the search icon opens the usual full-screen search.
 --}}
+@props(['compactTitle' => null])
+
 {{-- Publishes the header's current height as --header-height for sticky bars below it (e.g. the brand letter bar).
      While the full-screen search is open (phones, tablets) the header, which holds it, rises above the bottom nav. --}}
 <header
@@ -15,11 +19,20 @@
 >
     <div class="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 md:h-16 md:gap-6 md:px-6 xl:h-18 xl:px-8">
         {{-- Phones and tablets: «منو» opens the site menu (x-layout.mobile-menu, S29). --}}
-        <button type="button" x-on:click="$tsui.open.slide('site-menu')" class="-ms-2 grid size-11 shrink-0 place-items-center rounded-card text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:hidden" aria-label="منو" aria-controls="site-menu">
+        @if ($compactTitle !== null)
+            <div class="-ms-2 flex min-w-0 flex-1 items-center gap-1 md:hidden">
+                <button type="button" x-on:click="history.length > 1 ? history.back() : Livewire.navigate('/')" class="grid size-11 shrink-0 place-items-center rounded-card text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700" aria-label="بازگشت">
+                    <x-heroicon-s-arrow-right class="size-6" />
+                </button>
+                <p class="truncate text-base font-bold text-ink-900">{{ $compactTitle }}</p>
+            </div>
+        @endif
+
+        <button type="button" x-on:click="$tsui.open.slide('site-menu')" @class(['-ms-2 grid size-11 shrink-0 place-items-center rounded-card text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:hidden', 'max-md:hidden' => $compactTitle !== null]) aria-label="منو" aria-controls="site-menu">
             <x-heroicon-s-bars-3 class="size-6" />
         </button>
 
-        <a href="{{ route('home') }}" class="flex h-11 shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-primary-700">
+        <a href="{{ route('home') }}" @class(['flex h-11 shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-primary-700', 'max-md:hidden' => $compactTitle !== null])>
             <x-ui.logo class="h-8 w-auto md:h-9" />
         </a>
 
@@ -29,15 +42,20 @@
         @endphp
         <livewire:search::instant-search :value="$searchQuery" class="hidden flex-1 md:block xl:max-w-xl" />
 
-        <nav class="ms-auto flex items-center gap-1" aria-label="حساب و سبد خرید">
-            <x-ui.pharmacist-chat label="مشاوره با داروساز" class="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:px-3" icon-class="size-6 text-primary-700 xl:size-5" label-class="sr-only xl:not-sr-only" />
+        <nav class="ms-auto flex shrink-0 items-center gap-1" aria-label="حساب و سبد خرید">
+            @if ($compactTitle !== null)
+                <button type="button" x-on:click="document.documentElement.setAttribute('data-search-open', ''); setTimeout(() => document.getElementById('site-search-mobile')?.focus(), 50)" class="grid size-11 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 md:hidden" aria-label="جستجو">
+                    <x-heroicon-o-magnifying-glass class="size-6" />
+                </button>
+            @endif
+            <x-ui.pharmacist-chat label="مشاوره با داروساز" @class(['flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:px-3', 'max-md:hidden' => $compactTitle !== null]) icon-class="size-6 text-primary-700 xl:size-5" label-class="sr-only xl:not-sr-only" />
             @auth('customer')
                 {{-- Signed-in customer (S19): their name, the account area (S20) and sign-out; the page dims behind the menu
                      (owner, 2026-11-15). --}}
                 @php
                     $unreadNotifications = app(\App\Modules\Identity\Queries\CustomerInbox::class)->unreadCount((int) auth('customer')->id());
                 @endphp
-                <div class="relative" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
+                <div @class(['relative', 'max-md:hidden' => $compactTitle !== null]) x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
                     <x-layout.header-backdrop show="open" close="open = false" />
                     <button
                         type="button"
@@ -93,7 +111,7 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" class="flex h-11 items-center gap-2 rounded-full px-2 text-ink-900 hover:bg-surface-50 xl:px-3" aria-label="ورود یا ثبت‌نام">
+                <a href="{{ route('login') }}" @class(['flex h-11 items-center gap-2 rounded-full px-2 text-ink-900 hover:bg-surface-50 xl:px-3', 'max-md:hidden' => $compactTitle !== null]) aria-label="ورود یا ثبت‌نام">
                     <x-heroicon-s-user class="size-6" />
                     <span class="hidden text-sm xl:inline">ورود | ثبت‌نام</span>
                 </a>
@@ -108,7 +126,9 @@
     @endphp
     <x-catalog::category-nav :links="$siteLinks" />
 
-    <div class="border-t border-line-200 px-4 py-2 md:hidden">
+    {{-- In the compact header there is no search box: the row shows only while the full-screen search is open (the
+         search icon opens it), and folds away again when it closes. --}}
+    <div @class(['border-t border-line-200 px-4 py-2 md:hidden', 'hidden max-md:[html[data-search-open]_&]:block' => $compactTitle !== null])>
         <livewire:search::instant-search input-id="site-search-mobile" :value="$searchQuery" />
     </div>
 </header>

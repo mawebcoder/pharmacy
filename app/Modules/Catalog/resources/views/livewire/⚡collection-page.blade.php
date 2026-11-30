@@ -27,7 +27,7 @@ new class extends Component
 ?>
 
 <div class="space-y-6">
-    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500">
+    <nav aria-label="مسیر صفحه" class="text-sm text-ink-500 max-md:hidden">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
             <li aria-hidden="true">/</li>
@@ -40,7 +40,7 @@ new class extends Component
     <x-content::banners place="collection" :place-id="$collection->getId()" :priority="true" />
 
     <header class="space-y-1">
-        <h1 class="flex items-center gap-2 text-2xl font-bold text-ink-900 xl:text-3xl">
+        <h1 class="max-md:sr-only flex items-center gap-2 text-2xl font-bold text-ink-900 xl:text-3xl">
             @if ($collection->getIcon())
                 <x-media::picture :media="$collection->getIcon()" slot-name="category-chip" alt="" :priority="true" class="size-7 object-contain" />
             @endif
