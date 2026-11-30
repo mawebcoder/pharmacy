@@ -8,6 +8,8 @@ use App\Modules\Content\Http\Requests\SendContactMessageRequest;
 use App\Modules\Content\Models\ContactMessage;
 use App\Modules\Identity\Queries\CustomerContact;
 use App\Modules\Settings\Queries\StoreSettings;
+use App\Modules\Shared\Livewire\Concerns\ChecksRecaptcha;
+use App\Modules\Shared\Support\Recaptcha;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -15,10 +17,12 @@ use Livewire\Component;
  * «تماس با ما» (roadmap B5 /contact, S29): name, mobile, optional email, a subject and the message, saved for staff
  * in «پیام‌های تماس». At most 3 messages every 10 minutes per IP and per mobile (SendContactMessage). A signed-in
  * customer's name and mobile are filled in. Beside the form: phone, email, chat links, working hours and address from
- * the store settings (S30), order tracking and the FAQ.
+ * the store settings (S30), order tracking and the FAQ. A message passes reCAPTCHA first (owner, 2026-11-30).
  */
 new class extends Component
 {
+    use ChecksRecaptcha;
+
     /** @var array<string, string> */
     public array $form = [
         ContactMessage::COLUMN_NAME => '',
@@ -57,6 +61,10 @@ new class extends Component
 
         $validated = $this->validate($rules, attributes: $attributes)['form'];
         $customerId = auth('customer')->id();
+
+        if (! $this->passesRecaptcha(Recaptcha::ACTION_CONTACT, 'form.'.ContactMessage::COLUMN_BODY)) {
+            return;
+        }
 
         try {
             $_ = $sendMessage(ContactMessageData::fromArray($validated, $customerId === null ? null : (int) $customerId, request()->ip()));
@@ -125,7 +133,7 @@ new class extends Component
                     <button type="button" wire:click="writeAnother" class="mt-4 inline-flex min-h-11 items-center rounded-card border border-line-300 px-5 text-sm font-medium text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">پیام دیگر</button>
                 </div>
             @else
-                <form wire:submit="send" class="space-y-4 rounded-card border border-line-200 bg-card p-4 md:p-6" novalidate>
+                <form x-data="{ checking: false }" x-init="$recaptcha.load()" x-on:submit.prevent="if (checking) return; checking = true; $wire.recaptchaToken = await $recaptcha('contact'); checking = false; $wire.send()" class="space-y-4 rounded-card border border-line-200 bg-card p-4 md:p-6" novalidate>
                     <div class="grid gap-4 md:grid-cols-2">
                         @foreach ($fields as [$key, $label, $attributes])
                             <div class="space-y-1.5">
@@ -153,10 +161,13 @@ new class extends Component
                         @error('form.'.ContactMessage::COLUMN_BODY) <p id="contact-body-error" class="text-sm text-danger-600">{{ $message }}</p> @enderror
                     </div>
 
-                    <button type="submit" wire:loading.attr="disabled" wire:target="send" data-own-loading class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-card bg-primary-700 px-6 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:opacity-60 md:w-auto">
+                    <button type="submit" wire:loading.attr="disabled" wire:target="send" x-bind:disabled="checking" data-own-loading class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-card bg-primary-700 px-6 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:opacity-60 md:w-auto">
                         <x-heroicon-s-arrow-path class="size-4 animate-spin" wire:loading wire:target="send" />
+                        <x-heroicon-s-arrow-path class="size-4 animate-spin" x-show="checking" x-cloak />
                         ارسال پیام
                     </button>
+
+                    <x-ui.recaptcha-notice class="md:text-start" />
                 </form>
             @endif
         </div>

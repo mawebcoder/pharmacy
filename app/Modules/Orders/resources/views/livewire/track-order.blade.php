@@ -16,7 +16,7 @@
                 <p class="text-sm text-ink-500">شماره سفارش و موبایلی را که با آن سفارش داده‌اید (یا موبایل گیرنده) وارد کنید.</p>
             </div>
 
-            <form wire:submit="track" class="mt-6 space-y-4" novalidate>
+            <form x-data="{ checking: false }" x-init="$recaptcha.load()" x-on:submit.prevent="if (checking) return; checking = true; $wire.recaptchaToken = await $recaptcha('track_order'); checking = false; $wire.track()" class="mt-6 space-y-4" novalidate>
                 <div class="space-y-1.5">
                     <label for="track-number" class="block text-sm font-medium text-ink-900">شماره سفارش</label>
                     <input id="track-number" wire:model="number" dir="ltr" maxlength="30" autocomplete="off" placeholder="PH-140508-000123"
@@ -41,9 +41,13 @@
                         </p>
                     @enderror
                 </div>
-                <button type="submit" class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
+                <button type="submit" wire:loading.attr="disabled" wire:target="track" x-bind:disabled="checking" data-own-loading class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:opacity-60">
+                    <x-heroicon-s-arrow-path class="size-5 animate-spin" wire:loading wire:target="track" />
+                    <x-heroicon-s-arrow-path class="size-5 animate-spin" x-show="checking" x-cloak />
                     پیگیری
                 </button>
+
+                <x-ui.recaptcha-notice />
             </form>
         </div>
 

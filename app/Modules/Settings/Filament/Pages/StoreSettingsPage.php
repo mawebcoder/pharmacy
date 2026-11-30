@@ -13,6 +13,7 @@ use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Rules\IranianMobile;
 use App\Modules\Shared\Rules\IranianPostalCode;
 use App\Modules\Shared\Support\IranMobile;
+use App\Modules\Shared\Support\Recaptcha;
 use App\Modules\Shipping\Enums\TipaxReferenceType;
 use App\Modules\Shipping\Queries\TipaxReferences;
 use BackedEnum;
@@ -23,6 +24,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -86,6 +88,7 @@ final class StoreSettingsPage extends Page
             'search_category_ids' => $settings->searchCategoryIds(),
             'search_brand_ids' => $settings->searchBrandIds(),
             'search_ignored_words' => $settings->searchIgnoredWords(),
+            'recaptcha_enabled' => $settings->recaptchaEnabled(),
         ]);
     }
 
@@ -265,6 +268,15 @@ final class StoreSettingsPage extends Page
                             ->helperText('مثل «قیمت» یا «خرید»: «قیمت کرم سینره» همان «کرم سینره» جستجو می‌شود. جستجویی که فقط از این کلمه‌ها باشد دست نمی‌خورد.')
                             ->columnSpanFull(),
                     ]),
+                Section::make('امنیت')
+                    ->schema([
+                        Toggle::make('recaptcha_enabled')
+                            ->label('reCAPTCHA گوگل')
+                            ->inline(false)
+                            ->helperText(fn (): string => 'بررسی نامرئی ربات‌ها در درخواست کد ورود، «تماس با ما» و «پیگیری سفارش». '.(app(Recaptcha::class)->hasKeys()
+                                ? 'کلیدها در فایل .env ثبت شده‌اند.'
+                                : 'کلیدهای GOOGLE_RECAPTCHA_SITE_KEY و GOOGLE_RECAPTCHA_SECRET_KEY هنوز در فایل .env ثبت نشده‌اند؛ تا ثبت نشوند روشن‌کردن اثری ندارد.')),
+                    ]),
             ]);
     }
 
@@ -315,6 +327,7 @@ final class StoreSettingsPage extends Page
             )),
             StoreSettings::SEARCH_CATEGORY_IDS => array_values(array_map(intval(...), (array) ($data['search_category_ids'] ?? []))),
             StoreSettings::SEARCH_BRAND_IDS => array_values(array_map(intval(...), (array) ($data['search_brand_ids'] ?? []))),
+            StoreSettings::RECAPTCHA_ENABLED => (bool) ($data['recaptcha_enabled'] ?? false),
             StoreSettings::SEARCH_IGNORED_WORDS => array_values(array_unique(array_filter(array_map(fn (mixed $word): string => trim(strip_tags((string) $word)), (array) ($data['search_ignored_words'] ?? [])), fn (string $word): bool => $word !== ''))),
         ]);
 

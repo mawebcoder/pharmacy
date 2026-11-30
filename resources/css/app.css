@@ -95,7 +95,13 @@
 }
 
 @layer base {
-    /* B3: line-height 1.7 for Persian body text. */
+    /* reCAPTCHA v3's floating badge would sit on the bottom navigation; Google allows hiding it when the forms show
+       its notice instead (x-ui.recaptcha-notice; owner, 2026-11-30). */
+    .grecaptcha-badge {
+        visibility: hidden;
+    }
+
+    /* B3: line-height 1.7 for Persian body text.
     body {
         line-height: 1.7;
     }

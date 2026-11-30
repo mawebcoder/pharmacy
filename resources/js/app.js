@@ -6,6 +6,7 @@ import imagePlaceholders from './components/image-placeholders';
 import jalaliDate from './components/jalali-date';
 import priceRange from './components/price-range';
 import productGallery from './components/product-gallery';
+import recaptchaToken from './components/recaptcha';
 import recentlyViewed from './components/recently-viewed';
 import searchHistory from './components/search-history';
 import slider from './components/slider';
@@ -25,6 +26,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.store('confirm', confirmDialog);
     window.Alpine.store('cartRemoval', cartRemoval);
     window.Alpine.magic('copy', () => copyText);
+    window.Alpine.magic('recaptcha', () => recaptchaToken);
 
     // The shopper's cart for the add-to-cart buttons and the header (roadmap S21), seeded and updated by cart-state.
     window.Alpine.store('cart', {

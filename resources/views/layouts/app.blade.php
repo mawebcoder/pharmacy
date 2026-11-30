@@ -16,6 +16,12 @@
             <link rel="preconnect" href="{{ $mediaOrigin->scheme() }}://{{ $mediaOrigin->host() }}">
         @endif
 
+        {{-- reCAPTCHA v3 for the public forms (owner, 2026-11-30), read by resources/js/components/recaptcha.js; only when its keys are set. --}}
+        @if ($recaptchaSiteKey = app(\App\Modules\Shared\Support\Recaptcha::class)->siteKey())
+            <meta name="recaptcha-site-key" content="{{ $recaptchaSiteKey }}">
+            <meta name="recaptcha-script" content="{{ config('services.recaptcha.script_url') }}">
+        @endif
+
         <x-seo::head :title="$title ?? null" :description="$description ?? null" :seo="$seo ?? null" />
 
         @fonts
