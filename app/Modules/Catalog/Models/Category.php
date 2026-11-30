@@ -261,6 +261,21 @@ final class Category extends Model implements HasActivityLogLabel, HasImagePrese
     }
 
     /**
+     * Categories with at least one product for sale, as Product::scopeInCategory finds them: main or extra category,
+     * or in one of its subcategories (search shows only these).
+     *
+     * @param  Builder<Category>  $query
+     * @return Builder<Category>
+     */
+    public function scopeWithProductsForSale(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $inner) => $inner
+            ->whereHas('primaryProducts', fn (Builder $products) => $products->sellable())
+            ->orWhereHas('products', fn (Builder $products) => $products->sellable())
+            ->orWhereHas('subcategories', fn (Builder $subcategories) => $subcategories->withProductsForSale()));
+    }
+
+    /**
      * In their sort order (menu, admin).
      *
      * @param  Builder<Category>  $query

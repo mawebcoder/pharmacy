@@ -55,7 +55,7 @@ final class SearchPage extends Component
     public function render(): View
     {
         return view('search::livewire.search-page', [
-            'categories' => array_slice(app(CategoryTree::class)->roots(), 0, 8),
+            'categories' => $this->q === '' || $this->total === 0 ? app(CategoryTree::class)->rootsWithProductsForSale(8) : [],
             // «منظورتان … بود؟» when nothing was found (S39).
             'didYouMean' => $this->q !== '' && $this->available && $this->total === 0 ? app(SearchVocabulary::class)->suggest($this->q) : null,
         ])->title($this->q === '' ? 'جستجو' : 'جستجوی «'.$this->q.'»');

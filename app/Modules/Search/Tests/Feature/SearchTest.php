@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Actions\AddProductsToCollection;
+use App\Modules\Catalog\Data\CategoryNode;
 use App\Modules\Catalog\Data\ListingCriteria;
 use App\Modules\Catalog\Database\Seeders\PopularCollectionSeeder;
 use App\Modules\Catalog\Database\Seeders\SearchShortcutsSeeder;
@@ -19,6 +20,7 @@ use App\Modules\Catalog\Queries\SearchSuggestionsQuery;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Search\Actions\SaveSearchSynonym;
 use App\Modules\Search\Livewire\InstantSearch;
+use App\Modules\Search\Livewire\SearchPage;
 use App\Modules\Search\Models\SearchLog;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
@@ -89,9 +91,9 @@ it('records the product opened from the results', function (): void {
 });
 
 it('suggests products, then brands, categories and subcategories by name followed by those of the products, and tags', function (): void {
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']);
-    Category::factory()->create([Category::COLUMN_NAME_FA => 'ویتامین‌ها']);
-    Subcategory::factory()->create([Subcategory::COLUMN_NAME_FA => 'ویتامین C']);
+    sellProductOf(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']));
+    sellProductOf(Category::factory()->create([Category::COLUMN_NAME_FA => 'ویتامین‌ها']));
+    sellProductOf(Subcategory::factory()->create([Subcategory::COLUMN_NAME_FA => 'ویتامین C']));
     Tag::factory()->create([Tag::COLUMN_NAME_FA => 'ویتامین D']);
     waitForSearchIndex();
 
@@ -107,12 +109,12 @@ it('suggests products, then brands, categories and subcategories by name followe
 });
 
 it('finds brands and categories in their own indexes despite a typo, leaving out hidden ones', function (): void {
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']);
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس قدیمی', Brand::COLUMN_IS_ACTIVE => false]);
+    sellProductOf(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']));
+    sellProductOf(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس قدیمی', Brand::COLUMN_IS_ACTIVE => false]));
     $archive = Category::factory()->create([Category::COLUMN_NAME_FA => 'آرشیو', Category::COLUMN_IS_ACTIVE => false]);
-    Subcategory::factory()->of($archive)->create([Subcategory::COLUMN_NAME_FA => 'مکمل‌های گیاهی']);
-    Category::factory()->create([Category::COLUMN_NAME_FA => 'مکمل‌های کودک', Category::COLUMN_IS_ACTIVE => false]);
-    Category::factory()->create([Category::COLUMN_NAME_FA => 'مکمل‌های ورزشی']);
+    sellProductOf(Subcategory::factory()->of($archive)->create([Subcategory::COLUMN_NAME_FA => 'مکمل‌های گیاهی']));
+    sellProductOf(Category::factory()->create([Category::COLUMN_NAME_FA => 'مکمل‌های کودک', Category::COLUMN_IS_ACTIVE => false]));
+    sellProductOf(Category::factory()->create([Category::COLUMN_NAME_FA => 'مکمل‌های ورزشی']));
     waitForSearchIndex();
 
     expect(app(SearchSuggestionsQuery::class)->for('ویتابیوتکس')->brands->map->getNameFa()->all())->toBe(['ویتابیوتیکس'])
@@ -120,10 +122,10 @@ it('finds brands and categories in their own indexes despite a typo, leaving out
 });
 
 it('falls back to the pinned categories and brands, in the admin\'s order, when the text matches none', function (): void {
-    $first = Category::factory()->create([Category::COLUMN_NAME_FA => 'مراقبت پوست']);
-    $second = Category::factory()->create([Category::COLUMN_NAME_FA => 'مادر و کودک']);
+    $first = sellProductOf(Category::factory()->create([Category::COLUMN_NAME_FA => 'مراقبت پوست']));
+    $second = sellProductOf(Category::factory()->create([Category::COLUMN_NAME_FA => 'مادر و کودک']));
     $hidden = Category::factory()->create([Category::COLUMN_IS_ACTIVE => false]);
-    $brand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'نیلوفر']);
+    $brand = sellProductOf(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'نیلوفر']));
     $inactive = Brand::factory()->create([Brand::COLUMN_IS_ACTIVE => false]);
     app(SaveStoreSettings::class)([
         StoreSettings::SEARCH_CATEGORY_IDS => [$second->getId(), $hidden->getId(), $first->getId()],
@@ -141,6 +143,32 @@ it('falls back to the pinned categories and brands, in the admin\'s order, when 
 
     livewire(InstantSearch::class)->set('value', 'ژخپچ')->assertSee('دسته‌بندی‌های پیشنهادی')->assertSee('برندهای پیشنهادی')->assertSee('مادر و کودک');
     livewire(InstantSearch::class)->set('popularRequested', true)->assertSee('مراقبت پوست')->assertSee('نیلوفر');
+});
+
+it('leaves out brands, categories and subcategories without a product for sale, pinned ones too', function (): void {
+    $emptyBrand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']);
+    $draftOnly = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتانا']);
+    Product::factory()->for($draftOnly)->create();
+    $emptyCategory = Category::factory()->create([Category::COLUMN_NAME_FA => 'ویتامین‌ها']);
+    $categoryOfSubcategory = Category::factory()->create([Category::COLUMN_NAME_FA => 'ویتامین‌های کودک']);
+    sellProductOf(Subcategory::factory()->of($categoryOfSubcategory)->create());
+    Subcategory::factory()->create([Subcategory::COLUMN_NAME_FA => 'ویتامین C']);
+    app(SaveStoreSettings::class)([
+        StoreSettings::SEARCH_CATEGORY_IDS => [$emptyCategory->getId(), $categoryOfSubcategory->getId()],
+        StoreSettings::SEARCH_BRAND_IDS => [$emptyBrand->getId(), $draftOnly->getId()],
+    ]);
+    waitForSearchIndex();
+
+    $suggestions = app(SearchSuggestionsQuery::class)->for('ویتا');
+    $pinned = app(SearchSuggestionsQuery::class)->for('ژخپچ');
+
+    expect($suggestions->brands->map->getNameFa()->all())->toBe([$this->vitamin->getBrand()->getNameFa()])
+        ->and($suggestions->categories->map->getNameFa()->all())->toBe(['ویتامین‌های کودک', $this->vitamin->getPrimaryCategory()->getNameFa(), $this->vitamin->primarySubcategory->getNameFa()])
+        ->and($pinned->categories->map->getNameFa()->all())->toBe(['ویتامین‌های کودک'])
+        ->and($pinned->brands)->toBeEmpty();
+
+    livewire(SearchPage::class, ['q' => 'ژخپچ'])->assertViewHas('categories', fn (array $categories): bool => ! in_array($emptyCategory->getId(), array_map(fn (CategoryNode $category): int => $category->id, $categories), true)
+        && in_array($categoryOfSubcategory->getId(), array_map(fn (CategoryNode $category): int => $category->id, $categories), true));
 });
 
 it('suggests at most 6 products', function (): void {
@@ -174,8 +202,8 @@ it('pins the first categories and active brands by default, leaving the admin\'s
 });
 
 it('matches brands and categories in memory when Meilisearch is off', function (): void {
-    Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']);
-    Category::factory()->create([Category::COLUMN_NAME_FA => 'ویتامین‌ها']);
+    sellProductOf(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']));
+    sellProductOf(Category::factory()->create([Category::COLUMN_NAME_FA => 'ویتامین‌ها']));
     config(['scout.driver' => 'null']);
 
     $suggestions = app(SearchSuggestionsQuery::class)->for('ویتا');
@@ -225,3 +253,23 @@ describe('empty search box', function (): void {
             ->assertDontSee('محصولات محبوب');
     });
 });
+
+/**
+ * Gives a brand, category or subcategory a product for sale, so search suggests it.
+ *
+ * @template TOwner of Brand|Category|Subcategory
+ *
+ * @param  TOwner  $owner
+ * @return TOwner
+ */
+function sellProductOf(Brand|Category|Subcategory $owner): Brand|Category|Subcategory
+{
+    $product = Product::factory()->active()->create(match (true) {
+        $owner instanceof Brand => [Product::COLUMN_BRAND_ID => $owner->getId()],
+        $owner instanceof Category => [Product::COLUMN_PRIMARY_SUBCATEGORY_ID => Subcategory::factory()->of($owner)],
+        $owner instanceof Subcategory => [Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $owner->getId()],
+    });
+    ProductVariant::factory()->for($product)->create();
+
+    return $owner;
+}

@@ -12,6 +12,7 @@ use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Catalog\Support\SearchQueryText;
 use App\Modules\Shared\Support\SearchText;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -28,7 +29,7 @@ use Psr\Http\Client\ClientExceptionInterface;
  * and the categories and brands of the matched products follow the ones whose names match: «کرم» → «مراقبت پوست».
  * A category or brand row that finds nothing shows the admin's pinned ones (SearchShortcuts). Without Meilisearch,
  * or before the brand and category indexes exist, brands and categories are matched in memory by word prefixes
- * («ویت» → «ویتامین‌ها»). Tags are always matched in memory. The ids are cached for 10 minutes per normalised text.
+ * («ویت» → «ویتامین‌ها»). Only brands, categories and subcategories with a product for sale are suggested. Tags are always matched in memory. The ids are cached for 10 minutes per normalised text.
  */
 final readonly class SearchSuggestionsQuery
 {
@@ -64,7 +65,7 @@ final readonly class SearchSuggestionsQuery
         $brands = SearchShortcuts::inOrder(Brand::query()->active()->with('media')->whereKey($ids['brands'])->get(), $ids['brands']);
 
         return new SearchSuggestions(
-            products: $this->inOrder(Product::query()->active()->with(ProductListing::CARD_RELATIONS)->whereKey($ids['products'])->get(), $ids['products']),
+            products: $this->inOrder(Product::query()->sellable()->with(ProductListing::CARD_RELATIONS)->whereKey($ids['products'])->get(), $ids['products']),
             brands: $brands->isEmpty() ? $this->shortcuts->brands() : $brands,
             categories: $categories->isEmpty() ? $pinnedCategories : $categories,
             tags: $this->inOrder(Tag::query()->with('media')->whereKey($ids['tags'])->get(), $ids['tags']),
@@ -86,12 +87,31 @@ final readonly class SearchSuggestionsQuery
         return [
             'products' => $found['products'],
             'available' => $found['available'],
-            'categories' => array_slice(array_values(array_intersect(array_unique([...$found['categories'], ...$productCategories]), $this->tree->visibleIds())), 0, self::MAX_SHORTCUTS),
-            'subcategories' => array_slice(array_values(array_intersect(array_unique([...$found['subcategories'], ...$productSubcategories]), $this->tree->visibleSubcategoryIds())), 0, self::MAX_SHORTCUTS),
-            'brands' => array_slice(array_values(array_unique([...$found['brands'], ...$productBrands])), 0, self::MAX_SHORTCUTS),
+            'categories' => array_slice($this->withProductsForSale(Category::query(), array_values(array_intersect(array_unique([...$found['categories'], ...$productCategories]), $this->tree->visibleIds()))), 0, self::MAX_SHORTCUTS),
+            'subcategories' => array_slice($this->withProductsForSale(Subcategory::query(), array_values(array_intersect(array_unique([...$found['subcategories'], ...$productSubcategories]), $this->tree->visibleSubcategoryIds()))), 0, self::MAX_SHORTCUTS),
+            'brands' => array_slice($this->withProductsForSale(Brand::query(), array_values(array_unique([...$found['brands'], ...$productBrands]))), 0, self::MAX_SHORTCUTS),
             'tags' => $found['tags'],
             'searched_for' => $searchedFor,
         ];
+    }
+
+    /**
+     * The given ids, in their order, of the brands, categories or subcategories with a product for sale: shoppers
+     * are not sent to an empty page.
+     *
+     * @param  Builder<Brand>|Builder<Category>|Builder<Subcategory>  $query
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private function withProductsForSale(Builder $query, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $kept = $query->withProductsForSale()->whereKey($ids)->pluck($query->getModel()->getQualifiedKeyName())->map(fn (mixed $id): int => (int) $id)->all();
+
+        return array_values(array_intersect($ids, $kept));
     }
 
     /**

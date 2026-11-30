@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * The categories and brands the admin pins to the search panel in «تنظیمات فروشگاه» › «جستجو» (owner, 2026-11-15),
  * shown when the box is empty and when the text matches no category or brand. Only what the storefront shows is
- * returned (visible categories, active brands), in the admin's order, with their icons and logos.
+ * returned (visible categories and active brands with a product for sale), in the admin's order, with their icons and logos.
  */
 final readonly class SearchShortcuts
 {
@@ -26,7 +26,7 @@ final readonly class SearchShortcuts
     {
         $ids = array_values(array_intersect($this->settings->searchCategoryIds(), $this->tree->visibleIds()));
 
-        return self::inOrder(Category::query()->with('media')->whereKey($ids)->get(), $ids);
+        return self::inOrder(Category::query()->withProductsForSale()->with('media')->whereKey($ids)->get(), $ids);
     }
 
     /**
@@ -36,7 +36,7 @@ final readonly class SearchShortcuts
     {
         $ids = $this->settings->searchBrandIds();
 
-        return self::inOrder(Brand::query()->active()->with('media')->whereKey($ids)->get(), $ids);
+        return self::inOrder(Brand::query()->active()->withProductsForSale()->with('media')->whereKey($ids)->get(), $ids);
     }
 
     /**

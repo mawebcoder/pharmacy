@@ -217,6 +217,17 @@ final class Brand extends Model implements HasActivityLogLabel, HasImagePresets,
     }
 
     /**
+     * Brands with at least one product for sale (search shows only these).
+     *
+     * @param  Builder<Brand>  $query
+     * @return Builder<Brand>
+     */
+    public function scopeWithProductsForSale(Builder $query): Builder
+    {
+        return $query->whereHas('products', fn (Builder $products) => $products->sellable());
+    }
+
+    /**
      * @return HasMany<Product, $this>
      */
     public function products(): HasMany
