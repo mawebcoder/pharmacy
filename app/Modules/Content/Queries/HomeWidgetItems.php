@@ -58,6 +58,7 @@ final readonly class HomeWidgetItems
         /** @var Collection<int, Model>|null $items */
         $items = match ($widget->getType()) {
             HomeWidgetType::Slider => $this->placeBanners->for(BannerPlace::HomeWidget, $widget->getId()),
+            HomeWidgetType::Banner => $this->placeBanners->for(BannerPlace::HomeWidget, $widget->getId())->take(1)->values(),
             HomeWidgetType::Collection => $widget->getCollectionId() === null ? new Collection : $this->collectionProducts->forCollection($widget->getCollectionId()),
             HomeWidgetType::Brands => $this->homeItems->brands($widget->getItemIds()),
             HomeWidgetType::Categories => $this->homeItems->categories($widget->getItemIds()),
@@ -85,7 +86,7 @@ final readonly class HomeWidgetItems
         }
 
         return match ($widget->getType()) {
-            HomeWidgetType::Slider => 'هیچ بنر فعالی ندارد',
+            HomeWidgetType::Slider, HomeWidgetType::Banner => 'هیچ بنر فعالی ندارد',
             HomeWidgetType::Collection => $widget->getCollectionId() !== null && $this->homeItems->collection($widget->getCollectionId())?->getId() !== null
                 ? 'کالکشن محصول موجودی ندارد'
                 : 'کالکشن فعال نیست',

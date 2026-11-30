@@ -96,6 +96,29 @@ describe('as a content editor', function (): void {
         expect(app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $slider->getId()))->toBe([$banner->getId()]);
     });
 
+    it('adds a single banner widget with exactly one banner', function (): void {
+        [$banner, $second] = Banner::factory()->count(2)->create()->all();
+
+        livewire(ManageHomeWidgets::class)
+            ->callAction(CreateAction::class, [
+                HomeWidget::COLUMN_TYPE => HomeWidgetType::Banner->value,
+                'banner_ids' => [['banner_id' => $banner->getId()], ['banner_id' => $second->getId()]],
+            ]);
+
+        expect(HomeWidget::query()->count())->toBe(0);
+
+        livewire(ManageHomeWidgets::class)
+            ->callAction(CreateAction::class, [
+                HomeWidget::COLUMN_TYPE => HomeWidgetType::Banner->value,
+                'banner_ids' => [['banner_id' => $banner->getId()]],
+            ])
+            ->assertHasNoFormErrors();
+
+        $widget = HomeWidget::query()->sole();
+        expect($widget->getType())->toBe(HomeWidgetType::Banner)
+            ->and(app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $widget->getId()))->toBe([$banner->getId()]);
+    });
+
     it('shows on the widget list why a widget is not on the home page', function (): void {
         $slider = HomeWidget::factory()->ofType(HomeWidgetType::Slider)->create();
 

@@ -22,6 +22,11 @@ final class HomeWidgetChangeRefused extends RuntimeException
         return new self('بین ۱ تا '.PersianDigits::toPersian($max).' مورد انتخاب کنید.');
     }
 
+    public static function oneBanner(): self
+    {
+        return new self('یک بنر انتخاب کنید.');
+    }
+
     public static function onlyOneFlashDeal(): self
     {
         return new self('صفحه اصلی فقط یک ردیف «پیشنهاد لحظه‌ای» دارد؛ همان را ویرایش کنید.');
