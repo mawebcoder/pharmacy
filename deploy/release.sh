@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Zero-downtime release on the production server (roadmap D19.4), run by CI over SSH as the deploy user:
-#   release.sh deploy <commit> <archive.tar.gz>   unpack a release built by CI, prepare it, switch to it
+#   release.sh deploy <commit> <build>   copy a release built by CI (a folder CI synced with rsync, or a .tar.gz),
+#                                        prepare it, switch to it
 #   release.sh rollback [<commit>]                switch back to a kept release (the previous one by default)
 #
 # Layout under /var/www/hutana (APP_ROOT):
@@ -109,19 +110,24 @@ start_services() {
 }
 
 deploy() {
-    local commit="$1" archive="$2"
+    local commit="$1" build="$2"
     local release="${RELEASES}/${commit}"
 
     [[ -f "${SHARED}/.env" ]] || { echo "Missing ${SHARED}/.env (see deploy/README.md)." >&2; exit 1; }
-    [[ -f "${archive}" ]] || { echo "Missing archive ${archive}." >&2; exit 1; }
+    [[ -e "${build}" ]] || { echo "Missing build ${build}." >&2; exit 1; }
 
     stop_services
 
-    log "Unpacking ${commit}"
+    log "Copying ${commit}"
     rm -rf "${release}"
     mkdir -p "${release}"
-    tar -xzf "${archive}" -C "${release}"
-    rm -f "${archive}"
+    if [[ -d "${build}" ]]; then
+        # The folder CI synced (incoming/tree) stays as it is: the next upload only sends what differs from it.
+        cp -a "${build}/." "${release}/"
+    else
+        tar -xzf "${build}" -C "${release}"
+        rm -f "${build}"
+    fi
 
     # Shared state: the environment and storage live outside the release.
     rm -rf "${release}/storage"
@@ -197,7 +203,7 @@ rollback() {
 }
 
 case "${1:-}" in
-    deploy) deploy "${2:?commit required}" "${3:?archive required}" ;;
+    deploy) deploy "${2:?commit required}" "${3:?build required}" ;;
     rollback) rollback "${2:-}" ;;
-    *) echo "Usage: $0 deploy <commit> <archive.tar.gz> | rollback [<commit>]" >&2; exit 2 ;;
+    *) echo "Usage: $0 deploy <commit> <build folder or .tar.gz> | rollback [<commit>]" >&2; exit 2 ;;
 esac

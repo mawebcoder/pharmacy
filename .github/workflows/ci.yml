@@ -194,7 +194,8 @@ jobs:
           docker compose exec -T app php artisan optimize:clear --no-interaction
           docker compose exec -T app php artisan filament:optimize-clear --no-interaction
           # Nothing may write in the folder while it is packed: the stack is stopped, and the archive is written
-          # outside it (tar fails with "file changed as we read it" otherwise).
+          # outside it (tar fails with "file changed as we read it" otherwise). mPDF's fonts (about 90 MB) stay out:
+          # the app only uses its Code 128 barcode, which needs none. The AWS SDK keeps only S3 (composer.json).
           docker compose stop
           tar --create --gzip --file "${RUNNER_TEMP}/release.tar.gz" \
             --exclude=./.git --exclude=./.github --exclude=./.claude --exclude=./.env --exclude='./.env.*' \
@@ -203,6 +204,7 @@ jobs:
             --exclude=./storage --exclude=./public/storage --exclude=./public/hot \
             --exclude='./bootstrap/cache/*.php' --exclude=./graphify-out --exclude=./app/graphify-out \
             --exclude='./HANDOFF*.md' \
+            --exclude=./vendor/mpdf/mpdf/ttfonts \
             .
           cp deploy/release.sh "${RUNNER_TEMP}/release.sh"
 
@@ -266,14 +268,29 @@ jobs:
             ServerAliveCountMax 4
           EOF
 
+      # Only what changed crosses the link to Iran (about 25 KB/s on a bad evening, 2026-11-30): the server keeps the
+      # last uploaded build in incoming/tree, and rsync sends just the files that differ from it, compressed. The
+      # first time, the tree starts as a copy of the live release on the server itself, so even that upload is small.
       - name: Upload the release
         run: |
-          scp release.tar.gz "production:/var/www/hutana/incoming/release-${GITHUB_SHA}.tar.gz"
-          scp release.sh production:/var/www/hutana/release.sh
-          ssh production chmod 755 /var/www/hutana/release.sh
+          mkdir release
+          tar -xzf release.tar.gz -C release
+          ssh production 'set -e; tree=/var/www/hutana/incoming/tree
+            if [ ! -d "$tree" ]; then mkdir -p "$tree"; cp -a "$(readlink -f /var/www/hutana/current)/." "$tree/"; fi
+            rm -f /var/www/hutana/incoming/release-*.tar.gz'
+          # Files keep the folder's www-data group (setgid) instead of the runner's. A dropped link is retried: files
+          # already synced are not sent again.
+          for attempt in 1 2 3; do
+            rsync --archive --no-owner --no-group --delete --checksum --compress --stats --omit-dir-times \
+              --timeout=120 release/ production:/var/www/hutana/incoming/tree/ && break
+            [ "${attempt}" -eq 3 ] && exit 1
+            echo "rsync failed (attempt ${attempt}), retrying."
+            sleep 10
+          done
+          rsync --checksum --chmod=755 --timeout=120 release.sh production:/var/www/hutana/release.sh
 
       - name: Switch to the release
-        run: ssh production "/var/www/hutana/release.sh deploy ${GITHUB_SHA} /var/www/hutana/incoming/release-${GITHUB_SHA}.tar.gz"
+        run: ssh production "/var/www/hutana/release.sh deploy ${GITHUB_SHA} /var/www/hutana/incoming/tree"
 
       - name: Health check (rolls back on failure)
         env:
