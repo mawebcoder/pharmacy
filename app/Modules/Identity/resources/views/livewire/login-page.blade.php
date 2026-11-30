@@ -123,10 +123,26 @@
                         this.digits = ['', '', '', '', ''];
                         this.$nextTick(() => this.boxes()[0].focus());
                     },
+                    reader: null,
+                    // Android Chrome (WebOTP, owner 2026-11-29): once the SMS arrives, Chrome asks the shopper to allow
+                    // reading the code, then the boxes fill and the form sends itself. Needs the SMS to end with the
+                    // line «@hutana.ir #code». iPhones offer the code above the keyboard (one-time-code on box 1).
+                    readSms() {
+                        if (! ('OTPCredential' in window)) return;
+                        this.reader?.abort();
+                        this.reader = new AbortController();
+                        navigator.credentials.get({ otp: { transport: ['sms'] }, signal: this.reader.signal })
+                            .then((otp) => otp?.code && this.fill(0, otp.code))
+                            .catch(() => {});
+                    },
+                    destroy() {
+                        this.reader?.abort();
+                        clearInterval(this.timer);
+                    },
                 }"
-                x-init="startTimer(); $nextTick(() => boxes()[0].focus())"
+                x-init="startTimer(); readSms(); $nextTick(() => boxes()[0].focus())"
                 x-on:otp-rejected.window="clear()"
-                x-on:otp-resent.window="clear(); startTimer()"
+                x-on:otp-resent.window="clear(); startTimer(); readSms()"
             >
                 @if ($notice)
                     <p role="status" class="flex items-start gap-2 rounded-card bg-primary-50 px-3 py-2.5 text-sm leading-6 text-primary-800">

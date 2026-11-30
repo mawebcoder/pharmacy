@@ -223,6 +223,16 @@ it('walks a new customer through mobile, code and name back to where they came f
         ->and($customer->displayName())->toBe('سارا رضایی');
 });
 
+it('offers the code step to the phone\'s SMS autofill: WebOTP on Android, one-time-code on iPhone', function (): void {
+    livewire(LoginPage::class)
+        ->set('mobile', '09123456789')
+        ->call('sendCode')
+        ->assertSet('step', LoginPage::STEP_CODE)
+        ->assertSeeHtml('autocomplete="one-time-code"')
+        ->assertSeeHtml('readSms()')
+        ->assertSeeHtml("'OTPCredential' in window");
+});
+
 it('sends a returning customer with a name straight on', function (): void {
     Customer::factory()->named()->create([Customer::COLUMN_MOBILE => '09123456789']);
     $page = livewire(LoginPage::class)->set('mobile', '09123456789')->call('sendCode');

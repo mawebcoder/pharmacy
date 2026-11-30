@@ -1736,7 +1736,7 @@ SOAP alternative: `http://api.payamak-panel.com/post/Send.asmx?wsdl`, method `Se
 
 | Template key | Example text | Variables |
 |---|---|---|
-| `otp` | کد ورود شما به فروشگاه {0} است. این کد را در اختیار کسی قرار ندهید. | code |
+| `otp` | کد ورود شما به فروشگاه {0} است. این کد را در اختیار کسی قرار ندهید.<br>@hutana.ir #{0} | code (twice) — the last line must be exactly `@hutana.ir #{0}`: Android Chrome reads the code from it and fills the boxes (WebOTP, 2026-11-30) |
 | `order_paid` | سفارش {0} با موفقیت پرداخت شد. مبلغ: {1} تومان | order number, amount |
 | `order_shipped` | سفارش {0} تحویل تیپاکس شد. کد رهگیری: {1} | order number, tracking code |
 | `order_out_for_delivery` | سفارش {0} امروز توسط پیک ما تحویل می‌شود. | order number |
