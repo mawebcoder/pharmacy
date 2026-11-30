@@ -9,13 +9,14 @@ use App\Modules\Shared\Enums\LabelledEnum;
 
 /**
  * Kinds of home page widget (roadmap D3.6, S14). Each shows at most 6 items. S28 adds flash deals (bundles follow in
- * S28b).
+ * S28b). A single banner is one banner, without the slider's arrows (owner, 2026-11-30).
  */
 enum HomeWidgetType: string implements HasLabel
 {
     use LabelledEnum;
 
     case Slider = 'slider';
+    case Banner = 'banner';
     case Collection = 'collection';
     case Brands = 'brands';
     case Categories = 'categories';
@@ -29,6 +30,7 @@ enum HomeWidgetType: string implements HasLabel
     {
         return match ($this) {
             self::Slider => 'اسلایدر بنر',
+            self::Banner => 'بنر تکی',
             self::Collection => 'ردیف محصولات یک کالکشن',
             self::Brands => 'برندها',
             self::Categories => 'دسته‌بندی‌ها',
@@ -42,6 +44,7 @@ enum HomeWidgetType: string implements HasLabel
     {
         return match ($this) {
             self::Slider => 'heroicon-o-photo',
+            self::Banner => 'heroicon-o-rectangle-group',
             self::Collection => 'heroicon-o-rectangle-stack',
             self::Brands => 'heroicon-o-tag',
             self::Categories => 'heroicon-o-squares-2x2',
@@ -49,6 +52,14 @@ enum HomeWidgetType: string implements HasLabel
             self::Trust => 'heroicon-o-shield-check',
             self::FlashDeal => 'heroicon-o-bolt',
         };
+    }
+
+    /**
+     * Whether the widget shows banners placed in it (BannerPlace::HomeWidget).
+     */
+    public function hasBanners(): bool
+    {
+        return $this === self::Slider || $this === self::Banner;
     }
 
     /**

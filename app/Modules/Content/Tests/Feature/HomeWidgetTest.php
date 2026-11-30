@@ -84,6 +84,18 @@ describe('saving', function (): void {
 });
 
 describe('home page', function (): void {
+    it('shows a single banner widget as one banner, without the slider', function (): void {
+        $widget = HomeWidget::factory()->ofType(HomeWidgetType::Banner)->create();
+        [$banner] = Banner::factory()->count(2)->sequence([Banner::COLUMN_TITLE => 'حراج زمستان'], [Banner::COLUMN_TITLE => 'دومی'])->create()->all();
+        app(SetPlaceBanners::class)(BannerPlace::HomeWidget, $widget->getId(), [$banner->getId(), Banner::query()->where(Banner::COLUMN_TITLE, 'دومی')->sole()->getId()]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('aria-label="حراج زمستان (1 از 1)"', escape: false)
+            ->assertDontSee('دومی')
+            ->assertDontSee('x-data="slider(', escape: false);
+    });
+
     it('shows the live widgets in the admin order', function (): void {
         $this->freezeTime();
         titledWidget('دوم', 2);

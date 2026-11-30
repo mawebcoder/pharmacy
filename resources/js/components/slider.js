@@ -8,7 +8,7 @@ import 'swiper/css';
  * keyboard; right to left follows the page. Options are passed to Swiper, e.g.
  * x-data="slider({ rewind: true })" or x-data="slider({ slidesPerView: 2.3, breakpoints: { … } })".
  * autoplay: { delay: 5000 } moves it forward on its own (the banners; owner, 2026-11-30) until the shopper's first
- * swipe, arrow or key, then never again on that page; it pauses under the pointer and is off for reduced motion.
+ * swipe, arrow, key or hover, then never again on that page; it is off for reduced motion.
  */
 export default (options = {}) => ({
     swiper: null,
@@ -16,7 +16,7 @@ export default (options = {}) => ({
     init() {
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const autoplay = options.autoplay && ! reducedMotion
-            ? { disableOnInteraction: true, pauseOnMouseEnter: true, ...options.autoplay }
+            ? { disableOnInteraction: true, ...options.autoplay }
             : false;
 
         this.swiper = new Swiper(this.$refs.slider, {
@@ -35,6 +35,7 @@ export default (options = {}) => ({
         if (autoplay) {
             const stop = () => this.swiper.autoplay.stop();
             ['sliderFirstMove', 'navigationNext', 'navigationPrev', 'keyPress'].forEach((event) => this.swiper.on(event, stop));
+            this.$el.addEventListener('mouseenter', stop, { once: true });
         }
     },
 

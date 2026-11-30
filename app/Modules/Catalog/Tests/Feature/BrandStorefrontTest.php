@@ -86,7 +86,7 @@ it('heads the product list filtered by one brand with its name and description, 
     $this->get(route('products.index', ['brand' => [$brand->getId()]]))
         ->assertOk()
         ->assertSee(['اوسرین', 'برند آلمانی مراقبت از پوست.', 'مشاهده بیشتر'])
-        ->assertSee('x-collapse.min.56px', escape: false);
+        ->assertSee('x-on:click="full = $refs.text.scrollHeight; expanded = ! expanded"', escape: false);
 
     livewire('catalog::product-index')
         ->assertSee('همه کالاها')

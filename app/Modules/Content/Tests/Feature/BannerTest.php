@@ -177,7 +177,7 @@ describe('home page', function (): void {
     it('shows several banners as a slider', function (): void {
         placeBanners(slider(), Banner::factory()->count(2)->create()->all());
 
-        $this->get(route('home'))->assertSee('x-data="slider({ rewind: true })"', escape: false);
+        $this->get(route('home'))->assertSee('x-data="slider({ rewind: true, autoplay: { delay: 5000 } })"', escape: false);
     });
 });
 

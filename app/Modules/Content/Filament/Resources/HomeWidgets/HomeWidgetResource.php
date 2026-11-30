@@ -108,6 +108,9 @@ final class HomeWidgetResource extends Resource
                 Section::make('بنرهای اسلایدر')
                     ->visible(fn (Get $get): bool => self::type($get) === HomeWidgetType::Slider)
                     ->schema([PlaceBannersField::make()->minItems(1)]),
+                Section::make('بنر')
+                    ->visible(fn (Get $get): bool => self::type($get) === HomeWidgetType::Banner)
+                    ->schema([PlaceBannersField::make()->label('بنر')->minItems(1)->maxItems(1)->defaultItems(1)->addable(false)->deletable(false)->reorderable(false)->helperText('یک بنر، بدون اسلایدر. بنر غیرفعال یا خارج از زمان‌بندی نمایش داده نمی‌شود.')]),
                 Section::make('نمایش')
                     ->columns(3)
                     ->schema([
@@ -176,7 +179,8 @@ final class HomeWidgetResource extends Resource
     }
 
     /**
-     * Saves the widget and, for a slider, its banners, in one transaction; refusals are shown and stop the modal.
+     * Saves the widget and, for a slider or a single banner, its banners, in one transaction; refusals are shown and
+     * stop the modal.
      *
      * @param  array<string, mixed>  $data
      */
@@ -186,8 +190,14 @@ final class HomeWidgetResource extends Resource
             return DB::transaction(function () use ($data, $widget): HomeWidget {
                 $saved = app(SaveHomeWidget::class)(HomeWidgetData::fromArray($data), $widget);
 
-                if ($saved->getType() === HomeWidgetType::Slider) {
-                    app(SetPlaceBanners::class)(BannerPlace::HomeWidget, $saved->getId(), array_values(array_map(intval(...), (array) ($data['banner_ids'] ?? []))));
+                if ($saved->getType()->hasBanners()) {
+                    $bannerIds = array_values(array_map(intval(...), (array) ($data['banner_ids'] ?? [])));
+
+                    if ($saved->getType() === HomeWidgetType::Banner && count($bannerIds) !== 1) {
+                        throw HomeWidgetChangeRefused::oneBanner();
+                    }
+
+                    app(SetPlaceBanners::class)(BannerPlace::HomeWidget, $saved->getId(), $bannerIds);
                 }
 
                 return $saved;
@@ -204,7 +214,7 @@ final class HomeWidgetResource extends Resource
     }
 
     /**
-     * The edit form's state: the settings at the top level and a slider's banners.
+     * The edit form's state: the settings at the top level and a slider's or single banner's banners.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -214,7 +224,7 @@ final class HomeWidgetResource extends Resource
         return [
             ...$data,
             ...$widget->getSettings(),
-            'banner_ids' => $widget->getType() === HomeWidgetType::Slider ? app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $widget->getId()) : [],
+            'banner_ids' => $widget->getType()->hasBanners() ? app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $widget->getId()) : [],
         ];
     }
 
@@ -224,6 +234,7 @@ final class HomeWidgetResource extends Resource
 
         return match ($widget->getType()) {
             HomeWidgetType::Slider => $count(count(app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $widget->getId())), 'بنر'),
+            HomeWidgetType::Banner => app(PlaceBanners::class)->for(BannerPlace::HomeWidget, $widget->getId())->first()?->getTitle() ?? 'بدون بنر فعال',
             HomeWidgetType::Collection => app(AdminOptions::class)->names('collection')[$widget->getCollectionId() ?? 0] ?? 'کالکشن حذف‌شده',
             HomeWidgetType::Brands => $count(count($widget->getItemIds()), 'برند'),
             HomeWidgetType::Categories => $count(count($widget->getItemIds()), 'دسته'),
