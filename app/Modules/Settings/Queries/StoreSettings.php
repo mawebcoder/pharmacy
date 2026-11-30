@@ -110,6 +110,12 @@ final readonly class StoreSettings
     public const string SMS_LOW_CREDIT_BELOW = 'sms.low_credit_below';
 
     /**
+     * Google reCAPTCHA v3 on sign-in, «تماس با ما» and «پیگیری سفارش» (owner, 2026-11-30): the admin turns it on and off;
+     * it also needs both keys in .env (App\Modules\Shared\Support\Recaptcha).
+     */
+    public const string RECAPTCHA_ENABLED = 'security.recaptcha_enabled';
+
+    /**
      * Most categories, and most brands, the admin can pin to the search panel.
      */
     public const int MAX_SEARCH_SHORTCUTS = 8;
@@ -148,6 +154,7 @@ final readonly class StoreSettings
         self::SEARCH_IGNORED_WORDS => self::DEFAULT_IGNORED_WORDS,
         self::RETURN_NOTIFY_MOBILES => [],
         self::SMS_LOW_CREDIT_BELOW => null,
+        self::RECAPTCHA_ENABLED => false,
     ];
 
     /**
@@ -397,6 +404,11 @@ final readonly class StoreSettings
         $threshold = $this->get(self::SMS_LOW_CREDIT_BELOW);
 
         return is_numeric($threshold) ? max(0, (int) $threshold) : null;
+    }
+
+    public function recaptchaEnabled(): bool
+    {
+        return (bool) $this->get(self::RECAPTCHA_ENABLED);
     }
 
     public function get(string $key): mixed

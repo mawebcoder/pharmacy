@@ -39,7 +39,7 @@ final class MenusSeeder extends Seeder
                 $page('بازگشت کالا', 'returns'),
                 $site('پرسش‌های متداول', LinkType::Faq),
             ]],
-            [MenuLocation::Footer2, 'داروخانه', [
+            [MenuLocation::Footer2, 'فروشگاه', [
                 $page('درباره ما', 'about'),
                 $page('مجوزها', 'licenses'),
                 $site('داروساز مسئول', LinkType::Pharmacist),
@@ -60,6 +60,10 @@ final class MenusSeeder extends Seeder
                 $site('تماس با ما', LinkType::Contact, MenuIcon::Phone),
             ]],
         ];
+
+        // The second footer column was «داروخانه» until the shop stopped calling itself one (owner, 2026-11-30); a title
+        // the admin changed since is left alone.
+        Menu::query()->where(Menu::COLUMN_LOCATION, MenuLocation::Footer2)->where(Menu::COLUMN_TITLE, 'داروخانه')->first()?->setTitle('فروشگاه')->save();
 
         foreach ($menus as [$location, $title, $items]) {
             if (Menu::query()->where(Menu::COLUMN_LOCATION, $location)->exists()) {

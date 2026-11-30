@@ -15,7 +15,14 @@
         </div>
 
         @if ($step === 'mobile')
-            <form wire:submit="sendCode" class="mt-6 space-y-4" novalidate>
+            {{-- reCAPTCHA v3: a fresh token right before the code is sent (owner, 2026-11-30). --}}
+            <form
+                x-data="{ checking: false }"
+                x-init="$recaptcha.load()"
+                x-on:submit.prevent="if (checking) return; checking = true; $wire.recaptchaToken = await $recaptcha('login'); checking = false; $wire.sendCode()"
+                class="mt-6 space-y-4"
+                novalidate
+            >
                 <p class="text-center text-sm text-ink-500">شماره موبایل خود را وارد کنید؛ کد تأیید برایتان پیامک می‌شود.</p>
 
                 <div class="space-y-1.5">
@@ -45,8 +52,9 @@
                     @enderror
                 </div>
 
-                <button type="submit" wire:loading.attr="disabled" wire:target="sendCode" data-own-loading class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" wire:loading.attr="disabled" wire:target="sendCode" x-bind:disabled="checking" data-own-loading class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-60">
                     <x-heroicon-s-arrow-path class="size-5 animate-spin" wire:loading wire:target="sendCode" />
+                    <x-heroicon-s-arrow-path class="size-5 animate-spin" x-show="checking" x-cloak />
                     دریافت کد تأیید
                 </button>
 
@@ -54,6 +62,8 @@
                     ورود شما به معنای پذیرش <a href="/terms" class="text-primary-700 underline-offset-4 hover:underline">قوانین و مقررات</a> و
                     <a href="/privacy" class="text-primary-700 underline-offset-4 hover:underline">حریم خصوصی</a> {{ config('app.display_name') }} است.
                 </p>
+
+                <x-ui.recaptcha-notice />
             </form>
         @elseif ($step === 'code')
             <form
@@ -187,7 +197,7 @@
                         type="button"
                         x-show="remaining === 0"
                         x-cloak
-                        wire:click="resend"
+                        x-on:click="$wire.recaptchaToken = await $recaptcha('login'); $wire.resend()"
                         wire:loading.attr="disabled"
                         wire:target="resend"
                         class="min-h-11 font-medium text-primary-700 hover:underline disabled:opacity-60"

@@ -10,8 +10,10 @@ use App\Modules\Identity\Actions\VerifyOtp;
 use App\Modules\Identity\Exceptions\OtpRefused;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\OtpCode;
+use App\Modules\Shared\Livewire\Concerns\ChecksRecaptcha;
 use App\Modules\Shared\Rules\IranianMobile;
 use App\Modules\Shared\Support\IranMobile;
+use App\Modules\Shared\Support\Recaptcha;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -20,10 +22,13 @@ use Livewire\Component;
 
 /**
  * Sign in or sign up with a one-time SMS code (roadmap B9.10, D13.1): mobile → 5-digit code → (first sign-in only)
- * an optional name. Afterwards the customer returns to the page they came from, or the home page.
+ * an optional name. Afterwards the customer returns to the page they came from, or the home page. Sending and resending
+ * the code pass reCAPTCHA first (owner, 2026-11-30), since each sends a paid SMS.
  */
 final class LoginPage extends Component
 {
+    use ChecksRecaptcha;
+
     public const string STEP_MOBILE = 'mobile';
 
     public const string STEP_CODE = 'code';
@@ -68,6 +73,10 @@ final class LoginPage extends Component
 
         $this->notice = null;
 
+        if (! $this->passesRecaptcha(Recaptcha::ACTION_LOGIN, 'mobile')) {
+            return;
+        }
+
         try {
             $this->verifiedMobile = $sendOtp($this->mobile, request()->ip());
         } catch (OtpRefused $refused) {
@@ -93,6 +102,10 @@ final class LoginPage extends Component
         $this->resetErrorBag();
 
         $this->notice = null;
+
+        if (! $this->passesRecaptcha(Recaptcha::ACTION_LOGIN, 'code')) {
+            return;
+        }
 
         try {
             $this->verifiedMobile = $sendOtp($this->verifiedMobile, request()->ip());

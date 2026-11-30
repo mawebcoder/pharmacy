@@ -1691,7 +1691,7 @@ $this->app->singleton(PaymentGateway::class, fn ($app) => $app->make(ZarinpalGat
 **Decision:** all SMS (OTP and order notifications) go through **Melli Payamak** (melipayamak.com), using its **shared service line with approved patterns** (خط خدماتی اشتراکی – پیامک پترن). Pattern messages are delivered even to numbers on the operators' advertising blacklist, which makes them right for OTP and transactional messages.
 
 **How it works**
-- In the Melli Payamak panel you create a **pattern** (predefined text) with variables, e.g. `کد ورود شما به داروخانه: {0}` and submit it for approval. Each approved pattern gets a numeric **bodyId**.
+- In the Melli Payamak panel you create a **pattern** (predefined text) with variables, e.g. `کد ورود شما به فروشگاه: {0}` and submit it for approval. Each approved pattern gets a numeric **bodyId**.
 - To send, you call the API with the recipient, the bodyId and the variable values joined by `;` (e.g. `text = "48213"` or `"PH-140508-000123;3920418377"`). Only **one mobile number per call**.
 
 **API (REST, from Melli Payamak docs, method SendByBaseNumber, last updated 22 Azar 1404)**
@@ -1736,7 +1736,7 @@ SOAP alternative: `http://api.payamak-panel.com/post/Send.asmx?wsdl`, method `Se
 
 | Template key | Example text | Variables |
 |---|---|---|
-| `otp` | کد ورود شما به داروخانه {0} است. این کد را در اختیار کسی قرار ندهید. | code |
+| `otp` | کد ورود شما به فروشگاه {0} است. این کد را در اختیار کسی قرار ندهید. | code |
 | `order_paid` | سفارش {0} با موفقیت پرداخت شد. مبلغ: {1} تومان | order number, amount |
 | `order_shipped` | سفارش {0} تحویل تیپاکس شد. کد رهگیری: {1} | order number, tracking code |
 | `order_out_for_delivery` | سفارش {0} امروز توسط پیک ما تحویل می‌شود. | order number |
@@ -2160,6 +2160,7 @@ Widgets: SalesStats, OrdersByStatus, SourcingBacklog, ShipmentsInTransit, Margin
 | Transport | HTTPS only, HSTS (1 year, includeSubDomains), TLS 1.2+ |
 | Headers | CSP (self + CDN + Zarinpal + map tiles), `X-Frame-Options: DENY` (except none needed), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` |
 | Rate limiting | `throttle` on login/OTP, search (60/min), cart (120/min), contact form (5/hour), webhooks (120/min) |
+| Bot protection | **Google reCAPTCHA v3** (invisible, score-based; owner, 2026-11-30) on the sign-in code request and its resend (each sends a paid SMS), «تماس با ما» and «پیگیری سفارش» (`Shared\Support\Recaptcha`, `ChecksRecaptcha`). The admin switches it on and off in «تنظیمات فروشگاه» › امنیت; it also needs `GOOGLE_RECAPTCHA_SITE_KEY` and `GOOGLE_RECAPTCHA_SECRET_KEY` in `.env` (local and tests leave them empty). The browser asks for a token per action (`login`, `contact`, `track_order`) right before sending and loads the script from `www.recaptcha.net` (more reachable from Iran than `www.google.com`); the server (Germany) checks success, action, hostname and score ≥ `GOOGLE_RECAPTCHA_THRESHOLD` (0.5). A low score is refused with «درخواست شما خودکار به نظر رسید…» and no SMS is sent. Google unreachable from the server → let through and logged (fail open). A form without a token (script blocked in the shopper's network) → let through and logged, at most 3 an hour per IP and form, then refused. Google's floating badge is hidden; each protected form shows Google's notice instead. A future CSP must allow `www.recaptcha.net` and `www.gstatic.com` |
 | Privacy | Collect minimum data; national ID optional + encrypted; customer data export/delete on request; addresses visible only to owner and authorised staff |
 | Dependencies | `composer audit` and `npm audit` in CI; Dependabot/Renovate |
 | Logging & audit | activitylog on all admin writes (prices, orders, refunds, settings) |
@@ -3070,7 +3071,7 @@ Each step lists: **Refs** (sections to read), **Build**, **Tests**, **Done when*
     - Exactly one is «داروساز مسئول»; marking another takes it over.
     - `/pharmacist` lists the pharmacist in charge first.
     - Every product page shows «زیر نظر …، شماره نظام پزشکی …» (B2 rule 3) from the cached `Pharmacists::responsible()`.
-    - «داروساز مسئول» is a menu target and is back in the footer's «داروخانه» column.
+    - «داروساز مسئول» is a menu target and is back in the footer's «فروشگاه» column (called «داروخانه» until 2026-11-30).
   - **Trust counters:** delivered orders and cities delivered to (from the order address snapshot), cached for an hour.
     - Orders show from 100, cities from 10.
     - No product count anywhere on the site (owner, 2026-11-17).

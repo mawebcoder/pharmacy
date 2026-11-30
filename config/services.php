@@ -30,6 +30,29 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Google reCAPTCHA v3 (owner, 2026-11-30): an invisible, score-based check on the public forms bots abuse — the
+    | sign-in code request and its resend (paid SMS), «تماس با ما» and «پیگیری سفارش» (App\Modules\Shared\Support\Recaptcha).
+    | On only when the admin switches it on in «تنظیمات فروشگاه» and both keys are set. The browser loads the script from
+    | www.recaptcha.net, reachable from Iran more often than www.google.com. A score below the threshold is refused; if
+    | the server cannot reach Google the form goes through and a warning is logged; a form without a token (the script
+    | was blocked) goes through at most «no_token_hourly» times an hour per IP and form.
+    */
+    'recaptcha' => [
+        'site_key' => env('GOOGLE_RECAPTCHA_SITE_KEY'),
+        'secret_key' => env('GOOGLE_RECAPTCHA_SECRET_KEY'),
+        // 0.0 is surely a bot, 1.0 surely a person; Google suggests 0.5.
+        'threshold' => (float) env('GOOGLE_RECAPTCHA_THRESHOLD', 0.5),
+        // Hostnames a token may come from; empty means APP_URL's host (with and without «www.»).
+        'hostnames' => [],
+        'script_url' => 'https://www.recaptcha.net/recaptcha/api.js',
+        'verify_url' => 'https://www.google.com/recaptcha/api/siteverify',
+        // Seconds to open the connection, then for the whole call; past that the form goes through (fail open).
+        'connect_timeout_seconds' => 2,
+        'timeout_seconds' => 3,
+        'no_token_hourly' => 3,
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

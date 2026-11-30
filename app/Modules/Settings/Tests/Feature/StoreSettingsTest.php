@@ -87,7 +87,7 @@ it('saves the Telegram username from «@name» or a t.me link and refuses an inv
     'at sign' => ['@pharmacy_support', 'pharmacy_support'],
     'link' => ['https://t.me/pharmacy_support', 'pharmacy_support'],
     'too short' => ['abc', null],
-    'persian' => ['داروخانه', null],
+    'persian' => ['فروشگاه', null],
 ]);
 
 it('shows the free-shipping amount in the announcement bar, and nothing when it is 0', function (): void {
