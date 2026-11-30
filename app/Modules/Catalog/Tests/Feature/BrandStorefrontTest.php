@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Models\Brand;
+use App\Modules\Catalog\Models\FlashDeal;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Content\Database\Seeders\DraftPagesSeeder;
@@ -94,4 +95,23 @@ it('heads the product list filtered by one brand with its name and description, 
         ->assertSee('برند آلمانی مراقبت از پوست.')
         ->dispatch('listing-filtered', brands: [$brand->getId(), $other->getId()])
         ->assertDontSee('برند آلمانی مراقبت از پوست.');
+});
+
+it('counts down to the deals\' end above the product list filtered to flash deals', function (): void {
+    $this->freezeTime();
+    $variant = ProductVariant::factory()->for(Product::factory()->active()->create())->create();
+    FlashDeal::factory()->create([FlashDeal::COLUMN_VARIANT_ID => $variant->getId(), FlashDeal::COLUMN_ENDS_AT => now()->addHours(5)]);
+
+    $this->get(route('products.index', ['deal' => 1]))
+        ->assertOk()
+        ->assertSee(['پیشنهاد لحظه‌ای', 'تا پایان پیشنهادها', 'ساعت', 'دقیقه', 'ثانیه'])
+        ->assertSee(now()->addHours(5)->toIso8601String(), escape: false);
+
+    $this->get(route('products.index'))->assertOk()->assertDontSee('تا پایان پیشنهادها');
+
+    livewire('catalog::product-index')
+        ->dispatch('listing-filtered', flashDeal: true)
+        ->assertSee('تا پایان پیشنهادها')
+        ->dispatch('listing-filtered', flashDeal: false)
+        ->assertDontSee('تا پایان پیشنهادها');
 });
