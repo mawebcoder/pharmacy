@@ -135,7 +135,7 @@ final readonly class ProductListing
                 ->setQuery($text)
                 ->setLocales(self::LOCALES)
                 ->setFilter($this->filtersExcept($criteria, $groups, null))
-                ->setFacets(['brand_id', 'attribute_value_ids', 'price', 'in_stock', 'is_near_expiry', 'has_flash_deal'])
+                ->setFacets(['brand_id', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal'])
                 ->setSort($sort->meilisearchSort())
                 ->setAttributesToRetrieve(['id']),
         ];
@@ -157,6 +157,22 @@ final readonly class ProductListing
                 ->setLocales(self::LOCALES)
                 ->setFilter($this->filtersExcept($criteria, $groups, $group))
                 ->setFacets([$group === 'brand' ? 'brand_id' : ($group === 'price' ? 'price' : 'attribute_value_ids')])
+                ->setLimit(0);
+
+            if ($attributes !== null) {
+                $queries[array_key_last($queries)]->setAttributesToSearchOn($attributes);
+            }
+        }
+
+        // The discount steps come from the list without its own discount filter, like each group's options.
+        if ($criteria->minDiscount !== null) {
+            $facetQueryFor['discount'] = count($queries);
+            $queries[] = (new SearchQuery)
+                ->setIndexUid($index)
+                ->setQuery($text)
+                ->setLocales(self::LOCALES)
+                ->setFilter($this->filtersExcept($criteria, $groups, null, withDiscount: false))
+                ->setFacets(['discount_pct'])
                 ->setLimit(0);
 
             if ($attributes !== null) {
@@ -195,6 +211,7 @@ final readonly class ProductListing
                 'flash_deal' => (int) ($main['facetDistribution']['has_flash_deal']['true'] ?? 0),
             ],
             degraded: false,
+            maxDiscount: isset($results[$facetQueryFor['discount'] ?? 0]['facetStats']['discount_pct']) ? (int) $results[$facetQueryFor['discount'] ?? 0]['facetStats']['discount_pct']['max'] : null,
         );
     }
 
@@ -233,7 +250,7 @@ final readonly class ProductListing
      * @param  array<string, string>  $groups
      * @return list<non-empty-string>
      */
-    private function filtersExcept(ListingCriteria $criteria, array $groups, ?string $except): array
+    private function filtersExcept(ListingCriteria $criteria, array $groups, ?string $except, bool $withDiscount = true): array
     {
         /** @var list<non-empty-string> $filters */
         $filters = array_values(array_filter([
@@ -245,7 +262,7 @@ final readonly class ProductListing
             $criteria->tagId === null ? null : 'tag_ids = '.$criteria->tagId,
             $criteria->collectionId === null ? null : 'collection_ids = '.$criteria->collectionId,
             $criteria->inStock ? 'in_stock = true' : null,
-            $criteria->minDiscount === null ? null : 'discount_pct >= '.$criteria->minDiscount,
+            $criteria->minDiscount === null || ! $withDiscount ? null : 'discount_pct >= '.$criteria->minDiscount,
             $criteria->nearExpiry ? 'is_near_expiry = true' : null,
             $criteria->flashDeal ? 'has_flash_deal = true' : null,
         ]));

@@ -186,6 +186,21 @@ final class ProductListing extends Component
         return is_array($selected) ? array_values(array_map(intval(...), $selected)) : [];
     }
 
+    /**
+     * «بازنشانی» on one filter group (owner, 2026-11-30): 'brand', 'price', 'discount' or an attribute's code.
+     */
+    public function resetFilter(string $group): void
+    {
+        match ($group) {
+            'brand' => $this->brands = [],
+            'price' => [$this->minPrice, $this->maxPrice] = [null, null],
+            'discount' => $this->discount = null,
+            default => $this->setAttributeValues($group, []),
+        };
+
+        $this->updated($group);
+    }
+
     public function clearFilters(): void
     {
         $this->reset('brands', 'filters', 'minPrice', 'maxPrice', 'inStock', 'discount', 'flashDeal');
@@ -242,7 +257,7 @@ final class ProductListing extends Component
             }
         }
 
-        $toman = fn (int $value): string => PersianDigits::toPersian(number_format($value));
+        $toman = fn (int $value): string => Toman::format(Toman::toRial($value), withUnit: false);
 
         if ($this->minPrice !== null) {
             $chips[] = ['label' => 'از '.$toman($this->minPrice).' تومان', 'action' => '$set(\'minPrice\', null)'];
