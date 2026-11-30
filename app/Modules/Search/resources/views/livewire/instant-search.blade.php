@@ -253,9 +253,12 @@
                     @endif
                 @endforeach
 
-                <a role="option" href="{{ route('search', ['q' => $value]) }}" class="mt-2 flex min-h-11 items-center justify-center rounded-md text-sm font-bold text-primary-700 hover:bg-primary-50 focus:bg-primary-50 focus:outline-none">
-                    همه نتایج برای «{{ $value }}»
-                </a>
+                {{-- Pinned to the panel's bottom, so a long panel never cuts it off (owner, 2026-11-30). --}}
+                <div class="sticky bottom-0 -mb-2 mt-2 border-t border-line-200 bg-card pt-2 pb-3">
+                    <a role="option" href="{{ route('search', ['q' => $value]) }}" class="flex min-h-11 items-center justify-center rounded-md text-sm font-bold text-primary-700 hover:bg-primary-50 focus:bg-primary-50 focus:outline-none">
+                        همه نتایج برای «{{ $value }}»
+                    </a>
+                </div>
             </div>
         @endif
     </div>
