@@ -29,7 +29,7 @@ new class extends Component
 };
 ?>
 
-<div class="space-y-6">
+<div class="space-y-3 md:space-y-6">
     <nav aria-label="مسیر صفحه" class="text-sm text-ink-500 max-md:hidden">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>

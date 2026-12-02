@@ -73,7 +73,7 @@ new class extends Component
 };
 ?>
 
-<div class="space-y-6">
+<div class="space-y-3 md:space-y-6">
     <nav aria-label="مسیر صفحه" class="text-sm text-ink-500 max-md:hidden">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
@@ -102,7 +102,7 @@ new class extends Component
         />
     @endif
 
-    <header class="space-y-2">
+    <header @class(['space-y-2', 'max-md:contents' => ! $page->getDescription()])>
         <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $page->getNameFa() }}</h1>
         @if ($page->getDescription())
             <div class="page-content max-w-3xl text-ink-500">{!! \App\Modules\Catalog\Support\DescriptionHtml::toHtml($page->getDescription()) !!}</div>

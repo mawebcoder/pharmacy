@@ -78,7 +78,7 @@ new #[Title('همه کالاها')] class extends Component
 };
 ?>
 
-<div class="space-y-6">
+<div class="space-y-3 md:space-y-6">
     <nav aria-label="مسیر صفحه" class="text-sm text-ink-500 max-md:hidden">
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
@@ -87,7 +87,7 @@ new #[Title('همه کالاها')] class extends Component
         </ol>
     </nav>
 
-    <header class="space-y-3">
+    <header @class(['space-y-3', 'max-md:contents' => ! $this->dealsEndAt])>
         <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $this->heading() }}</h1>
 
         @if ($this->dealsEndAt)
