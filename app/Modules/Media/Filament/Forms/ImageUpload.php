@@ -12,8 +12,8 @@ use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 /**
  * An admin upload field for one image collection, validated by its preset (roadmap D14.2, D13.10).
  * The Filament media plugin stores the file when the form is saved; processing then runs on the "media" queue.
- * On create and edit the preview is the uploaded original itself, so the admin sees exactly what was uploaded; on a view
- * page it is a small generated WebP, like the tables' thumbnails (owner, 2026-11-28). The preview always comes from a
+ * The preview is always the uploaded original itself, on create, edit and view pages alike, so the admin sees exactly
+ * what was uploaded, never a generated size (owner, 2026-12-02). It always comes from a
  * signed, expiring link straight to the bucket, not from the CDN (owner, 2026-12-02): the widget fetches the file by XHR,
  * which ArvanCloud's bot protection on the CDN answers with its challenge page. The visibility only picks the preview
  * link; the media library still stores the files with the disk's own (public) visibility. A disk that cannot sign
@@ -24,13 +24,10 @@ final class ImageUpload
     public static function make(string $collection, string $preset): SpatieMediaLibraryFileUpload
     {
         $settings = ImagePreset::named($preset);
-        // WebP: the upload widget (FilePond) cannot draw AVIF previews.
-        $thumbnail = $settings->conversionName($settings->widths[(int) floor((count($settings->widths) - 1) / 2)], 'webp');
 
         return SpatieMediaLibraryFileUpload::make($collection)
             ->collection($collection)
             ->visibility('private')
-            ->conversion(fn (string $operation): ?string => $operation === 'view' ? $thumbnail : null)
             // image() turns on the preview; the preset's own types then replace its "image/*".
             ->image()
             ->acceptedFileTypes($settings->mimes)
