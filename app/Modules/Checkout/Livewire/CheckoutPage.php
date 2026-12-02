@@ -8,6 +8,7 @@ use App\Modules\Cart\Actions\ApplyCouponAtCheckout;
 use App\Modules\Cart\Data\CouponCodeData;
 use App\Modules\Cart\Exceptions\CouponRefused;
 use App\Modules\Cart\Http\Requests\CouponCodeRequest;
+use App\Modules\Cart\Queries\CheckoutCart;
 use App\Modules\Checkout\Actions\PlaceOrder;
 use App\Modules\Checkout\Data\CheckoutQuoteData;
 use App\Modules\Checkout\Data\PlaceOrderData;
@@ -124,12 +125,19 @@ final class CheckoutPage extends Component
         $this->redirectRoute('checkout.result', $placed->orderId);
     }
 
-    public function render(CheckoutQuote $quotes): View
+    /**
+     * With no coupon applied, the coupons assigned to the customer are offered too; a tap only fills the field
+     * (owner, 2026-12-02).
+     */
+    public function render(CheckoutQuote $quotes, CheckoutCart $carts): View
     {
         $quote = $quotes->forCustomer($this->customerId(), $this->couponCode());
         $this->shownTotal = $quote?->total() ?? 0;
 
-        return view('checkout::livewire.checkout-page', ['quote' => $quote])->title('بازبینی و پرداخت');
+        return view('checkout::livewire.checkout-page', [
+            'quote' => $quote,
+            'assignedCoupons' => $quote?->coupon === null ? $carts->assignedCoupons($this->customerId()) : [],
+        ])->title('بازبینی و پرداخت');
     }
 
     private function couponCode(): ?string

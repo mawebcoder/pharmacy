@@ -52,6 +52,7 @@ use App\Modules\Shipping\Models\ShippingBox;
 use App\Modules\Shipping\Models\VariantBoxCapacity;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 use function Pest\Livewire\livewire;
@@ -197,6 +198,49 @@ describe('the checkout page', function (): void {
         expect(CouponUsage::query()->sole()->getStatus())->toBe(CouponUsageStatus::Checkout)
             ->and(CouponUsage::query()->sole()->getCouponId())->toBe($coupon->getId())
             ->and(Order::query()->count())->toBe(0);
+    });
+
+    it('offers only coupons assigned to the customer that are valid, within both usage limits, a tap only filling the field', function (): void {
+        $this->actingAs($this->customer, 'customer');
+        fillCart($this->customer, [checkoutSku(2_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+        $assign = function (Coupon $coupon, Customer ...$customers): void {
+            foreach ($customers as $customer) {
+                DB::table(Coupon::CUSTOMERS_TABLE)->insert(['coupon_id' => $coupon->getId(), 'customer_id' => $customer->getId()]);
+            }
+        };
+        $assign(Coupon::factory()->percent(10, maxDiscount: 1_500_000)->create([Coupon::COLUMN_CODE => 'MINE-TEN', Coupon::COLUMN_MIN_ORDER_AMOUNT => 1_000_000]), $this->customer, Customer::factory()->create());
+        Coupon::factory()->percent(20)->create([Coupon::COLUMN_CODE => 'OPEN-TWENTY']);
+        $assign(Coupon::factory()->inactive()->create([Coupon::COLUMN_CODE => 'MINE-OFF']), $this->customer);
+        $assign(Coupon::factory()->create([Coupon::COLUMN_CODE => 'MINE-OLD', Coupon::COLUMN_ENDS_AT => now()->subDay()]), $this->customer);
+        $use = function (Coupon $coupon, Customer $customer): void {
+            (new CouponUsage)->forceFill([
+                CouponUsage::COLUMN_COUPON_ID => $coupon->getId(),
+                CouponUsage::COLUMN_CUSTOMER_ID => $customer->getId(),
+                CouponUsage::COLUMN_DISCOUNT_AMOUNT => 0,
+                CouponUsage::COLUMN_STATUS => CouponUsageStatus::Used,
+                CouponUsage::COLUMN_USED_AT => now(),
+            ])->save();
+        };
+        $assign($usedUp = Coupon::factory()->create([Coupon::COLUMN_CODE => 'MINE-USED', Coupon::COLUMN_USAGE_LIMIT_PER_CUSTOMER => 1]), $this->customer);
+        $use($usedUp, $this->customer);
+        $assign($twice = Coupon::factory()->create([Coupon::COLUMN_CODE => 'MINE-TWICE', Coupon::COLUMN_USAGE_LIMIT_PER_CUSTOMER => 2]), $this->customer);
+        $use($twice, $this->customer);
+        $assign($full = Coupon::factory()->create([Coupon::COLUMN_CODE => 'MINE-FULL', Coupon::COLUMN_USAGE_LIMIT_TOTAL => 1, Coupon::COLUMN_USAGE_LIMIT_PER_CUSTOMER => 5]), $this->customer);
+        $use($full, Customer::factory()->create());
+
+        livewire(CheckoutPage::class)
+            ->assertSee(['کدهای تخفیف شما', 'MINE-TEN', '۱۰٪ تخفیف', 'حداقل خرید: ۱۰۰٬۰۰۰ تومان', 'حداکثر تخفیف: ۱۵۰٬۰۰۰ تومان', 'MINE-TWICE'])
+            ->assertDontSee(['OPEN-TWENTY', 'MINE-OFF', 'MINE-OLD', 'MINE-USED', 'MINE-FULL'])
+            ->assertSeeHtml('$wire.couponInput = \'MINE-TEN\'')
+            ->assertSet('shownTotal', 2_000_000 + 500_000);
+        expect(CouponUsage::query()->where(CouponUsage::COLUMN_STATUS, CouponUsageStatus::Checkout)->count())->toBe(0);
+
+        $other = Customer::factory()->create();
+        $this->actingAs($other, 'customer');
+        fillCart($other, [checkoutSku(2_000_000, 'شامپو')->getId() => 1]);
+        homeAddress($other);
+        livewire(CheckoutPage::class)->assertDontSee(['کدهای تخفیف شما', 'MINE-TEN']);
     });
 
     it('sends the customer to the gateway without a terms checkbox', function (): void {

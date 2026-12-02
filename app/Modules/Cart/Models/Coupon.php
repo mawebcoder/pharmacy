@@ -56,6 +56,9 @@ final class Coupon extends Model implements HasActivityLogLabel
 
     public const string COLUMN_IS_ACTIVE = 'is_active';
 
+    /** Customers the coupon is shown to on checkout (anyone with the code can still use it; owner, 2026-12-02). */
+    public const string CUSTOMERS_TABLE = 'coupon_customers';
+
     /** Include list pivot table => its catalog id column. */
     public const array INCLUDE_LISTS = [
         'coupon_categories' => 'category_id',
@@ -216,6 +219,23 @@ final class Coupon extends Model implements HasActivityLogLabel
         return array_values(array_map(
             intval(...),
             DB::table($table)->where('coupon_id', $this->getId())->pluck(self::INCLUDE_LISTS[$table])->all(),
+        ));
+    }
+
+    /**
+     * Ids of the customers the coupon is assigned to.
+     *
+     * @return list<int>
+     */
+    public function assignedCustomerIds(): array
+    {
+        if (! $this->exists) {
+            return [];
+        }
+
+        return array_values(array_map(
+            intval(...),
+            DB::table(self::CUSTOMERS_TABLE)->where('coupon_id', $this->getId())->pluck('customer_id')->all(),
         ));
     }
 
