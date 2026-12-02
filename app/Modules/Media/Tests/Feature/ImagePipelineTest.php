@@ -121,11 +121,8 @@ it('previews the uploaded original on create and edit, and a small size on a vie
     'view' => ['view', 'brand_logo-160-webp'],
 ]);
 
-it('previews admin images at their plain address on a public disk, and signs them only on a private one', function (): void {
+it('signs the upload preview even on a public disk, and shows table thumbnails at their plain address', function (): void {
     config(['filesystems.disks.'.originalsDisk().'.visibility' => 'public']);
-    expect(ImageUpload::make(Brand::IMAGE_LOGO, 'brand_logo')->getVisibility())->toBe('public')
+    expect(ImageUpload::make(Brand::IMAGE_LOGO, 'brand_logo')->getVisibility())->toBe('private')
         ->and(ImageThumbnail::make(Brand::IMAGE_LOGO, 'brand_logo')->getVisibility())->toBe('public');
-
-    config(['filesystems.disks.'.originalsDisk().'.visibility' => null]);
-    expect(ImageUpload::make(Brand::IMAGE_LOGO, 'brand_logo')->getVisibility())->toBe('private');
 });
