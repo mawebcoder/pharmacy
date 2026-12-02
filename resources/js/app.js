@@ -3,6 +3,7 @@ import confirmDialog from './components/confirm-dialog';
 import copyText from './components/copy-text';
 import countdown from './components/countdown';
 import imagePlaceholders from './components/image-placeholders';
+import installApp, { listenForInstall } from './components/install-app';
 import jalaliDate from './components/jalali-date';
 import priceRange from './components/price-range';
 import productGallery from './components/product-gallery';
@@ -25,6 +26,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.directive('swipe-close', swipeClose);
     window.Alpine.store('confirm', confirmDialog);
     window.Alpine.store('cartRemoval', cartRemoval);
+    window.Alpine.store('installApp', installApp);
     window.Alpine.magic('copy', () => copyText);
     window.Alpine.magic('recaptcha', () => recaptchaToken);
 
@@ -79,6 +81,7 @@ document.addEventListener('alpine:init', () => {
     });
 });
 
+listenForInstall();
 swipeToasts();
 imagePlaceholders();
 touchPrefetch();

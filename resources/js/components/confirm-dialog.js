@@ -3,7 +3,7 @@
  * dialog lives in the layout (x-ui.confirm-dialog); anything asks through the store and gets a promise:
  * $store.confirm.ask({ title: 'حذف از سبد خرید', message: '«کرم اوره» از سبد خرید حذف شود؟', confirm: 'حذف' })
  *     .then((ok) => ok && $dispatch('cart-set', { variantId: 12, quantity: 0 }))
- * icon: 'cancel' shows a crossed circle instead of the bin (cancelling an order).
+ * icon: 'cancel' shows a crossed circle instead of the bin (cancelling an order), 'logout' the sign-out arrow.
  * `active` stays true until the click that answered is over, so dropdowns that close on an outside click (the mini
  * cart) can ignore clicks on the dialog.
  */

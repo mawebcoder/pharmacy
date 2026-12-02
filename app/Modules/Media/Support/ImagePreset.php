@@ -13,6 +13,13 @@ final readonly class ImagePreset
 {
     public const string SVG = 'image/svg+xml';
 
+    /** Size of the link-preview image: the large card of WhatsApp, Telegram, Facebook and X (1.91:1). */
+    public const int SHARE_WIDTH = 1200;
+
+    public const int SHARE_HEIGHT = 630;
+
+    public const int SHARE_QUALITY = 85;
+
     /**
      * @param  list<string>  $mimes
      * @param  list<int>  $widths
@@ -29,11 +36,12 @@ final readonly class ImagePreset
         public array $widths,
         public array $formats,
         public bool $trimBeforePadding = true,
+        public bool $share = false,
     ) {}
 
     public static function named(string $name): self
     {
-        /** @var array{min_width: int, min_height: int, ratio?: float|int|null, pad_to_square?: bool, trim?: bool, max_kb: int, mimes: list<string>, widths: list<int>, formats: array<string, int>}|null $preset */
+        /** @var array{min_width: int, min_height: int, ratio?: float|int|null, pad_to_square?: bool, trim?: bool, share?: bool, max_kb: int, mimes: list<string>, widths: list<int>, formats: array<string, int>}|null $preset */
         $preset = config("media-presets.presets.{$name}");
 
         if ($preset === null) {
@@ -51,6 +59,7 @@ final readonly class ImagePreset
             widths: $preset['widths'],
             formats: $preset['formats'],
             trimBeforePadding: $preset['trim'] ?? true,
+            share: $preset['share'] ?? false,
         );
     }
 
@@ -81,5 +90,13 @@ final readonly class ImagePreset
     public function conversionName(int $width, string $format): string
     {
         return "{$this->name}-{$width}-{$format}";
+    }
+
+    /**
+     * Medialibrary conversion name of the link-preview image, e.g. "product-share-jpg".
+     */
+    public function shareConversionName(): string
+    {
+        return "{$this->name}-share-jpg";
     }
 }

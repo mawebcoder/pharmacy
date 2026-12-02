@@ -23,6 +23,11 @@ interface StoredImage
      */
     public function hasFile(int $width, string $format): bool;
 
+    /**
+     * Public URL of the 1200×630 JPEG for link previews, or null when its preset has none or it was not generated yet.
+     */
+    public function shareUrl(): ?string;
+
     public function svgUrl(): string;
 
     /**

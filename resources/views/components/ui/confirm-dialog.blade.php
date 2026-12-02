@@ -2,7 +2,7 @@
     The storefront's confirmation dialog (owner, 2026-11-15), once in the layout: a bottom sheet on phones and a centred
     dialog from tablets up, like «مشاوره با داروساز». Asked through $store.confirm
     (resources/js/components/confirm-dialog.js); the confirm button is red, because everything asked so far removes or
-    cancels something. Escape, «انصراف», a tap beside it or (on phones) dragging it down answers no.
+    cancels something, or signs out. Escape, «انصراف», a tap beside it or (on phones) dragging it down answers no.
 --}}
 <div x-data class="contents">
     <template x-teleport="body">
@@ -25,8 +25,9 @@
                 </div>
                 <div class="flex items-start gap-3">
                     <span class="grid size-11 shrink-0 place-items-center rounded-full bg-danger-600/10 text-danger-600" aria-hidden="true">
-                        <x-heroicon-s-trash class="size-5" x-show="$store.confirm.icon !== 'cancel'" />
+                        <x-heroicon-s-trash class="size-5" x-show="$store.confirm.icon === 'trash'" />
                         <x-heroicon-s-x-circle class="size-5" x-show="$store.confirm.icon === 'cancel'" x-cloak />
+                        <x-heroicon-s-arrow-right-start-on-rectangle class="size-5" x-show="$store.confirm.icon === 'logout'" x-cloak />
                     </span>
                     <div class="min-w-0">
                         <p id="confirm-dialog-title" class="text-lg font-bold text-ink-900" x-text="$store.confirm.title"></p>

@@ -9,11 +9,14 @@ use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Media\Actions\AttachImage;
+use App\Modules\Media\Models\Media;
 use App\Modules\Seo\Actions\SaveRedirect;
 use App\Modules\Seo\Data\SeoRedirectData;
 use App\Modules\Seo\Enums\RedirectSource;
 use App\Modules\Seo\Exceptions\RedirectRefused;
 use App\Modules\Seo\Models\SeoRedirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
 use function Pest\Livewire\livewire;
@@ -83,10 +86,64 @@ describe('head tags', function (): void {
         expect($types)->toBe(['OnlineStore', 'WebSite']);
     });
 
-    it('says what the store sells in the home page title, and falls back to the app icon as share image', function (): void {
+    it('says what the store sells in the home page title, and shares the branded 1200×630 card as a large preview', function (): void {
         $this->get('/')->assertOk()
             ->assertSee('<title>خرید آنلاین محصولات آرایشی، بهداشتی و مکمل | هوتانا</title>', false)
-            ->assertSee('<meta property="og:image" content="'.url('/icon-512.png'), false);
+            ->assertSee('<meta property="og:image" content="'.url('/brand/hutana-share.png?v='), false)
+            ->assertSee('<meta property="og:image:type" content="image/png">', false)
+            ->assertSee('<meta property="og:image:width" content="1200">', false)
+            ->assertSee('<meta property="og:image:height" content="630">', false)
+            ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
+            ->assertSee('<meta name="twitter:image" content="'.url('/brand/hutana-share.png?v='), false)
+            ->assertDontSee('product:price:amount', false);
+    });
+
+    it('shares a product as its photo on a 1200×630 JPEG card, with its price in rial and its stock', function (): void {
+        Storage::fake(originalsDisk());
+        Storage::fake(variantsDisk());
+        $product = sellableProduct('urea-cream', [ProductVariant::COLUMN_STOCK_STATUS => StockStatus::Available]);
+        /** @var Media $photo */
+        $photo = app(AttachImage::class)($product, Product::IMAGE_GALLERY, testImage(1200, 1200))->fresh();
+
+        [$width, $height] = getimagesizefromstring(Storage::disk(variantsDisk())->get($photo->getPathRelativeToRoot('product-share-jpg')));
+
+        expect([$width, $height])->toBe([1200, 630]);
+        $this->get('/products/urea-cream')->assertOk()
+            ->assertSee('<meta property="og:image" content="'.url($photo->shareUrl()).'">', false)
+            ->assertSee('<meta property="og:image:type" content="image/jpeg">', false)
+            ->assertSee('<meta property="og:image:height" content="630">', false)
+            ->assertSee('<meta property="og:image:alt" content="کرم اوره">', false)
+            ->assertSee('<meta property="product:price:amount" content="2500000">', false)
+            ->assertSee('<meta property="product:price:currency" content="IRR">', false)
+            ->assertSee('<meta property="product:availability" content="in stock">', false)
+            ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
+    });
+
+    it('shares a product photo made before share cards existed as its 1200px JPEG until it is regenerated', function (): void {
+        Storage::fake(originalsDisk());
+        Storage::fake(variantsDisk());
+        $product = sellableProduct('urea-cream');
+        $photo = app(AttachImage::class)($product, Product::IMAGE_GALLERY, testImage(1200, 1200))->fresh();
+        $photo->markAsConversionNotGenerated('product-share-jpg')->save();
+
+        $this->get('/products/urea-cream')->assertOk()
+            ->assertSee('<meta property="og:image" content="'.url($photo->url(1200, 'jpg')).'">', false)
+            ->assertSee('<meta property="og:image:height" content="1200">', false);
+    });
+
+    it('shares a category as its 4:3 phone banner, and one without a banner as the branded card', function (): void {
+        Storage::fake(originalsDisk());
+        Storage::fake(variantsDisk());
+        $category = Category::factory()->create([Category::COLUMN_SLUG => 'skin-care']);
+        $plain = Category::factory()->create([Category::COLUMN_SLUG => 'hair-care']);
+        $banner = app(AttachImage::class)($category, Category::IMAGE_BANNER_MOBILE, testImage(800, 600, 'jpg'))->fresh();
+
+        $this->get($category->url())->assertOk()
+            ->assertSee('<meta property="og:image" content="'.url($banner->url(800, 'jpg')).'">', false)
+            ->assertSee('<meta property="og:image:width" content="800">', false)
+            ->assertSee('<meta property="og:image:height" content="600">', false);
+        $this->get($plain->url())->assertOk()
+            ->assertSee('<meta property="og:image" content="'.url('/brand/hutana-share.png?v='), false);
     });
 
     it('keeps a category or brand with no product for sale out of search results, until it has one', function (): void {

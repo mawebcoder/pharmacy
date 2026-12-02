@@ -9,13 +9,14 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Media\Contracts\StoredImage;
 use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Data\ShareImage;
 use App\Modules\Seo\Support\SeoText;
 use App\Modules\Seo\Support\StructuredData;
 
 /**
- * What the product page tells search engines (roadmap S38): its description, share photo, and Product and
- * BreadcrumbList JSON-LD. Prices are in rial (IRR), as stored; prescription drugs have no offer, as they are not sold
- * online yet.
+ * What the product page tells search engines and link previews (roadmap S38): its description, share photo, price and
+ * stock for Open Graph, and Product and BreadcrumbList JSON-LD. Prices are in rial (IRR), as stored; prescription drugs
+ * have no offer, as they are not sold online yet.
  */
 final class ProductSeo
 {
@@ -23,8 +24,9 @@ final class ProductSeo
     {
         return new SeoMeta(
             description: self::description($product),
-            image: StructuredData::absolute($product->getMainImage()?->url(1200, 'jpg')),
+            image: ShareImage::of($product->getMainImage(), $product->getNameFa()),
             type: 'product',
+            openGraph: self::openGraph($product, $selected),
             structuredData: [self::product($product, $selected), StructuredData::breadcrumbs(self::trail($product))],
         );
     }
@@ -54,6 +56,34 @@ final class ProductSeo
             'category' => $product->getPrimaryCategory()?->getNameFa(),
             'offers' => $product->isSellableType() && $variant !== null ? self::offers($product, $variants, $variant) : null,
         ], fn (mixed $value): bool => $value !== null && $value !== '');
+    }
+
+    /**
+     * The shown SKU's price and stock for Facebook, Instagram and Pinterest product previews; none for products not sold
+     * online.
+     *
+     * @return array<string, string>
+     */
+    private static function openGraph(Product $product, ?ProductVariant $selected): array
+    {
+        $variant = $selected ?? $product->getVariants()->first(fn (ProductVariant $variant): bool => $variant->isActive());
+
+        if (! $product->isSellableType() || $variant === null) {
+            return [];
+        }
+
+        return array_filter([
+            'product:brand' => $product->getBrand()?->getNameFa(),
+            'product:price:amount' => (string) $variant->currentPrice(),
+            'product:price:currency' => 'IRR',
+            'product:availability' => match ($variant->getStockStatus()) {
+                StockStatus::Available => 'in stock',
+                StockStatus::OnRequest => 'available for order',
+                StockStatus::OutOfStock => 'out of stock',
+            },
+            'product:condition' => 'new',
+            'product:retailer_item_id' => $variant->getSku(),
+        ], fn (?string $value): bool => $value !== null && $value !== '');
     }
 
     private static function description(Product $product): ?string
