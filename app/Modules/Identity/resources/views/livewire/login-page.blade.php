@@ -1,5 +1,5 @@
 {{-- Sign in or sign up with an SMS code (roadmap B9.10): see App\Modules\Identity\Livewire\LoginPage. --}}
-<div class="flex justify-center py-6 md:py-12">
+<div class="flex w-full justify-center md:py-12">
     <div class="w-full max-w-[400px] rounded-card border border-line-200 bg-card p-6 md:p-8">
         <div class="flex flex-col items-center gap-3 text-center">
             {{-- The brand at the top of the card (owner, 2026-11-30). --}}

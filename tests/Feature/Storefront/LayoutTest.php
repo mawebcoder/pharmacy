@@ -78,6 +78,26 @@ it('hides the footer on phones on the cart and the checkout steps, and on produc
     $this->get('/cart')->assertOk()->assertSee('<footer', false)->assertSee($phonesOnly, false);
 });
 
+it('shows only the sign-in card on phones: no header, footer or bottom navigation, and no scrolling', function (): void {
+    $this->get('/login')->assertOk()
+        ->assertSee('max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden', false)
+        ->assertSee('bg-card max-xl:[html[data-search-open]_&]:z-[70] max-md:hidden', false)
+        ->assertSee('<div class="hidden md:block">', false)
+        ->assertDontSee('aria-label="منوی اصلی"', false);
+
+    $this->get('/')->assertOk()->assertSee('aria-label="منوی اصلی"', false)->assertDontSee('max-md:overflow-hidden', false);
+});
+
+it('keeps sign-in, or the account menu, in the compact phone header of product lists', function (): void {
+    $this->get('/products')->assertOk()
+        ->assertSee('<a href="'.route('login').'" class="flex h-11 items-center gap-2 rounded-full px-2 text-ink-900 hover:bg-surface-50 xl:px-3" aria-label="ورود یا ثبت‌نام">', false);
+
+    $this->actingAs(Customer::factory()->create(), 'customer')
+        ->get('/products')->assertOk()
+        ->assertSee('<div class="relative" x-data="{ open: false }"', false)
+        ->assertSee(route('account.orders'), false);
+});
+
 it('keeps the footer of product lists for larger screens only, as the list keeps loading as it scrolls', function (): void {
     $phonesOnly = '<div class="hidden md:block">';
     $category = Category::factory()->create();
