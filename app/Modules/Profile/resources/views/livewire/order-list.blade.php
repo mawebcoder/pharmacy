@@ -17,7 +17,14 @@
                         'border-transparent text-ink-500 hover:text-ink-900' => $tab !== $activeTab,
                     ])>
                         {{ $tab->label() }}
-                        <span class="rounded-full bg-surface-50 px-1.5 text-xs text-ink-500">{{ PersianDigits::toPersian($tabCounts[$tab->value] ?? 0) }}</span>
+                        {{-- A tab with orders gets its count in a theme-coloured circle (owner, 2026-12-02). --}}
+                        @php($tabCount = $tabCounts[$tab->value] ?? 0)
+                        <span @class([
+                            'inline-grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs leading-none',
+                            'bg-primary-700 font-bold text-white' => $tabCount > 0 && $tab === $activeTab,
+                            'bg-primary-100 font-bold text-primary-800' => $tabCount > 0 && $tab !== $activeTab,
+                            'bg-surface-50 text-ink-500' => $tabCount === 0,
+                        ])>{{ PersianDigits::toPersian($tabCount) }}</span>
                     </button>
                 </li>
             @endforeach
