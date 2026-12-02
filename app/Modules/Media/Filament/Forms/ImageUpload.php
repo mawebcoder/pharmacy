@@ -6,7 +6,6 @@ namespace App\Modules\Media\Filament\Forms;
 
 use App\Modules\Media\Rules\ImageMatchesPreset;
 use App\Modules\Media\Support\ImagePreset;
-use App\Modules\Shared\Support\DiskVisibility;
 use App\Modules\Shared\Support\PersianDigits;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 
@@ -14,8 +13,11 @@ use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
  * An admin upload field for one image collection, validated by its preset (roadmap D14.2, D13.10).
  * The Filament media plugin stores the file when the form is saved; processing then runs on the "media" queue.
  * On create and edit the preview is the uploaded original itself, so the admin sees exactly what was uploaded; on a view
- * page it is a small generated WebP, like the tables' thumbnails (owner, 2026-11-28). Either is at its plain address
- * (AWS_URL, the CDN) when the images disk is public, as the s3 bucket is, else a signed link (DiskVisibility).
+ * page it is a small generated WebP, like the tables' thumbnails (owner, 2026-11-28). The preview always comes from a
+ * signed, expiring link straight to the bucket, not from the CDN (owner, 2026-12-02): the widget fetches the file by XHR,
+ * which ArvanCloud's bot protection on the CDN answers with its challenge page. The visibility only picks the preview
+ * link; the media library still stores the files with the disk's own (public) visibility. A disk that cannot sign
+ * links, such as the local "media" disk, falls back to the plain address.
  */
 final class ImageUpload
 {
@@ -27,7 +29,7 @@ final class ImageUpload
 
         return SpatieMediaLibraryFileUpload::make($collection)
             ->collection($collection)
-            ->visibility(DiskVisibility::of((string) config('media-library.disk_name')))
+            ->visibility('private')
             ->conversion(fn (string $operation): ?string => $operation === 'view' ? $thumbnail : null)
             // image() turns on the preview; the preset's own types then replace its "image/*".
             ->image()
