@@ -4,6 +4,8 @@
     The link columns are the footer menus («منوها», S29); contact details, social links and badges are set in the admin
     (S30). On phones the link columns sit two to a row, contact and badges across the width (owner, 2026-12-02: shorter).
 --}}
+@props(['offersInstall' => true])
+
 @php
     // The three footer columns are menus edited in the admin («منوها», S29; owner, 2026-11-17).
     $menuLinks = app(\App\Modules\Content\Queries\MenuLinks::class);
@@ -95,6 +97,17 @@
                 </div>
             @endif
         </div>
+
+        {{-- Install the shop at any time (owner, 2026-12-03); only where the browser can, never inside the app, and not on
+             the way to a purchase. --}}
+        @if ($offersInstall)
+            <div x-data x-show="$store.installApp.available" x-cloak class="flex justify-center border-t border-line-200 py-4">
+                <button type="button" x-on:click="$store.installApp.ask()" class="inline-flex min-h-11 items-center gap-2 rounded-card border border-primary-700 px-5 text-sm font-bold text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
+                    <x-ts-icon icon="arrow-down-tray" class="size-5" />
+                    نصب اپلیکیشن {{ config('app.display_name') }}
+                </button>
+            </div>
+        @endif
 
         <p class="border-t border-line-200 py-4 text-center text-xs text-ink-500">
             © @jalali(now(), 'Y') {{ config('app.display_name') }}

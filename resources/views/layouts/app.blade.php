@@ -42,6 +42,8 @@
          card-only page, but it scrolls, as the order found shows under its form (owner, 2026-12-02). --}}
     @php($isSignIn = request()->routeIs('login'))
     @php($isCardOnly = $isSignIn || request()->routeIs('orders.track'))
+    {{-- The install banner and the «نصب اپلیکیشن» of the footer and the menu stay off the way to a purchase (owner, 2026-12-03). --}}
+    @php($offersInstall = ! $isCardOnly && ! request()->routeIs('cart', 'checkout.*', 'checkout'))
     <body @class(['min-h-screen bg-surface-50 font-sans text-ink-900 antialiased', 'max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden max-md:overscroll-none' => $isSignIn])>
         <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:shadow-card">
             پرش به محتوای اصلی
@@ -80,7 +82,7 @@
              checkout steps have no footer, so nothing leads away from the purchase (owner, 2026-11-15). --}}
         <div @class(['md:pb-0', 'pb-[calc(4rem+env(safe-area-inset-bottom))]' => ! $isCardOnly])>
             <div @class(['hidden md:block' => $isProductList || $isCardOnly || request()->routeIs('cart', 'checkout.address', 'checkout')])>
-                <x-layout.footer />
+                <x-layout.footer :offers-install="$offersInstall" />
             </div>
         </div>
 
@@ -89,10 +91,10 @@
         @endunless
         <x-layout.offline-notice />
         {{-- Not on the way to a purchase, nor on the card-only pages. --}}
-        @unless ($isCardOnly || request()->routeIs('cart', 'checkout.*', 'checkout'))
+        @if ($offersInstall)
             <x-layout.install-banner />
-        @endunless
-        <x-layout.mobile-menu />
+        @endif
+        <x-layout.mobile-menu :offers-install="$offersInstall" />
 
         @livewireScripts
     </body>
