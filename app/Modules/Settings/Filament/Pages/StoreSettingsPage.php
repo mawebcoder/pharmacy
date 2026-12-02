@@ -71,6 +71,7 @@ final class StoreSettingsPage extends Page
             'new_badge_days' => $settings->newBadgeDays(),
             'show_out_of_stock' => $settings->showsOutOfStock(),
             'stock_alert_sms' => $settings->sendsStockAlertSms(),
+            'stock_alert_button' => $settings->offersStockAlerts(),
             'shipping_flat_rate' => $settings->shippingFlatRate(),
             'shipping_origin_city_id' => $settings->shippingOriginCityId(),
             'shipping_markup_percent' => $settings->shippingMarkupPercent(),
@@ -141,6 +142,10 @@ final class StoreSettingsPage extends Page
                             ->label('نمایش کالاهای ناموجود')
                             ->inline(false)
                             ->helperText('روشن: کالاهای ناموجود در فهرست‌ها و جستجو، آخر فهرست و با دکمه «خبرم کن» نمایش داده می‌شوند. خاموش: فقط کالاهای موجود؛ صفحه خود کالا همچنان باز می‌شود.'),
+                        Toggle::make('stock_alert_button')
+                            ->label('دکمه «خبرم کن»')
+                            ->inline(false)
+                            ->helperText('روشن: روی کالاهای ناموجود (کارت محصول و صفحه کالا) دکمه «خبرم کن» نمایش داده می‌شود.'),
                         Toggle::make('stock_alert_sms')
                             ->label('پیامک «خبرم کن»')
                             ->inline(false)
@@ -327,6 +332,7 @@ final class StoreSettingsPage extends Page
             StoreSettings::NEW_BADGE_DAYS => (int) $data['new_badge_days'],
             StoreSettings::SHOW_OUT_OF_STOCK => (bool) ($data['show_out_of_stock'] ?? false),
             StoreSettings::STOCK_ALERT_SMS => (bool) ($data['stock_alert_sms'] ?? false),
+            StoreSettings::STOCK_ALERT_BUTTON => (bool) ($data['stock_alert_button'] ?? false),
             StoreSettings::SHIPPING_FLAT_RATE => (int) $data['shipping_flat_rate'],
             StoreSettings::SHIPPING_ORIGIN_CITY_ID => (int) ($data['shipping_origin_city_id'] ?? 0),
             StoreSettings::SHIPPING_MARKUP_PERCENT => (int) $data['shipping_markup_percent'],

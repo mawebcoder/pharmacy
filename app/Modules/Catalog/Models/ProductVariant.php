@@ -87,6 +87,9 @@ final class ProductVariant extends Model implements HasActivityLogLabel, HasImag
 
     public const string COLUMN_IS_ACTIVE = 'is_active';
 
+    /** «ناموجود (دستی)»: held out of stock by an admin whatever the suppliers have (owner, 2026-12-02). */
+    public const string COLUMN_IS_HELD_OUT_OF_STOCK = 'is_held_out_of_stock';
+
     /** Units sold in paid orders over all time, counted nightly (owner, 2026-12-02). */
     public const string COLUMN_UNITS_SOLD = 'units_sold';
 
@@ -447,6 +450,16 @@ final class ProductVariant extends Model implements HasActivityLogLabel, HasImag
             && $this->isInStock();
     }
 
+    public function isHeldOutOfStock(): bool
+    {
+        return (bool) $this->getAttribute(self::COLUMN_IS_HELD_OUT_OF_STOCK);
+    }
+
+    public function setHeldOutOfStock(bool $held): static
+    {
+        return $this->setAttribute(self::COLUMN_IS_HELD_OUT_OF_STOCK, $held);
+    }
+
     public function getUnitsSold(): int
     {
         return (int) $this->getAttribute(self::COLUMN_UNITS_SOLD);
@@ -582,6 +595,7 @@ final class ProductVariant extends Model implements HasActivityLogLabel, HasImag
             self::COLUMN_MAX_PER_ORDER => 'integer',
             self::COLUMN_IS_ACTIVE => 'boolean',
             self::COLUMN_UNITS_SOLD => 'integer',
+            self::COLUMN_IS_HELD_OUT_OF_STOCK => 'boolean',
             self::COLUMN_SORT => 'integer',
         ];
     }

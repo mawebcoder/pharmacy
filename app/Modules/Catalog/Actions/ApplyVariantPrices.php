@@ -40,7 +40,8 @@ final class ApplyVariantPrices
                     ->setSalePrice($update->salePrice)
                     ->setCurrentPriceId($update->priceRecordId);
 
-                if ($update->stockStatus !== null) {
+                // A SKU an admin holds out of stock stays so whatever its suppliers have (owner, 2026-12-02).
+                if ($update->stockStatus !== null && ! $variant->isHeldOutOfStock()) {
                     $variant->setStockStatus($update->stockStatus);
                 }
 

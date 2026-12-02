@@ -25,6 +25,7 @@ final class QueuePriceRecalculation
             PricingInputChange::Printed => PriceChangeReason::PrintedChanged,
             PricingInputChange::Haraj => PriceChangeReason::HarajChanged,
             PricingInputChange::Commission => PriceChangeReason::CommissionChanged,
+            PricingInputChange::StockReleased => PriceChangeReason::Recalculated,
         }, $event->adminId)->afterCommit();
     }
 }

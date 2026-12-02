@@ -18,6 +18,8 @@ enum PricingInputChange: string implements HasLabel
     case Printed = 'printed';
     case Haraj = 'haraj';
     case Commission = 'commission';
+    // «ناموجود (دستی)» released: Pricing decides the stock from the suppliers again (owner, 2026-12-02).
+    case StockReleased = 'stock_released';
 
     public function label(): string
     {
@@ -26,6 +28,7 @@ enum PricingInputChange: string implements HasLabel
             self::Printed => 'تغییر قیمت روی جعبه',
             self::Haraj => 'تغییر حراج',
             self::Commission => 'تغییر کمیسیون',
+            self::StockReleased => 'بازگشت موجودی از حالت دستی',
         };
     }
 }

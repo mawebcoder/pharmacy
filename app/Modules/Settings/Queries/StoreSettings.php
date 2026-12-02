@@ -37,6 +37,9 @@ final readonly class StoreSettings
     /** Whether lists, search and home widgets show out-of-stock products (owner, 2026-12-02); their page always opens. */
     public const string SHOW_OUT_OF_STOCK = 'catalog.show_out_of_stock';
 
+    /** Whether out-of-stock products offer the «خبرم کن» button (owner, 2026-12-02; on by default). */
+    public const string STOCK_ALERT_BUTTON = 'catalog.stock_alert_button';
+
     /** Whether «خبرم کن» customers are texted when the product is back in stock or discounted (owner, 2026-12-02). */
     public const string STOCK_ALERT_SMS = 'catalog.stock_alert_sms';
 
@@ -141,6 +144,7 @@ final readonly class StoreSettings
         self::NEW_BADGE_DAYS => 14,
         self::SHOW_OUT_OF_STOCK => true,
         self::STOCK_ALERT_SMS => true,
+        self::STOCK_ALERT_BUTTON => true,
         self::SHIPPING_FLAT_RATE => 500_000,
         self::SHIPPING_ORIGIN_CITY_ID => null,
         self::SHIPPING_MARKUP_PERCENT => 0,
@@ -436,6 +440,11 @@ final readonly class StoreSettings
     public function showsOutOfStock(): bool
     {
         return (bool) $this->get(self::SHOW_OUT_OF_STOCK);
+    }
+
+    public function offersStockAlerts(): bool
+    {
+        return (bool) $this->get(self::STOCK_ALERT_BUTTON);
     }
 
     public function sendsStockAlertSms(): bool

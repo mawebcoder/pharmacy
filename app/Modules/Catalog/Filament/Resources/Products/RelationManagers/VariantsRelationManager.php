@@ -8,6 +8,7 @@ use App\Modules\Catalog\Actions\DeleteProductVariant;
 use App\Modules\Catalog\Actions\ReorderProductVariants;
 use App\Modules\Catalog\Actions\SaveProductVariant;
 use App\Modules\Catalog\Actions\SetDefaultVariant;
+use App\Modules\Catalog\Actions\SetStockHold;
 use App\Modules\Catalog\Data\ProductVariantData;
 use App\Modules\Catalog\Enums\StockStatus;
 use App\Modules\Catalog\Exceptions\ProductChangeRefused;
@@ -215,7 +216,7 @@ final class VariantsRelationManager extends RelationManager
                 TextColumn::make(ProductVariant::COLUMN_STOCK_STATUS)
                     ->label('موجودی')
                     ->badge()
-                    ->formatStateUsing(fn (StockStatus $state): string => $state->label())
+                    ->formatStateUsing(fn (StockStatus $state, ProductVariant $record): string => $record->isHeldOutOfStock() ? 'ناموجود (دستی)' : $state->label())
                     ->color(fn (StockStatus $state): string => $state->color()),
                 IconColumn::make(ProductVariant::COLUMN_IS_ACTIVE)->label('فعال')->boolean(),
             ])
@@ -231,6 +232,27 @@ final class VariantsRelationManager extends RelationManager
                     ->color('gray')
                     ->visible(fn (): bool => $this->canSeeSuppliers())
                     ->url(fn (ProductVariant $record): string => SkuSuppliers::getUrl(['variant' => $record->getId()])),
+                // «ناموجود (دستی)» (owner, 2026-12-02): out of stock whatever the suppliers have, until released.
+                Action::make('holdOutOfStock')
+                    ->label('ناموجود کن')
+                    ->icon(Heroicon::OutlinedNoSymbol)
+                    ->color('warning')
+                    ->visible(fn (ProductVariant $record): bool => $this->canChange() && ! $record->isHeldOutOfStock())
+                    ->requiresConfirmation()
+                    ->modalDescription('این تنوع تا وقتی «بازگرداندن موجودی» را بزنید ناموجود می‌ماند، حتی اگر تأمین‌کننده‌اش موجودی داشته باشد.')
+                    ->action(function (ProductVariant $record, SetStockHold $hold): void {
+                        $hold([$record->getId()], true, (int) auth('admin')->id());
+                        Notification::make()->success()->title('تنوع ناموجود شد.')->send();
+                    }),
+                Action::make('releaseStock')
+                    ->label('بازگرداندن موجودی')
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->color('success')
+                    ->visible(fn (ProductVariant $record): bool => $this->canChange() && $record->isHeldOutOfStock())
+                    ->action(function (ProductVariant $record, SetStockHold $hold): void {
+                        $hold([$record->getId()], false, (int) auth('admin')->id());
+                        Notification::make()->success()->title('موجودی دوباره از تأمین‌کنندگان خوانده می‌شود.')->send();
+                    }),
                 Action::make('makeDefault')
                     ->label('پیش‌فرض کن')
                     ->icon('heroicon-o-star')

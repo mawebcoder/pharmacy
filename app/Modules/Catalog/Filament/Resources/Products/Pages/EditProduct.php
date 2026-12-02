@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Filament\Resources\Products\Pages;
 
+use App\Modules\Catalog\Actions\SetStockHold;
 use App\Modules\Catalog\Actions\UpdateProduct;
 use App\Modules\Catalog\Data\ProductData;
 use App\Modules\Catalog\Exceptions\AttributeChangeRefused;
@@ -11,9 +12,12 @@ use App\Modules\Catalog\Exceptions\ProductChangeRefused;
 use App\Modules\Catalog\Filament\Resources\Products\ProductResource;
 use App\Modules\Catalog\Filament\Resources\Products\Schemas\ProductForm;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductVariant;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 
 final class EditProduct extends EditRecord
@@ -23,6 +27,27 @@ final class EditProduct extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            // «ناموجود (دستی)» for every SKU of the product at once (owner, 2026-12-02).
+            Action::make('holdOutOfStock')
+                ->label('ناموجود کردن محصول')
+                ->icon(Heroicon::OutlinedNoSymbol)
+                ->color('warning')
+                ->visible(fn (Product $record): bool => (auth('admin')->user()?->can('update', $record) ?? false) && $record->variants()->where(ProductVariant::COLUMN_IS_HELD_OUT_OF_STOCK, false)->exists())
+                ->requiresConfirmation()
+                ->modalDescription('همه تنوع‌های این محصول تا وقتی «بازگرداندن موجودی» را بزنید ناموجود می‌مانند، حتی اگر تأمین‌کننده موجودی داشته باشد.')
+                ->action(function (Product $record, SetStockHold $hold): void {
+                    $hold(self::variantIds($record), true, (int) auth('admin')->id());
+                    Notification::make()->success()->title('محصول ناموجود شد.')->send();
+                }),
+            Action::make('releaseStock')
+                ->label('بازگرداندن موجودی')
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('success')
+                ->visible(fn (Product $record): bool => (auth('admin')->user()?->can('update', $record) ?? false) && $record->variants()->where(ProductVariant::COLUMN_IS_HELD_OUT_OF_STOCK, true)->exists())
+                ->action(function (Product $record, SetStockHold $hold): void {
+                    $hold(self::variantIds($record), false, (int) auth('admin')->id());
+                    Notification::make()->success()->title('موجودی دوباره از تأمین‌کنندگان خوانده می‌شود.')->send();
+                }),
             ProductResource::deleteAction(),
             ProductResource::restoreAction(),
         ];
@@ -62,5 +87,13 @@ final class EditProduct extends EditRecord
 
             throw new Halt($refused->getMessage(), $refused->getCode(), $refused);
         }
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function variantIds(Product $product): array
+    {
+        return array_values(array_map(intval(...), $product->variants()->pluck(ProductVariant::COLUMN_ID)->all()));
     }
 }
