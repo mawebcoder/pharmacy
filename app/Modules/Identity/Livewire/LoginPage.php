@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Livewire;
 
+use App\Modules\Content\Queries\PageLinks;
 use App\Modules\Identity\Actions\SendOtp;
 use App\Modules\Identity\Actions\UpdateCustomerName;
 use App\Modules\Identity\Actions\VerifyOtp;
 use App\Modules\Identity\Exceptions\OtpRefused;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\OtpCode;
+use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Livewire\Concerns\ChecksRecaptcha;
 use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use App\Modules\Shared\Rules\IranianMobile;
@@ -244,8 +246,13 @@ final class LoginPage extends Component
 
     public function render(): View
     {
+        $settings = app(StoreSettings::class);
+        $pages = app(PageLinks::class);
+
         return view('identity::livewire.login-page', [
             'bypassCode' => OtpCode::bypassCode(),
+            'termsUrl' => $pages->urlOfPicked($settings->pageId(StoreSettings::TERMS_PAGE_ID), 'terms'),
+            'privacyUrl' => $pages->urlOfPicked($settings->pageId(StoreSettings::PRIVACY_PAGE_ID), 'privacy'),
         ])->title('ورود یا ثبت‌نام');
     }
 }

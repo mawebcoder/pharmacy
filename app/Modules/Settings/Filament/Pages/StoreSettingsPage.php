@@ -6,6 +6,7 @@ namespace App\Modules\Settings\Filament\Pages;
 
 use App\Modules\Catalog\Filament\Forms\ImageSelect;
 use App\Modules\Catalog\Queries\AdminOptions;
+use App\Modules\Content\Queries\PageLinks;
 use App\Modules\Locations\Queries\CitySearch;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Enums\SocialPlatform;
@@ -93,6 +94,8 @@ final class StoreSettingsPage extends Page
             'search_brand_ids' => $settings->searchBrandIds(),
             'search_ignored_words' => $settings->searchIgnoredWords(),
             'recaptcha_enabled' => $settings->recaptchaEnabled(),
+            'terms_page_id' => $settings->pageId(StoreSettings::TERMS_PAGE_ID),
+            'privacy_page_id' => $settings->pageId(StoreSettings::PRIVACY_PAGE_ID),
         ]);
     }
 
@@ -297,6 +300,13 @@ final class StoreSettingsPage extends Page
                             ->helperText('مثل «قیمت» یا «خرید»: «قیمت کرم سینره» همان «کرم سینره» جستجو می‌شود. جستجویی که فقط از این کلمه‌ها باشد دست نمی‌خورد.')
                             ->columnSpanFull(),
                     ]),
+                Section::make('صفحه‌های قوانین')
+                    ->description('صفحه‌هایی که زیر فرم ورود به آن‌ها لینک داده می‌شود: «ورود شما به معنای پذیرش قوانین و مقررات و حریم خصوصی است». صفحه‌ها را در «صفحه‌ها» بسازید.')
+                    ->columns(2)
+                    ->schema([
+                        self::pagePicker('terms_page_id', 'قوانین و مقررات', 'terms'),
+                        self::pagePicker('privacy_page_id', 'حریم خصوصی', 'privacy'),
+                    ]),
                 Section::make('امنیت')
                     ->schema([
                         Toggle::make('recaptcha_enabled')
@@ -361,6 +371,8 @@ final class StoreSettingsPage extends Page
             StoreSettings::SEARCH_CATEGORY_IDS => array_values(array_map(intval(...), (array) ($data['search_category_ids'] ?? []))),
             StoreSettings::SEARCH_BRAND_IDS => array_values(array_map(intval(...), (array) ($data['search_brand_ids'] ?? []))),
             StoreSettings::RECAPTCHA_ENABLED => (bool) ($data['recaptcha_enabled'] ?? false),
+            StoreSettings::TERMS_PAGE_ID => filled($data['terms_page_id'] ?? null) ? (int) $data['terms_page_id'] : null,
+            StoreSettings::PRIVACY_PAGE_ID => filled($data['privacy_page_id'] ?? null) ? (int) $data['privacy_page_id'] : null,
             StoreSettings::SEARCH_IGNORED_WORDS => array_values(array_unique(array_filter(array_map(fn (mixed $word): string => trim(strip_tags((string) $word)), (array) ($data['search_ignored_words'] ?? [])), fn (string $word): bool => $word !== ''))),
         ]);
 
@@ -379,6 +391,19 @@ final class StoreSettingsPage extends Page
         $default = (int) config('shipping.tipax.pricing.'.$defaultKey);
 
         return $options !== [] ? $options : [$default => 'پیش‌فرض ('.$default.')'];
+    }
+
+    /**
+     * A static page the sign-in page links to (owner, 2026-12-03). Left empty, the page with the slug $slug is used.
+     */
+    private static function pagePicker(string $field, string $label, string $slug): Select
+    {
+        return Select::make($field)
+            ->label($label)
+            ->options(fn (): array => app(PageLinks::class)->options())
+            ->searchable()
+            ->placeholder('صفحه با نشانی «'.$slug.'»')
+            ->helperText('خالی: صفحه‌ای که نشانی‌اش «'.$slug.'» است. صفحهٔ پیش‌نویس لینک نمی‌شود.');
     }
 
     /**

@@ -130,6 +130,14 @@ final readonly class StoreSettings
     public const string RECAPTCHA_ENABLED = 'security.recaptcha_enabled';
 
     /**
+     * The static pages the sign-in page links as «قوانین و مقررات» and «حریم خصوصی» (owner, 2026-12-03); null until the
+     * admin picks one, when the page with the slug «terms» or «privacy» is used.
+     */
+    public const string TERMS_PAGE_ID = 'legal.terms_page_id';
+
+    public const string PRIVACY_PAGE_ID = 'legal.privacy_page_id';
+
+    /**
      * Most categories, and most brands, the admin can pin to the search panel.
      */
     public const int MAX_SEARCH_SHORTCUTS = 8;
@@ -173,6 +181,8 @@ final readonly class StoreSettings
         self::RETURN_NOTIFY_MOBILES => [],
         self::SMS_LOW_CREDIT_BELOW => null,
         self::RECAPTCHA_ENABLED => false,
+        self::TERMS_PAGE_ID => null,
+        self::PRIVACY_PAGE_ID => null,
     ];
 
     /**
@@ -430,6 +440,16 @@ final readonly class StoreSettings
         $threshold = $this->get(self::SMS_LOW_CREDIT_BELOW);
 
         return is_numeric($threshold) ? max(0, (int) $threshold) : null;
+    }
+
+    /**
+     * The static page picked for «قوانین و مقررات» or «حریم خصوصی» (TERMS_PAGE_ID, PRIVACY_PAGE_ID), or null.
+     */
+    public function pageId(string $key): ?int
+    {
+        $pageId = (int) $this->get($key);
+
+        return $pageId > 0 ? $pageId : null;
     }
 
     public function recaptchaEnabled(): bool

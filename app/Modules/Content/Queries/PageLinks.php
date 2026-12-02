@@ -39,6 +39,15 @@ final readonly class PageLinks
     }
 
     /**
+     * The address of the page the admin picked, else of the page with the fallback slug (the sign-in page's «قوانین و
+     * مقررات» and «حریم خصوصی», owner 2026-12-03); null while neither is published.
+     */
+    public function urlOfPicked(?int $pageId, string $fallbackSlug): ?string
+    {
+        return ($pageId === null ? null : $this->url($pageId)) ?? $this->urlOfSlug($fallbackSlug);
+    }
+
+    /**
      * The address of a fixed page such as «about», or null while it is unpublished (the header then leaves it out).
      */
     public function urlOfSlug(string $slug): ?string
