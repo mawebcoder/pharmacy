@@ -2,7 +2,7 @@
     Site footer (roadmap B8.2, B9.2 item 8): trust block with counters (x-layout.trust), link columns, contact details
     with social links, and the trust badges (e-Namad).
     The link columns are the footer menus («منوها», S29); contact details, social links and badges are set in the admin
-    (S30).
+    (S30). On phones the link columns sit two to a row, contact and badges across the width (owner, 2026-12-02: shorter).
 --}}
 @php
     // The three footer columns are menus edited in the admin («منوها», S29; owner, 2026-11-17).
@@ -33,7 +33,7 @@
         <x-layout.trust-counters class="pb-8" />
         <div class="border-b border-line-200" aria-hidden="true"></div>
 
-        <div class="grid gap-8 py-8 md:grid-cols-3 xl:grid-cols-5">
+        <div class="grid grid-cols-2 gap-x-4 gap-y-6 py-6 md:grid-cols-3 md:gap-8 md:py-8 xl:grid-cols-5">
             @foreach ($columns as $column)
                 <div>
                     @if ($column['title'] !== null)
@@ -48,7 +48,7 @@
             @endforeach
 
             @if ($contact !== [] || $socialLinks !== [])
-                <div>
+                <div class="max-md:col-span-2">
                     <h2 class="mb-3 text-sm font-bold text-ink-900">ارتباط با ما</h2>
                     <ul class="space-y-2">
                         @foreach ($contact as $item)
@@ -77,7 +77,7 @@
             @endif
 
             @if ($badges !== [])
-                <div>
+                <div class="max-md:col-span-2">
                     <h2 class="mb-3 text-sm font-bold text-ink-900">نمادهای اعتماد</h2>
                     <ul class="flex flex-wrap items-center gap-3">
                         @foreach ($badges as $badge)

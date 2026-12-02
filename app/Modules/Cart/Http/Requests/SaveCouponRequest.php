@@ -46,6 +46,8 @@ final class SaveCouponRequest extends FormRequest
             'brand_ids.*' => ['integer', 'exists:brands,id'],
             'product_ids' => ['array'],
             'product_ids.*' => ['integer', 'exists:products,id'],
+            'customer_ids' => ['array'],
+            'customer_ids.*' => ['integer', 'exists:customers,id'],
         ];
     }
 

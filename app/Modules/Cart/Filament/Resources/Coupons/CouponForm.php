@@ -9,6 +9,7 @@ use App\Modules\Cart\Http\Requests\SaveCouponRequest;
 use App\Modules\Cart\Models\Coupon;
 use App\Modules\Catalog\Filament\Forms\ImageSelect;
 use App\Modules\Catalog\Queries\AdminOptions;
+use App\Modules\Identity\Queries\CustomerLabels;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
  * The coupon form (roadmap D3.4, S22). A percent coupon has a value 1–100 and an optional cap; a fixed one an amount
  * in toman; free shipping neither. «محدود به» lists are optional: left empty, the coupon covers the whole cart.
  * Products are picked by SKU (as elsewhere in the admin); what is saved is the product, with all its SKUs.
+ * «اختصاص به مشتریان»: the customers who see the coupon on checkout while it is valid and unused; anyone with the code
+ * can still use it (owner, 2026-12-02).
  */
 final class CouponForm
 {
@@ -114,6 +117,19 @@ final class CouponForm
                         ImageSelect::images(Select::make('brand_ids')->label('برندها')->multiple(), 'brand', fn (): array => $options->names('brand')),
                         ImageSelect::skus(Select::make(self::SKU_IDS)->label('محصولات')->multiple()),
                     ]),
+                Section::make('اختصاص به مشتریان')
+                    ->description('اختیاری. این مشتری‌ها کد را در صفحه پرداخت می‌بینند، تا وقتی معتبر است و از آن استفاده نکرده‌اند. هر کسی که کد را داشته باشد هم می‌تواند از آن استفاده کند.')
+                    ->columns(1)
+                    ->collapsible()
+                    ->schema([
+                        Select::make('customer_ids')
+                            ->label('مشتری‌ها')
+                            ->multiple()
+                            ->searchable()
+                            ->getSearchResultsUsing(fn (string $search): array => app(CustomerLabels::class)->search($search))
+                            ->getOptionLabelsUsing(fn (array $values): array => app(CustomerLabels::class)->for(array_values(array_map(intval(...), $values))))
+                            ->helperText('با موبایل یا نام جستجو کنید.'),
+                    ]),
             ]);
     }
 
@@ -153,6 +169,7 @@ final class CouponForm
             $options->defaultSkuOf(...),
             $coupon->includedIds('coupon_products'),
         )));
+        $data['customer_ids'] = $coupon->assignedCustomerIds();
 
         return $data;
     }

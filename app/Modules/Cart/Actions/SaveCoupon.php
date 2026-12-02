@@ -9,7 +9,7 @@ use App\Modules\Cart\Models\Coupon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Creates or updates a coupon and its include lists (roadmap D3.4, S22).
+ * Creates or updates a coupon, its include lists (roadmap D3.4, S22) and the customers it is assigned to.
  */
 final class SaveCoupon
 {
@@ -32,10 +32,10 @@ final class SaveCoupon
                 ->setIsActive($data->isActive)
                 ->save();
 
-            $lists = ['coupon_categories' => $data->categoryIds, 'coupon_brands' => $data->brandIds, 'coupon_products' => $data->productIds];
+            $lists = ['coupon_categories' => $data->categoryIds, 'coupon_brands' => $data->brandIds, 'coupon_products' => $data->productIds, Coupon::CUSTOMERS_TABLE => $data->customerIds];
 
             foreach ($lists as $table => $ids) {
-                $column = Coupon::INCLUDE_LISTS[$table];
+                $column = Coupon::INCLUDE_LISTS[$table] ?? 'customer_id';
                 DB::table($table)->where('coupon_id', $coupon->getId())->delete();
                 DB::table($table)->insert(array_map(fn (int $id): array => ['coupon_id' => $coupon->getId(), $column => $id], $ids));
             }

@@ -1,4 +1,6 @@
 {{-- Checkout step 2 «بازبینی و پرداخت» (roadmap B9.7): see App\Modules\Checkout\Livewire\CheckoutPage. --}}
+@use('App\Modules\Cart\Enums\CouponType')
+@use('App\Modules\Shared\Support\JalaliDate')
 @use('App\Modules\Shared\Support\PersianDigits')
 @use('App\Modules\Shared\Support\Toman')
 
@@ -152,6 +154,52 @@
                             <span class="flex items-center gap-2"><x-heroicon-s-ticket class="size-5 text-primary-700" /> کد تخفیف دارید؟</span>
                             <x-heroicon-s-chevron-down class="size-4 text-ink-500 transition" x-bind:class="open && 'rotate-180'" />
                         </button>
+                        {{-- The customer's own coupons (assigned in the admin, valid, unused): a tap fills the field below and
+                             leaves applying to «اعمال» (owner, 2026-12-02). --}}
+                        @if ($assignedCoupons !== [])
+                            <div class="space-y-2 border-t border-line-200 p-4">
+                                <p class="text-sm font-medium text-ink-900">کدهای تخفیف شما</p>
+                                <ul class="space-y-2">
+                                    @foreach ($assignedCoupons as $offer)
+                                        <li wire:key="assigned-coupon-{{ $offer->code }}">
+                                            <button
+                                                type="button"
+                                                x-on:click="open = true; $wire.couponInput = @js($offer->code); $nextTick(() => document.getElementById('checkout-coupon-code')?.focus())"
+                                                class="flex w-full items-center gap-3 rounded-card border border-dashed border-primary-300 bg-primary-50 p-3 text-start hover:border-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700"
+                                                aria-label="گذاشتن کد {{ $offer->code }} در کادر کد تخفیف"
+                                            >
+                                                <x-heroicon-s-ticket class="size-5 shrink-0 text-primary-700" />
+                                                <span class="min-w-0 flex-1">
+                                                    <span class="block text-sm font-bold text-primary-800">
+                                                        @switch($offer->type)
+                                                            @case(CouponType::Percent)
+                                                                {{ PersianDigits::toPersian($offer->value) }}٪ تخفیف
+                                                                @break
+                                                            @case(CouponType::Fixed)
+                                                                {{ Toman::format($offer->value) }} تخفیف
+                                                                @break
+                                                            @default
+                                                                ارسال رایگان
+                                                        @endswitch
+                                                    </span>
+                                                    {{-- The minimum order it needs and, for a capped percent, the most it takes off (owner, 2026-12-02). --}}
+                                                    <span class="mt-1 block space-y-0.5 text-xs text-ink-500">
+                                                        <span class="block">حداقل خرید: {{ $offer->minOrderAmount > 0 ? Toman::format($offer->minOrderAmount) : 'ندارد' }}</span>
+                                                        @if ($offer->type === CouponType::Percent)
+                                                            <span class="block">حداکثر تخفیف: {{ $offer->maxDiscount ? Toman::format($offer->maxDiscount) : 'بدون سقف' }}</span>
+                                                        @endif
+                                                        @if ($offer->endsAt)
+                                                            <span class="block">اعتبار تا {{ JalaliDate::display($offer->endsAt) }}</span>
+                                                        @endif
+                                                    </span>
+                                                </span>
+                                                <span dir="ltr" class="shrink-0 rounded-md bg-card px-2 py-1 font-mono text-sm font-bold tracking-wider text-ink-900">{{ $offer->code }}</span>
+                                            </button>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         <form id="checkout-coupon" x-show="open" x-cloak wire:submit="applyCoupon" class="border-t border-line-200 p-4" novalidate>
                             <label for="checkout-coupon-code" class="sr-only">کد تخفیف</label>
                             <div class="flex gap-2">

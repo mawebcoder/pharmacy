@@ -9,6 +9,7 @@ use App\Modules\Catalog\Data\FacetOption;
 use App\Modules\Catalog\Data\ListingCriteria;
 use App\Modules\Catalog\Data\ListingResult;
 use App\Modules\Catalog\Enums\ListingSort;
+use App\Modules\Catalog\Enums\StockStatus;
 use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeValue;
 use App\Modules\Catalog\Models\Brand;
@@ -126,7 +127,7 @@ final readonly class ProductListing
     {
         $index = (new Product)->indexableAs();
         $groups = $this->filterGroups($criteria);
-        $sort = $criteria->sort === ListingSort::Relevant && $text === '' ? ListingSort::Newest : $criteria->sort;
+        $sort = $criteria->sort === ListingSort::Relevant && $text === '' ? ListingSort::Recommended : $criteria->sort;
         $collectionOrder = $sort === ListingSort::Featured && $criteria->collectionId !== null;
 
         $queries = [
@@ -136,7 +137,7 @@ final readonly class ProductListing
                 ->setLocales(self::LOCALES)
                 ->setFilter($this->filtersExcept($criteria, $groups, null))
                 ->setFacets(['brand_id', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal'])
-                ->setSort($sort->meilisearchSort())
+                ->setSort($sort->meilisearchSort(outOfStockLast: $text === ''))
                 ->setAttributesToRetrieve(['id']),
         ];
         if ($attributes !== null) {
@@ -384,6 +385,14 @@ final readonly class ProductListing
             ->when($criteria->tagId !== null, fn (Builder $query) => $query->whereHas('tags', fn (Builder $tags) => $tags->whereKey($criteria->tagId)))
             ->when($criteria->collectionId !== null, fn (Builder $query) => $query->whereHas('collections', fn (Builder $collections) => $collections->whereKey($criteria->collectionId)))
             ->when($criteria->isSearch() && $degraded, fn (Builder $query) => $query->whereRaw('1 = 0'))
+            // In stock first (owner, 2026-12-02), as in the search engine's orders.
+            ->when($criteria->sort !== ListingSort::Featured, fn (Builder $query) => $query->orderByDesc(
+                ProductVariant::query()
+                    ->selectRaw('count(*) > 0')
+                    ->whereColumn(ProductVariant::COLUMN_PRODUCT_ID, 'products.id')
+                    ->where(ProductVariant::COLUMN_IS_ACTIVE, true)
+                    ->where(ProductVariant::COLUMN_STOCK_STATUS, '!=', StockStatus::OutOfStock->value),
+            ))
             ->when($criteria->collectionId !== null && $criteria->sort === ListingSort::Featured, fn (Builder $query) => $query->orderBy(
                 DB::table('collection_product')
                     ->select(ProductCollection::PIVOT_SORT)
@@ -392,6 +401,7 @@ final readonly class ProductListing
             ))
             // «پرفروش‌ترین» without the search engine too (S39).
             ->when($criteria->sort === ListingSort::BestSelling, fn (Builder $query) => $query->orderByDesc(Product::COLUMN_SALES_30D))
+            ->when($criteria->sort === ListingSort::Recommended, fn (Builder $query) => $query->orderByDesc(Product::COLUMN_SCORE)->orderByDesc(Product::COLUMN_UNITS_SOLD))
             ->orderByDesc(Product::COLUMN_CREATED_AT)
             ->orderByDesc(Product::COLUMN_ID);
 

@@ -232,8 +232,7 @@ final class ProductListing extends Component
             ? ListingSort::from($this->sort)
             : match (true) {
                 $this->query !== null => ListingSort::Relevant,
-                $this->collectionId !== null => ListingSort::Featured,
-                default => ListingSort::Newest,
+                default => ListingSort::Recommended,
             };
     }
 

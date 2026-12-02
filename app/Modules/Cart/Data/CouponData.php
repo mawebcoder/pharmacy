@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Input for creating or updating a coupon (roadmap D3.4, S22). Money in rial; a percent coupon's value is 1–100;
- * the include lists hold catalog ids (products, not SKUs). Times are UTC.
+ * the include lists hold catalog ids (products, not SKUs); customerIds are the customers it is assigned to. Times are UTC.
  */
 final readonly class CouponData
 {
@@ -18,6 +18,7 @@ final readonly class CouponData
      * @param  list<int>  $categoryIds
      * @param  list<int>  $brandIds
      * @param  list<int>  $productIds
+     * @param  list<int>  $customerIds
      */
     public function __construct(
         public string $code,
@@ -35,10 +36,11 @@ final readonly class CouponData
         public array $categoryIds,
         public array $brandIds,
         public array $productIds,
+        public array $customerIds = [],
     ) {}
 
     /**
-     * Keys are the coupons columns (Coupon::COLUMN_*) plus «category_ids», «brand_ids», «product_ids».
+     * Keys are the coupons columns (Coupon::COLUMN_*) plus «category_ids», «brand_ids», «product_ids», «customer_ids».
      *
      * @param  array<string, mixed>  $data
      */
@@ -66,6 +68,7 @@ final readonly class CouponData
             categoryIds: $ids('category_ids'),
             brandIds: $ids('brand_ids'),
             productIds: $ids('product_ids'),
+            customerIds: $ids('customer_ids'),
         );
     }
 }

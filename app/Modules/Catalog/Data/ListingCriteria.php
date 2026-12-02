@@ -31,7 +31,7 @@ final readonly class ListingCriteria
         public ?int $minDiscount = null,
         public bool $nearExpiry = false,
         public bool $flashDeal = false,
-        public ListingSort $sort = ListingSort::Newest,
+        public ListingSort $sort = ListingSort::Recommended,
         public int $page = 1,
         public int $perPage = 24,
     ) {}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Filament\Resources\Products\Tables;
 
+use App\Modules\Catalog\Actions\SetProductScore;
 use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Enums\ProductType;
 use App\Modules\Catalog\Filament\Resources\Products\ProductResource;
@@ -15,6 +16,7 @@ use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -68,6 +70,21 @@ final class ProductsTable
                     ->label('تنوع')
                     ->numeric()
                     ->alignCenter(),
+                // The score is typed in the table too and ranks the storefront lists (owner, 2026-12-02).
+                TextInputColumn::make(Product::COLUMN_SCORE)
+                    ->label('امتیاز')
+                    ->type('number')
+                    ->rules(['required', 'integer', 'min:-1000000', 'max:1000000'])
+                    ->sortable()
+                    ->disabled(fn (Product $record): bool => ! (auth('admin')->user()?->can('update', $record) ?? false))
+                    ->updateStateUsing(fn (Product $record, mixed $state): int => app(SetProductScore::class)($record, (int) $state)->getScore())
+                    ->extraInputAttributes(['class' => 'w-24', 'dir' => 'ltr']),
+                TextColumn::make(Product::COLUMN_UNITS_SOLD)
+                    ->label('فروش')
+                    ->numeric()
+                    ->sortable()
+                    ->alignCenter()
+                    ->toggleable(),
                 TextColumn::make(Product::COLUMN_UPDATED_AT)
                     ->label('آخرین تغییر')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

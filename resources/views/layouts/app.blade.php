@@ -46,9 +46,11 @@
         <livewire:cart::cart-state />
 
         {{-- Product lists get the compact phone header and no announcement there (owner, 2026-11-30), start right under
-             the header on phones, and have no footer on phones: the list keeps loading as it scrolls (owner, 2026-12-02). --}}
-        @php($isProductList = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show'))
-        @php($compactTitle = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show', 'deals') ? \Illuminate\Support\Str::before((string) ($title ?? ''), ' | ') : null)
+             the header on phones, and have no footer on phones: the list keeps loading as it scrolls (owner, 2026-12-02).
+             The same on every list, however it is reached: search results too, and the deals page (owner, 2026-12-02);
+             search without a query keeps the full header, whose box it focuses. --}}
+        @php($isProductList = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show', 'deals') || (request()->routeIs('search') && filled(request()->query('q'))))
+        @php($compactTitle = $isProductList ? \Illuminate\Support\Str::before((string) ($title ?? ''), ' | ') : null)
         <div @class(['max-md:hidden' => $compactTitle !== null || $isSignIn])>
             <x-layout.announcement />
         </div>

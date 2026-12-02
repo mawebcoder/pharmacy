@@ -5,17 +5,19 @@ declare(strict_types=1);
 use App\Modules\Catalog\Events\ProductsSearchFieldsChanged;
 use App\Modules\Catalog\Jobs\RecalculateProductSales;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Queries\ProductSales;
 use Illuminate\Support\Facades\Event;
 
-function soldItem(Order $order, Product $product, int $quantity): void
+function soldItem(Order $order, Product $product, int $quantity, ?ProductVariant $variant = null): void
 {
     (new OrderItem)
         ->setOrderId($order->getId())
         ->setProductId($product->getId())
+        ->setVariantId($variant?->getId())
         ->setProductName($product->getNameFa())
         ->setSku('SKU-'.fake()->unique()->numerify('#####'))
         ->setQuantity($quantity)
@@ -27,7 +29,7 @@ function soldItem(Order $order, Product $product, int $quantity): void
         ->save();
 }
 
-it('counts each product\'s units in paid orders of the last 30 days, and re-indexes only the products that changed', function (): void {
+it('counts each product\'s units in paid orders of the last 30 days and of all time, and re-indexes only the products that changed', function (): void {
     Event::fake([ProductsSearchFieldsChanged::class]);
     $popular = Product::factory()->create();
     $quiet = Product::factory()->create();
@@ -48,6 +50,29 @@ it('counts each product\'s units in paid orders of the last 30 days, and re-inde
     expect($popular->fresh()->getSales30d())->toBe(5)
         ->and($quiet->fresh()->getSales30d())->toBe(0)
         ->and($fading->fresh()->getSales30d())->toBe(0)
-        ->and($steady->fresh()->getSales30d())->toBe(1);
-    Event::assertDispatched(ProductsSearchFieldsChanged::class, fn (ProductsSearchFieldsChanged $event): bool => collect($event->productIds)->sort()->values()->all() === collect([$popular->getId(), $fading->getId()])->sort()->values()->all());
+        ->and($steady->fresh()->getSales30d())->toBe(1)
+        ->and($popular->fresh()->getUnitsSold())->toBe(5)
+        ->and($quiet->fresh()->getUnitsSold())->toBe(4)
+        ->and($steady->fresh()->getUnitsSold())->toBe(1);
+    Event::assertDispatched(ProductsSearchFieldsChanged::class, fn (ProductsSearchFieldsChanged $event): bool => collect($event->productIds)->sort()->values()->all() === collect([$popular->getId(), $fading->getId(), $quiet->getId(), $steady->getId()])->sort()->values()->all());
+
+    Event::fake([ProductsSearchFieldsChanged::class]);
+    (new RecalculateProductSales)->handle(app(ProductSales::class));
+    Event::assertNotDispatched(ProductsSearchFieldsChanged::class);
+});
+
+it('counts each SKU\'s units of all time, and a cancelled order stops counting', function (): void {
+    $product = Product::factory()->create();
+    $small = ProductVariant::factory()->for($product)->create();
+    $large = ProductVariant::factory()->for($product)->create();
+    $cancelled = Order::factory()->paid()->create();
+    soldItem(Order::factory()->paid()->create(), $product, 2, $small);
+    soldItem($cancelled, $product, 7, $large);
+
+    (new RecalculateProductSales)->handle(app(ProductSales::class));
+    expect($small->fresh()->getUnitsSold())->toBe(2)->and($large->fresh()->getUnitsSold())->toBe(7);
+
+    $cancelled->forceFill([Order::COLUMN_STATUS => OrderStatus::Cancelled])->save();
+    (new RecalculateProductSales)->handle(app(ProductSales::class));
+    expect($large->fresh()->getUnitsSold())->toBe(0)->and($product->fresh()->getUnitsSold())->toBe(2);
 });

@@ -50,6 +50,8 @@ final readonly class ProductData
         public ?int $tipaxContentId = null,
         public bool $isLiquid = false,
         public bool $isFragile = false,
+        public bool $isNew = false,
+        public int $score = 0,
     ) {}
 
     /**
@@ -94,6 +96,8 @@ final readonly class ProductData
             tipaxContentId: blank($data[Product::COLUMN_TIPAX_CONTENT_ID] ?? null) ? null : (int) $data[Product::COLUMN_TIPAX_CONTENT_ID],
             isLiquid: (bool) ($data[Product::COLUMN_IS_LIQUID] ?? false),
             isFragile: (bool) ($data[Product::COLUMN_IS_FRAGILE] ?? false),
+            isNew: (bool) ($data['is_new'] ?? false),
+            score: (int) ($data[Product::COLUMN_SCORE] ?? 0),
         );
     }
 

@@ -14,6 +14,7 @@ use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Identity\Models\Customer;
 use Filament\Facades\Filament;
 
 use function Pest\Livewire\livewire;
@@ -72,6 +73,27 @@ it('saves a fixed coupon typed in toman and shows it again when editing', functi
 
     livewire(EditCoupon::class, ['record' => $coupon->getKey()])
         ->assertSchemaStateSet([CouponForm::FIXED_VALUE => 50_000]);
+});
+
+it('assigns a coupon to several customers, shows them when editing, and drops one taken off', function (): void {
+    $this->actingAs(couponAdmin(), 'admin');
+    [$sara, $reza] = Customer::factory()->count(2)->create()->all();
+
+    livewire(CreateCoupon::class)
+        ->fillForm([Coupon::COLUMN_CODE => 'VIP', Coupon::COLUMN_TYPE => CouponType::Percent->value, Coupon::COLUMN_VALUE => 15, 'customer_ids' => [$sara->getId(), $reza->getId()]])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $coupon = Coupon::query()->sole();
+    expect($coupon->assignedCustomerIds())->toEqualCanonicalizing([$sara->getId(), $reza->getId()]);
+
+    livewire(EditCoupon::class, ['record' => $coupon->getKey()])
+        ->assertSchemaStateSet(['customer_ids' => $coupon->assignedCustomerIds()])
+        ->fillForm(['customer_ids' => [$reza->getId()]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($coupon->assignedCustomerIds())->toBe([$reza->getId()]);
 });
 
 it('refuses a percent above 100 and a code that is taken or malformed', function (array $fields, string $field): void {

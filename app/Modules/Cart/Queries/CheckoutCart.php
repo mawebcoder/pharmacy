@@ -6,6 +6,7 @@ namespace App\Modules\Cart\Queries;
 
 use App\Modules\Cart\Actions\ValidateCoupon;
 use App\Modules\Cart\Data\AppliedCouponData;
+use App\Modules\Cart\Data\AssignedCouponData;
 use App\Modules\Cart\Data\CartLineData;
 use App\Modules\Cart\Data\CartOwnerData;
 use App\Modules\Cart\Data\CartSummaryData;
@@ -13,10 +14,11 @@ use App\Modules\Cart\Data\CheckoutCartData;
 use App\Modules\Cart\Exceptions\CouponRefused;
 use App\Modules\Cart\Models\Cart;
 use App\Modules\Cart\Models\Coupon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What the Checkout module reads from Cart (roadmap S23, D3.4): the customer's cart now, a coupon code checked against
- * its lines (nothing is written), and a coupon's rules as an order keeps them.
+ * its lines (nothing is written), the coupons assigned to the customer, and a coupon's rules as an order keeps them.
  */
 final readonly class CheckoutCart
 {
@@ -54,6 +56,41 @@ final readonly class CheckoutCart
         $coupon = Coupon::query()->where(Coupon::COLUMN_CODE, Coupon::normalizeCode($code))->first() ?? throw CouponRefused::notFound();
 
         return ($this->validateCoupon)($coupon, $lines, $customerId);
+    }
+
+    /**
+     * Coupons assigned to the customer (owner, 2026-12-02) that are valid for them now, by the rules that do not depend
+     * on the cart: active, dates, first order, then the coupon's total limit and the customer's own limit (used and
+     * reserved uses count); newest first. Whether the cart's items qualify is checked when the customer applies one.
+     *
+     * @return list<AssignedCouponData>
+     */
+    public function assignedCoupons(int $customerId): array
+    {
+        $coupons = Coupon::query()
+            ->whereIn(Coupon::COLUMN_ID, DB::table(Coupon::CUSTOMERS_TABLE)->where('customer_id', $customerId)->select('coupon_id'))
+            ->orderByDesc(Coupon::COLUMN_ID)
+            ->get();
+        $offered = [];
+
+        foreach ($coupons as $coupon) {
+            try {
+                $this->validateCoupon->checkRules($coupon, $customerId);
+            } catch (CouponRefused) {
+                continue;
+            }
+
+            $offered[] = new AssignedCouponData(
+                code: $coupon->getCode(),
+                type: $coupon->getType(),
+                value: $coupon->getValue(),
+                maxDiscount: $coupon->getMaxDiscount(),
+                minOrderAmount: $coupon->getMinOrderAmount(),
+                endsAt: $coupon->getEndsAt(),
+            );
+        }
+
+        return $offered;
     }
 
     /**
