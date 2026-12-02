@@ -10,7 +10,6 @@ use App\Modules\Catalog\Http\Requests\StoreSubcategoryRequest;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Catalog\Queries\AdminOptions;
-use App\Modules\Media\Filament\Forms\ImageUpload;
 use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -69,13 +68,6 @@ final class SubcategoryForm
                         ->default(true),
                     DescriptionEditor::make(Subcategory::COLUMN_DESCRIPTION, maxLength: 5000)
                         ->columnSpanFull(),
-                ]),
-            Section::make('تصویرها')
-                ->columns(3)
-                ->schema([
-                    ImageUpload::make(Subcategory::IMAGE_ICON, 'category_icon')->label('آیکن'),
-                    ImageUpload::make(Subcategory::IMAGE_BANNER_DESKTOP, 'category_banner_desktop')->label('بنر دسکتاپ و تبلت'),
-                    ImageUpload::make(Subcategory::IMAGE_BANNER_MOBILE, 'category_banner_mobile')->label('بنر موبایل'),
                 ]),
             Section::make('سئو')
                 ->collapsible()

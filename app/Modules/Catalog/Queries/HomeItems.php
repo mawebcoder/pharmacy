@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The brands, categories and tags a home widget chose, in the admin's order, with their images; hidden ones are
- * skipped, at most 6 (roadmap D3.6, S14). Also the collection a rail shows.
+ * The brands, categories and tags a home widget chose, in the admin's order, with their images (categories have
+ * none: owner, 2026-12-03); hidden ones are skipped, at most 6 (roadmap D3.6, S14). Also the collection a rail shows.
  */
 final readonly class HomeItems
 {
@@ -33,7 +33,7 @@ final readonly class HomeItems
      */
     public function categories(array $ids): Collection
     {
-        return $this->inOrder(Category::query()->active(), $ids);
+        return $this->inOrder(Category::query()->active(), $ids, withImages: false);
     }
 
     /**
@@ -57,10 +57,10 @@ final readonly class HomeItems
      * @param  list<int>  $ids
      * @return Collection<int, TModel>
      */
-    private function inOrder(Builder $query, array $ids): Collection
+    private function inOrder(Builder $query, array $ids, bool $withImages = true): Collection
     {
         $ids = array_slice($ids, 0, CollectionProducts::WIDGET_LIMIT);
-        $found = $query->with('media')->whereKey($ids)->get()->keyBy(fn (Model $model): int => (int) $model->getKey());
+        $found = $query->when($withImages, fn (Builder $withMedia) => $withMedia->with('media'))->whereKey($ids)->get()->keyBy(fn (Model $model): int => (int) $model->getKey());
 
         return new Collection(array_values(array_filter(array_map(fn (int $id): ?Model => $found->get($id), $ids))));
     }

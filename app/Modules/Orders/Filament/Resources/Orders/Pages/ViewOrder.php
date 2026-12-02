@@ -11,6 +11,7 @@ use App\Modules\Checkout\Data\ReviseOrderData;
 use App\Modules\Checkout\Exceptions\CheckoutRefused;
 use App\Modules\Orders\Actions\CancelOrderByAdmin;
 use App\Modules\Orders\Actions\ChangeOrderStatus;
+use App\Modules\Orders\Actions\MarkOrderSeen;
 use App\Modules\Orders\Actions\OpenOrderPurchase;
 use App\Modules\Orders\Actions\SaveAdminNote;
 use App\Modules\Orders\Actions\SendOrderOnItsWay;
@@ -53,6 +54,16 @@ use Filament\Support\Icons\Heroicon;
 final class ViewOrder extends ViewRecord
 {
     protected static string $resource = OrderResource::class;
+
+    /**
+     * Opening a paid order takes it off the menu's count of unseen orders (MarkOrderSeen).
+     */
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+
+        app(MarkOrderSeen::class)($this->order());
+    }
 
     public function getTitle(): string
     {

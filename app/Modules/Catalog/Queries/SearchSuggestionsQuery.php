@@ -57,8 +57,8 @@ final readonly class SearchSuggestionsQuery
 
         // Categories, then subcategories (owner, 2026-11-15: their own table), in one row of at most 8.
         /** @var Collection<int, Category|Subcategory> $categories */
-        $categories = SearchShortcuts::inOrder(Category::query()->with('media')->whereKey($ids['categories'])->get(), $ids['categories'])
-            ->concat(SearchShortcuts::inOrder(Subcategory::query()->with(['media', 'category'])->whereKey($ids['subcategories'])->get(), $ids['subcategories']))
+        $categories = SearchShortcuts::inOrder(Category::query()->whereKey($ids['categories'])->get(), $ids['categories'])
+            ->concat(SearchShortcuts::inOrder(Subcategory::query()->with('category')->whereKey($ids['subcategories'])->get(), $ids['subcategories']))
             ->take(self::MAX_SHORTCUTS)
             ->values();
         /** @var Collection<int, Category|Subcategory> $pinnedCategories */

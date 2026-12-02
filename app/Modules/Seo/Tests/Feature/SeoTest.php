@@ -131,18 +131,13 @@ describe('head tags', function (): void {
             ->assertSee('<meta property="og:image:height" content="1200">', false);
     });
 
-    it('shares a category as its 4:3 phone banner, and one without a banner as the branded card', function (): void {
+    it('shares a category as the branded card, even one with a banner stored earlier', function (): void {
         Storage::fake(originalsDisk());
         Storage::fake(variantsDisk());
         $category = Category::factory()->create([Category::COLUMN_SLUG => 'skin-care']);
-        $plain = Category::factory()->create([Category::COLUMN_SLUG => 'hair-care']);
-        $banner = app(AttachImage::class)($category, Category::IMAGE_BANNER_MOBILE, testImage(800, 600, 'jpg'))->fresh();
+        (void) app(AttachImage::class)($category, Category::IMAGE_BANNER_MOBILE, testImage(800, 600, 'jpg'));
 
         $this->get($category->url())->assertOk()
-            ->assertSee('<meta property="og:image" content="'.url($banner->url(800, 'jpg')).'">', false)
-            ->assertSee('<meta property="og:image:width" content="800">', false)
-            ->assertSee('<meta property="og:image:height" content="600">', false);
-        $this->get($plain->url())->assertOk()
             ->assertSee('<meta property="og:image" content="'.url('/brand/hutana-share.png?v='), false);
     });
 

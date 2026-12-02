@@ -19,11 +19,14 @@ use Illuminate\Database\Eloquent\Builder;
  * Options for searchable admin selects, with each item's round image (S14, decided 2026-11-07). Products are picked
  * by SKU: one option per SKU (key: the variant id) showing the product name and, below it, the SKU title, code and
  * id; matched by product name, SKU code or id. Use productIdsOfSkus() to save the products.
- * Types: sku, brand, category, collection, tag.
+ * Types: sku, brand, category, collection, tag. Categories and subcategories show their name only: they take no
+ * images (owner, 2026-12-03).
  */
 final readonly class AdminOptions
 {
     private const int LIMIT = 20;
+
+    private const array TYPES_WITHOUT_IMAGES = ['category', 'subcategory'];
 
     /**
      * @return array<int, string> id => option HTML
@@ -180,8 +183,8 @@ final readonly class AdminOptions
     {
         [$query, $image, $width] = match ($type) {
             'brand' => [Brand::query(), fn (Brand $brand): ?\App\Modules\Media\Contracts\StoredImage => $brand->getLogo(), 160],
-            'category' => [Category::query(), fn (Category $category): ?\App\Modules\Media\Contracts\StoredImage => $category->getIcon(), 96],
-            'subcategory' => [Subcategory::query(), fn (Subcategory $subcategory): ?\App\Modules\Media\Contracts\StoredImage => $subcategory->getIcon(), 96],
+            'category' => [Category::query(), fn (): null => null, 0],
+            'subcategory' => [Subcategory::query(), fn (): null => null, 0],
             'collection' => [ProductCollection::query(), fn (ProductCollection $collection): ?\App\Modules\Media\Contracts\StoredImage => $collection->getIcon(), 96],
             'tag' => [Tag::query(), fn (Tag $tag): ?\App\Modules\Media\Contracts\StoredImage => $tag->getIcon(), 96],
             default => [null, null, 0],
@@ -193,6 +196,14 @@ final readonly class AdminOptions
 
         $scope($query);
         $options = [];
+
+        if (in_array($type, self::TYPES_WITHOUT_IMAGES, true)) {
+            foreach ($query->get() as $item) {
+                $options[(int) $item->getKey()] = $imagesOnly ? '%LABEL%' : e((string) $item->getAttribute('name_fa'));
+            }
+
+            return $options;
+        }
 
         foreach ($query->with('media')->get() as $item) {
             $options[(int) $item->getKey()] = AdminOptionLabel::html($image($item), $width, $imagesOnly ? '%LABEL%' : (string) $item->getAttribute('name_fa'));
