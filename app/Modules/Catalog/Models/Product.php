@@ -49,6 +49,13 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
 
     public const string COLUMN_SLUG = 'slug';
 
+    /** Random code of the short share link /p/{code} (owner, 2026-12-03: links never show the id). */
+    public const string COLUMN_SHARE_CODE = 'share_code';
+
+    public const int SHARE_CODE_LENGTH = 7;
+
+    private const string SHARE_CODE_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
+
     public const string COLUMN_BRAND_ID = 'brand_id';
 
     public const string COLUMN_COMMISSION_PERCENT = 'commission_percent';
@@ -157,6 +164,44 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     public function setSlug(string $value): static
     {
         return $this->setAttribute(self::COLUMN_SLUG, $value);
+    }
+
+    public function getShareCode(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_SHARE_CODE);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setShareCode(?string $value): static
+    {
+        return $this->setAttribute(self::COLUMN_SHARE_CODE, $value);
+    }
+
+    /**
+     * The short link shared from the product page, e.g. https://hutana.ir/p/k7m2q9x; it redirects to the product page.
+     */
+    public function shareUrl(): string
+    {
+        $code = $this->getShareCode();
+
+        return $code === null ? route('products.show', $this->getSlug()) : route('products.short', $code);
+    }
+
+    /**
+     * A random share code no product has yet. Lower-case letters and digits without look-alikes (l, o, 0, 1).
+     */
+    public static function newShareCode(): string
+    {
+        do {
+            $code = '';
+
+            for ($i = 0; $i < self::SHARE_CODE_LENGTH; $i++) {
+                $code .= self::SHARE_CODE_ALPHABET[random_int(0, strlen(self::SHARE_CODE_ALPHABET) - 1)];
+            }
+        } while (self::query()->withTrashed()->where(self::COLUMN_SHARE_CODE, $code)->exists());
+
+        return $code;
     }
 
     public function getIrcCode(): ?string
@@ -912,6 +957,15 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     public function activityLogLabel(): string
     {
         return 'محصول: '.$this->getNameFa();
+    }
+
+    protected static function booted(): void
+    {
+        self::creating(function (self $product): void {
+            if ($product->getShareCode() === null) {
+                $product->setShareCode(self::newShareCode());
+            }
+        });
     }
 
     /**

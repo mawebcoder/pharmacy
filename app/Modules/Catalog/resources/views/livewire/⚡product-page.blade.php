@@ -16,7 +16,8 @@ use Livewire\Component;
  * (description, ingredients, usage, side effects, drug interactions, warnings, questions); «سؤال خود را اینجا
  * بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation). A SKU with its own photo
  * (S13) puts it first in the gallery while picked. Below, loaded as they come near the screen: «محصولات مرتبط» (same
- * subcategory), «از همین برند», then «بازدیدهای اخیر» (owner, 2026-11-29). Only active products and SKUs are shown.
+ * subcategory), «از همین برند», then «بازدیدهای اخیر» (owner, 2026-11-29). Beside the name, share (its short link) and
+ * the heart. Only active products and SKUs are shown.
  */
 new class extends Component
 {
@@ -206,7 +207,10 @@ new class extends Component
             @endif
             <div class="flex items-start justify-between gap-3">
                 <h1 class="text-xl leading-9 font-bold text-ink-900 xl:text-2xl xl:leading-10">{{ $product->getNameFa() }}</h1>
-                <x-catalog::wishlist-button :product-id="$product->getId()" class="shrink-0 border border-line-200 shadow-none" />
+                <div class="flex shrink-0 gap-2">
+                    <x-catalog::share-button :product="$product" class="border border-line-200 shadow-none" />
+                    <x-catalog::wishlist-button :product-id="$product->getId()" class="border border-line-200 shadow-none" />
+                </div>
             </div>
             @if ($product->getNameEn())
                 <p dir="ltr" class="text-end text-sm text-ink-500">{{ $product->getNameEn() }}</p>
