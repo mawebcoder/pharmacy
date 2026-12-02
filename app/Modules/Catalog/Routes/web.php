@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Catalog\Http\Controllers\ShortProductLinkController;
 use Illuminate\Support\Facades\Route;
 
 // Brand page (roadmap B5). Full words in addresses (decided 2026-11-07 in S14): /brands, /categories, /products.
@@ -34,4 +35,5 @@ Route::livewire('/deals', 'catalog::deals-page')->name('deals');
 Route::permanentRedirect('/b', '/products');
 Route::permanentRedirect('/b/{slug}', '/brands/{slug}');
 Route::permanentRedirect('/c/{slug}', '/categories/{slug}');
-Route::permanentRedirect('/p/{slug}', '/products/{slug}');
+// /p/ is also the product share link: a random code (never the id) that sends to the product page (owner, 2026-12-03).
+Route::get('/p/{code}', ShortProductLinkController::class)->name('products.short');

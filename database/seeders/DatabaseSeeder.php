@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Modules\Catalog\Database\Seeders\CategoriesSeeder;
 use App\Modules\Catalog\Database\Seeders\PopularCollectionSeeder;
+use App\Modules\Catalog\Database\Seeders\ProductShareCodesSeeder;
 use App\Modules\Catalog\Database\Seeders\SearchShortcutsSeeder;
 use App\Modules\Catalog\Database\Seeders\StandardAttributesSeeder;
 use App\Modules\Content\Database\Seeders\DraftPagesSeeder;
@@ -31,6 +32,7 @@ class DatabaseSeeder extends Seeder
             StandardAttributesSeeder::class,
             CategoriesSeeder::class,
             PopularCollectionSeeder::class,
+            ProductShareCodesSeeder::class,
             SearchShortcutsSeeder::class,
             DraftPagesSeeder::class,
             MenusSeeder::class,

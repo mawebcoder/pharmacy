@@ -41,10 +41,10 @@ final class ServiceWorker
      */
     public static function precacheUrls(): array
     {
-        return once(fn (): array => array_values(array_map(
+        return once(fn (): array => array_map(
             fn (string $path): string => '/build/assets/'.basename($path),
             glob(public_path('build/assets/*.{css,js,woff2}'), GLOB_BRACE) ?: [],
-        )));
+        ));
     }
 
     private static function source(): string
