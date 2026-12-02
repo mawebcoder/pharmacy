@@ -30,7 +30,10 @@
 
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-surface-50 font-sans text-ink-900 antialiased">
+    {{-- On phones the sign-in page is only its card, in the middle of a screen that does not scroll: no announcement,
+         header, footer or bottom navigation to lead the shopper away (owner, 2026-12-02). --}}
+    @php($isSignIn = request()->routeIs('login'))
+    <body @class(['min-h-screen bg-surface-50 font-sans text-ink-900 antialiased', 'max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden max-md:overscroll-none' => $isSignIn])>
         <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:shadow-card">
             پرش به محتوای اصلی
         </a>
@@ -46,24 +49,31 @@
              the header on phones, and have no footer on phones: the list keeps loading as it scrolls (owner, 2026-12-02). --}}
         @php($isProductList = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show'))
         @php($compactTitle = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show', 'deals') ? \Illuminate\Support\Str::before((string) ($title ?? ''), ' | ') : null)
-        <div @class(['max-md:hidden' => $compactTitle !== null])>
+        <div @class(['max-md:hidden' => $compactTitle !== null || $isSignIn])>
             <x-layout.announcement />
         </div>
-        <x-layout.header :compact-title="$compactTitle" />
+        <x-layout.header :compact-title="$compactTitle" :hidden-on-phones="$isSignIn" />
 
-        <main id="content" @class(['mx-auto max-w-7xl px-4 md:px-6 xl:px-8', 'pt-2 pb-6 md:py-6' => $isProductList, 'py-6' => ! $isProductList])>
+        <main id="content" @class([
+            'mx-auto max-w-7xl px-4 md:px-6 xl:px-8',
+            'pt-2 pb-6 md:py-6' => $isProductList,
+            'max-md:flex max-md:h-full max-md:items-center max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] md:py-6' => $isSignIn,
+            'py-6' => ! $isProductList && ! $isSignIn,
+        ])>
             {{ $slot }}
         </main>
 
         {{-- Keeps the end of the page clear of the mobile bottom navigation (64px + safe area). On phones the cart and the
              checkout steps have no footer, so nothing leads away from the purchase (owner, 2026-11-15). --}}
-        <div class="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-            <div @class(['hidden md:block' => $isProductList || request()->routeIs('cart', 'checkout.address', 'checkout')])>
+        <div @class(['md:pb-0', 'pb-[calc(4rem+env(safe-area-inset-bottom))]' => ! $isSignIn])>
+            <div @class(['hidden md:block' => $isProductList || $isSignIn || request()->routeIs('cart', 'checkout.address', 'checkout')])>
                 <x-layout.footer />
             </div>
         </div>
 
-        <x-layout.bottom-nav />
+        @unless ($isSignIn)
+            <x-layout.bottom-nav />
+        @endunless
         <x-layout.mobile-menu />
 
         @livewireScripts

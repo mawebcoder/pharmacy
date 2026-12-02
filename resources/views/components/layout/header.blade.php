@@ -1,15 +1,17 @@
 {{--
     Site header (roadmap B9.1). Mobile 56px with search below, tablet 64px, desktop 72px.
     Below the header row: the category bar and mega-menu (Catalog module, S08). The mini-cart total plugs in with S21.
-    $compactTitle (product lists; owner, 2026-11-30): on phones only a back arrow, the page title, a search icon and the
-    cart, to leave the screen to the products; the search icon opens the usual full-screen search.
+    $compactTitle (product lists; owner, 2026-11-30): on phones only a back arrow, the page title, a search icon, sign-in
+    or the account menu (owner, 2026-12-02) and the cart, to leave the screen to the products; the search icon opens
+    the usual full-screen search.
+    $hiddenOnPhones: no header at all on phones (the sign-in page; owner, 2026-12-02).
 --}}
-@props(['compactTitle' => null])
+@props(['compactTitle' => null, 'hiddenOnPhones' => false])
 
 {{-- Publishes the header's current height as --header-height for sticky bars below it (e.g. the brand letter bar).
      While the full-screen search is open (phones, tablets) the header, which holds it, rises above the bottom nav. --}}
 <header
-    class="sticky top-0 z-40 border-b border-line-200 bg-card max-xl:[html[data-search-open]_&]:z-[70]"
+    @class(['sticky top-0 z-40 border-b border-line-200 bg-card max-xl:[html[data-search-open]_&]:z-[70]', 'max-md:hidden' => $hiddenOnPhones])
     x-data
     x-init="
         const publishHeight = () => document.documentElement.style.setProperty('--header-height', $el.offsetHeight + 'px');
@@ -55,7 +57,7 @@
                 @php
                     $unreadNotifications = app(\App\Modules\Identity\Queries\CustomerInbox::class)->unreadCount((int) auth('customer')->id());
                 @endphp
-                <div @class(['relative', 'max-md:hidden' => $compactTitle !== null]) x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
+                <div class="relative" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
                     <x-layout.header-backdrop show="open" close="open = false" />
                     <button
                         type="button"
@@ -111,7 +113,7 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" @class(['flex h-11 items-center gap-2 rounded-full px-2 text-ink-900 hover:bg-surface-50 xl:px-3', 'max-md:hidden' => $compactTitle !== null]) aria-label="ورود یا ثبت‌نام">
+                <a href="{{ route('login') }}" class="flex h-11 items-center gap-2 rounded-full px-2 text-ink-900 hover:bg-surface-50 xl:px-3" aria-label="ورود یا ثبت‌نام">
                     <x-heroicon-s-user class="size-6" />
                     <span class="hidden text-sm xl:inline">ورود | ثبت‌نام</span>
                 </a>

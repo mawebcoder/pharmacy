@@ -135,10 +135,12 @@
     </div>
 
     {{-- Phones and tablets (owner, 2026-11-30): sort and filter icons (no words) float above the bottom bar, each
-         opening a bottom sheet; a dot says the sort was changed, a count how many filters are on. --}}
+         opening a bottom sheet; a dot says the sort was changed, a count how many filters are on. A deep, teal-tinted
+         shadow, a quick fall from the top of the screen and two heartbeats when the list opens make it stand out
+         (owner, 2026-12-02). --}}
     <div class="h-16 xl:hidden" aria-hidden="true"></div>
     <div class="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-30 flex justify-center px-4 md:bottom-6 xl:hidden">
-        <div class="pointer-events-auto flex items-center gap-1 rounded-full border border-line-200 bg-card/95 p-1 shadow-lg backdrop-blur">
+        <div class="listing-tools-beat pointer-events-auto flex items-center gap-1 rounded-full border border-line-200 bg-card/95 p-1 shadow-[0_12px_32px_-6px_rgb(15_118_110/0.5),0_4px_14px_rgb(3_7_18/0.18)] backdrop-blur">
             <button type="button" x-on:click="$tsui.open.modal('listing-sort')" aria-label="مرتب‌سازی: {{ $currentSort->label() }}" class="relative grid size-12 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
                 <x-heroicon-o-bars-arrow-down class="size-6" />
                 @if ($this->sort !== '')
@@ -183,7 +185,25 @@
     </x-ts-modal>
 
     @if ($hasFilters)
-        <x-ts-modal id="listing-filters" title="فیلترها" handle size="lg">
+        <x-ts-modal id="listing-filters" handle size="lg">
+            {{-- The one-time swipe note sits beside the title (catalog::partials.filters sends filter-swipe-hint). --}}
+            <x-slot:title>
+                <span class="flex items-center gap-2">
+                    فیلترها
+                    <span
+                        x-data="{ shown: false, timer: null }"
+                        x-on:filter-swipe-hint.window="shown = $event.detail.shown; clearTimeout(timer); if (shown) timer = setTimeout(() => shown = false, 4000)"
+                        x-show="shown"
+                        x-cloak
+                        x-transition.opacity.duration.300ms
+                        role="status"
+                        class="inline-flex items-center gap-1 rounded-full bg-ink-900/90 px-2.5 py-1 text-xs font-medium text-white"
+                    >
+                        <x-heroicon-s-arrow-long-right class="filter-swipe-hint-arrow size-4 shrink-0" aria-hidden="true" />
+                        برای بازگشت، به راست بکشید
+                    </span>
+                </span>
+            </x-slot:title>
             {{-- A bottom sheet on phones (owner, 2026-11-30): drag its handle down, «×» or the buttons close it. --}}
             @include('catalog::partials.filters', ['result' => $result, 'idPrefix' => 'sheet'])
             <x-slot:footer>
