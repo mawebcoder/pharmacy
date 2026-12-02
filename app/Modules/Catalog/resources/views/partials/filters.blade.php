@@ -60,7 +60,27 @@
 @endphp
 
 @if ($drillDown)
-    <div x-data="{ panel: null }" class="relative">
+    {{-- The first time ever a group opens on a touch screen, a dark note beside the sheet's title (product-listing) says
+         a swipe to the right goes back to the groups; it fades after a few seconds (owner, 2026-12-02). --}}
+    <div
+        x-data="{
+            panel: null,
+            showHintOnce() {
+                try {
+                    if (localStorage.getItem('hutana.filter-swipe-hint') || ! matchMedia('(pointer: coarse)').matches) {
+                        return;
+                    }
+                    localStorage.setItem('hutana.filter-swipe-hint', '1');
+                } catch (error) {
+                    return;
+                }
+                this.$dispatch('filter-swipe-hint', { shown: true });
+            },
+        }"
+        x-init="$watch('panel', (value) => value === null ? $dispatch('filter-swipe-hint', { shown: false }) : showHintOnce())"
+        class="relative"
+    >
+
         {{-- First level: one row per group, then the on/off switches. --}}
         <div x-show="panel === null" class="divide-y divide-line-200">
             @foreach ($sections as $section)

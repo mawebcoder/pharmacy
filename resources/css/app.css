@@ -175,6 +175,75 @@
         }
     }
 
+    /* The floating sort and filter pill of product lists falls from the top of the screen to its place, lands with a
+       small bounce, then beats twice, to be noticed when the list opens (owner, 2026-12-02). */
+    @keyframes listing-tools-drop {
+        0% {
+            transform: translateY(-100dvh);
+            animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+        }
+
+        70% {
+            transform: translateY(0);
+            animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+        }
+
+        84% {
+            transform: translateY(-0.75rem);
+            animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+        }
+
+        100% {
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes listing-tools-heartbeat {
+        0%, 40%, 100% {
+            transform: scale(1);
+        }
+
+        12% {
+            transform: scale(1.12);
+        }
+
+        24% {
+            transform: scale(1);
+        }
+
+        32% {
+            transform: scale(1.08);
+        }
+    }
+
+    /* The arrow of the one-time swipe note in the phone filter sheet nudges right, the way to swipe (owner, 2026-12-02). */
+    @keyframes filter-swipe-hint {
+        0%, 100% {
+            transform: translateX(0);
+        }
+
+        50% {
+            transform: translateX(0.375rem);
+        }
+    }
+
+    .filter-swipe-hint-arrow {
+        animation: filter-swipe-hint 0.9s ease-in-out infinite;
+    }
+
+    .listing-tools-beat {
+        animation:
+            listing-tools-drop 0.65s both,
+            listing-tools-heartbeat 1.3s ease-in-out 0.85s 2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .filter-swipe-hint-arrow,
+        .listing-tools-beat {
+            animation: none;
+        }
+    }
+
     /* While the full-screen search is open on phones and tablets (search::instant-search), the page does not scroll;
        the header that holds it rises above the bottom nav (its own class, layouts header). */
     @media (width < 80rem) {
