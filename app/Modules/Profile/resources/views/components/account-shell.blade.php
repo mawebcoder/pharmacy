@@ -105,13 +105,12 @@
                     </li>
                 @endforeach
                 <li>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
+                    <x-ui.logout-form>
                         <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-line-200 bg-card px-4 text-sm text-danger-600 hover:border-danger-600 focus-visible:outline-2 focus-visible:outline-primary-700">
                             <x-heroicon-s-arrow-right-start-on-rectangle class="size-4" />
                             خروج
                         </button>
-                    </form>
+                    </x-ui.logout-form>
                 </li>
             </ul>
         </nav>

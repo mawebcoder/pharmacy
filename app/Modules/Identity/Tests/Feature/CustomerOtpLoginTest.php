@@ -297,6 +297,17 @@ it('sends signed-in customers away from the login page and signs them out', func
     expect(Auth::guard('customer')->check())->toBeFalse();
 });
 
+it('asks before signing out, from the header and the account menus', function (): void {
+    $ask = "\$store.confirm.ask({ title: 'خروج از حساب'";
+
+    $this->actingAs(Customer::factory()->named()->create(), 'customer')->get(route('account.profile'))
+        ->assertOk()
+        ->assertSee('action="'.route('logout').'"', false)
+        ->assertSee($ask, false);
+
+    expect(substr_count($this->get(route('account.profile'))->getContent(), $ask))->toBe(3);
+});
+
 it('accepts the bypass code on the local environment only', function (string $environment, bool $accepted): void {
     config(['auth.otp.bypass.enabled' => true, 'auth.otp.bypass.code' => '11111']);
     $code = requestOtp();
