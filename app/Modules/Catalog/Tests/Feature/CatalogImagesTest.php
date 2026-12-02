@@ -7,6 +7,7 @@ use App\Modules\Catalog\Filament\Resources\Brands\Pages\EditBrand;
 use App\Modules\Catalog\Filament\Resources\Categories\Pages\EditCategory;
 use App\Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
+use App\Modules\Catalog\Filament\Resources\Subcategories\Pages\EditSubcategory;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
@@ -50,22 +51,19 @@ describe('admin forms', function (): void {
         expect(Brand::query()->count())->toBe(0);
     });
 
-    it('uploads a category icon and both banner images', function (): void {
+    it('has no image fields in the category and subcategory forms', function (): void {
         $category = Category::factory()->create();
+        $subcategory = Subcategory::factory()->of($category)->create();
 
         livewire(EditCategory::class, ['record' => $category->getRouteKey()])
-            ->fillForm([
-                Category::IMAGE_ICON => testImage(256, 256),
-                Category::IMAGE_BANNER_DESKTOP => testImage(1920, 480, 'jpg'),
-                Category::IMAGE_BANNER_MOBILE => testImage(800, 600, 'jpg'),
-            ])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $category->refresh();
-        expect($category->getIcon())->not->toBeNull()
-            ->and($category->getBannerDesktop())->not->toBeNull()
-            ->and($category->getBannerMobile())->not->toBeNull();
+            ->assertFormFieldDoesNotExist(Category::IMAGE_ICON)
+            ->assertFormFieldDoesNotExist(Category::IMAGE_MENU_ICON)
+            ->assertFormFieldDoesNotExist(Category::IMAGE_BANNER_DESKTOP)
+            ->assertFormFieldDoesNotExist(Category::IMAGE_BANNER_MOBILE);
+        livewire(EditSubcategory::class, ['record' => $subcategory->getRouteKey()])
+            ->assertFormFieldDoesNotExist(Subcategory::IMAGE_ICON)
+            ->assertFormFieldDoesNotExist(Subcategory::IMAGE_BANNER_DESKTOP)
+            ->assertFormFieldDoesNotExist(Subcategory::IMAGE_BANNER_MOBILE);
     });
 
     it('uploads a SKU\'s own photo in the variant form and shows it in the variants table', function (): void {
@@ -110,31 +108,28 @@ describe('storefront', function (): void {
         $this->get('/brands/eucerin')->assertOk()->assertSee($logo->url(320, 'webp'), escape: false)->assertSee('fetchpriority="high"', escape: false);
     });
 
-    it('shows the category banner and subcategory icons on the category page', function (): void {
+    it('shows no category or subcategory images, not even ones stored earlier', function (): void {
         $category = Category::factory()->create([Category::COLUMN_SLUG => 'supplements']);
         $subcategory = Subcategory::factory()->of($category)->create();
-        // The category page shows only subcategories with a product for sale.
+        // The category page and the mega menu show only subcategories with a product for sale.
         ProductVariant::factory()->for(Product::factory()->active()->for($subcategory, 'primarySubcategory')->create())->create([ProductVariant::COLUMN_OFFICIAL_PRICE => null, ProductVariant::COLUMN_PRICE => 1_000_000]);
-        $banner = app(AttachImage::class)($category, Category::IMAGE_BANNER_DESKTOP, testImage(1920, 480, 'jpg'))->fresh();
-        $icon = app(AttachImage::class)($subcategory, Subcategory::IMAGE_ICON, testImage(256, 256))->fresh();
+        $imageUrls = [
+            app(AttachImage::class)($category, Category::IMAGE_ICON, testImage(256, 256))->fresh()->url(96, 'webp'),
+            app(AttachImage::class)($category, Category::IMAGE_MENU_ICON, testImage(64, 64))->fresh()->url(48, 'webp'),
+            app(AttachImage::class)($category, Category::IMAGE_BANNER_DESKTOP, testImage(1920, 480, 'jpg'))->fresh()->url(1920, 'jpg'),
+            app(AttachImage::class)($subcategory, Subcategory::IMAGE_ICON, testImage(256, 256))->fresh()->url(96, 'webp'),
+        ];
 
-        $this->get('/categories/supplements')
-            ->assertOk()
-            ->assertSee($banner->url(1920, 'jpg'), escape: false)
-            ->assertSee($icon->url(96, 'webp'), escape: false);
+        $pages = $this->get('/categories/supplements')->assertOk()->assertSee($subcategory->getNameFa())->getContent()
+            .$this->get('/')->assertOk()->assertSee($subcategory->getNameFa())->getContent()
+            .$this->get('/categories')->assertOk()->assertSee($category->getNameFa())->getContent();
+
+        expect($imageUrls)->each->not->toBeNull();
+
+        foreach ($imageUrls as $imageUrl) {
+            expect($pages)->not->toContain($imageUrl);
+        }
     });
-
-    it('shows the tiny menu icon beside the category in the mega menu, else the category icon', function (bool $withMenuIcon): void {
-        $category = Category::factory()->create();
-        $subcategory = Subcategory::factory()->of($category)->create();
-        ProductVariant::factory()->for(Product::factory()->active()->for($subcategory, 'primarySubcategory')->create())->create([ProductVariant::COLUMN_OFFICIAL_PRICE => null, ProductVariant::COLUMN_PRICE => 1_000_000]);
-        $icon = app(AttachImage::class)($category, Category::IMAGE_ICON, testImage(256, 256))->fresh();
-        $menuIcon = $withMenuIcon ? app(AttachImage::class)($category, Category::IMAGE_MENU_ICON, testImage(64, 64))->fresh() : null;
-
-        $panel = str($this->get('/')->assertOk()->getContent())->after('id="mega-menu"')->toString();
-
-        expect($panel)->toContain($menuIcon?->url(48, 'webp') ?? $icon->url(96, 'webp'));
-    })->with(['menu icon' => [true], 'category icon' => [false]]);
 
     it('loads the first row of listing photos at once and lazy loads the rest', function (): void {
         Product::factory()->active()->count(5)->create()->each(function (Product $product): void {

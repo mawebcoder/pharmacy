@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Orders\Filament\Resources\Orders;
 
+use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Filament\Resources\Orders\Pages\CreatePanelOrder;
 use App\Modules\Orders\Filament\Resources\Orders\Pages\ListOrders;
 use App\Modules\Orders\Filament\Resources\Orders\Pages\ViewOrder;
@@ -13,6 +14,7 @@ use App\Modules\Orders\Filament\Resources\Orders\Schemas\PanelOrderForm;
 use App\Modules\Orders\Filament\Resources\Orders\Tables\OrdersTable;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Payments\Filament\RelationManagers\OrderPaymentsRelationManager;
+use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -41,6 +43,29 @@ final class OrderResource extends Resource
     protected static ?string $pluralModelLabel = 'سفارش‌ها';
 
     protected static ?string $recordTitleAttribute = Order::COLUMN_NUMBER;
+
+    /**
+     * Paid orders no one has opened yet (owner, 2026-12-03), on the menu.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $unseen = Order::query()
+            ->where(Order::COLUMN_STATUS, OrderStatus::Paid)
+            ->whereNull(Order::COLUMN_SEEN_AT)
+            ->count();
+
+        return $unseen > 0 ? PersianDigits::toPersian($unseen) : null;
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return 'سفارش‌های پرداخت‌شده‌ای که هنوز باز نشده‌اند';
+    }
 
     /**
      * «ثبت سفارش» (owner, 2026-11-19): orders staff place for a customer.

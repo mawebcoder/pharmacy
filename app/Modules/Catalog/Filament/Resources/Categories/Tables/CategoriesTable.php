@@ -8,7 +8,6 @@ use App\Modules\Catalog\Actions\UpdateCategory;
 use App\Modules\Catalog\Data\CategoryData;
 use App\Modules\Catalog\Filament\Resources\Categories\CategoryResource;
 use App\Modules\Catalog\Models\Category;
-use App\Modules\Media\Filament\Tables\ImageThumbnail;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -23,7 +22,6 @@ final class CategoriesTable
     {
         return $table
             ->columns([
-                ImageThumbnail::make(Category::IMAGE_ICON, 'category_icon'),
                 TextColumn::make(Category::COLUMN_NAME_FA)
                     ->label('نام')
                     ->description(fn (Category $record): ?string => $record->getNameEn())

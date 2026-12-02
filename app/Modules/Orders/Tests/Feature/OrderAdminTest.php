@@ -121,6 +121,24 @@ describe('as an operator', function (): void {
         livewire(ListOrders::class)->searchTable('۰۹۱۲۱۱۱۲۲۳۳')->assertCanSeeTableRecords([$mine])->assertCanNotSeeTableRecords([$other]);
     });
 
+    it('counts paid orders no one has opened on the menu, and opening one takes it off', function (): void {
+        $first = Order::factory()->paid()->create();
+        Order::factory()->paid()->create();
+        Order::factory()->create();
+        Order::factory()->paid()->create([Order::COLUMN_STATUS => OrderStatus::Processing]);
+
+        expect(OrderResource::getNavigationBadge())->toBe('۲');
+
+        livewire(ViewOrder::class, ['record' => $first->getId()]);
+        $seenAt = $first->fresh()->getSeenAt();
+        $this->travel(1)->hour();
+        livewire(ViewOrder::class, ['record' => $first->getId()]);
+
+        expect(OrderResource::getNavigationBadge())->toBe('۱')
+            ->and($seenAt)->not->toBeNull()
+            ->and($first->fresh()->getSeenAt()?->equalTo($seenAt))->toBeTrue();
+    });
+
     it('shows the order from its copies, with what we pay the supplier and the margin', function (): void {
         $order = Order::factory()->paid()->create([Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'سارا رضایی', 'mobile' => '09123456789']]);
         orderItem($order, 'کرم اوره ۱۰٪');

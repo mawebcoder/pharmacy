@@ -95,6 +95,11 @@ final class Order extends Model implements HasActivityLogLabel
 
     public const string COLUMN_PAID_AT = 'paid_at';
 
+    /**
+     * When staff first opened the order after it was paid; until then it counts on the admin menu.
+     */
+    public const string COLUMN_SEEN_AT = 'seen_at';
+
     public const string COLUMN_CANCELLED_AT = 'cancelled_at';
 
     public const string COLUMN_DELIVERED_AT = 'delivered_at';
@@ -527,6 +532,16 @@ final class Order extends Model implements HasActivityLogLabel
         return $this->setAttribute(self::COLUMN_PAID_AT, $value);
     }
 
+    public function getSeenAt(): ?Carbon
+    {
+        return $this->getAttribute(self::COLUMN_SEEN_AT);
+    }
+
+    public function setSeenAt(?Carbon $value): static
+    {
+        return $this->setAttribute(self::COLUMN_SEEN_AT, $value);
+    }
+
     public function getCancelledAt(): ?Carbon
     {
         return $this->getAttribute(self::COLUMN_CANCELLED_AT);
@@ -719,6 +734,7 @@ final class Order extends Model implements HasActivityLogLabel
             self::COLUMN_PLACED_AT => 'datetime',
             self::COLUMN_EXPIRES_AT => 'datetime',
             self::COLUMN_PAID_AT => 'datetime',
+            self::COLUMN_SEEN_AT => 'datetime',
             self::COLUMN_CANCELLED_AT => 'datetime',
             self::COLUMN_DELIVERED_AT => 'datetime',
             self::COLUMN_REFUNDED_AT => 'datetime',

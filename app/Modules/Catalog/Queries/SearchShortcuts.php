@@ -26,7 +26,7 @@ final readonly class SearchShortcuts
     {
         $ids = array_values(array_intersect($this->settings->searchCategoryIds(), $this->tree->visibleIds()));
 
-        return self::inOrder(Category::query()->withProductsForSale()->with('media')->whereKey($ids)->get(), $ids);
+        return self::inOrder(Category::query()->withProductsForSale()->whereKey($ids)->get(), $ids);
     }
 
     /**

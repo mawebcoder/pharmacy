@@ -1,8 +1,9 @@
 {{--
     Category navigation under the header (roadmap B9.1, B8.1).
     Tablet: a horizontal bar of the categories (links).
-    Desktop (owner, 2026-11-15, like Digikala's): «دسته‌بندی کالاها» opens one panel — the categories with their icons in
-    a column on the start side, and the hovered one's subcategories as tiles with icons beside it, under «همه محصولات …».
+    Desktop (owner, 2026-11-15, like Digikala's): «دسته‌بندی کالاها» opens one panel — the categories by name in
+    a column on the start side, and the hovered one's subcategories as text tiles beside it (no images, owner
+    2026-12-03), under «همه محصولات …».
     After the trigger come the site links ($links: «همه کالاها», «برندها», and pages such as «درباره ما» and «تماس با
     ما» once they are live). A «منوی برندها» link (brands) opens its own panel the same way: the brands with a product
     for sale (BrandMenu), each to the product list filtered by it (owner, 2026-11-30). Opens on hover or click (a click never closes it, so hover-then-click
@@ -14,7 +15,6 @@
 @props(['links' => []])
 
 @use('App\Modules\Catalog\Data\CategoryNode')
-@use('App\Modules\Catalog\Models\Category')
 @use('App\Modules\Catalog\Models\Subcategory')
 @use('App\Modules\Catalog\Queries\BrandMenu')
 @use('App\Modules\Catalog\Queries\CategoryTree')
@@ -23,21 +23,13 @@
     $tree = app(CategoryTree::class);
     $roots = $tree->roots();
     // The desktop panel lists only subcategories with a product for sale, and only categories that have one (owner,
-    // 2026-11-15); the tablet bar keeps every category. Two small queries, which also bring the icons (the tree cache
-    // holds no media or stock).
-    $subcategoryIcons = $roots === [] ? [] : Subcategory::query()->with('media')->whereKey($tree->visibleSubcategoryIds())->withProductsForSale()->get()
-        ->mapWithKeys(fn (Subcategory $subcategory): array => [$subcategory->getId() => $subcategory->getIcon()])->all();
+    // 2026-11-15); the tablet bar keeps every category. One small query (the tree cache holds no stock). Categories
+    // show no images (owner, 2026-12-03).
+    $subcategoriesForSale = $roots === [] ? [] : array_flip(Subcategory::query()->whereKey($tree->visibleSubcategoryIds())->withProductsForSale()->pluck(Subcategory::COLUMN_ID)->all());
     $menuRoots = array_values(array_filter(array_map(
-        fn (CategoryNode $root): CategoryNode => new CategoryNode($root->id, $root->nameFa, $root->slug, array_values(array_filter($root->children, fn (CategoryNode $child): bool => array_key_exists($child->id, $subcategoryIcons)))),
+        fn (CategoryNode $root): CategoryNode => new CategoryNode($root->id, $root->nameFa, $root->slug, array_values(array_filter($root->children, fn (CategoryNode $child): bool => array_key_exists($child->id, $subcategoriesForSale)))),
         $roots,
     ), fn (CategoryNode $root): bool => $root->children !== []));
-    $categoryIcons = $menuRoots === [] ? [] : Category::query()->with('media')->whereKey(array_map(fn (CategoryNode $root): int => $root->id, $menuRoots))->get()
-        // The tiny menu icon, else the category's own icon (each with its image slot).
-        ->mapWithKeys(fn (Category $category): array => [$category->getId() => match (true) {
-            $category->getMenuIcon() !== null => [$category->getMenuIcon(), 'category-menu-icon'],
-            $category->getIcon() !== null => [$category->getIcon(), 'category-chip'],
-            default => null,
-        }])->all();
     $brandLinks = collect($links)->contains(fn (array $link): bool => $link['brands'] ?? false) ? app(BrandMenu::class)->links() : [];
     $linkClass = 'flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm text-ink-900 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700';
 @endphp
@@ -141,13 +133,6 @@
                                     x-bind:class="active === {{ $root->id }} ? 'bg-card font-bold text-primary-700' : 'text-ink-900'"
                                     class="flex min-h-12 items-center gap-3 px-4 text-sm hover:text-primary-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700"
                                 >
-                                    <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-card">
-                                        @if ($categoryIcons[$root->id] ?? null)
-                                            <x-media::picture :media="$categoryIcons[$root->id][0]" :slot-name="$categoryIcons[$root->id][1]" alt="" class="size-6 object-contain" />
-                                        @else
-                                            <x-heroicon-s-squares-2x2 class="size-5 text-ink-500" />
-                                        @endif
-                                    </span>
                                     <span class="min-w-0 flex-1 truncate">{{ $root->nameFa }}</span>
                                     <x-heroicon-s-chevron-left class="size-4 shrink-0 opacity-0" x-bind:class="active === {{ $root->id }} && 'opacity-100'" />
                                 </a>
@@ -163,18 +148,12 @@
                             </a>
 
                             @if ($root->children !== [])
-                                <ul class="mt-4 grid grid-cols-5 gap-3">
+                                <ul class="mt-4 grid grid-cols-4 gap-2">
                                     @foreach ($root->children as $subcategory)
                                         <li>
-                                            <a href="{{ $subcategory->url() }}" wire:navigate class="flex h-full flex-col items-center gap-2 rounded-card border border-line-200 px-2 py-4 text-center text-sm text-ink-900 transition-colors hover:border-primary-700 hover:text-primary-700 motion-reduce:transition-none">
-                                                <span class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-50">
-                                                    @if ($subcategoryIcons[$subcategory->id] ?? null)
-                                                        <x-media::picture :media="$subcategoryIcons[$subcategory->id]" slot-name="category-icon" alt="" class="size-10 object-contain" />
-                                                    @else
-                                                        <x-heroicon-s-squares-2x2 class="size-7 text-ink-500" />
-                                                    @endif
-                                                </span>
-                                                <span class="line-clamp-2 leading-6">{{ $subcategory->nameFa }}</span>
+                                            <a href="{{ $subcategory->url() }}" wire:navigate class="flex h-full min-h-12 items-center gap-2 rounded-card border border-line-200 px-3 py-2 text-sm text-ink-900 transition-colors hover:border-primary-700 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700 motion-reduce:transition-none">
+                                                <span class="line-clamp-2 min-w-0 flex-1 leading-6">{{ $subcategory->nameFa }}</span>
+                                                <x-heroicon-s-chevron-left class="size-4 shrink-0 text-ink-500" />
                                             </a>
                                         </li>
                                     @endforeach
