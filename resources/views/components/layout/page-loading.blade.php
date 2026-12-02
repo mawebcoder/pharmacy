@@ -3,14 +3,14 @@
     skeleton with the layout of the page being opened (owner, 2026-11-15: every skeleton matches its real page), until
     the new page swaps in (which replaces this layer with a fresh, hidden one). kindOf() picks the shape from the
     destination URL. Plain links and ordinary form posts (logout, the search form, the gateway) show it too, until the
-    browser leaves. It shows only after 150 ms, so a page that arrives at once does not flash. Screen readers hear
+    browser leaves; from one account section to another the account frame shows the skeleton instead. It shows only after 150 ms, so a page that arrives at once does not flash. Screen readers hear
     «در حال بارگذاری صفحه…». Plain Tailwind (animate-pulse), no extra package.
 --}}
 @php
     $bar = 'rounded-full bg-line-200';
     $box = 'rounded-card border border-line-200 bg-card';
     $listKinds = "['category', 'tag', 'collection', 'brand', 'search']";
-    $accountKinds = "['notifications', 'orders', 'order', 'addresses', 'profile', 'wishlist', 'reviews']";
+    $accountKinds = "['notifications', 'coupons', 'orders', 'order', 'addresses', 'profile', 'wishlist', 'reviews']";
 @endphp
 
 <div
@@ -25,7 +25,8 @@
                 '/login': 'login', '/brands': 'brands', '/categories': 'categories', '/collections': 'collections',
                 '/search': 'search', '/faq': 'text', '/contact': 'text', '/track': 'result', '/account': 'orders',
                 '/account/orders': 'orders', '/account/addresses': 'addresses', '/account/profile': 'profile',
-                '/account/wishlist': 'wishlist', '/account/reviews': 'reviews',
+                '/account/wishlist': 'wishlist', '/account/reviews': 'reviews', '/account/notifications': 'notifications',
+                '/account/coupons': 'coupons',
             };
             if (exact[path]) return exact[path];
             const prefixes = [
@@ -36,6 +37,8 @@
         },
         start(url) {
             this.kind = this.kindOf(url);
+            // Inside the account, its frame keeps the menu and shows the section's skeleton itself (owner, 2026-12-02).
+            if (this.is({{ $accountKinds }}) && document.querySelector('[data-account-shell]')) return;
             clearTimeout(this.timer);
             this.timer = setTimeout(() => (this.loading = true), 150);
         },
@@ -398,91 +401,7 @@
 
                     <div class="min-w-0 space-y-4 xl:col-span-9">
                         <div class="flex gap-2 overflow-hidden xl:hidden">@foreach ([24, 20, 24, 20] as $width)<div class="h-11 shrink-0 rounded-full bg-line-200" style="width: {{ $width * 4 }}px"></div>@endforeach</div>
-                        <div class="h-7 w-40 {{ $bar }}"></div>
-
-                        <template x-if="kind === 'orders'">
-                            <div class="space-y-3">
-                                @foreach (range(1, 3) as $order)
-                                    <div class="p-4 {{ $box }}">
-                                        <div class="flex items-center justify-between"><div class="h-4 w-36 {{ $bar }}"></div><div class="h-6 w-20 rounded-full bg-line-200"></div></div>
-                                        <div class="mt-2 h-3.5 w-40 {{ $bar }}"></div>
-                                        <div class="mt-3 flex items-center justify-between"><div class="flex -space-x-2">@foreach (range(1, 3) as $thumb)<div class="size-11 rounded-full border-2 border-card bg-line-200"></div>@endforeach</div><div class="h-5 w-24 {{ $bar }}"></div></div>
-                                        <div class="mt-3 flex gap-2 border-t border-line-200 pt-3"><div class="h-9 w-24 rounded-card bg-line-200"></div><div class="h-9 w-20 rounded-card bg-line-200"></div></div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </template>
-
-                        <template x-if="kind === 'order'">
-                            <div class="space-y-4">
-                                <div class="hidden h-11 items-center xl:flex"><div class="h-4 w-28 {{ $bar }}"></div></div>
-                                <div class="p-4 md:p-6 {{ $box }}">
-                                    <div class="flex items-center justify-between"><div class="h-6 w-40 {{ $bar }}"></div><div class="h-6 w-24 rounded-full bg-line-200"></div></div>
-                                    <div class="mt-3 grid gap-2 sm:grid-cols-3">@foreach (range(1, 3) as $fact)<div class="space-y-1.5"><div class="h-3.5 w-16 {{ $bar }}"></div><div class="h-4 w-24 {{ $bar }}"></div></div>@endforeach</div>
-                                    <div class="mt-4 flex gap-2 border-t border-line-200 pt-4"><div class="h-9 w-24 rounded-card bg-line-200"></div><div class="h-9 w-20 rounded-card bg-line-200"></div></div>
-                                </div>
-                                <div class="grid gap-4 xl:grid-cols-3 xl:items-start">
-                                    <div class="space-y-4 xl:col-span-2">
-                                        <div class="divide-y divide-line-200 {{ $box }}">
-                                            <div class="p-4"><div class="h-5 w-24 {{ $bar }}"></div></div>
-                                            @foreach (range(1, 2) as $item)
-                                                <div class="flex items-center gap-3 p-4"><div class="size-14 shrink-0 rounded-md bg-line-200"></div><div class="flex-1 space-y-2"><div class="h-3.5 w-2/3 {{ $bar }}"></div><div class="h-3 w-1/3 {{ $bar }}"></div></div><div class="h-4 w-20 {{ $bar }}"></div></div>
-                                            @endforeach
-                                        </div>
-                                        <div class="space-y-3 p-4 {{ $box }}"><div class="h-5 w-28 {{ $bar }}"></div>@foreach (range(1, 3) as $step)<div class="flex items-center gap-3"><div class="size-3 rounded-full bg-line-200"></div><div class="h-3.5 w-40 {{ $bar }}"></div></div>@endforeach</div>
-                                    </div>
-                                    <div class="space-y-4">
-                                        <div class="space-y-2 p-4 {{ $box }}"><div class="h-5 w-24 {{ $bar }}"></div><div class="h-3.5 w-full {{ $bar }}"></div><div class="h-3.5 w-2/3 {{ $bar }}"></div></div>
-                                        <div class="space-y-3 p-4 {{ $box }}"><div class="h-5 w-28 {{ $bar }}"></div>@foreach (range(1, 4) as $row)<div class="flex justify-between"><div class="h-3.5 w-20 {{ $bar }}"></div><div class="h-3.5 w-16 {{ $bar }}"></div></div>@endforeach</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </template>
-
-                        <template x-if="kind === 'addresses'">
-                            <div class="space-y-4">
-                                <div class="flex items-center justify-between"><div class="h-4 w-24 {{ $bar }}"></div><div class="h-11 w-36 rounded-card bg-line-200"></div></div>
-                                <div class="grid gap-4 md:grid-cols-2">
-                                    @foreach (range(1, 2) as $address)
-                                        <div class="space-y-3 p-4 {{ $box }}">
-                                            <div class="flex justify-between"><div class="h-4 w-24 {{ $bar }}"></div><div class="h-6 w-16 rounded-full bg-line-200"></div></div>
-                                            <div class="space-y-2"><div class="h-3.5 w-full {{ $bar }}"></div><div class="h-3.5 w-2/3 {{ $bar }}"></div><div class="h-3.5 w-1/2 {{ $bar }}"></div></div>
-                                            <div class="flex gap-2 pt-1"><div class="h-9 w-20 rounded-card bg-line-200"></div><div class="h-9 w-16 rounded-card bg-line-200"></div></div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </template>
-
-                        <template x-if="kind === 'profile'">
-                            <div class="space-y-4">
-                                <div class="space-y-5 p-4 md:p-6 {{ $box }}">
-                                    <div class="grid gap-4 md:grid-cols-2">
-                                        @foreach (range(1, 6) as $field)
-                                            <div class="space-y-1.5"><div class="h-3.5 w-20 {{ $bar }}"></div><div class="h-11 rounded-card bg-line-200"></div></div>
-                                        @endforeach
-                                    </div>
-                                    <div class="flex gap-4"><div class="h-5 w-16 {{ $bar }}"></div><div class="h-5 w-16 {{ $bar }}"></div></div>
-                                    <div class="h-11 w-32 rounded-card bg-line-200"></div>
-                                </div>
-                                <div class="space-y-3 p-4 md:p-6 {{ $box }}"><div class="h-4 w-24 {{ $bar }}"></div><div class="grid grid-cols-3 gap-3">@foreach (range(1, 3) as $theme)<div class="h-11 rounded-card bg-line-200"></div>@endforeach</div></div>
-                            </div>
-                        </template>
-
-                        <template x-if="kind === 'wishlist'">
-                            <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:gap-4">
-                                @foreach (range(1, 6) as $card)
-                                    <div @class(['space-y-2', 'hidden md:block' => $card > 4])>
-                                        <x-ui.product-card-skeleton />
-                                        <div class="h-11 {{ $box }}"></div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </template>
-
-                        <template x-if="kind === 'reviews'">
-                            <div class="flex flex-col items-center px-6 py-12 {{ $box }}"><div class="size-14 rounded-full bg-line-200"></div><div class="mt-4 h-4 w-40 {{ $bar }}"></div><div class="mt-2 h-3.5 w-56 max-w-full {{ $bar }}"></div></div>
-                        </template>
+                        <x-profile::account-skeleton />
                     </div>
                 </div>
             </template>

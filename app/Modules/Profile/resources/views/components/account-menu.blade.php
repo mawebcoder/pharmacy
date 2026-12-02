@@ -1,4 +1,5 @@
-{{-- The account menu list (roadmap B9.9) in the desktop sidebar; phones get tabs in the account frame. --}}
+{{-- The account menu list (roadmap B9.9) in the desktop sidebar; phones get tabs in the account frame. `active` in
+     Alpine is the frame's, so a clicked item turns active before its page arrives (owner, 2026-12-02). --}}
 @props(['items', 'active'])
 
 <nav aria-label="منوی حساب">
@@ -14,6 +15,8 @@
                         'font-bold text-primary-700' => $item['key'] === $active,
                         'text-ink-900' => $item['key'] !== $active,
                     ])
+                    x-bind:aria-current="active === @js($item['key']) ? 'page' : false"
+                    x-bind:class="{ 'font-bold text-primary-700': active === @js($item['key']), 'text-ink-900': active !== @js($item['key']) }"
                 >
                     <x-ts-icon :icon="$item['icon']" class="size-5 shrink-0" />
                     <span class="flex-1">{{ $item['label'] }}</span>
