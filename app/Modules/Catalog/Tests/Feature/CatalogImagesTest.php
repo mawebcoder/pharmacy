@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Filament\Resources\Brands\Pages\CreateBrand;
+use App\Modules\Catalog\Filament\Resources\Brands\Pages\EditBrand;
 use App\Modules\Catalog\Filament\Resources\Categories\Pages\EditCategory;
 use App\Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
@@ -80,6 +81,24 @@ describe('admin forms', function (): void {
 
         livewire(VariantsRelationManager::class, ['ownerRecord' => $product, 'pageClass' => EditProduct::class])
             ->assertTableColumnExists(ProductVariant::IMAGE_PHOTO);
+    });
+
+    it('offers the saved logo as a signed download under its uploaded name, and opens it full screen', function (): void {
+        $brand = Brand::factory()->create();
+        $logo = app(AttachImage::class)($brand, Brand::IMAGE_LOGO, testImage(800, 800, 'png', 'لوگو'));
+        Storage::disk(originalsDisk())->buildTemporaryUrlsUsing(
+            fn (string $path, DateTimeInterface $expiration, array $options): string => 'https://bucket.test/'.$path.'?'.http_build_query($options),
+        );
+
+        $page = livewire(EditBrand::class, ['record' => $brand->getRouteKey()]);
+        $field = collect($page->instance()->form->getFlatFields(withHidden: true))->first(fn ($field): bool => $field->getName() === Brand::IMAGE_LOGO);
+        $file = collect($field->getUploadedFiles())->first();
+
+        expect($field->isOpenable())->toBeTrue()
+            ->and($file['downloadableUrl'])->toStartWith('https://bucket.test/')
+            ->and(urldecode($file['downloadableUrl']))->toContain('attachment; filename=')->toContain("utf-8''".rawurlencode('لوگو.png'));
+
+        $this->get(EditBrand::getUrl(['record' => $brand]))->assertOk()->assertSee('window.hutanaImageViewer', escape: false);
     });
 });
 

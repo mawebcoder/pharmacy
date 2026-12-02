@@ -111,15 +111,11 @@ it('keeps a category banner pair as separate desktop and mobile images', functio
         ->and($mobile->fresh()->url(800, 'webp'))->toContain('category_banner_mobile-800-webp.webp');
 });
 
-it('previews the uploaded original on create and edit, and a small size on a view page', function (string $operation, ?string $conversion): void {
+it('previews the uploaded original, never a generated size, on create, edit and view pages', function (string $operation): void {
     $schema = Schema::make()->operation($operation)->components([$field = ImageUpload::make(Brand::IMAGE_LOGO, 'brand_logo')]);
 
-    expect($field->container($schema)->getConversion())->toBe($conversion);
-})->with([
-    'create' => ['create', null],
-    'edit' => ['edit', null],
-    'view' => ['view', 'brand_logo-160-webp'],
-]);
+    expect($field->container($schema)->getConversion())->toBeNull();
+})->with(['create', 'edit', 'view']);
 
 it('signs the upload preview even on a public disk, and shows table thumbnails at their plain address', function (): void {
     config(['filesystems.disks.'.originalsDisk().'.visibility' => 'public']);
