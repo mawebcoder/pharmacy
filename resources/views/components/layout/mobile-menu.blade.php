@@ -3,6 +3,8 @@
     «منو» button in the header below 1280 px. Items without a live target are left out (MenuLinks). A «منوی برندها» item
     opens in place to the brands with a product for sale, each to the product list filtered by it (owner, 2026-11-30).
 --}}
+@props(['offersInstall' => true])
+
 @php
     $menu = app(\App\Modules\Content\Queries\MenuLinks::class)->for(\App\Modules\Content\Enums\MenuLocation::Mobile);
     $brandLinks = collect($menu['links'])->contains(fn (array $link): bool => $link['brands'] ?? false) ? app(\App\Modules\Catalog\Queries\BrandMenu::class)->links() : [];
@@ -50,6 +52,16 @@
                             </li>
                         @endif
                     @endforeach
+                    {{-- Install the shop at any time (owner, 2026-12-03); only where the browser can, never inside the app,
+                         and not on the way to a purchase. --}}
+                    @if ($offersInstall)
+                        <li x-show="$store.installApp.available" x-cloak>
+                            <button type="button" x-on:click="$tsui.close.slide('site-menu'); $store.installApp.ask()" class="{{ $itemClass }}">
+                                <x-ts-icon icon="arrow-down-tray" class="size-5 text-primary-700" />
+                                نصب اپلیکیشن
+                            </button>
+                        </li>
+                    @endif
                 </ul>
             </nav>
         </x-ts-slide>

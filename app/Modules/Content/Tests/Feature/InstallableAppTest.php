@@ -48,6 +48,14 @@ it('gives storefront pages the app tags, the versioned service worker and the in
     $this->get($serviceWorker[1])->assertOk();
 });
 
+it('offers «نصب اپلیکیشن» in the footer and the menu whenever the browser can install', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('x-show="$store.installApp.available"', false)
+        ->assertSee('x-on:click="$store.installApp.ask()"', false)
+        ->assertSee('$store.installApp.ask()" class="flex min-h-12', false);
+});
+
 it('keeps the install banner off the cart, the way to a purchase', function (): void {
     $this->get('/cart')
         ->assertOk()
