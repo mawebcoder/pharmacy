@@ -37,6 +37,7 @@ final readonly class CouponData
         public array $brandIds,
         public array $productIds,
         public array $customerIds = [],
+        public bool $textAssignedCustomers = false,
     ) {}
 
     /**
@@ -69,6 +70,7 @@ final readonly class CouponData
             brandIds: $ids('brand_ids'),
             productIds: $ids('product_ids'),
             customerIds: $ids('customer_ids'),
+            textAssignedCustomers: (bool) ($data['text_assigned_customers'] ?? false),
         );
     }
 }

@@ -11,6 +11,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Catalog\Support\SearchQueryText;
+use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -41,7 +42,7 @@ final readonly class SearchSuggestionsQuery
 
     public const int MAX_TAGS = 3;
 
-    public function __construct(private Client $meilisearch, private CategoryTree $tree, private SearchShortcuts $shortcuts) {}
+    public function __construct(private Client $meilisearch, private CategoryTree $tree, private SearchShortcuts $shortcuts, private StoreSettings $settings) {}
 
     public function for(string $text): SearchSuggestions
     {
@@ -167,7 +168,10 @@ final readonly class SearchSuggestionsQuery
                 ->setQuery($normalized)
                 ->setLocales(ProductListing::LOCALES)
                 // Hidden items are in the indexes too (owner, 2026-11-27); shoppers see only these.
-                ->setFilter([$model instanceof Product ? 'is_visible = true' : 'is_active = true'])
+                // Out-of-stock products only when the admin shows them (owner, 2026-12-02).
+                ->setFilter($model instanceof Product
+                    ? ($this->settings->showsOutOfStock() ? ['is_visible = true'] : ['is_visible = true', 'in_stock = true'])
+                    : ['is_active = true'])
                 ->setLimit(max(1, $limit))
                 ->setAttributesToRetrieve(['id']), fn (SearchQuery $search) => $attributes === null ? null : $search->setAttributesToSearchOn($attributes));
 

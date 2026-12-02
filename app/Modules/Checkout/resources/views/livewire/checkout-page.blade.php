@@ -1,6 +1,4 @@
 {{-- Checkout step 2 «بازبینی و پرداخت» (roadmap B9.7): see App\Modules\Checkout\Livewire\CheckoutPage. --}}
-@use('App\Modules\Cart\Enums\CouponType')
-@use('App\Modules\Shared\Support\JalaliDate')
 @use('App\Modules\Shared\Support\PersianDigits')
 @use('App\Modules\Shared\Support\Toman')
 
@@ -96,7 +94,7 @@
                         @foreach ($quote->cart->lines as $line)
                             @php($variant = $line->variant)
                             <li wire:key="checkout-line-{{ $variant->variantId }}" @class(['flex items-center gap-3 p-3', 'opacity-60' => ! $line->isAvailable()])>
-                                <span class="size-12 shrink-0 overflow-hidden rounded-md border border-line-200 bg-media">
+                                <span class="size-12 shrink-0 overflow-hidden rounded-md bg-media">
                                     <x-media::picture :media="$variant->image" slot-name="cart-thumb" alt="" class="size-full object-contain" />
                                 </span>
                                 <div class="min-w-0 flex-1">
@@ -168,32 +166,7 @@
                                                 class="flex w-full items-center gap-3 rounded-card border border-dashed border-primary-300 bg-primary-50 p-3 text-start hover:border-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700"
                                                 aria-label="گذاشتن کد {{ $offer->code }} در کادر کد تخفیف"
                                             >
-                                                <x-heroicon-s-ticket class="size-5 shrink-0 text-primary-700" />
-                                                <span class="min-w-0 flex-1">
-                                                    <span class="block text-sm font-bold text-primary-800">
-                                                        @switch($offer->type)
-                                                            @case(CouponType::Percent)
-                                                                {{ PersianDigits::toPersian($offer->value) }}٪ تخفیف
-                                                                @break
-                                                            @case(CouponType::Fixed)
-                                                                {{ Toman::format($offer->value) }} تخفیف
-                                                                @break
-                                                            @default
-                                                                ارسال رایگان
-                                                        @endswitch
-                                                    </span>
-                                                    {{-- The minimum order it needs and, for a capped percent, the most it takes off (owner, 2026-12-02). --}}
-                                                    <span class="mt-1 block space-y-0.5 text-xs text-ink-500">
-                                                        <span class="block">حداقل خرید: {{ $offer->minOrderAmount > 0 ? Toman::format($offer->minOrderAmount) : 'ندارد' }}</span>
-                                                        @if ($offer->type === CouponType::Percent)
-                                                            <span class="block">حداکثر تخفیف: {{ $offer->maxDiscount ? Toman::format($offer->maxDiscount) : 'بدون سقف' }}</span>
-                                                        @endif
-                                                        @if ($offer->endsAt)
-                                                            <span class="block">اعتبار تا {{ JalaliDate::display($offer->endsAt) }}</span>
-                                                        @endif
-                                                    </span>
-                                                </span>
-                                                <span dir="ltr" class="shrink-0 rounded-md bg-card px-2 py-1 font-mono text-sm font-bold tracking-wider text-ink-900">{{ $offer->code }}</span>
+                                                <x-cart::assigned-coupon :offer="$offer" />
                                             </button>
                                         </li>
                                     @endforeach

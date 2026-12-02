@@ -43,6 +43,7 @@
         <x-ts-toast />
         <x-ts-dialog />
         <livewire:catalog::wishlist-toggle />
+        <livewire:catalog::stock-alert-toggle />
         <livewire:cart::cart-state />
 
         {{-- Product lists get the compact phone header and no announcement there (owner, 2026-11-30), start right under

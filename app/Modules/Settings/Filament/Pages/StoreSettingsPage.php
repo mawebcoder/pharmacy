@@ -69,6 +69,8 @@ final class StoreSettingsPage extends Page
             'free_shipping_threshold' => $settings->freeShippingThreshold(),
             'removal_delay_seconds' => $settings->removalDelaySeconds(),
             'new_badge_days' => $settings->newBadgeDays(),
+            'show_out_of_stock' => $settings->showsOutOfStock(),
+            'stock_alert_sms' => $settings->sendsStockAlertSms(),
             'shipping_flat_rate' => $settings->shippingFlatRate(),
             'shipping_origin_city_id' => $settings->shippingOriginCityId(),
             'shipping_markup_percent' => $settings->shippingMarkupPercent(),
@@ -135,6 +137,14 @@ final class StoreSettingsPage extends Page
                             ->required()
                             ->suffix('روز')
                             ->helperText('برچسب «جدید» که روی محصولی روشن شود، این تعداد روز بعد، ساعت ۰۰:۰۰، خودکار خاموش می‌شود.'),
+                        Toggle::make('show_out_of_stock')
+                            ->label('نمایش کالاهای ناموجود')
+                            ->inline(false)
+                            ->helperText('روشن: کالاهای ناموجود در فهرست‌ها و جستجو، آخر فهرست و با دکمه «خبرم کن» نمایش داده می‌شوند. خاموش: فقط کالاهای موجود؛ صفحه خود کالا همچنان باز می‌شود.'),
+                        Toggle::make('stock_alert_sms')
+                            ->label('پیامک «خبرم کن»')
+                            ->inline(false)
+                            ->helperText('روشن: به مشتری‌هایی که «خبرم کن» زده‌اند، وقتی کالا موجود شد یا تخفیف خورد پیامک می‌رود (در «اعلان‌ها»ی حسابشان هم می‌ماند).'),
                     ]),
                 Section::make('ارسال')
                     ->columns(2)
@@ -315,6 +325,8 @@ final class StoreSettingsPage extends Page
             StoreSettings::FREE_SHIPPING_THRESHOLD => (int) $data['free_shipping_threshold'],
             StoreSettings::REMOVAL_DELAY_SECONDS => (int) $data['removal_delay_seconds'],
             StoreSettings::NEW_BADGE_DAYS => (int) $data['new_badge_days'],
+            StoreSettings::SHOW_OUT_OF_STOCK => (bool) ($data['show_out_of_stock'] ?? false),
+            StoreSettings::STOCK_ALERT_SMS => (bool) ($data['stock_alert_sms'] ?? false),
             StoreSettings::SHIPPING_FLAT_RATE => (int) $data['shipping_flat_rate'],
             StoreSettings::SHIPPING_ORIGIN_CITY_ID => (int) ($data['shipping_origin_city_id'] ?? 0),
             StoreSettings::SHIPPING_MARKUP_PERCENT => (int) $data['shipping_markup_percent'],

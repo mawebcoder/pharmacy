@@ -129,6 +129,11 @@ final class CouponForm
                             ->getSearchResultsUsing(fn (string $search): array => app(CustomerLabels::class)->search($search))
                             ->getOptionLabelsUsing(fn (array $values): array => app(CustomerLabels::class)->for(array_values(array_map(intval(...), $values))))
                             ->helperText('با موبایل یا نام جستجو کنید.'),
+                        Toggle::make('text_assigned_customers')
+                            ->label('ارسال پیامک به مشتری‌های اختصاص‌یافته')
+                            ->helperText('با ذخیره، به هر مشتری اختصاص‌یافته که هنوز پیامک این کد را نگرفته و کد برایش معتبر است، یک بار پیامک می‌رود (در «اعلان‌ها»ی حسابش هم می‌ماند).')
+                            ->default(false)
+                            ->dehydrated(),
                     ]),
             ]);
     }

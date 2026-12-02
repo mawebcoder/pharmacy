@@ -73,13 +73,7 @@ final readonly class CheckoutCart
             ->get();
         $offered = [];
 
-        foreach ($coupons as $coupon) {
-            try {
-                $this->validateCoupon->checkRules($coupon, $customerId);
-            } catch (CouponRefused) {
-                continue;
-            }
-
+        foreach ($this->validateCoupon->validForCustomer($coupons, $customerId) as $coupon) {
             $offered[] = new AssignedCouponData(
                 code: $coupon->getCode(),
                 type: $coupon->getType(),

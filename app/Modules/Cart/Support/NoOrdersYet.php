@@ -15,4 +15,9 @@ final class NoOrdersYet implements CustomerOrderHistory
     {
         return false;
     }
+
+    public function customersWithPlacedOrders(array $customerIds): array
+    {
+        return [];
+    }
 }

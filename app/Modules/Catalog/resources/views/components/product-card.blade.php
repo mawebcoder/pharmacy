@@ -63,6 +63,9 @@
             </div>
             @if ($card->price !== null && $card->inStock && $card->variantId !== null && $product->isSellableType() && ! $product->requiresPrescription())
                 <x-cart::add-button :variant-id="$card->variantId" :label="$product->getNameFa()" card />
+            @elseif (! $card->inStock && $product->isSellableType() && ! $product->requiresPrescription())
+                {{-- Out of stock: «خبرم کن» in the cart row's place (owner, 2026-12-02). --}}
+                <x-catalog::stock-alert-button :product-id="$product->getId()" />
             @else
                 <div class="h-11" aria-hidden="true"></div>
             @endif

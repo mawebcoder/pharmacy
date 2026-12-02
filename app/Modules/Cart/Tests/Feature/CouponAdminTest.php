@@ -15,7 +15,10 @@ use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Identity\Models\Customer;
+use App\Modules\Notifications\Enums\SmsTemplate;
+use App\Modules\Notifications\Jobs\SendSmsJob;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Queue;
 
 use function Pest\Livewire\livewire;
 
@@ -94,6 +97,25 @@ it('assigns a coupon to several customers, shows them when editing, and drops on
         ->assertHasNoFormErrors();
 
     expect($coupon->assignedCustomerIds())->toBe([$reza->getId()]);
+});
+
+it('texts each assigned customer once when the SMS switch is on, only while the coupon is valid for them', function (): void {
+    Queue::fake([SendSmsJob::class]);
+    $this->actingAs(couponAdmin(), 'admin');
+    [$sara, $reza] = Customer::factory()->count(2)->create()->all();
+    $fields = [Coupon::COLUMN_CODE => 'VIP15', Coupon::COLUMN_TYPE => CouponType::Percent->value, Coupon::COLUMN_VALUE => 15, 'text_assigned_customers' => true];
+
+    livewire(CreateCoupon::class)->fillForm([...$fields, 'customer_ids' => [$sara->getId()]])->call('create')->assertHasNoFormErrors();
+    $coupon = Coupon::query()->sole();
+    Queue::assertPushed(SendSmsJob::class, fn (SendSmsJob $job): bool => $job->message->template === SmsTemplate::CouponOffer && $job->message->args[1] === 'VIP15' && $job->message->args[2] === '۱۵٪ تخفیف');
+
+    livewire(EditCoupon::class, ['record' => $coupon->getKey()])->fillForm(['customer_ids' => [$sara->getId(), $reza->getId()], 'text_assigned_customers' => true])->call('save')->assertHasNoFormErrors();
+    Queue::assertPushed(SendSmsJob::class, 2);
+
+    $coupon->setIsActive(false)->save();
+    $late = Customer::factory()->create();
+    livewire(EditCoupon::class, ['record' => $coupon->getKey()])->fillForm([Coupon::COLUMN_IS_ACTIVE => false, 'customer_ids' => [$sara->getId(), $reza->getId(), $late->getId()], 'text_assigned_customers' => true])->call('save')->assertHasNoFormErrors();
+    Queue::assertPushed(SendSmsJob::class, 2);
 });
 
 it('refuses a percent above 100 and a code that is taken or malformed', function (array $fields, string $field): void {

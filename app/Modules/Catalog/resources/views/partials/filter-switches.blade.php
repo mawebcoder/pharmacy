@@ -1,6 +1,7 @@
 {{-- The on/off filters, as switches (owner, 2026-11-30); they have no sub-list, so they stay on the first level. --}}
 <div class="space-y-1 py-3">
-    @foreach (['inStock' => 'فقط کالاهای موجود'] as $property => $label)
+    {{-- «فقط کالاهای موجود» only while the admin shows out-of-stock products (owner, 2026-12-02). --}}
+    @foreach (app(\App\Modules\Settings\Queries\StoreSettings::class)->showsOutOfStock() ? ['inStock' => 'فقط کالاهای موجود'] : [] as $property => $label)
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm text-ink-900">
             <span>{{ $label }}</span>
             <input type="checkbox" role="switch" wire:model.live="{{ $property }}" class="peer sr-only">

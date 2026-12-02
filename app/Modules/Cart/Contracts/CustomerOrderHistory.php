@@ -11,4 +11,12 @@ namespace App\Modules\Cart\Contracts;
 interface CustomerOrderHistory
 {
     public function hasPlacedOrder(int $customerId): bool;
+
+    /**
+     * The ones of these customers that have ordered, in one query (coupon SMS and checkout lists; owner, 2026-12-02).
+     *
+     * @param  list<int>  $customerIds
+     * @return list<int>
+     */
+    public function customersWithPlacedOrders(array $customerIds): array;
 }
