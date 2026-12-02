@@ -7,7 +7,8 @@ const persianDigits = (value) => String(value).replace(/\d/g, (digit) => '۰۱۲
 /**
  * Alpine state for the product page gallery (roadmap B9.5): a Swiper of the photos (swipe on touch, arrows on the
  * keyboard; right to left follows the page), thumbnails and dots that pick a photo, a «۱ / ۳» counter, hover zoom
- * on desktop and a full-screen view that zooms on tap and changes photo on a sideways swipe (owner, 2026-11-29).
+ * on desktop and, on phones and tablets, a full-screen view that zooms on tap and changes photo on a sideways swipe
+ * (owner, 2026-11-29; desktop has hover zoom only, a click opens nothing: owner, 2026-12-02).
  * <div x-data="productGallery(3)"> with x-ref="slider".
  */
 export default (count = 0) => ({
@@ -54,6 +55,10 @@ export default (count = 0) => ({
      * scrolling after closing: the trap saved this "hidden" as the page's own value and put it back on release.
      */
     open() {
+        if (this.hoverZoom()) {
+            return;
+        }
+
         this.zoomed = false;
         this.fullscreen = true;
     },
@@ -63,9 +68,14 @@ export default (count = 0) => ({
         this.$refs.slider?.focus();
     },
 
-    /** Hover zoom on desktop (pointer that hovers, wide screen): the photo doubles around the cursor. */
+    /** Desktop: a pointer that hovers on a wide screen. */
+    hoverZoom() {
+        return window.matchMedia('(hover: hover) and (min-width: 1280px)').matches;
+    },
+
+    /** Hover zoom on desktop: the photo doubles around the cursor. */
     lens(event) {
-        if (!window.matchMedia('(hover: hover) and (min-width: 1280px)').matches) {
+        if (!this.hoverZoom()) {
             return;
         }
 
