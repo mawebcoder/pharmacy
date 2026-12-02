@@ -1,7 +1,8 @@
 {{-- Search results (roadmap B5, D21.2 item 7): see App\Modules\Search\Livewire\SearchPage. --}}
-<div class="space-y-6">
-    <header class="space-y-3">
-        <h1 class="text-2xl font-bold text-ink-900 xl:text-3xl">
+{{-- With a query, phones show the title in the compact header (layouts.app), so the list starts right under it. --}}
+<div class="space-y-3 md:space-y-6">
+    <header @class(['space-y-3', 'max-md:contents' => $q !== ''])>
+        <h1 @class(['text-2xl font-bold text-ink-900 xl:text-3xl', 'max-md:sr-only' => $q !== ''])>
             @if ($q === '')
                 جستجو
             @else

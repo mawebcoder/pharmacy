@@ -104,6 +104,9 @@ it('keeps the footer of product lists for larger screens only, as the list keeps
 
     $this->get('/products')->assertOk()->assertSee('<footer', false)->assertSee($phonesOnly, false);
     $this->get($category->url())->assertOk()->assertSee('<footer', false)->assertSee($phonesOnly, false);
+    $this->get('/deals')->assertOk()->assertSee($phonesOnly, false);
+    $this->get('/search?q=کرم')->assertOk()->assertSee($phonesOnly, false);
+    $this->get('/search')->assertOk()->assertDontSee($phonesOnly, false);
 });
 
 it('puts «همه کالاها» and «برندها» in the category bar, and «درباره ما» only once that page is live', function (): void {
