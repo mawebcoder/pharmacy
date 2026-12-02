@@ -42,21 +42,23 @@
         <livewire:catalog::wishlist-toggle />
         <livewire:cart::cart-state />
 
-        {{-- Product lists get the compact phone header and no announcement there (owner, 2026-11-30). --}}
+        {{-- Product lists get the compact phone header and no announcement there (owner, 2026-11-30), start right under
+             the header on phones, and have no footer on phones: the list keeps loading as it scrolls (owner, 2026-12-02). --}}
+        @php($isProductList = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show'))
         @php($compactTitle = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show', 'deals') ? \Illuminate\Support\Str::before((string) ($title ?? ''), ' | ') : null)
         <div @class(['max-md:hidden' => $compactTitle !== null])>
             <x-layout.announcement />
         </div>
         <x-layout.header :compact-title="$compactTitle" />
 
-        <main id="content" class="mx-auto max-w-7xl px-4 py-6 md:px-6 xl:px-8">
+        <main id="content" @class(['mx-auto max-w-7xl px-4 md:px-6 xl:px-8', 'pt-2 pb-6 md:py-6' => $isProductList, 'py-6' => ! $isProductList])>
             {{ $slot }}
         </main>
 
         {{-- Keeps the end of the page clear of the mobile bottom navigation (64px + safe area). On phones the cart and the
              checkout steps have no footer, so nothing leads away from the purchase (owner, 2026-11-15). --}}
         <div class="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-            <div @class(['hidden md:block' => request()->routeIs('cart', 'checkout.address', 'checkout')])>
+            <div @class(['hidden md:block' => $isProductList || request()->routeIs('cart', 'checkout.address', 'checkout')])>
                 <x-layout.footer />
             </div>
         </div>

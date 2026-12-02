@@ -11,7 +11,7 @@
      down, and at once for visitors who asked for less motion. --}}
 <section
     aria-labelledby="listing-title"
-    class="space-y-4"
+    class="space-y-2 md:space-y-4"
     x-data
     x-on:listing-filtered.window="
         const offset = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0) + 12;

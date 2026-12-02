@@ -19,7 +19,7 @@ it('renders the home page right-to-left in Persian inside the storefront layout'
 
     $response->assertOk()
         ->assertSee('<html lang="fa" dir="rtl"', false)
-        ->assertSee('<title>هوتانا</title>', false)
+        ->assertSee('<title>خرید آنلاین محصولات آرایشی، بهداشتی و مکمل | هوتانا</title>', false)
         ->assertSee('پرش به محتوای اصلی')
         ->assertSee('role="search"', false)
         ->assertSee('ضمانت بازگشت');
@@ -71,11 +71,19 @@ it('lists the account pages, orders included, in the signed-in header menu', fun
         ->assertSeeInOrder(['حساب من', 'سفارش‌ها', 'آدرس‌ها', 'علاقه‌مندی‌ها', 'اطلاعات حساب', 'خروج']);
 });
 
-it('hides the footer on phones on the cart and the checkout steps only', function (): void {
+it('hides the footer on phones on the cart and the checkout steps, and on product lists', function (): void {
     $phonesOnly = '<div class="hidden md:block">';
 
     $this->get('/')->assertOk()->assertSee('<footer', false)->assertDontSee($phonesOnly, false);
     $this->get('/cart')->assertOk()->assertSee('<footer', false)->assertSee($phonesOnly, false);
+});
+
+it('keeps the footer of product lists for larger screens only, as the list keeps loading as it scrolls', function (): void {
+    $phonesOnly = '<div class="hidden md:block">';
+    $category = Category::factory()->create();
+
+    $this->get('/products')->assertOk()->assertSee('<footer', false)->assertSee($phonesOnly, false);
+    $this->get($category->url())->assertOk()->assertSee('<footer', false)->assertSee($phonesOnly, false);
 });
 
 it('puts «همه کالاها» and «برندها» in the category bar, and «درباره ما» only once that page is live', function (): void {
