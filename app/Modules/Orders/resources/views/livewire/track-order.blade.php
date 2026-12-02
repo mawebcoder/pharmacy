@@ -5,7 +5,7 @@
     $input = 'h-12 w-full rounded-card border bg-card px-4 text-ink-900 placeholder:text-ink-500/60 focus:outline-2 focus:outline-primary-700';
 @endphp
 
-<div class="flex justify-center py-6 md:py-12">
+<div class="flex w-full justify-center py-6 md:py-12">
     <div class="w-full max-w-lg space-y-4">
         <div class="rounded-card border border-line-200 bg-card p-6 md:p-8">
             <div class="flex flex-col items-center gap-3 text-center">

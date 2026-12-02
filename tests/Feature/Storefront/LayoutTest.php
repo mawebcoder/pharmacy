@@ -88,6 +88,15 @@ it('shows only the sign-in card on phones: no header, footer or bottom navigatio
     $this->get('/')->assertOk()->assertSee('aria-label="منوی اصلی"', false)->assertDontSee('max-md:overflow-hidden', false);
 });
 
+it('shows only the order tracking card on phones, but lets it scroll for the order found', function (): void {
+    $this->get(route('orders.track'))->assertOk()
+        ->assertSee('bg-card max-xl:[html[data-search-open]_&]:z-[70] max-md:hidden', false)
+        ->assertSee('<div class="hidden md:block">', false)
+        ->assertSee('max-md:min-h-dvh', false)
+        ->assertDontSee('aria-label="منوی اصلی"', false)
+        ->assertDontSee('max-md:overflow-hidden', false);
+});
+
 it('keeps sign-in, or the account menu, in the compact phone header of product lists', function (): void {
     $this->get('/products')->assertOk()
         ->assertSee('<a href="'.route('login').'" class="flex h-11 items-center gap-2 rounded-full px-2 text-ink-900 hover:bg-surface-50 xl:px-3" aria-label="ورود یا ثبت‌نام">', false);
