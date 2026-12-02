@@ -2,12 +2,16 @@
 
 use App\Modules\Content\Enums\FaqGroup;
 use App\Modules\Content\Models\Faq;
+use App\Modules\Content\Support\FaqAnswer;
+use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Support\StructuredData;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 /**
  * «پرسش‌های متداول» (roadmap B5 /faq, S29): the active questions under their group's heading, in the admin's order,
- * each opening its answer in place. Groups without questions are left out.
+ * each opening its answer in place. Groups without questions are left out. Each question has its own anchor (#faq-12),
+ * answers link the pages that explain more (FaqAnswer), and the page carries FAQPage and breadcrumb structured data.
  */
 new class extends Component
 {
@@ -26,7 +30,19 @@ new class extends Component
 
         return $this->view(['groups' => $groups])
             ->title('پرسش‌های متداول')
-            ->layoutData(['description' => 'پاسخ پرسش‌های رایج درباره سفارش، ارسال، پرداخت و بازگشت کالا.']);
+            ->layoutData(['seo' => new SeoMeta(
+                description: 'پاسخ پرسش‌های رایج درباره خرید از هوتانا: ثبت و پیگیری سفارش، ارسال با تیپاکس، پرداخت آنلاین، مرجوعی و بازگشت وجه، ورود به حساب و اصالت مکمل‌ها و محصولات آرایشی و بهداشتی.',
+                structuredData: array_values(array_filter([
+                    $groups === [] ? null : StructuredData::faqPage(collect($groups)->flatMap(fn (array $section) => $section['questions'])->map(fn (Faq $faq): array => [
+                        'question' => $faq->getQuestion(),
+                        'answer' => FaqAnswer::text($faq->getAnswer()),
+                    ])->values()->all()),
+                    StructuredData::breadcrumbs([
+                        ['name' => (string) config('app.display_name'), 'url' => route('home')],
+                        ['name' => 'پرسش‌های متداول', 'url' => route('faq')],
+                    ]),
+                ])),
+            )]);
     }
 };
 ?>
@@ -48,12 +64,12 @@ new class extends Component
 
             <div class="divide-y divide-line-200 overflow-hidden rounded-card border border-line-200 bg-card">
                 @foreach ($section['questions'] as $faq)
-                    <details class="group" wire:key="faq-{{ $faq->getId() }}">
+                    <details id="faq-{{ $faq->getId() }}" class="group scroll-mt-24" wire:key="faq-{{ $faq->getId() }}">
                         <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-700 md:text-base [&::-webkit-details-marker]:hidden">
                             <span>{{ $faq->getQuestion() }}</span>
                             <x-heroicon-s-chevron-down class="size-5 shrink-0 text-ink-500 transition-transform group-open:rotate-180" />
                         </summary>
-                        <p class="whitespace-pre-line px-4 pb-4 text-sm leading-7 text-ink-900">{{ $faq->getAnswer() }}</p>
+                        <p class="whitespace-pre-line px-4 pb-4 text-sm leading-7 text-ink-900">{{ FaqAnswer::html($faq->getAnswer()) }}</p>
                     </details>
                 @endforeach
             </div>

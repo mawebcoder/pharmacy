@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Content\Database\Seeders\FaqsSeeder;
 use App\Modules\Content\Enums\FaqGroup;
 use App\Modules\Content\Filament\Resources\Faqs\Pages\ManageFaqs;
 use App\Modules\Content\Models\Faq;
@@ -30,6 +31,49 @@ it('shows an answer as text, never as HTML', function (): void {
     Faq::factory()->create([Faq::COLUMN_ANSWER => '<script>alert(1)</script>پاسخ']);
 
     $this->get(route('faq'))->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
+});
+
+it('links pages of this site written as [text](/path), and leaves any other address as text', function (): void {
+    Faq::factory()->create([Faq::COLUMN_ANSWER => 'ببینید [شرایط بازگشت](/pages/returns) و [سایت دیگر](https://evil.test) و [میزبان](//evil.test) و [اسکریپت](javascript:alert(1))']);
+
+    $this->get(route('faq'))
+        ->assertOk()
+        ->assertSee('<a href="'.url('/pages/returns').'" wire:navigate', false)
+        ->assertSee('>شرایط بازگشت</a>', false)
+        ->assertSee('[سایت دیگر](https://evil.test)', false)
+        ->assertSee('[میزبان](//evil.test)', false)
+        ->assertSee('[اسکریپت](javascript:alert(1))', false)
+        ->assertDontSee('href="https://evil.test', false)
+        ->assertDontSee('href="//evil.test', false);
+});
+
+it('describes the questions to search engines as FAQPage, with links reduced to their words', function (): void {
+    Faq::factory()->create([Faq::COLUMN_QUESTION => 'مرجوعی چطور است؟', Faq::COLUMN_ANSWER => 'ببینید [شرایط بازگشت](/pages/returns).']);
+
+    $this->get(route('faq'))
+        ->assertOk()
+        ->assertSee('"@type":"FAQPage"', false)
+        ->assertSee('"name":"مرجوعی چطور است؟","acceptedAnswer":{"@type":"Answer","text":"ببینید شرایط بازگشت."}', false);
+});
+
+describe('starting questions', function (): void {
+    it('fill an empty list, in order within each group', function (): void {
+        $this->seed(FaqsSeeder::class);
+
+        $count = array_sum(array_map(count(...), FaqsSeeder::QUESTIONS));
+
+        expect(Faq::query()->active()->count())->toBe($count)
+            ->and(Faq::query()->where(Faq::COLUMN_GROUP, FaqGroup::Payment)->orderBy(Faq::COLUMN_SORT)->pluck(Faq::COLUMN_SORT)->all())
+            ->toBe(range(1, count(FaqsSeeder::QUESTIONS[FaqGroup::Payment->value])));
+    });
+
+    it('are not added once any question exists, so the admin\'s edits and deletions stay', function (): void {
+        Faq::factory()->create();
+
+        $this->seed(FaqsSeeder::class);
+
+        expect(Faq::query()->count())->toBe(1);
+    });
 });
 
 describe('admin', function (): void {

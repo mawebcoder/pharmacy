@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Models\Brand;
+use App\Modules\Catalog\Models\FlashDeal;
 use App\Modules\Content\Database\Seeders\DraftPagesSeeder;
 use App\Modules\Content\Database\Seeders\MenusSeeder;
 use App\Modules\Content\Enums\LinkType;
@@ -104,6 +105,18 @@ it('renders the menus on every page: header with icons, footer columns and the p
         ->assertSeeInOrder(['href="https://instagram.com/hutana"', 'target="_blank" rel="noopener"', 'اینستاگرام'], false);
 });
 
+it('shows the live deals\' countdown beside «پیشنهادهای لحظه‌ای» in the phone menu, only while a deal is live', function (): void {
+    FlashDeal::factory()->ended()->create();
+
+    $this->get(route('faq'))->assertOk()->assertDontSee('x-data="countdown(', false);
+
+    $deal = FlashDeal::factory()->create([FlashDeal::COLUMN_ENDS_AT => now()->addHours(5)->startOfSecond()]);
+
+    $this->get(route('faq'))
+        ->assertOk()
+        ->assertSeeInOrder(['پیشنهادهای لحظه‌ای', 'x-data="countdown(', $deal->getEndsAt()->toIso8601String()], false);
+});
+
 describe('admin', function (): void {
     beforeEach(function (): void {
         Filament::setCurrentPanel('admin');
@@ -127,7 +140,7 @@ describe('admin', function (): void {
 
         $links = app(MenuLinks::class)->for(MenuLocation::Header)['links'];
 
-        expect(end($links))->toBe(['label' => 'قوانین', 'href' => $terms->url(), 'icon' => 'document-text', 'newTab' => false, 'brands' => false]);
+        expect(end($links))->toBe(['label' => 'قوانین', 'href' => $terms->url(), 'icon' => 'document-text', 'newTab' => false, 'brands' => false, 'deals' => false]);
     });
 
     it('reorders a menu by drag and drop', function (): void {

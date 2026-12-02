@@ -62,7 +62,7 @@ final class FaqResource extends Resource
                     ->required()
                     ->maxLength(3000)
                     ->rows(5)
-                    ->helperText('متن ساده؛ هر خط جدید در سایت هم خط جدید است.')
+                    ->helperText('متن ساده؛ هر خط جدید در سایت هم خط جدید است. برای پیوند به صفحه‌ای از همین سایت بنویسید: [شرایط بازگشت کالا](/pages/returns)')
                     ->columnSpanFull(),
             ]);
     }
