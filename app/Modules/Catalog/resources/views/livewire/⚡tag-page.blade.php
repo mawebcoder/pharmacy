@@ -7,6 +7,7 @@ use Livewire\Component;
 
 /**
  * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, with the other featured tags.
+ * A tag with no product for sale stays out of search results.
  */
 new class extends Component
 {
@@ -20,7 +21,10 @@ new class extends Component
     public function render(): \Illuminate\Contracts\View\View
     {
         return $this->view()->title($this->tag->getNameFa())
-            ->layoutData(['seo' => new SeoMeta(description: SeoText::description('خرید آنلاین محصولات '.$this->tag->getNameFa().' در هوتانا.'))]);
+            ->layoutData(['seo' => new SeoMeta(
+                description: SeoText::description('خرید آنلاین محصولات '.$this->tag->getNameFa().' در هوتانا.'),
+                noindex: ! $this->tag->products()->sellable()->exists(),
+            )]);
     }
 };
 ?>
