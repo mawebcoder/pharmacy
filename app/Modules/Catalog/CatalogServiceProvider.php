@@ -10,6 +10,7 @@ use App\Modules\Catalog\Events\CategorySearchFieldsChanged;
 use App\Modules\Catalog\Events\ProductsSearchFieldsChanged;
 use App\Modules\Catalog\Events\SubcategorySearchFieldsChanged;
 use App\Modules\Catalog\Events\TagSearchFieldsChanged;
+use App\Modules\Catalog\Jobs\ClearNewProductFlags;
 use App\Modules\Catalog\Jobs\RecalculateProductSales;
 use App\Modules\Catalog\Jobs\SyncFlashDeals;
 use App\Modules\Catalog\Listeners\NotifyAdminOfImportChunk;
@@ -54,6 +55,8 @@ final class CatalogServiceProvider extends ModuleServiceProvider
             $schedule->command('search:reconcile')->dailyAt('04:00')->timezone((string) config('app.display_timezone'))->onOneServer()->withoutOverlapping();
             // Units sold in the last 30 days, for ranking and «پرفروش‌ترین» (S39).
             $schedule->job(new RecalculateProductSales)->dailyAt('03:45')->timezone((string) config('app.display_timezone'))->onOneServer();
+            // The «جدید» flags turned on two weeks ago go off at midnight (owner, 2026-12-02).
+            $schedule->job(new ClearNewProductFlags)->dailyAt('00:00')->timezone((string) config('app.display_timezone'))->onOneServer();
         });
     }
 }

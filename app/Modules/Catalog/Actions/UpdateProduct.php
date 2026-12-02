@@ -106,6 +106,8 @@ final class UpdateProduct
             ->setTipaxContentId($data->tipaxContentId)
             ->setIsLiquid($data->isLiquid)
             ->setIsFragile($data->isFragile)
+            ->markNew($data->isNew)
+            ->setScore($data->score)
             ->setShortDescription($data->shortDescription)
             ->setDescription($data->description)
             ->setIngredients($data->ingredients)

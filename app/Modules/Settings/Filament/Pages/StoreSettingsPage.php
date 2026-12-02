@@ -68,6 +68,7 @@ final class StoreSettingsPage extends Page
             'max_quantity_per_order' => $settings->maxQuantityPerOrder(),
             'free_shipping_threshold' => $settings->freeShippingThreshold(),
             'removal_delay_seconds' => $settings->removalDelaySeconds(),
+            'new_badge_days' => $settings->newBadgeDays(),
             'shipping_flat_rate' => $settings->shippingFlatRate(),
             'shipping_origin_city_id' => $settings->shippingOriginCityId(),
             'shipping_markup_percent' => $settings->shippingMarkupPercent(),
@@ -121,6 +122,19 @@ final class StoreSettingsPage extends Page
                             ->maxValue(StoreSettings::MAX_REMOVAL_DELAY_SECONDS)
                             ->required()
                             ->helperText('با زدن سطل زباله، کالا پس از این چند ثانیه حذف می‌شود و تا آن زمان شمارش معکوس و دکمه «انصراف» نمایش داده می‌شود؛ صفر یعنی حذف فوری.'),
+                    ]),
+                Section::make('محصولات')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('new_badge_days')
+                            ->label('مدت برچسب «جدید» (روز)')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(StoreSettings::MAX_NEW_BADGE_DAYS)
+                            ->required()
+                            ->suffix('روز')
+                            ->helperText('برچسب «جدید» که روی محصولی روشن شود، این تعداد روز بعد، ساعت ۰۰:۰۰، خودکار خاموش می‌شود.'),
                     ]),
                 Section::make('ارسال')
                     ->columns(2)
@@ -300,6 +314,7 @@ final class StoreSettingsPage extends Page
             StoreSettings::MAX_QUANTITY_PER_ORDER => (int) $data['max_quantity_per_order'],
             StoreSettings::FREE_SHIPPING_THRESHOLD => (int) $data['free_shipping_threshold'],
             StoreSettings::REMOVAL_DELAY_SECONDS => (int) $data['removal_delay_seconds'],
+            StoreSettings::NEW_BADGE_DAYS => (int) $data['new_badge_days'],
             StoreSettings::SHIPPING_FLAT_RATE => (int) $data['shipping_flat_rate'],
             StoreSettings::SHIPPING_ORIGIN_CITY_ID => (int) ($data['shipping_origin_city_id'] ?? 0),
             StoreSettings::SHIPPING_MARKUP_PERCENT => (int) $data['shipping_markup_percent'],

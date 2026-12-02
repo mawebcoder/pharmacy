@@ -52,6 +52,8 @@ final class StoreProductRequest extends FormRequest
             Product::COLUMN_HARAJ_PERCENT => ['nullable', 'numeric', 'min:0.01', 'max:90'],
             Product::COLUMN_TIPAX_CONTENT_ID => ['nullable', 'integer', 'min:1'],
             Product::COLUMN_IS_LIQUID => ['boolean'],
+            'is_new' => ['boolean'],
+            Product::COLUMN_SCORE => ['nullable', 'integer', 'min:-1000000', 'max:1000000'],
             Product::COLUMN_IS_FRAGILE => ['boolean'],
             Product::COLUMN_SHORT_DESCRIPTION => ['nullable', 'string', 'max:1000'],
             Product::COLUMN_DESCRIPTION => $text,

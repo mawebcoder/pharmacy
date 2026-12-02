@@ -87,6 +87,9 @@ final class ProductVariant extends Model implements HasActivityLogLabel, HasImag
 
     public const string COLUMN_IS_ACTIVE = 'is_active';
 
+    /** Units sold in paid orders over all time, counted nightly (owner, 2026-12-02). */
+    public const string COLUMN_UNITS_SOLD = 'units_sold';
+
     public const string COLUMN_CREATED_AT = 'created_at';
 
     public const string COLUMN_UPDATED_AT = 'updated_at';
@@ -444,6 +447,11 @@ final class ProductVariant extends Model implements HasActivityLogLabel, HasImag
             && $this->isInStock();
     }
 
+    public function getUnitsSold(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_UNITS_SOLD);
+    }
+
     public function isInStock(): bool
     {
         return $this->getStockStatus() !== StockStatus::OutOfStock;
@@ -573,6 +581,7 @@ final class ProductVariant extends Model implements HasActivityLogLabel, HasImag
             self::COLUMN_REQUIRES_COLD_CHAIN => 'boolean',
             self::COLUMN_MAX_PER_ORDER => 'integer',
             self::COLUMN_IS_ACTIVE => 'boolean',
+            self::COLUMN_UNITS_SOLD => 'integer',
             self::COLUMN_SORT => 'integer',
         ];
     }

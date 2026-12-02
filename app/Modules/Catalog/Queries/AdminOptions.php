@@ -40,6 +40,12 @@ final readonly class AdminOptions
                 ->orWhereHas('product', fn (Builder $products) => $products
                     ->where(Product::COLUMN_NAME_FA, 'like', "%{$term}%")
                     ->orWhere(Product::COLUMN_NAME_EN, 'like', "%{$term}%")))
+                // Highest-scored products first, then the best-selling SKUs (owner, 2026-12-02); out of stock can be picked.
+                ->join('products', 'products.'.Product::COLUMN_ID, '=', 'product_variants.'.ProductVariant::COLUMN_PRODUCT_ID)
+                ->select('product_variants.*')
+                ->orderByDesc('products.'.Product::COLUMN_SCORE)
+                ->orderByDesc('product_variants.'.ProductVariant::COLUMN_UNITS_SOLD)
+                ->orderByDesc('product_variants.id')
                 ->limit(self::LIMIT)),
             default => $this->named($type, fn (Builder $query) => $query->where(fn (Builder $match) => $match
                 ->where('name_fa', 'like', "%{$term}%")
@@ -146,11 +152,19 @@ final readonly class AdminOptions
 
         foreach ($query->get() as $variant) {
             $product = $variant->getProduct();
+            // With the product's score, the SKU's units sold and, when it is out of stock, «ناموجود» (owner, 2026-12-02).
             $options[$variant->getId()] = AdminOptionLabel::html(
                 $product?->getMainImage(),
                 80,
                 $product?->getNameFa() ?? '—',
-                $variant->getTitleFa().' · '.$variant->getSku().' · #'.PersianDigits::toPersian($variant->getId()),
+                implode(' · ', array_filter([
+                    $variant->isInStock() ? null : 'ناموجود',
+                    $variant->getTitleFa(),
+                    $variant->getSku(),
+                    '#'.PersianDigits::toPersian($variant->getId()),
+                    'امتیاز '.PersianDigits::toPersian($product?->getScore() ?? 0),
+                    'فروش '.PersianDigits::toPersian($variant->getUnitsSold()),
+                ])),
             );
         }
 

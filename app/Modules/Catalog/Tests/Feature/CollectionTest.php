@@ -145,14 +145,17 @@ describe('storefront', function (): void {
             ->assertDontSee('کالکشن خالی');
     });
 
-    it('lists only the collection products in the admin order', function (): void {
+    it('lists only the collection products, by score by default and in the admin order on request', function (): void {
         collectionProduct('بیرون از کالکشن');
         $collection = collectionWith([collectionProduct('سرم'), collectionProduct('کرم')]);
+        Product::query()->where(Product::COLUMN_NAME_FA, 'کرم')->update([Product::COLUMN_SCORE => 10]);
+        indexProductsForSearch();
 
         $this->get(route('collections.show', $collection))
             ->assertOk()
-            ->assertSeeInOrder(['سرم', 'کرم'])
+            ->assertSeeInOrder(['کرم', 'سرم'])
             ->assertDontSee('بیرون از کالکشن');
+        $this->get(route('collections.show', [$collection, 'sort' => 'featured']))->assertOk()->assertSeeInOrder(['سرم', 'کرم']);
     });
 
     it('does not show a hidden collection', function (Closure $makeCollection): void {

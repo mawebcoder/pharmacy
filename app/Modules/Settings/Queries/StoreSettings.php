@@ -29,6 +29,11 @@ final readonly class StoreSettings
      */
     public const int MAX_REMOVAL_DELAY_SECONDS = 10;
 
+    /** How many days a product keeps the «جدید» badge an admin turned on (owner, 2026-12-02). */
+    public const string NEW_BADGE_DAYS = 'catalog.new_badge_days';
+
+    public const int MAX_NEW_BADGE_DAYS = 365;
+
     public const string SHIPPING_FLAT_RATE = 'shipping.flat_rate';
 
     public const string SHIPPING_ORIGIN_CITY_ID = 'shipping.origin_city_id';
@@ -127,6 +132,7 @@ final readonly class StoreSettings
         self::MAX_QUANTITY_PER_ORDER => 10,
         self::FREE_SHIPPING_THRESHOLD => 5_000_000,
         self::REMOVAL_DELAY_SECONDS => 3,
+        self::NEW_BADGE_DAYS => 14,
         self::SHIPPING_FLAT_RATE => 500_000,
         self::SHIPPING_ORIGIN_CITY_ID => null,
         self::SHIPPING_MARKUP_PERCENT => 0,
@@ -180,6 +186,14 @@ final readonly class StoreSettings
     public function removalDelaySeconds(): int
     {
         return min(self::MAX_REMOVAL_DELAY_SECONDS, max(0, (int) $this->get(self::REMOVAL_DELAY_SECONDS)));
+    }
+
+    /**
+     * Days the «جدید» badge stays on after an admin turns it on; it goes off at the midnight that many days later.
+     */
+    public function newBadgeDays(): int
+    {
+        return min(self::MAX_NEW_BADGE_DAYS, max(1, (int) $this->get(self::NEW_BADGE_DAYS)));
     }
 
     /**

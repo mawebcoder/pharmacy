@@ -100,6 +100,8 @@ final class ProductDocument
             'product_type' => $product->getProductType()->value,
             // Units sold in the last 30 days (S39): ranks popular products higher and sorts «پرفروش‌ترین».
             'sales_30d' => $product->getSales30d(),
+            'score' => $product->getScore(),
+            'units_sold' => $product->getUnitsSold(),
             'created_at' => $product->getCreatedAt()?->getTimestamp() ?? 0,
             // For sitemap.xml, read from the index (owner, 2026-11-27).
             'slug' => $product->getSlug(),
@@ -138,10 +140,11 @@ final class ProductDocument
             // field last, so it never outranks a real match.
             'searchableAttributes' => ['name_fa', 'name_en', 'codes', 'brand_fa', 'brand_en', 'subcategory_names', 'category_names', 'tags', 'attribute_values', 'ingredients', 'phonetic'],
             'filterableAttributes' => ['id', 'is_visible', 'status', 'category_ids', 'subcategory_ids', 'brand_id', 'tag_ids', 'collection_ids', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal', 'product_type'],
-            'sortableAttributes' => ['price', 'discount_pct', 'sales_30d', 'created_at'],
+            'sortableAttributes' => ['price', 'discount_pct', 'sales_30d', 'created_at', 'in_stock_rank', 'score', 'units_sold'],
             // attributeRank (the field order above) right after words: a name match, even with a typo, comes before an
-            // exact brand or category match.
-            'rankingRules' => ['words', 'attributeRank', 'typo', 'proximity', 'wordPosition', 'sort', 'exactness', 'in_stock_rank:desc', 'sales_30d:desc'],
+            // exact brand or category match. Equally relevant matches go by the admin's score, then units sold (owner,
+            // 2026-12-02); a search keeps out-of-stock matches in place, for «خبرم کن».
+            'rankingRules' => ['words', 'attributeRank', 'typo', 'proximity', 'wordPosition', 'sort', 'exactness', 'score:desc', 'units_sold:desc'],
             'typoTolerance' => [
                 // One typo from 3 letters (owner, 2026-11-28): many Persian product words are 3 letters («کرم»، «قرص»), so
                 // «کمر» still finds «کرم»; exact words rank first (the «typo» ranking rule).

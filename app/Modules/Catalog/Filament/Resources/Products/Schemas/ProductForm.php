@@ -24,6 +24,7 @@ use App\Modules\Media\Filament\Forms\ImageUpload;
 use App\Modules\Pricing\Filament\Support\PricingGuide;
 use App\Modules\Pricing\Livewire\ProductProvidersTable;
 use App\Modules\Settings\Queries\StoreSettings;
+use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shipping\Enums\TipaxReferenceType;
 use App\Modules\Shipping\Queries\TipaxReferences;
@@ -38,6 +39,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -154,6 +156,23 @@ final class ProductForm
                                     ->required()
                                     ->hiddenOn('create')
                                     ->helperText('برای «فعال»: برند، دسته اصلی، دست‌کم یک تنوع فعال با قیمت و یک تصویر لازم است.'),
+                                // The «جدید» badge is the admin's call (owner, 2026-12-02), off by itself two weeks later.
+                                Toggle::make('is_new')
+                                    ->label('برچسب «جدید»')
+                                    ->inline(false)
+                                    ->formatStateUsing(fn (?Product $record): bool => $record?->isMarkedNew() ?? false)
+                                    ->helperText(fn (?Product $record): string => $record?->getNewSince() !== null
+                                        ? 'روشن از '.JalaliDate::display($record->getNewSince()).'؛ '.JalaliDate::display(self::newFlagEndsAt($record)).' ساعت ۰۰:۰۰ خودکار خاموش می‌شود.'
+                                        : 'روی کارت محصول «جدید» نشان داده می‌شود و '.PersianDigits::toPersian(app(StoreSettings::class)->newBadgeDays()).' روز بعد، ساعت ۰۰:۰۰، خودکار خاموش می‌شود (تنظیمات فروشگاه).'),
+                                // The admin's rank for lists (owner, 2026-12-02); units sold rank products with the same score.
+                                TextInput::make(Product::COLUMN_SCORE)
+                                    ->label('امتیاز')
+                                    ->numeric()
+                                    ->integer()
+                                    ->default(0)
+                                    ->rules(fn (?Product $record): array => $rules($record, Product::COLUMN_SCORE))
+                                    ->helperText(fn (?Product $record): string => 'در فهرست‌ها، بعد از موجود بودن، امتیاز بالاتر جلوتر است؛ با امتیاز برابر، پرفروش‌تر.'
+                                        .($record instanceof Product ? ' فروش تا امروز: '.PersianDigits::toPersian($record->getUnitsSold()).' عدد.' : '')),
                                 self::firstVariantSection(),
                             ]),
                         // What the product is for Tipax (owner, 2026-11-19): per product, for every one of its SKUs.
@@ -385,5 +404,13 @@ final class ProductForm
 
                 return new HtmlString($list.'<p class="mt-1">'.e(ProductVisibility::RULES).'</p>');
             });
+    }
+
+    /**
+     * The midnight (Tehran) the nightly job turns the product's «جدید» flag off.
+     */
+    private static function newFlagEndsAt(Product $product): Carbon
+    {
+        return ($product->getNewSince() ?? now())->copy()->setTimezone((string) config('app.display_timezone'))->startOfDay()->addDays(app(StoreSettings::class)->newBadgeDays());
     }
 }

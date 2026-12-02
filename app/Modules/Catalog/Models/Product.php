@@ -72,6 +72,12 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     /** Units sold in the last 30 days, counted nightly (S39, RecalculateProductSales). */
     public const string COLUMN_SALES_30D = 'sales_30d';
 
+    /** The rank an admin gives the product (owner, 2026-12-02): higher comes first in lists, after stock. */
+    public const string COLUMN_SCORE = 'score';
+
+    /** Units sold in paid orders over all time, counted nightly; ranks products with the same score. */
+    public const string COLUMN_UNITS_SOLD = 'units_sold';
+
     /**
      * The product's Tipax package content (a Tipax id from tipax_references; null: the store default) and whether it
      * is liquid or fragile (owner, 2026-11-19: per product, not per SKU).
@@ -97,6 +103,9 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     public const string COLUMN_INTERACTIONS = 'interactions';
 
     public const string COLUMN_STATUS = 'status';
+
+    /** When an admin turned on the «جدید» flag; null while it is off (owner, 2026-12-02). */
+    public const string COLUMN_NEW_SINCE = 'new_since';
 
     public const string COLUMN_SEO_TITLE = 'seo_title';
 
@@ -191,6 +200,21 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
         return $this->setAttribute(self::COLUMN_SALES_30D, $units);
     }
 
+    public function getScore(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_SCORE);
+    }
+
+    public function setScore(int $score): static
+    {
+        return $this->setAttribute(self::COLUMN_SCORE, $score);
+    }
+
+    public function getUnitsSold(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_UNITS_SOLD);
+    }
+
     public function getMinShelfLifeMonths(): ?int
     {
         $value = $this->getAttribute(self::COLUMN_MIN_SHELF_LIFE_MONTHS);
@@ -223,6 +247,31 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     public function setIsLiquid(bool $value): static
     {
         return $this->setAttribute(self::COLUMN_IS_LIQUID, $value);
+    }
+
+    public function isMarkedNew(): bool
+    {
+        return $this->getNewSince() instanceof Carbon;
+    }
+
+    public function getNewSince(): ?Carbon
+    {
+        $value = $this->getAttribute(self::COLUMN_NEW_SINCE);
+
+        return $value instanceof Carbon ? $value : null;
+    }
+
+    /**
+     * Turns the «جدید» flag on (keeping the day it was first turned on, so saving again does not restart its two
+     * weeks) or off.
+     */
+    public function markNew(bool $isNew): static
+    {
+        if (! $isNew) {
+            return $this->setAttribute(self::COLUMN_NEW_SINCE, null);
+        }
+
+        return $this->isMarkedNew() ? $this : $this->setAttribute(self::COLUMN_NEW_SINCE, now());
     }
 
     public function isFragile(): bool
@@ -598,8 +647,9 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
 
     /**
      * The SKU shown on cards and in search and added by «افزودن به سبد» (decided 2026-11-07, S12): the admin's
-     * choice while it is active and in stock; otherwise the first active, in-stock variant in the admin's order;
-     * when nothing is in stock, the admin's choice or else the first active variant (shown as «ناموجود»).
+     * choice while it is active and in stock; otherwise the active, in-stock variant with the most units sold (owner,
+     * 2026-12-02), the admin's order breaking ties; when nothing is in stock, the admin's choice or else the first active
+     * variant (shown as «ناموجود»).
      * Only the choice is stored, so the default returns to it by itself once it is back in stock.
      */
     public function getDefaultVariant(): ?ProductVariant
@@ -611,7 +661,12 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
             return $chosen;
         }
 
-        return $active->first(fn (ProductVariant $variant): bool => $variant->isInStock()) ?? $chosen ?? $active->first();
+        $bestSelling = $active
+            ->filter(fn (ProductVariant $variant): bool => $variant->isInStock())
+            ->sortByDesc(fn (ProductVariant $variant): int => $variant->getUnitsSold())
+            ->first();
+
+        return $bestSelling ?? $chosen ?? $active->first();
     }
 
     /**
@@ -848,7 +903,7 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
                 self::COLUMN_PRODUCT_TYPE, self::COLUMN_IRC_CODE, self::COLUMN_MAX_PER_ORDER, self::COLUMN_MIN_SHELF_LIFE_MONTHS,
                 self::COLUMN_TIPAX_CONTENT_ID, self::COLUMN_IS_LIQUID, self::COLUMN_IS_FRAGILE, self::COLUMN_SHORT_DESCRIPTION,
                 self::COLUMN_DESCRIPTION, self::COLUMN_INGREDIENTS, self::COLUMN_USAGE, self::COLUMN_WARNINGS, self::COLUMN_SIDE_EFFECTS,
-                self::COLUMN_INTERACTIONS, self::COLUMN_STATUS, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION,
+                self::COLUMN_INTERACTIONS, self::COLUMN_STATUS, self::COLUMN_NEW_SINCE, self::COLUMN_SCORE, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION,
             ])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
@@ -875,10 +930,13 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
             self::COLUMN_MAX_PER_ORDER => 'integer',
             self::COLUMN_MIN_SHELF_LIFE_MONTHS => 'integer',
             self::COLUMN_SALES_30D => 'integer',
+            self::COLUMN_SCORE => 'integer',
+            self::COLUMN_UNITS_SOLD => 'integer',
             self::COLUMN_TIPAX_CONTENT_ID => 'integer',
             self::COLUMN_IS_LIQUID => 'boolean',
             self::COLUMN_IS_FRAGILE => 'boolean',
             self::COLUMN_STATUS => ProductStatus::class,
+            self::COLUMN_NEW_SINCE => 'datetime',
         ];
     }
 

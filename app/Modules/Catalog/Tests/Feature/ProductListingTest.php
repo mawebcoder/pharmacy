@@ -260,12 +260,25 @@ describe('filters', function (): void {
             ->and($result->flagCounts['in_stock'])->toBe(1);
     });
 
-    it('sorts by price and discount', function (ListingSort $sort, array $expected): void {
+    it('sorts by price, out-of-stock products last', function (ListingSort $sort, array $expected): void {
         expect(listedNames(new ListingCriteria(sort: $sort)))->toBe($expected);
     })->with([
-        'cheapest' => [ListingSort::Cheapest, ['کرم سینره', 'ژل اوسرین', 'کرم اوسرین']],
-        'most expensive' => [ListingSort::MostExpensive, ['کرم اوسرین', 'ژل اوسرین', 'کرم سینره']],
+        'cheapest' => [ListingSort::Cheapest, ['کرم سینره', 'کرم اوسرین', 'ژل اوسرین']],
+        'most expensive' => [ListingSort::MostExpensive, ['کرم اوسرین', 'کرم سینره', 'ژل اوسرین']],
     ]);
+
+    it('keeps out-of-stock products in place when a text is searched, for «خبرم کن»', function (): void {
+        expect(listedNames(new ListingCriteria(query: 'اوسرین', sort: ListingSort::Cheapest)))->toBe(['ژل اوسرین', 'کرم اوسرین']);
+    });
+
+    it('lists in stock first, then by the admin\'s score, then by units sold', function (): void {
+        Product::query()->where(Product::COLUMN_NAME_FA, 'کرم سینره')->update([Product::COLUMN_SCORE => 5, Product::COLUMN_UNITS_SOLD => 1]);
+        Product::query()->where(Product::COLUMN_NAME_FA, 'کرم اوسرین')->update([Product::COLUMN_SCORE => 5, Product::COLUMN_UNITS_SOLD => 9]);
+        Product::query()->where(Product::COLUMN_NAME_FA, 'ژل اوسرین')->update([Product::COLUMN_SCORE => 100]);
+        indexProductsForSearch();
+
+        expect(listedNames(new ListingCriteria))->toBe(['کرم اوسرین', 'کرم سینره', 'ژل اوسرین']);
+    });
 
     it('puts the biggest discount first', function (): void {
         expect(listedNames(new ListingCriteria(sort: ListingSort::BiggestDiscount))[0])->toBe('کرم اوسرین');
