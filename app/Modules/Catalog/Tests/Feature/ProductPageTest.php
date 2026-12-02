@@ -87,10 +87,13 @@ it('replaces add to cart with the coming-soon note on prescription products', fu
 });
 
 describe('related and same-brand rails', function (): void {
-    it('waits until the visitor scrolls near them before querying anything', function (): void {
+    it('comes with the page\'s first HTML, so search engines follow the links to the related products', function (): void {
         ProductVariant::factory()->for($this->product)->create();
+        $related = Product::factory()->active()->withVariants()->create([Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $this->product->getPrimarySubcategoryId()]);
 
-        $this->get('/products/urea-cream')->assertSee('x-intersect.once.margin.300px="$wire.load()"', false)->assertDontSee('محصولات مرتبط');
+        $this->get('/products/urea-cream')->assertOk()
+            ->assertSee('محصولات مرتبط')
+            ->assertSee('href="'.route('products.show', $related).'"', false);
     });
 
     it('shows 6 buyable products of the same subcategory, then 6 of the brand without repeating them', function (): void {
@@ -103,13 +106,13 @@ describe('related and same-brand rails', function (): void {
         $brandOnly = Product::factory()->active()->withVariants()->create($sameBrand + [Product::COLUMN_NAME_FA => 'فقط هم‌برند']);
         $draft = Product::factory()->withVariants()->create($sameSubcategory + [Product::COLUMN_NAME_FA => 'محصول پیش‌نویس']);
 
-        $rails = livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])->call('load')->get('rails');
+        $rails = livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])->get('rails');
 
         expect($rails['related'])->toHaveCount(6)
             ->and($rails['related']->modelKeys())->toContain($relatedAndBrand->getId())->not->toContain($this->product->getId(), $draft->getId())
             ->and($rails['brand']->modelKeys())->toBe([$brandOnly->getId()]);
 
-        livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])->call('load')
+        livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])
             ->assertSeeHtmlInOrder([
                 'محصولات مرتبط', e($this->product->getPrimarySubcategory()->url()), 'مشاهده بیشتر',
                 'از همین برند', e(route('products.index', ['brand' => [$this->product->getBrandId()]])), 'مشاهده بیشتر',

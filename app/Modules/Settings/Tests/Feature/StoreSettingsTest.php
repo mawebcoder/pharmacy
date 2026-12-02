@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Content\Models\Page;
 use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
@@ -143,4 +144,34 @@ it('takes social links only as https addresses', function (): void {
         ->assertHasFormErrors();
 
     expect(app(StoreSettings::class)->socialLinks())->toBe([]);
+});
+
+it('links the sign-in page to the pages picked for the rules and privacy, else to «terms» and «privacy»', function (): void {
+    $slugPage = fn (string $slug): Page => Page::query()->where(Page::COLUMN_SLUG, $slug)->first() ?? Page::factory()->create([Page::COLUMN_SLUG => $slug]);
+    $terms = $slugPage('terms')->setIsActive(true);
+    $terms->save();
+    $slugPage('privacy')->setIsActive(false)->save();
+
+    // Nothing picked: the «terms» page, and plain text for «privacy» while it is unpublished.
+    $this->get(route('login'))->assertOk()
+        ->assertSee('<a href="'.$terms->url().'"', false)
+        ->assertSee('حریم خصوصی')
+        ->assertDontSee(route('pages.show', 'privacy'), false);
+
+    $rules = Page::factory()->create([Page::COLUMN_TITLE => 'قوانین فروش', Page::COLUMN_SLUG => 'sales-rules']);
+    $privacy = Page::factory()->create([Page::COLUMN_TITLE => 'حریم شخصی', Page::COLUMN_SLUG => 'personal-data']);
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
+
+    livewire(StoreSettingsPage::class)
+        ->fillForm(['terms_page_id' => $rules->getId(), 'privacy_page_id' => $privacy->getId()])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(StoreSettings::class)->pageId(StoreSettings::TERMS_PAGE_ID))->toBe($rules->getId());
+    livewire(StoreSettingsPage::class)->assertSchemaStateSet(['terms_page_id' => $rules->getId(), 'privacy_page_id' => $privacy->getId()]);
+
+    $this->get(route('login'))->assertOk()
+        ->assertSee('<a href="'.$rules->url().'"', false)
+        ->assertSee('<a href="'.$privacy->url().'"', false)
+        ->assertDontSee('<a href="'.$terms->url().'"', false);
 });

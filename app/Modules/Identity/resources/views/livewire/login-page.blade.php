@@ -58,8 +58,12 @@
                 </button>
 
                 <p class="text-center text-xs leading-6 text-ink-500">
-                    ورود شما به معنای پذیرش <a href="/terms" class="text-primary-700 underline-offset-4 hover:underline">قوانین و مقررات</a> و
-                    <a href="/privacy" class="text-primary-700 underline-offset-4 hover:underline">حریم خصوصی</a> {{ config('app.display_name') }} است.
+                    {{-- The pages picked in the admin settings, or «terms» and «privacy»; plain text while unpublished (owner, 2026-12-03). --}}
+                    ورود شما به معنای پذیرش
+                    @if ($termsUrl)<a href="{{ $termsUrl }}" class="text-primary-700 underline-offset-4 hover:underline">قوانین و مقررات</a>@else قوانین و مقررات @endif
+                    و
+                    @if ($privacyUrl)<a href="{{ $privacyUrl }}" class="text-primary-700 underline-offset-4 hover:underline">حریم خصوصی</a>@else حریم خصوصی @endif
+                    {{ config('app.display_name') }} است.
                 </p>
 
                 <x-ui.recaptcha-notice />
