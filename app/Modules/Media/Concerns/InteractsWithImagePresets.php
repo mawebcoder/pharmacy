@@ -13,8 +13,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
 
 /**
  * Registers one collection per entry of imagePresets() (single-image unless listed in multipleImageCollections()), and for raster images the conversions of
- * that preset: every width × format, queued on the "media" queue (roadmap D14.6). SVG gets no conversions; it is
- * sanitized and published as-is.
+ * that preset: every width × format, and the 1200×630 link-preview JPEG of presets with `share`, queued on the "media"
+ * queue (roadmap D14.6). SVG gets no conversions; it is sanitized and published as-is.
  *
  * @phpstan-require-implements HasImagePresets
  */
@@ -62,6 +62,17 @@ trait InteractsWithImagePresets
                         ->quality($quality)
                         ->optimize();
                 }
+            }
+
+            if ($preset->share) {
+                // The whole image, centred on white: square product photos and logos are not cropped by a 1.91:1 card.
+                $this->addMediaConversion($preset->shareConversionName())
+                    ->performOnCollections($collection)
+                    ->queued()
+                    ->format('jpg')
+                    ->fit(Fit::FillMax, ImagePreset::SHARE_WIDTH, ImagePreset::SHARE_HEIGHT, false, '#ffffff')
+                    ->quality(ImagePreset::SHARE_QUALITY)
+                    ->optimize();
             }
         }
     }

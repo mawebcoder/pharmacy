@@ -262,6 +262,21 @@ final class Media extends SpatieMedia implements StoredImage
             ->getUrl();
     }
 
+    public function shareUrl(): ?string
+    {
+        $preset = $this->getPreset();
+
+        if (! $preset instanceof ImagePreset || ! $preset->share || ! $this->hasGeneratedConversion($preset->shareConversionName())) {
+            return null;
+        }
+
+        $this->conversions ??= ConversionCollection::createForMedia($this);
+
+        return UrlGeneratorFactory::createForMedia($this)
+            ->setConversion($this->conversions->getByName($preset->shareConversionName()))
+            ->getUrl();
+    }
+
     public function hasFile(int $width, string $format): bool
     {
         $preset = $this->getPreset();

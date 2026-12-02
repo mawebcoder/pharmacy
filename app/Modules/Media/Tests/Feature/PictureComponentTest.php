@@ -101,6 +101,11 @@ it('never offers widths larger than the original, because copies are not enlarge
             return true;
         }
 
+        public function shareUrl(): ?string
+        {
+            return null;
+        }
+
         public function svgUrl(): string
         {
             return '';

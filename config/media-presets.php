@@ -14,6 +14,7 @@ declare(strict_types=1);
 | - pad_to_square: trim the border and pad to a white square before resizing (product photos)
 | - max_kb, mimes: largest file and accepted types
 | - widths: generated widths in pixels; formats: output format => quality
+| - share: also generate a 1200×630 JPEG on white for link previews (WhatsApp, Telegram, X…), the image whole
 |
 | A slot is a place on the page that shows images of one preset: which generated widths it uses and the
 | `sizes` attribute for <picture> (D14.3 rendered sizes per device). The placeholder is the dominant colour, or the
@@ -30,6 +31,7 @@ return [
             'max_kb' => 5120, 'mimes' => ['image/jpeg', 'image/png', 'image/webp'],
             'widths' => [80, 160, 240, 320, 400, 480, 640, 800, 1200, 1600],
             'formats' => ['avif' => 50, 'webp' => 75, 'jpg' => 80],
+            'share' => true,
         ],
         'banner_desktop' => [
             'min_width' => 1920, 'min_height' => 600, 'ratio' => 16 / 5,
@@ -84,6 +86,7 @@ return [
             'max_kb' => 1024, 'mimes' => ['image/svg+xml', 'image/png', 'image/webp'],
             'widths' => [160, 320],
             'formats' => ['avif' => 70, 'webp' => 90],
+            'share' => true,
         ],
         // Trust badges (S30): licences and seals, any shape.
         'trust_badge' => [

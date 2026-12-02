@@ -3,6 +3,7 @@
 use App\Modules\Seo\Support\StructuredData;
 use App\Modules\Seo\Support\SeoText;
 use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Data\ShareImage;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Subcategory;
 use Livewire\Component;
@@ -49,7 +50,8 @@ new class extends Component
     }
 
     /**
-     * Description, banner as share image and BreadcrumbList JSON-LD (roadmap S38). Kept out of search results while it
+     * Description, banner as share image (the 4:3 phone banner fits a preview card better than the 4:1 desktop one) and
+     * BreadcrumbList JSON-LD (roadmap S38). Kept out of search results while it
      * has no product for sale: an empty list is thin content to Google (owner, 2026-12-02).
      */
     private function seo(Category|Subcategory $page): SeoMeta
@@ -65,7 +67,7 @@ new class extends Component
 
         return new SeoMeta(
             description: SeoText::description($page->getSeoDescription(), $page->getDescription(), 'خرید آنلاین '.$page->getNameFa().' در هوتانا.'),
-            image: StructuredData::absolute($page->getBannerDesktop()?->url(1280, 'jpg')),
+            image: ShareImage::of($page->getBannerMobile(), $page->getNameFa(), 800) ?? ShareImage::of($page->getBannerDesktop(), $page->getNameFa(), 1280),
             noindex: ! $page->newQuery()->whereKey($page->getKey())->withProductsForSale()->exists(),
             structuredData: [StructuredData::breadcrumbs($trail)],
         );

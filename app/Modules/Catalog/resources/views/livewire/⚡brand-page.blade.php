@@ -3,6 +3,7 @@
 use App\Modules\Seo\Support\StructuredData;
 use App\Modules\Seo\Support\SeoText;
 use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Data\ShareImage;
 use App\Modules\Catalog\Models\Brand;
 use Livewire\Component;
 
@@ -26,7 +27,7 @@ new class extends Component
         return $this->view()->title($brand->getSeoTitle() ?? 'برند '.$brand->getNameFa())
             ->layoutData(['seo' => new SeoMeta(
                 description: SeoText::description($brand->getSeoDescription(), $brand->getDescription(), 'خرید آنلاین محصولات '.$brand->getNameFa().' در هوتانا.'),
-                image: StructuredData::absolute($brand->getLogo()?->url(320, 'webp')),
+                image: ShareImage::of($brand->getLogo(), 'برند '.$brand->getNameFa()),
                 noindex: ! $brand->products()->sellable()->exists(),
                 structuredData: [StructuredData::breadcrumbs([
                     ['name' => (string) config('app.display_name'), 'url' => route('home')],
