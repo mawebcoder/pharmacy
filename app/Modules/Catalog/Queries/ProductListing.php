@@ -18,6 +18,7 @@ use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Catalog\Support\SearchQueryText;
+use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -55,7 +56,7 @@ final readonly class ProductListing
      */
     public const array LOCALES = ['pes', 'eng'];
 
-    public function __construct(private Client $meilisearch) {}
+    public function __construct(private Client $meilisearch, private StoreSettings $settings) {}
 
     public function get(ListingCriteria $criteria): ListingResult
     {
@@ -262,7 +263,8 @@ final readonly class ProductListing
             $criteria->brandId === null ? null : 'brand_id = '.$criteria->brandId,
             $criteria->tagId === null ? null : 'tag_ids = '.$criteria->tagId,
             $criteria->collectionId === null ? null : 'collection_ids = '.$criteria->collectionId,
-            $criteria->inStock ? 'in_stock = true' : null,
+            // Out-of-stock products only when the admin shows them («نمایش کالاهای ناموجود», owner 2026-12-02).
+            $criteria->inStock || ! $this->settings->showsOutOfStock() ? 'in_stock = true' : null,
             $criteria->minDiscount === null || ! $withDiscount ? null : 'discount_pct >= '.$criteria->minDiscount,
             $criteria->nearExpiry ? 'is_near_expiry = true' : null,
             $criteria->flashDeal ? 'has_flash_deal = true' : null,
@@ -385,6 +387,9 @@ final readonly class ProductListing
             ->when($criteria->tagId !== null, fn (Builder $query) => $query->whereHas('tags', fn (Builder $tags) => $tags->whereKey($criteria->tagId)))
             ->when($criteria->collectionId !== null, fn (Builder $query) => $query->whereHas('collections', fn (Builder $collections) => $collections->whereKey($criteria->collectionId)))
             ->when($criteria->isSearch() && $degraded, fn (Builder $query) => $query->whereRaw('1 = 0'))
+            ->when($criteria->inStock || ! $this->settings->showsOutOfStock(), fn (Builder $query) => $query->whereHas('variants', fn (Builder $variants) => $variants
+                ->where(ProductVariant::COLUMN_IS_ACTIVE, true)
+                ->where(ProductVariant::COLUMN_STOCK_STATUS, '!=', StockStatus::OutOfStock->value)))
             // In stock first (owner, 2026-12-02), as in the search engine's orders.
             ->when($criteria->sort !== ListingSort::Featured, fn (Builder $query) => $query->orderByDesc(
                 ProductVariant::query()

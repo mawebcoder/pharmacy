@@ -47,8 +47,13 @@ final readonly class CollectionProducts
      */
     private function of(ProductCollection $collection, int $limit): Collection
     {
+        // Highest score first, then units sold (owner, 2026-12-02), as on the collection's page; in stock only.
         return $collection->products()
             ->active()
+            ->reorder()
+            ->orderByDesc('products.'.Product::COLUMN_SCORE)
+            ->orderByDesc('products.'.Product::COLUMN_UNITS_SOLD)
+            ->orderBy('collection_product.'.ProductCollection::PIVOT_SORT)
             ->with(ProductListing::CARD_RELATIONS)
             ->limit(self::SCAN_LIMIT)
             ->get()

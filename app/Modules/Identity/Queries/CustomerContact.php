@@ -26,4 +26,26 @@ final readonly class CustomerContact
 
         return ['name' => $name === '' ? null : $name, 'mobile' => $customer->getMobile()];
     }
+
+    /**
+     * Name and mobile of many customers in one query (SMS to many; owner, 2026-12-02), missing ones left out.
+     *
+     * @param  list<int>  $customerIds
+     * @return array<int, array{name: string|null, mobile: string}>
+     */
+    public function forMany(array $customerIds): array
+    {
+        if ($customerIds === []) {
+            return [];
+        }
+
+        $contacts = [];
+
+        foreach (Customer::query()->whereKey($customerIds)->get() as $customer) {
+            $name = trim(($customer->getFirstName() ?? '').' '.($customer->getLastName() ?? ''));
+            $contacts[$customer->getId()] = ['name' => $name === '' ? null : $name, 'mobile' => $customer->getMobile()];
+        }
+
+        return $contacts;
+    }
 }

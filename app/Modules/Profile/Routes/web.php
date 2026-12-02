@@ -17,5 +17,6 @@ Route::middleware('auth:customer')->prefix('account')->group(function (): void {
     Route::livewire('/wishlist', 'profile::wishlist')->name('account.wishlist');
     Route::livewire('/reviews', 'profile::reviews')->name('account.reviews');
     Route::livewire('/notifications', 'profile::notifications')->name('account.notifications');
+    Route::livewire('/coupons', 'profile::coupons')->name('account.coupons');
     Route::livewire('/profile', 'profile::account-details')->name('account.profile');
 });

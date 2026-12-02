@@ -15,8 +15,11 @@ use App\Modules\Catalog\Jobs\RecalculateProductSales;
 use App\Modules\Catalog\Jobs\SyncFlashDeals;
 use App\Modules\Catalog\Listeners\NotifyAdminOfImportChunk;
 use App\Modules\Catalog\Listeners\QueueProductReindex;
+use App\Modules\Catalog\Listeners\QueueStockAlertNotifications;
+use App\Modules\Catalog\Listeners\SavePendingStockAlert;
 use App\Modules\Catalog\Listeners\SavePendingWishlistProduct;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Identity\Events\CustomerLoggedIn;
 use App\Modules\Shared\ModuleServiceProvider;
 use Filament\Actions\Imports\Events\ImportChunkProcessed;
@@ -31,6 +34,10 @@ final class CatalogServiceProvider extends ModuleServiceProvider
 
         // A guest's heart click is saved once they sign in (roadmap S20).
         Event::listen(CustomerLoggedIn::class, SavePendingWishlistProduct::class);
+        // «خبرم کن» pressed as a guest starts once they sign in (owner, 2026-12-02).
+        Event::listen(CustomerLoggedIn::class, SavePendingStockAlert::class);
+        // A SKU back in stock or discounted texts the customers waiting with «خبرم کن» (owner, 2026-12-02).
+        ProductVariant::saved(fn (ProductVariant $variant) => app(QueueStockAlertNotifications::class)->handle($variant));
         // Catalog import (owner, 2026-11-27): the admin hears about failed rows after each chunk.
         Event::listen(ImportChunkProcessed::class, NotifyAdminOfImportChunk::class);
 

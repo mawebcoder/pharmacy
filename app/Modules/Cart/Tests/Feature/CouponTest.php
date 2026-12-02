@@ -241,6 +241,11 @@ describe('rules', function (): void {
             {
                 return true;
             }
+
+            public function customersWithPlacedOrders(array $customerIds): array
+            {
+                return $customerIds;
+            }
         });
 
         expect(fn (): AppliedCouponData => applyCode($cart, $customer, 'WELCOME'))

@@ -312,6 +312,9 @@ new class extends Component
                     @elseif ($variant->canAddToCart())
                         {{-- On phones the bottom bar is the add-to-cart (owner, 2026-11-15). --}}
                         <x-cart::add-button wire:key="buy-{{ $variant->getId() }}" :variant-id="$variant->getId()" :label="$product->getNameFa().' '.$variant->getTitleFa()" wide class="hidden md:block" />
+                    @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType())
+                        {{-- «خبرم کن» with the line that a discount is texted too (owner, 2026-12-02). --}}
+                        <x-catalog::stock-alert-button wire:key="alert-{{ $product->getId() }}" :product-id="$product->getId()" wide note />
                     @endif
                 @endif
 
@@ -427,6 +430,10 @@ new class extends Component
                 @elseif ($variant->canAddToCart())
                     <div class="min-w-0 flex-1 md:w-40 md:flex-none">
                         <x-cart::add-button wire:key="bar-{{ $variant->getId() }}" :variant-id="$variant->getId()" :label="$product->getNameFa().' '.$variant->getTitleFa()" wide />
+                    </div>
+                @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType())
+                    <div class="min-w-0 flex-1 md:w-40 md:flex-none">
+                        <x-catalog::stock-alert-button wire:key="bar-alert-{{ $product->getId() }}" :product-id="$product->getId()" wide />
                     </div>
                 @else
                     <p class="shrink-0 text-sm font-medium text-ink-500">ناموجود</p>

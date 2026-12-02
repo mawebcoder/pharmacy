@@ -56,6 +56,17 @@ document.addEventListener('alpine:init', () => {
         },
     });
 
+    // Products the customer waits for with «خبرم کن» (owner, 2026-12-02), seeded and updated by the stock-alert-toggle component.
+    window.Alpine.store('stockAlerts', {
+        ids: [],
+        has(id) {
+            return this.ids.includes(id);
+        },
+        set(id, waiting) {
+            this.ids = waiting ? [...new Set([...this.ids, id])] : this.ids.filter((waitingId) => waitingId !== id);
+        },
+    });
+
     // Saved product ids for the heart buttons (roadmap S20), seeded and updated by the wishlist-toggle component.
     window.Alpine.store('wishlist', {
         ids: [],

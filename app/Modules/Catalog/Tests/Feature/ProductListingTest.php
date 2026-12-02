@@ -22,6 +22,8 @@ use App\Modules\Pricing\Actions\SaveProviderPrice;
 use App\Modules\Pricing\Data\ProviderPriceData;
 use App\Modules\Pricing\Models\Provider;
 use App\Modules\Pricing\Models\ProviderPrice;
+use App\Modules\Settings\Actions\SaveStoreSettings;
+use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\Toman;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\ComponentAttributeBag;
@@ -266,6 +268,14 @@ describe('filters', function (): void {
         'cheapest' => [ListingSort::Cheapest, ['کرم سینره', 'کرم اوسرین', 'ژل اوسرین']],
         'most expensive' => [ListingSort::MostExpensive, ['کرم اوسرین', 'کرم سینره', 'ژل اوسرین']],
     ]);
+
+    it('leaves out-of-stock products out of lists and search while the admin hides them, with no «فقط کالاهای موجود»', function (): void {
+        app(SaveStoreSettings::class)([StoreSettings::SHOW_OUT_OF_STOCK => false]);
+
+        expect(listedNames(new ListingCriteria))->not->toContain('ژل اوسرین')
+            ->and(listedNames(new ListingCriteria(query: 'اوسرین')))->toBe(['کرم اوسرین']);
+        livewire(ProductListingComponent::class)->assertDontSee('فقط کالاهای موجود');
+    });
 
     it('keeps out-of-stock products in place when a text is searched, for «خبرم کن»', function (): void {
         expect(listedNames(new ListingCriteria(query: 'اوسرین', sort: ListingSort::Cheapest)))->toBe(['ژل اوسرین', 'کرم اوسرین']);

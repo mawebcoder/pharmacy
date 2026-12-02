@@ -34,6 +34,12 @@ final readonly class StoreSettings
 
     public const int MAX_NEW_BADGE_DAYS = 365;
 
+    /** Whether lists, search and home widgets show out-of-stock products (owner, 2026-12-02); their page always opens. */
+    public const string SHOW_OUT_OF_STOCK = 'catalog.show_out_of_stock';
+
+    /** Whether «خبرم کن» customers are texted when the product is back in stock or discounted (owner, 2026-12-02). */
+    public const string STOCK_ALERT_SMS = 'catalog.stock_alert_sms';
+
     public const string SHIPPING_FLAT_RATE = 'shipping.flat_rate';
 
     public const string SHIPPING_ORIGIN_CITY_ID = 'shipping.origin_city_id';
@@ -133,6 +139,8 @@ final readonly class StoreSettings
         self::FREE_SHIPPING_THRESHOLD => 5_000_000,
         self::REMOVAL_DELAY_SECONDS => 3,
         self::NEW_BADGE_DAYS => 14,
+        self::SHOW_OUT_OF_STOCK => true,
+        self::STOCK_ALERT_SMS => true,
         self::SHIPPING_FLAT_RATE => 500_000,
         self::SHIPPING_ORIGIN_CITY_ID => null,
         self::SHIPPING_MARKUP_PERCENT => 0,
@@ -423,6 +431,16 @@ final readonly class StoreSettings
     public function recaptchaEnabled(): bool
     {
         return (bool) $this->get(self::RECAPTCHA_ENABLED);
+    }
+
+    public function showsOutOfStock(): bool
+    {
+        return (bool) $this->get(self::SHOW_OUT_OF_STOCK);
+    }
+
+    public function sendsStockAlertSms(): bool
+    {
+        return (bool) $this->get(self::STOCK_ALERT_SMS);
     }
 
     public function get(string $key): mixed

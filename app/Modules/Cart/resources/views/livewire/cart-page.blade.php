@@ -75,7 +75,7 @@
                         @php($before = $priceChanges[$variant->variantId] ?? null)
                         <li wire:key="cart-line-{{ $variant->variantId }}" x-show="! $store.cartRemoval.isRemoved({{ $variant->variantId }})" class="p-4">
                             <div @class(['flex gap-3', 'opacity-60' => ! $line->isAvailable()])>
-                                <a href="{{ route('products.show', $variant->productSlug) }}" wire:navigate class="size-16 shrink-0 overflow-hidden rounded-md border border-line-200 bg-media" tabindex="-1" aria-hidden="true">
+                                <a href="{{ route('products.show', $variant->productSlug) }}" wire:navigate class="size-16 shrink-0 overflow-hidden rounded-md bg-media" tabindex="-1" aria-hidden="true">
                                     <x-media::picture :media="$variant->image" slot-name="cart-thumb" alt="" class="size-full object-contain" />
                                 </a>
                                 <div class="min-w-0 flex-1 space-y-1">

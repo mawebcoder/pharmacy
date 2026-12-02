@@ -56,6 +56,8 @@
                      (owner, 2026-11-15). --}}
                 @php
                     $unreadNotifications = app(\App\Modules\Identity\Queries\CustomerInbox::class)->unreadCount((int) auth('customer')->id());
+                    // Coupons there for the customer, as a count on «کدهای تخفیف» (owner, 2026-12-02).
+                    $activeCoupons = count(app(\App\Modules\Cart\Queries\CheckoutCart::class)->assignedCoupons((int) auth('customer')->id()));
                 @endphp
                 <div class="relative" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
                     <x-layout.header-backdrop show="open" close="open = false" />
@@ -91,6 +93,7 @@
                         @foreach ([
                             ['سفارش‌ها', 'shopping-bag', route('account.orders')],
                             ['اعلان‌ها', 'bell', route('account.notifications')],
+                            ['کدهای تخفیف', 'ticket', route('account.coupons')],
                             ['آدرس‌ها', 'map-pin', route('account.addresses')],
                             ['علاقه‌مندی‌ها', 'heart', route('account.wishlist')],
                             ['اطلاعات حساب', 'user', route('account.profile')],
@@ -100,6 +103,8 @@
                                 <span class="flex-1">{{ $label }}</span>
                                 @if ($label === 'اعلان‌ها' && $unreadNotifications > 0)
                                     <span class="rounded-full bg-danger-600 px-1.5 text-xs font-bold text-white">{{ \App\Modules\Shared\Support\PersianDigits::toPersian($unreadNotifications) }}</span>
+                                @elseif ($label === 'کدهای تخفیف' && $activeCoupons > 0)
+                                    <span class="rounded-full bg-primary-700 px-1.5 text-xs font-bold text-white">{{ \App\Modules\Shared\Support\PersianDigits::toPersian($activeCoupons) }}</span>
                                 @endif
                             </a>
                         @endforeach

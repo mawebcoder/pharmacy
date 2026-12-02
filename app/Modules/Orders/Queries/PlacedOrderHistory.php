@@ -17,7 +17,29 @@ final readonly class PlacedOrderHistory implements CustomerOrderHistory
     {
         return Order::query()
             ->ownedBy($customerId)
-            ->whereIn(Order::COLUMN_STATUS, array_values(array_filter(OrderStatus::cases(), fn (OrderStatus $status): bool => $status->isPurchase())))
+            ->whereIn(Order::COLUMN_STATUS, self::purchases())
             ->exists();
+    }
+
+    public function customersWithPlacedOrders(array $customerIds): array
+    {
+        if ($customerIds === []) {
+            return [];
+        }
+
+        return array_values(array_map(intval(...), Order::query()
+            ->whereIn(Order::COLUMN_CUSTOMER_ID, $customerIds)
+            ->whereIn(Order::COLUMN_STATUS, self::purchases())
+            ->distinct()
+            ->pluck(Order::COLUMN_CUSTOMER_ID)
+            ->all()));
+    }
+
+    /**
+     * @return list<OrderStatus>
+     */
+    private static function purchases(): array
+    {
+        return array_values(array_filter(OrderStatus::cases(), fn (OrderStatus $status): bool => $status->isPurchase()));
     }
 }
