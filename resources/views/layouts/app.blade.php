@@ -10,6 +10,13 @@
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.ico') }}" sizes="48x48">
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.svg') }}" type="image/svg+xml">
         <link rel="apple-touch-icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('apple-touch-icon.png') }}">
+        {{-- The installable app (owner, 2026-12-02): its name and status bar on iPhones and iPads, which read these rather
+             than the manifest, and the service worker that resources/js/components/install-app.js registers. --}}
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="{{ config('app.display_name') }}">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        <meta name="service-worker" content="{{ \App\Modules\Content\Support\ServiceWorker::url() }}">
         {{-- Photos come from the CDN host (static.hutana.ir): open that connection while the CSS and fonts load. --}}
         @php($mediaOrigin = Illuminate\Support\Uri::of(Illuminate\Support\Facades\Storage::disk(config('media-library.conversions_disk_name'))->url('')))
         @if ($mediaOrigin->host() && $mediaOrigin->host() !== request()->getHost())
@@ -79,6 +86,11 @@
 
         @unless ($isCardOnly)
             <x-layout.bottom-nav />
+        @endunless
+        <x-layout.offline-notice />
+        {{-- Not on the way to a purchase, nor on the card-only pages. --}}
+        @unless ($isCardOnly || request()->routeIs('cart', 'checkout.*', 'checkout'))
+            <x-layout.install-banner />
         @endunless
         <x-layout.mobile-menu />
 
