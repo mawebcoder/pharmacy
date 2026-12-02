@@ -1,11 +1,12 @@
 {{--
     SEO <head> tags of every storefront page (roadmap S38): title «… | هوتانا», description, canonical address, robots,
-    Open Graph and Twitter card for link previews, and the page's JSON-LD. Pages pass `title` (->title()), and optionally
+    Open Graph and Twitter card for link previews (the app icon when the page has no image of its own), and the page's JSON-LD. Pages pass `title` (->title()), and optionally
     `description` and `seo` (App\Modules\Seo\Data\SeoMeta) through ->layoutData(). Rules: App\Modules\Seo\Support\SeoDefaults.
 --}}
 @props(['title' => null, 'description' => null, 'seo' => null])
 
 @use('App\Modules\Seo\Support\SeoDefaults')
+@use('App\Modules\Shared\Support\SiteIcon')
 
 @php
     $siteName = (string) config('app.display_name');
@@ -27,9 +28,7 @@
 <meta property="og:title" content="{{ filled($title) ? $title : $siteName }}">
 <meta property="og:description" content="{{ $metaDescription }}">
 <meta property="og:url" content="{{ $canonical }}">
-@if ($seo?->image)
-    <meta property="og:image" content="{{ $seo->image }}">
-@endif
+<meta property="og:image" content="{{ $seo?->image ?? url(SiteIcon::url('icon-512.png')) }}">
 <meta name="twitter:card" content="{{ $seo?->image ? 'summary_large_image' : 'summary' }}">
 
 @foreach ($seo?->structuredData ?? [] as $block)

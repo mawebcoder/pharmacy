@@ -24,6 +24,7 @@ use Psr\Http\Client\ClientExceptionInterface;
  * subcategories are read from their Meilisearch indexes (owner, 2026-11-27: faster than the database), filtered on
  * is_visible / is_active, through the documents API, which is not capped like search results; if Meilisearch cannot
  * answer, from the database with the same rules. Collections and tags have no index and come from the database.
+ * A brand, category or subcategory with no product for sale is left out: an empty list is thin content to Google.
  */
 final readonly class SitemapAddresses
 {
@@ -90,24 +91,27 @@ final readonly class SitemapAddresses
      */
     private function brands(): array
     {
+        $brandIds = self::ids(Brand::query()->withProductsForSale());
+
         return $this->fromIndex(
             fn (): array => array_map(
                 fn (array $document): array => ['loc' => route('brands.show', $document['slug']), 'lastmod' => self::time($document['updated_at'] ?? 0)],
-                $this->documents(new Brand, ['is_active = true'], ['id', 'slug', 'updated_at']),
+                array_values(array_filter($this->documents(new Brand, ['is_active = true'], ['id', 'slug', 'updated_at']), fn (array $document): bool => in_array((int) $document['id'], $brandIds, true))),
             ),
-            fn (): array => $this->of(Brand::query()->active(), fn (Brand $brand): string => route('brands.show', $brand)),
+            fn (): array => $this->of(Brand::query()->active()->whereKey($brandIds), fn (Brand $brand): string => route('brands.show', $brand)),
         );
     }
 
     /**
-     * Shown categories and their shown subcategories (the cached CategoryTree decides, as on the storefront).
+     * Shown categories and their shown subcategories (the cached CategoryTree decides, as on the storefront) that have
+     * a product for sale.
      *
      * @return list<array{loc: string, lastmod: ?Carbon}>
      */
     private function categories(): array
     {
-        $categoryIds = $this->tree->visibleIds();
-        $subcategoryIds = $this->tree->visibleSubcategoryIds();
+        $categoryIds = array_values(array_intersect($this->tree->visibleIds(), self::ids(Category::query()->withProductsForSale())));
+        $subcategoryIds = array_values(array_intersect($this->tree->visibleSubcategoryIds(), self::ids(Subcategory::query()->withProductsForSale())));
 
         return $this->fromIndex(
             fn (): array => [
@@ -171,6 +175,15 @@ final readonly class SitemapAddresses
 
             return $database();
         }
+    }
+
+    /**
+     * @param  Builder<Brand>|Builder<Category>|Builder<Subcategory>  $query
+     * @return list<int>
+     */
+    private static function ids(Builder $query): array
+    {
+        return array_values(array_map(intval(...), $query->pluck($query->getModel()->getQualifiedKeyName())->all()));
     }
 
     private static function time(mixed $timestamp): ?Carbon

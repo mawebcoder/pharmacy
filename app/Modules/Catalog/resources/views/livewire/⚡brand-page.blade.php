@@ -8,7 +8,7 @@ use Livewire\Component;
 
 /**
  * Brand page (roadmap B5 /brands/{slug}, B9.3): the brand header and its product list.
- * Inactive and deleted brands are not found.
+ * Inactive and deleted brands are not found; a brand with no product for sale stays out of search results.
  */
 new class extends Component
 {
@@ -27,6 +27,7 @@ new class extends Component
             ->layoutData(['seo' => new SeoMeta(
                 description: SeoText::description($brand->getSeoDescription(), $brand->getDescription(), 'خرید آنلاین محصولات '.$brand->getNameFa().' در هوتانا.'),
                 image: StructuredData::absolute($brand->getLogo()?->url(320, 'webp')),
+                noindex: ! $brand->products()->sellable()->exists(),
                 structuredData: [StructuredData::breadcrumbs([
                     ['name' => (string) config('app.display_name'), 'url' => route('home')],
                     ['name' => $brand->getNameFa(), 'url' => route('brands.show', $brand)],

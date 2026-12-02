@@ -20,12 +20,16 @@ new class extends Component
 {
     public const int EAGER_WIDGETS = 2;
 
+    /** What the shop sells, in the title (before « | هوتانا») and the page's only H1 (owner, 2026-12-02). */
+    public const string HEADLINE = 'خرید آنلاین محصولات آرایشی، بهداشتی و مکمل';
+
     /**
-     * The site name alone as title, the default description, and the store's JSON-LD (roadmap S38).
+     * The headline as title, the default description, and the store's JSON-LD (roadmap S38).
      */
     public function render(StoreSettings $settings): \Illuminate\Contracts\View\View
     {
-        return $this->view()->layoutData(['seo' => new SeoMeta(structuredData: StructuredData::store($settings))]);
+        return $this->view()->title(self::HEADLINE)
+            ->layoutData(['seo' => new SeoMeta(structuredData: StructuredData::store($settings))]);
     }
 
     /**
@@ -59,6 +63,10 @@ new class extends Component
 ?>
 
 <div class="space-y-8 xl:space-y-10">
+    @if ($this->widgets !== [])
+        {{-- The widgets have no heading of their own for the page; search engines and screen readers get this one. --}}
+        <h1 class="sr-only">{{ config('app.display_name') }}؛ {{ $this::HEADLINE }}</h1>
+    @endif
     @forelse ($this->widgets as ['widget' => $widget, 'items' => $items, 'lazy' => $lazy])
         <div wire:key="home-widget-{{ $widget->getId() }}">
             @if ($lazy)

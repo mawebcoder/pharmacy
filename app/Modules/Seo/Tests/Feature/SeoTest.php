@@ -6,6 +6,7 @@ use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Enums\StockStatus;
 use App\Modules\Catalog\Livewire\ProductListing as ProductListingComponent;
 use App\Modules\Catalog\Models\Brand;
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Seo\Actions\SaveRedirect;
@@ -70,12 +71,35 @@ describe('head tags', function (): void {
         $this->get('/products?page=2')
             ->assertSee('<meta name="robots" content="index, follow, max-image-preview:large">', false)
             ->assertSee('<link rel="canonical" href="'.route('products.index').'?page=2">', false);
+
+        $this->get('/products?utm_source=instagram&utm_campaign=yalda&fbclid=abc')
+            ->assertSee('<meta name="robots" content="index, follow, max-image-preview:large">', false)
+            ->assertSee('<link rel="canonical" href="'.route('products.index').'">', false);
     });
 
     it('describes the store on the home page', function (): void {
         $types = collect(jsonLd($this->get('/')->assertOk()))->pluck('@type')->all();
 
         expect($types)->toBe(['OnlineStore', 'WebSite']);
+    });
+
+    it('says what the store sells in the home page title, and falls back to the app icon as share image', function (): void {
+        $this->get('/')->assertOk()
+            ->assertSee('<title>خرید آنلاین محصولات آرایشی، بهداشتی و مکمل | هوتانا</title>', false)
+            ->assertSee('<meta property="og:image" content="'.url('/icon-512.png'), false);
+    });
+
+    it('keeps a category or brand with no product for sale out of search results, until it has one', function (): void {
+        $category = Category::factory()->create([Category::COLUMN_SLUG => 'empty-shelf']);
+        $brand = Brand::factory()->create([Brand::COLUMN_SLUG => 'empty-brand']);
+
+        $this->get($category->url())->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $this->get(route('brands.show', $brand))->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        sellableProduct('now-on-sale')->forceFill([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId(), Product::COLUMN_BRAND_ID => $brand->getId()])->save();
+
+        $this->get($category->url())->assertSee('<meta name="robots" content="index, follow, max-image-preview:large">', false);
+        $this->get(route('brands.show', $brand))->assertSee('<meta name="robots" content="index, follow, max-image-preview:large">', false);
     });
 });
 
@@ -87,14 +111,18 @@ describe('sitemap and robots', function (): void {
             ->assertSee([route('seo.sitemap.section', 'brands'), route('seo.sitemap.products', 1)], false);
     });
 
-    it('lists only products for sale, and only active brands', function (): void {
-        sellableProduct('on-sale');
+    it('lists only products for sale, and only active brands and categories that have one', function (): void {
+        $brand = Brand::factory()->create([Brand::COLUMN_SLUG => 'shown-brand']);
+        $category = Category::factory()->create([Category::COLUMN_SLUG => 'shown-category']);
+        sellableProduct('on-sale')->forceFill([Product::COLUMN_BRAND_ID => $brand->getId(), Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId()])->save();
         Product::factory()->withVariants()->create([Product::COLUMN_SLUG => 'draft-one', Product::COLUMN_STATUS => ProductStatus::Draft]);
-        Brand::factory()->create([Brand::COLUMN_SLUG => 'shown-brand']);
         Brand::factory()->inactive()->create([Brand::COLUMN_SLUG => 'hidden-brand']);
+        Brand::factory()->create([Brand::COLUMN_SLUG => 'empty-brand']);
+        Category::factory()->create([Category::COLUMN_SLUG => 'empty-category']);
 
         $this->get('/sitemaps/products-1.xml')->assertOk()->assertSee(route('products.show', 'on-sale'), false)->assertDontSee('draft-one');
-        $this->get('/sitemaps/brands.xml')->assertOk()->assertSee('shown-brand')->assertDontSee('hidden-brand');
+        $this->get('/sitemaps/brands.xml')->assertOk()->assertSee('shown-brand')->assertDontSee(['hidden-brand', 'empty-brand']);
+        $this->get('/sitemaps/categories.xml')->assertOk()->assertSee('shown-category')->assertDontSee('empty-category');
         $this->get('/sitemaps/unknown.xml')->assertNotFound();
     });
 

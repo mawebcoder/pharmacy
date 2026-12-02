@@ -45,6 +45,8 @@ final class StructuredData
                 '@type' => 'OnlineStore',
                 'name' => $name,
                 'url' => url('/'),
+                // A square raster logo: Google does not use SVG logos for the knowledge panel.
+                'logo' => url('/icon-512.png'),
                 'description' => SeoDefaults::DESCRIPTION,
                 'telephone' => $settings->phone(),
                 'email' => $settings->email(),

@@ -49,7 +49,8 @@ new class extends Component
     }
 
     /**
-     * Description, banner as share image and BreadcrumbList JSON-LD (roadmap S38).
+     * Description, banner as share image and BreadcrumbList JSON-LD (roadmap S38). Kept out of search results while it
+     * has no product for sale: an empty list is thin content to Google (owner, 2026-12-02).
      */
     private function seo(Category|Subcategory $page): SeoMeta
     {
@@ -65,6 +66,7 @@ new class extends Component
         return new SeoMeta(
             description: SeoText::description($page->getSeoDescription(), $page->getDescription(), 'خرید آنلاین '.$page->getNameFa().' در هوتانا.'),
             image: StructuredData::absolute($page->getBannerDesktop()?->url(1280, 'jpg')),
+            noindex: ! $page->newQuery()->whereKey($page->getKey())->withProductsForSale()->exists(),
             structuredData: [StructuredData::breadcrumbs($trail)],
         );
     }
