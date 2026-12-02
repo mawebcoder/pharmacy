@@ -10,6 +10,7 @@ use App\Modules\Catalog\Database\Seeders\ProductShareCodesSeeder;
 use App\Modules\Catalog\Database\Seeders\SearchShortcutsSeeder;
 use App\Modules\Catalog\Database\Seeders\StandardAttributesSeeder;
 use App\Modules\Content\Database\Seeders\DraftPagesSeeder;
+use App\Modules\Content\Database\Seeders\FaqsSeeder;
 use App\Modules\Content\Database\Seeders\MenusSeeder;
 use App\Modules\Identity\Database\Seeders\SuperAdminSeeder;
 use App\Modules\Shipping\Database\Seeders\ShippingFallbackRatesSeeder;
@@ -35,6 +36,7 @@ class DatabaseSeeder extends Seeder
             ProductShareCodesSeeder::class,
             SearchShortcutsSeeder::class,
             DraftPagesSeeder::class,
+            FaqsSeeder::class,
             MenusSeeder::class,
             TipaxCartonsSeeder::class,
             ShippingFallbackRatesSeeder::class,

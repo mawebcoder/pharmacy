@@ -7,8 +7,8 @@ namespace App\Modules\Seo\Support;
 use App\Modules\Settings\Queries\StoreSettings;
 
 /**
- * Shared schema.org JSON-LD blocks (roadmap S38): BreadcrumbList, and the store as OnlineStore with its WebSite search
- * box. The Product block is Catalog's (Catalog\Support\ProductSeo).
+ * Shared schema.org JSON-LD blocks (roadmap S38): BreadcrumbList, FAQPage, and the store as OnlineStore with its
+ * WebSite search box. The Product block is Catalog's (Catalog\Support\ProductSeo).
  */
 final class StructuredData
 {
@@ -27,6 +27,23 @@ final class StructuredData
                 'name' => $item['name'],
                 'item' => $item['url'],
             ], $trail, array_keys($trail)),
+        ];
+    }
+
+    /**
+     * @param  list<array{question: string, answer: string}>  $questions  answers as plain text
+     * @return array<string, mixed>
+     */
+    public static function faqPage(array $questions): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(fn (array $item): array => [
+                '@type' => 'Question',
+                'name' => $item['question'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
+            ], $questions),
         ];
     }
 
