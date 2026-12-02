@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Modules\Catalog\Actions\ApplyVariantPrices;
+use App\Modules\Catalog\Actions\SetStockHold;
+use App\Modules\Catalog\Data\VariantPriceUpdate;
+use App\Modules\Catalog\Enums\PricingInputChange;
 use App\Modules\Catalog\Enums\StockStatus;
+use App\Modules\Catalog\Events\PricingInputsChanged;
 use App\Modules\Catalog\Jobs\NotifyStockAlerts;
 use App\Modules\Catalog\Livewire\StockAlertToggle;
 use App\Modules\Catalog\Models\Product;
@@ -14,10 +19,12 @@ use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Queries\CustomerContact;
 use App\Modules\Notifications\Enums\SmsTemplate;
 use App\Modules\Notifications\Jobs\SendSmsJob;
+use App\Modules\Pricing\Models\VariantPrice;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 
 use function Pest\Livewire\livewire;
@@ -117,4 +124,32 @@ it('reads the same number of times however many customers wait (no query per cus
     $selectsFor(1);
 
     expect($selectsFor(6))->toBe($selectsFor(2));
+});
+
+it('hides «خبرم کن» while the admin turns the button off', function (): void {
+    app(SaveStoreSettings::class)([StoreSettings::STOCK_ALERT_BUTTON => false]);
+
+    $card = Blade::render('<x-catalog::product-card :product="$product" />', ['product' => $this->product->fresh(['variants', 'media', 'brand'])]);
+
+    expect($card)->not->toContain('stock-alert-toggle');
+    $this->get(route('products.show', $this->product))->assertOk()->assertDontSee(StockAlertToggle::WAITING_NOTE);
+});
+
+it('keeps a held SKU out of stock whatever its suppliers say, until released', function (): void {
+    Event::fake([PricingInputsChanged::class]);
+    $this->variant->setStockStatus(StockStatus::Available)->save();
+    $record = VariantPrice::factory()->create([VariantPrice::COLUMN_VARIANT_ID => $this->variant->getId()])->getId();
+
+    app(SetStockHold::class)([$this->variant->getId()], true);
+    expect($this->variant->fresh())->isHeldOutOfStock()->toBeTrue()->getStockStatus()->toBe(StockStatus::OutOfStock);
+
+    app(ApplyVariantPrices::class)([new VariantPriceUpdate($this->variant->getId(), 1_000_000, null, $record, StockStatus::Available)]);
+    expect($this->variant->fresh()->getStockStatus())->toBe(StockStatus::OutOfStock);
+
+    app(SetStockHold::class)([$this->variant->getId()], false);
+    expect($this->variant->fresh()->isHeldOutOfStock())->toBeFalse();
+    Event::assertDispatched(PricingInputsChanged::class, fn (PricingInputsChanged $event): bool => $event->variantIds === [$this->variant->getId()] && $event->change === PricingInputChange::StockReleased);
+
+    app(ApplyVariantPrices::class)([new VariantPriceUpdate($this->variant->getId(), 1_000_000, null, $record, StockStatus::Available)]);
+    expect($this->variant->fresh()->getStockStatus())->toBe(StockStatus::Available);
 });

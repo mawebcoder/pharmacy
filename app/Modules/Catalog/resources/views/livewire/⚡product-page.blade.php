@@ -59,6 +59,8 @@ new class extends Component
     {
         return $this->view([
             'pharmacist' => $pharmacists->responsible(),
+            // «خبرم کن» on an out-of-stock product while the admin offers it (owner, 2026-12-02).
+            'offersStockAlerts' => $settings->offersStockAlerts(),
             'chatMessage' => $settings->productChatMessage(
                 $this->product->getNameFa(),
                 $this->product->getVariants()->count() > 1 ? $this->selectedVariant?->getTitleFa() : null,
@@ -312,7 +314,7 @@ new class extends Component
                     @elseif ($variant->canAddToCart())
                         {{-- On phones the bottom bar is the add-to-cart (owner, 2026-11-15). --}}
                         <x-cart::add-button wire:key="buy-{{ $variant->getId() }}" :variant-id="$variant->getId()" :label="$product->getNameFa().' '.$variant->getTitleFa()" wide class="hidden md:block" />
-                    @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType())
+                    @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType() && $offersStockAlerts)
                         {{-- «خبرم کن» with the line that a discount is texted too (owner, 2026-12-02). --}}
                         <x-catalog::stock-alert-button wire:key="alert-{{ $product->getId() }}" :product-id="$product->getId()" wide note />
                     @endif
@@ -431,7 +433,7 @@ new class extends Component
                     <div class="min-w-0 flex-1 md:w-40 md:flex-none">
                         <x-cart::add-button wire:key="bar-{{ $variant->getId() }}" :variant-id="$variant->getId()" :label="$product->getNameFa().' '.$variant->getTitleFa()" wide />
                     </div>
-                @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType())
+                @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType() && $offersStockAlerts)
                     <div class="min-w-0 flex-1 md:w-40 md:flex-none">
                         <x-catalog::stock-alert-button wire:key="bar-alert-{{ $product->getId() }}" :product-id="$product->getId()" wide />
                     </div>
