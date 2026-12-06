@@ -29,6 +29,9 @@ final class SeoContentRules
     /** Words that promise treatment or results; refused in proposals and flagged in record text. */
     public const array HEALTH_CLAIM_WORDS = ['درمان', 'علاج', 'معجزه', 'تضمین', 'قطعی', 'صددرصد', 'صد درصد', '۱۰۰٪', '100%', 'بدون عارضه', 'شفا'];
 
+    /** Words that start with a claim word but make no claim: «شفاف» (clear) is not «شفا» (cure). */
+    public const array CLAIM_WORD_LOOKALIKES = ['شفاف'];
+
     /** Names of categories whose pages are health content (YMYL). */
     public const array YMYL_TOPICS = ['مکمل', 'ویتامین', 'دارو', 'پزشکی', 'شیر خشک', 'بارداری', 'لاغری', 'فشارسنج', 'قند خون'];
 
@@ -46,6 +49,8 @@ final class SeoContentRules
 
     public static function claimWordIn(?string $text): ?string
     {
+        $text = $text === null ? null : str_replace(self::CLAIM_WORD_LOOKALIKES, '', $text);
+
         foreach (self::HEALTH_CLAIM_WORDS as $word) {
             if ($text !== null && mb_stripos($text, $word) !== false) {
                 return $word;

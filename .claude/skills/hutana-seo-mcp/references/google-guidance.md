@@ -150,3 +150,11 @@ Read-only findings; each is a code, data or owner decision, never an automatic f
 | `trust_page_unpublished` | admin | Unpublished trust pages among about, terms, privacy, returns, shipping, payment-methods, licenses. |
 | `arabic_characters` | admin | Arabic ي or ك in names, SEO text or descriptions. |
 | `name_en_missing` | admin | Products without an English name (mixed-script searches). |
+
+Not checkable from inside the app, so report them as advice only:
+- **Load and crawl rate:** under real overload the server should answer `503` or `429` (briefly, with
+  `Retry-After`) so Googlebot slows down; `Crawl-delay` in robots.txt is ignored by Google, and long 5xx/429 periods
+  drop URLs from the index. This is server configuration (Nginx, Octane), a developer and owner decision.
+- **Health articles (when built):** each needs a named author, a named expert reviewer (pharmacist or doctor) from
+  `/pharmacist`, a visible updated date, sources, and `Article` JSON-LD matching what's shown. Informational intent
+  («نیاسینامید چیست») belongs there, not on product or category pages.
