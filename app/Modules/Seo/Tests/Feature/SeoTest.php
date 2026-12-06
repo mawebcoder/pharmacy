@@ -55,6 +55,28 @@ describe('head tags', function (): void {
             ->assertSee('<meta property="og:type" content="product">', false);
     });
 
+    it('tells Google the return policy and delivery time on every product offer and on the store', function (): void {
+        sellableProduct('urea-cream');
+
+        $offer = collect(jsonLd($this->get('/products/urea-cream')->assertOk()))->firstWhere('@type', 'Product')['offers'];
+        $store = collect(jsonLd($this->get('/')->assertOk()))->firstWhere('@type', 'OnlineStore');
+        $policy = [
+            '@type' => 'MerchantReturnPolicy',
+            'applicableCountry' => 'IR',
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            'merchantReturnDays' => 1,
+            'returnMethod' => 'https://schema.org/ReturnByMail',
+            'returnFees' => 'https://schema.org/FreeReturn',
+        ];
+
+        expect($offer['hasMerchantReturnPolicy'])->toBe($policy)
+            ->and($store['hasMerchantReturnPolicy'])->toBe($policy)
+            ->and($offer['shippingDetails']['shippingDestination']['addressCountry'])->toBe('IR')
+            ->and($offer['shippingDetails']['deliveryTime']['handlingTime'])->toMatchArray(['minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY'])
+            ->and($offer['shippingDetails']['deliveryTime']['transitTime'])->toMatchArray(['minValue' => 1, 'maxValue' => 3, 'unitCode' => 'DAY'])
+            ->and($offer['shippingDetails'])->not->toHaveKey('shippingRate');
+    });
+
     it('leaves the offer out for prescription drugs, which are not sold online', function (): void {
         $rx = Product::factory()->active()->rx()->withVariants()->create([Product::COLUMN_SLUG => 'rx-drug']);
 

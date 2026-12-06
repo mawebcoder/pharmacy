@@ -29,6 +29,16 @@ it('shows the pharmacist in charge first on /pharmacist, with the council number
         ->assertSeeInOrder(['داروساز مسئول', 'دکتر مریم احمدی', '۱۲۳۴۵', 'دکتر علی رضایی']);
 });
 
+it('describes the pharmacists as people working for the store in the page\'s structured data', function (): void {
+    Pharmacist::factory()->responsible()->create([Pharmacist::COLUMN_FULL_NAME => 'دکتر مریم احمدی', Pharmacist::COLUMN_LICENSE_NUMBER => '12345']);
+
+    $this->get(route('pharmacist'))
+        ->assertOk()
+        ->assertSee('"@type":"AboutPage"', false)
+        ->assertSee('"@type":"Person","name":"دکتر مریم احمدی","jobTitle":"داروساز مسئول","identifier":{"@type":"PropertyValue","name":"شماره نظام پزشکی","value":"12345"}', false)
+        ->assertSee('"@type":"BreadcrumbList"', false);
+});
+
 it('names the pharmacist in charge on every product page, and leaves the line out without one', function (): void {
     $product = Product::factory()->active()->create([Product::COLUMN_SLUG => 'vitamin-d']);
     ProductVariant::factory()->for($product)->create();

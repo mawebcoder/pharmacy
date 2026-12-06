@@ -1,20 +1,40 @@
 <?php
 
+use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Support\StructuredData;
+use App\Modules\Settings\Models\Pharmacist;
 use App\Modules\Settings\Queries\Pharmacists;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 /**
  * «داروساز مسئول» (roadmap B5 /pharmacist, S30): the pharmacist in charge first, with photo, council number and bio,
- * then the store's other pharmacists.
+ * then the store's other pharmacists. Each is a Person in the page's AboutPage structured data (with breadcrumbs), so
+ * search engines see who stands behind the health products (E-E-A-T).
  */
 new class extends Component
 {
     public function render(Pharmacists $pharmacists): View
     {
-        return $this->view(['pharmacists' => $pharmacists->all()])
+        $all = $pharmacists->all();
+
+        return $this->view(['pharmacists' => $all])
             ->title('داروساز مسئول')
-            ->layoutData(['description' => 'داروساز مسئول و داروسازان فروشگاه، با شماره نظام پزشکی.']);
+            ->layoutData(['seo' => new SeoMeta(
+                description: 'آشنایی با داروساز مسئول و داروسازان هوتانا، با شماره نظام پزشکی؛ همه سفارش‌ها زیر نظر داروساز مسئول آماده و ارسال می‌شوند.',
+                structuredData: array_values(array_filter([
+                    $all->isEmpty() ? null : StructuredData::pharmacists($all->map(fn (Pharmacist $pharmacist): array => [
+                        'name' => $pharmacist->getFullName(),
+                        'responsible' => $pharmacist->isResponsible(),
+                        'license' => $pharmacist->getLicenseNumber(),
+                        'bio' => $pharmacist->getBio(),
+                    ])->values()->all(), route('pharmacist')),
+                    StructuredData::breadcrumbs([
+                        ['name' => (string) config('app.display_name'), 'url' => route('home')],
+                        ['name' => 'داروساز مسئول', 'url' => route('pharmacist')],
+                    ]),
+                ])),
+            )]);
     }
 };
 ?>

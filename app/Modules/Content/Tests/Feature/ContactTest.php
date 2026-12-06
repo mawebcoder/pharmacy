@@ -144,3 +144,11 @@ describe('admin', function (): void {
             ->assertForbidden();
     });
 });
+
+it('marks /contact as the store\'s contact page in its structured data, with breadcrumbs', function (): void {
+    $this->get(route('contact'))
+        ->assertOk()
+        ->assertSee('<meta name="description" content="راه‌های ارتباط با پشتیبانی هوتانا؛', false)
+        ->assertSee('"@type":"ContactPage"', false)
+        ->assertSee('"@type":"BreadcrumbList"', false);
+});
