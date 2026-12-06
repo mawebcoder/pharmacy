@@ -63,7 +63,7 @@ products. Tags only appear when they have a sellable product. They're cached for
   report it.
 - **Language:** natural Persian with ZWNJ (نیم‌فاصله) where standard (`مرطوب‌کننده`, `می‌شود`), Persian digits in
   running text, and Latin for units and actives (`SPF50`, `AHA`, `B5`, `ml` when the product name uses them).
-- **Title:** up to 51 characters, main search phrase first, include the brand for products, no «هوتانا», no
+- **Title:** up to 51 characters (Google sets no limit but truncates long titles; see `google-guidance.md`), main search phrase first, include the brand for products, no «هوتانا», no
   superlatives such as «بهترین», no ALL CAPS, no pipes (the layout adds one).
 - **Description:** 70–155 characters, unique, says what the page offers. Calls to action are fine; invented promises
   (free delivery, fastest, guaranteed) are not unless store settings or pages state them.

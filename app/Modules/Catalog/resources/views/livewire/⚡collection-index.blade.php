@@ -28,6 +28,12 @@ new #[Title('کالکشن‌ها')] class extends Component
             ->orderBy(ProductCollection::COLUMN_ID)
             ->get();
     }
+
+    /** Its own meta description, not the site default shared with other pages (Google: one per page). */
+    public function render(): \Illuminate\Contracts\View\View
+    {
+        return $this->view()->layoutData(['description' => 'کالکشن‌های هوتانا: مجموعه‌های گزیده‌ای از محصولات آرایشی، بهداشتی و مکمل که برای نیازهای مختلف کنار هم چیده شده‌اند.']);
+    }
 };
 ?>
 

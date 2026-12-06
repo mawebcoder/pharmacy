@@ -30,7 +30,10 @@
     $badges = app(\App\Modules\Settings\Queries\TrustBadges::class)->shown();
     // A folded section on phones: its height animates through grid rows and it leaves the tab order while folded.
     $foldedClass = 'max-md:grid-rows-[0fr] max-md:invisible';
-    $sectionToggleClass = 'flex min-h-14 w-full items-center justify-between gap-2 text-start text-sm font-bold text-ink-900 focus-visible:outline-2 focus-visible:outline-primary-700 md:hidden';
+    // The column title is written once, in the heading (search engines read it as it is); on phones a button laid over
+    // the heading row, named by the heading, folds the column (owner, 2026-12-06).
+    $sectionHeadingClass = 'flex min-h-14 items-center justify-between gap-2 text-sm font-bold text-ink-900 md:mb-3 md:block md:min-h-0';
+    $sectionToggleClass = 'absolute inset-0 w-full focus-visible:outline-2 focus-visible:outline-primary-700 md:hidden';
 @endphp
 
 <footer class="mt-12 border-t border-line-200 bg-card">
@@ -49,13 +52,13 @@
             @foreach ($columns as $column)
                 <div x-data="{ open: false }" class="max-md:py-1">
                     @if ($column['title'] !== null)
-                        <h2 class="text-sm font-bold text-ink-900">
-                            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="{{ $sectionToggleClass }}">
+                        <div class="relative">
+                            <h2 id="footer-column-{{ $loop->index }}" class="{{ $sectionHeadingClass }}">
                                 {{ $column['title'] }}
-                                <x-heroicon-s-chevron-down class="size-5 shrink-0 text-ink-500 transition-transform motion-reduce:transition-none" x-bind:class="open && 'rotate-180'" />
-                            </button>
-                            <span class="mb-3 block max-md:hidden">{{ $column['title'] }}</span>
-                        </h2>
+                                <x-heroicon-s-chevron-down class="size-5 shrink-0 text-ink-500 transition-transform motion-reduce:transition-none md:hidden" x-bind:class="open && 'rotate-180'" aria-hidden="true" />
+                            </h2>
+                            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-labelledby="footer-column-{{ $loop->index }}" class="{{ $sectionToggleClass }}"></button>
+                        </div>
                     @endif
                     <div @if ($column['title'] !== null) x-bind:class="open ? '' : @js($foldedClass)" class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 motion-reduce:transition-none" @endif>
                         <div class="overflow-hidden md:overflow-visible">
@@ -71,13 +74,13 @@
 
             @if ($contact !== [] || $socialLinks !== [])
                 <div x-data="{ open: false }" class="max-md:py-1">
-                    <h2 class="text-sm font-bold text-ink-900">
-                        <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="{{ $sectionToggleClass }}">
+                    <div class="relative">
+                        <h2 id="footer-column-contact" class="{{ $sectionHeadingClass }}">
                             ارتباط با ما
-                            <x-heroicon-s-chevron-down class="size-5 shrink-0 text-ink-500 transition-transform motion-reduce:transition-none" x-bind:class="open && 'rotate-180'" />
-                        </button>
-                        <span class="mb-3 block max-md:hidden">ارتباط با ما</span>
-                    </h2>
+                            <x-heroicon-s-chevron-down class="size-5 shrink-0 text-ink-500 transition-transform motion-reduce:transition-none md:hidden" x-bind:class="open && 'rotate-180'" aria-hidden="true" />
+                        </h2>
+                        <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-labelledby="footer-column-contact" class="{{ $sectionToggleClass }}"></button>
+                    </div>
                     <div x-bind:class="open ? '' : @js($foldedClass)" class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 motion-reduce:transition-none">
                         <div class="overflow-hidden md:overflow-visible">
                             <div class="max-md:pb-3">

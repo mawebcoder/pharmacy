@@ -48,6 +48,12 @@ new #[Title('تخفیف‌ها')] class extends Component
     {
         return ProductListing::DISCOUNT_STEPS;
     }
+
+    /** Its own meta description, not the site default shared with other pages (Google: one per page). */
+    public function render(): \Illuminate\Contracts\View\View
+    {
+        return $this->view()->layoutData(['description' => 'تخفیف‌های هوتانا: محصولات آرایشی، بهداشتی و مکمل که اکنون با تخفیف عرضه می‌شوند؛ درصد تخفیف و قیمت هر محصول را ببینید و آنلاین سفارش دهید.']);
+    }
 };
 ?>
 
