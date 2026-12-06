@@ -10,8 +10,8 @@ use Livewire\Component;
 /**
  * Category page (roadmap B5, B9.3), also a subcategory's page (owner, 2026-11-15: /categories/{category}/{subcategory},
  * subcategories in their own table): breadcrumb, placed banners, title, a swipeable row of its subcategories as text chips, the open one
- * marked (no box for the category itself: this page is it; owner, 2026-11-30), and the product list (a category lists
- * its subcategories' products too).
+ * marked (no box for the category itself: this page is it; owner, 2026-11-30), the product list (a category lists
+ * its subcategories' products too), and under it the description, folded.
  * Found only while the category, and the subcategory, are active.
  */
 new class extends Component
@@ -88,12 +88,7 @@ new class extends Component
     {{-- Banners placed on this category or subcategory (S14). Categories have no images of their own (owner, 2026-12-03). --}}
     <x-content::banners :place="$subcategory ? \App\Modules\Content\Enums\BannerPlace::Subcategory : \App\Modules\Content\Enums\BannerPlace::Category" :place-id="$page->getId()" :priority="true" />
 
-    <header @class(['space-y-2', 'max-md:contents' => ! $page->getDescription()])>
-        <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $page->getNameFa() }}</h1>
-        @if ($page->getDescription())
-            <div class="page-content max-w-3xl text-ink-500">{!! \App\Modules\Catalog\Support\DescriptionHtml::toHtml($page->getDescription()) !!}</div>
-        @endif
-    </header>
+    <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $page->getNameFa() }}</h1>
 
     {{-- The subcategories as a swipeable row of chips; the open one is marked (owner, 2026-11-15). --}}
     @if ($subcategories->isNotEmpty())
@@ -127,5 +122,16 @@ new class extends Component
         <livewire:catalog::product-listing :subcategory-id="$subcategory->getId()" :key="'listing-subcategory-'.$subcategory->getId()" />
     @else
         <livewire:catalog::product-listing :category-id="$category->getId()" :key="'listing-category-'.$category->getId()" />
+    @endif
+
+    {{-- The description (its own H2s, links to the subcategories) under the products, so shoppers reach them first; folded
+         to five lines, all of it in the HTML for search engines (owner, 2026-12-06). --}}
+    @if ($page->getDescription())
+        <x-catalog::collapsible-description
+            wire:key="description-{{ $subcategory ? 'subcategory-'.$subcategory->getId() : 'category-'.$category->getId() }}"
+            :description="$page->getDescription()"
+            :lines="5"
+            class="border-t border-line-200 pt-6"
+        />
     @endif
 </div>
