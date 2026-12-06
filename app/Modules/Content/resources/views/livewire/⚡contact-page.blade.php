@@ -7,6 +7,8 @@ use App\Modules\Content\Exceptions\ContactMessageRefused;
 use App\Modules\Content\Http\Requests\SendContactMessageRequest;
 use App\Modules\Content\Models\ContactMessage;
 use App\Modules\Identity\Queries\CustomerContact;
+use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Support\StructuredData;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Livewire\Concerns\ChecksRecaptcha;
 use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
@@ -17,7 +19,8 @@ use Livewire\Component;
 /**
  * «تماس با ما» (roadmap B5 /contact, S29): name, mobile, optional email, a subject and the message, saved for staff
  * in «پیام‌های تماس». At most 3 messages every 10 minutes per IP and per mobile (SendContactMessage). A signed-in
- * customer's name and mobile are filled in. Beside the form: phone, email, chat links, working hours and address from
+ * customer's name and mobile are filled in. The page carries ContactPage (with the store's phone and email) and
+ * breadcrumb structured data. Beside the form: phone, email, chat links, working hours and address from
  * the store settings (S30), order tracking and the FAQ. A message passes reCAPTCHA first (owner, 2026-11-30).
  */
 new class extends Component
@@ -103,7 +106,16 @@ new class extends Component
             'workingHours' => $settings->workingHours(),
         ])
             ->title('تماس با ما')
-            ->layoutData(['description' => 'پرسش، پیگیری سفارش یا پیشنهاد خود را برای ما بفرستید.']);
+            ->layoutData(['seo' => new SeoMeta(
+                description: 'راه‌های ارتباط با پشتیبانی هوتانا؛ پرسش درباره محصولات، پیگیری سفارش، مرجوعی یا پیشنهاد خود را با فرم تماس برای ما بفرستید تا پاسخ دهیم.',
+                structuredData: [
+                    StructuredData::contactPage($settings, route('contact')),
+                    StructuredData::breadcrumbs([
+                        ['name' => (string) config('app.display_name'), 'url' => route('home')],
+                        ['name' => 'تماس با ما', 'url' => route('contact')],
+                    ]),
+                ],
+            )]);
     }
 };
 ?>

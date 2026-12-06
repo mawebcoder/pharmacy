@@ -15,7 +15,9 @@ final class SeoText
     public static function description(?string ...$candidates): ?string
     {
         foreach ($candidates as $candidate) {
-            $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $candidate), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            // A space after each block (heading, paragraph, list item…), so «<h2>A</h2><p>B</p>» reads «A B», not «AB».
+            $spaced = (string) preg_replace('#<br\s*/?>|</(?:p|div|h[1-6]|li|ul|ol|blockquote|tr|td|th)\s*>#iu', '$0 ', (string) $candidate);
+            $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($spaced), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
 
             if ($text !== '') {
                 return self::cut($text);

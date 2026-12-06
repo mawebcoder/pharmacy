@@ -2,12 +2,16 @@
 
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Support\PageContent;
+use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Support\SeoText;
+use App\Modules\Seo\Support\StructuredData;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 /**
  * A static page (roadmap B5 /pages/{slug}, S29): breadcrumb, title and the body, cleaned again before it is shown
- * (PageContent). Inactive, deleted or unknown pages are 404.
+ * (PageContent). Inactive, deleted or unknown pages are 404. Without an SEO description, the meta description comes
+ * from the body, so no two pages share the site's default one; the page carries breadcrumb structured data.
  */
 new class extends Component
 {
@@ -20,11 +24,17 @@ new class extends Component
 
     public function render(): View
     {
-        return $this->view([
-            'html' => PageContent::toHtml($this->page),
-        ])
+        $html = PageContent::toHtml($this->page);
+
+        return $this->view(['html' => $html])
             ->title($this->page->getSeoTitle() ?? $this->page->getTitle())
-            ->layoutData(['description' => $this->page->getSeoDescription()]);
+            ->layoutData(['seo' => new SeoMeta(
+                description: SeoText::description($this->page->getSeoDescription(), $html, $this->page->getTitle().' در هوتانا.'),
+                structuredData: [StructuredData::breadcrumbs([
+                    ['name' => (string) config('app.display_name'), 'url' => route('home')],
+                    ['name' => $this->page->getTitle(), 'url' => $this->page->url()],
+                ])],
+            )]);
     }
 };
 ?>

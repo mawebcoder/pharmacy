@@ -124,6 +124,21 @@ describe('the storefront page', function (): void {
             ->assertSee('مسیر صفحه');
     });
 
+    it('takes the meta description from the body when it has no SEO description, with breadcrumb structured data', function (): void {
+        $page = Page::factory()->create([
+            Page::COLUMN_TITLE => 'شیوه ارسال',
+            Page::COLUMN_SLUG => 'shipping-ways',
+            Page::COLUMN_BODY => '<h2>ارسال با تیپاکس</h2><p>دو تا سه روز کاری.</p>',
+            Page::COLUMN_SEO_DESCRIPTION => null,
+        ]);
+
+        $this->get('/pages/shipping-ways')
+            ->assertOk()
+            ->assertSee('<meta name="description" content="ارسال با تیپاکس دو تا سه روز کاری.">', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"name":"شیوه ارسال","item":"'.$page->url().'"', false);
+    });
+
     it('is not found when inactive, deleted or unknown', function (string $state): void {
         $page = Page::factory()->create([Page::COLUMN_SLUG => $state === 'unknown' ? 'other' : 'gone']);
 

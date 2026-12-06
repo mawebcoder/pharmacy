@@ -7,8 +7,8 @@ namespace App\Modules\Seo\Support;
 use App\Modules\Settings\Queries\StoreSettings;
 
 /**
- * Shared schema.org JSON-LD blocks (roadmap S38): BreadcrumbList, FAQPage, and the store as OnlineStore with its
- * WebSite search box. The Product block is Catalog's (Catalog\Support\ProductSeo).
+ * Shared schema.org JSON-LD blocks (roadmap S38): BreadcrumbList, FAQPage, ContactPage, the pharmacists' AboutPage,
+ * and the store as OnlineStore with its WebSite search box. The Product block is Catalog's (Catalog\Support\ProductSeo).
  */
 final class StructuredData
 {
@@ -81,6 +81,60 @@ final class StructuredData
                     'query-input' => 'required name=search_term_string',
                 ],
             ],
+        ];
+    }
+
+    /**
+     * «تماس با ما» as a ContactPage about the store, with its contact point (phone and email from the store settings,
+     * when set).
+     *
+     * @return array<string, mixed>
+     */
+    public static function contactPage(StoreSettings $settings, string $url): array
+    {
+        $contactPoint = array_filter([
+            '@type' => 'ContactPoint',
+            'contactType' => 'customer service',
+            'telephone' => $settings->phone(),
+            'email' => $settings->email(),
+            'areaServed' => 'IR',
+            'availableLanguage' => 'fa',
+        ], fn (mixed $value): bool => $value !== null && $value !== '');
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'ContactPage',
+            'url' => $url,
+            'mainEntity' => array_filter([
+                '@type' => 'OnlineStore',
+                'name' => (string) config('app.display_name'),
+                'url' => url('/'),
+                'contactPoint' => isset($contactPoint['telephone']) || isset($contactPoint['email']) ? $contactPoint : null,
+            ], fn (mixed $value): bool => $value !== null),
+        ];
+    }
+
+    /**
+     * The store's pharmacists as people working for it, the responsible one first (E-E-A-T for health products):
+     * name, role, council number and bio.
+     *
+     * @param  list<array{name: string, responsible: bool, license: string, bio: ?string}>  $pharmacists
+     * @return array<string, mixed>
+     */
+    public static function pharmacists(array $pharmacists, string $url): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'AboutPage',
+            'url' => $url,
+            'mainEntity' => array_map(fn (array $pharmacist): array => array_filter([
+                '@type' => 'Person',
+                'name' => $pharmacist['name'],
+                'jobTitle' => $pharmacist['responsible'] ? 'داروساز مسئول' : 'داروساز',
+                'identifier' => ['@type' => 'PropertyValue', 'name' => 'شماره نظام پزشکی', 'value' => $pharmacist['license']],
+                'description' => $pharmacist['bio'],
+                'worksFor' => ['@type' => 'OnlineStore', 'name' => (string) config('app.display_name'), 'url' => url('/')],
+            ], fn (mixed $value): bool => $value !== null && $value !== ''), $pharmacists),
         ];
     }
 
