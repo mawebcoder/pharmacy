@@ -79,7 +79,15 @@ it('refuses titles and descriptions that break the editorial rules', function (a
     'description too short' => [['seo_description' => 'خرید مکمل'], 'length_out_of_range'],
     'brand in the title' => [['seo_title' => 'خرید مکمل غذایی از هوتانا'], 'validation_failed'],
     'treatment claim' => [['seo_title' => 'مکمل برای درمان ریزش مو'], 'ymyl_claim'],
+    'cure claim' => [['seo_title' => 'کرمی برای شفای پوست'], 'ymyl_claim'],
 ]);
+
+it('does not read «شفاف» (clear) as the claim «شفا»', function (): void {
+    $category = Category::factory()->create();
+
+    HutanaSeoServer::tool(SeoStageMetadataUpdate::class, stageItem('category', $category->getId(), ['seo_title' => 'ژل شستشوی شفاف‌کننده پوست']))
+        ->assertOk();
+});
 
 it('stages a pending proposal per field without touching the record, and flags supplements for a pharmacist', function (): void {
     $supplements = Category::factory()->create([Category::COLUMN_NAME_FA => 'مکمل‌ها']);
