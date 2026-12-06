@@ -43,15 +43,28 @@ Production is the live store. The user has granted **read-only** access to its d
 - `seo_apply_proposals` **changes the live site.** Call it only after the user has seen the before and after of
   exactly those proposals in chat and said yes to them. Each batch needs its own yes.
 
-Add the server at **user scope**, so the server address isn't committed to the repo:
+**Authentication is an SSH key that can do nothing but start this server.** There's no token, no `.env` value and no
+open port. The user runs these steps; never type passwords or copy private keys.
 
-```bash
-claude mcp add hutana-seo-prod -s user -- ssh -T root@185.221.237.81 "cd /var/www/hutana/current && sudo -u deploy php artisan mcp:start hutana-seo"
-```
+1. On the user's computer, make a separate key: `ssh-keygen -t ed25519 -f ~/.ssh/hutana_seo_mcp -C hutana-seo-mcp`.
+2. On the server, append one line to the `deploy` user's `~/.ssh/authorized_keys` (the user pastes their **public**
+   key, `~/.ssh/hutana_seo_mcp.pub`):
+   ```
+   restrict,command="cd /var/www/hutana/current && exec php artisan mcp:start hutana-seo" ssh-ed25519 AAAA… hutana-seo-mcp
+   ```
+   `restrict` turns off the shell, port forwarding and the terminal; `command=` forces the MCP server whatever the
+   client asks to run. The key runs as `deploy`, the owner of the app files, so no root and no `sudo` are needed.
+   `current` follows each deploy (it's a symlink), so the line never needs updating.
+3. Add the server at **user scope**, so the server address isn't committed to the repo:
+   ```bash
+   claude mcp add hutana-seo-prod -s user -- ssh -T -i ~/.ssh/hutana_seo_mcp -o IdentitiesOnly=yes deploy@185.221.237.81
+   ```
+   `-T`: no terminal, so banners or MOTD text don't corrupt the JSON on stdio.
+4. To revoke access, delete that line from `authorized_keys`.
 
-- `-T`: no terminal, so banners or MOTD text don't corrupt the JSON on stdio.
-- `sudo -u deploy`: the app's files belong to `deploy`/`www-data` (`deploy/supervisor/hutana.conf`). Running
-  artisan as root would leave root-owned cache and log files that break the site.
+Don't connect with the root key: it can do anything on the server, and running artisan as root leaves root-owned
+cache and log files that break the site. Every proposal is recorded as `agent:stdio`; the change log also records
+how it was approved (`user-confirmed-in-chat` or the admin).
 - Keep the two names apart (`hutana-seo` local, `hutana-seo-prod` production), and always say which one you're using.
 
 ## 4. Verify
@@ -88,6 +101,6 @@ first.
 | `Command "mcp:start" is not defined` | `laravel/mcp` isn't installed in that environment (production not deployed yet, or the build ran without it). |
 | `Unknown MCP server [hutana-seo]` | `SeoServiceProvider` isn't registering it, or the config cache is stale: `php artisan optimize:clear` (production: as `deploy`). |
 | JSON parse errors on connect | Something prints to stdout before the server: an SSH banner (use `-T`), a shell profile echo, or PHP warnings. Run the same command by hand and look at the first line. |
-| `Permission denied` in storage | Artisan ran as the wrong user. Use `sudo -u deploy`, and ask the user before fixing ownership on the server. |
+| `Permission denied` in storage | Artisan ran as the wrong user (root). Connect with the `deploy` key from step 3; ask the user before fixing ownership on the server. |
 | Scans time out | Lower `max_pages` (default 150) and continue with `page_offset` = the last `next_offset`; or scan records only with `entity_types`. |
-| SSH asks for a password | Only key login works (password login is off on the server). Use the user's SSH key; never type passwords. |
+| SSH asks for a password, or gives a shell | The key isn't in `deploy`'s `authorized_keys`, or `-i` points at the wrong key. Password login is off; never type passwords. A shell instead of the server means the `command=` line is missing. |
