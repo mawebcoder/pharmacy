@@ -10,7 +10,6 @@ use App\Modules\Seo\Models\SeoChange;
 use App\Modules\Seo\Models\SeoProposal;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -23,7 +22,7 @@ final class SeoListProposals extends SeoTool
 {
     private const int PER_PAGE = 50;
 
-    public function handle(Request $request): Response|ResponseFactory
+    public function handle(Request $request): ResponseFactory
     {
         $input = $request->validate([
             'status' => ['sometimes', 'string', 'in:'.implode(',', array_column(SeoProposalStatus::cases(), 'value'))],

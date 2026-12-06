@@ -17,6 +17,7 @@ use App\Modules\Seo\Support\SeoContentRules;
 use App\Modules\Seo\Support\SeoFieldAllowlist;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 /**
  * What the SEO tools may tell the agent about a record (hutana-seo-mcp): names, texts, SEO fields and public state,
@@ -72,7 +73,7 @@ final class EntityFacts
                 'description_text' => self::text($record->getDescription()),
             ],
             $record instanceof Category => [
-                'subcategories' => $record->getSubcategories()->map(fn (Subcategory $subcategory): array => self::named($subcategory))->values()->all(),
+                'subcategories' => $record->getSubcategories()->map(fn (Subcategory $subcategory): ?array => self::named($subcategory))->values()->all(),
                 'description_text' => self::text($record->getDescription()),
             ],
             $record instanceof Brand, $record instanceof ProductCollection => ['description_text' => self::text($record->getDescription())],
@@ -133,7 +134,7 @@ final class EntityFacts
         $limits = [];
 
         foreach (SeoFieldAllowlist::fieldsFor($type) as $field) {
-            $max = collect($type->rules($id)[$field] ?? [])->first(fn (mixed $rule): bool => is_string($rule) && str_starts_with($rule, 'max:'));
+            $max = Arr::first((array) ($type->rules($id)[$field] ?? []), fn (mixed $rule): bool => is_string($rule) && str_starts_with($rule, 'max:'));
             $limits[$field] = ['max' => $max === null ? null : (int) substr($max, 4), 'editorial' => SeoContentRules::lengthRange($field)];
         }
 

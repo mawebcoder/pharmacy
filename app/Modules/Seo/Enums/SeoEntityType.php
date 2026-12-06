@@ -135,6 +135,6 @@ enum SeoEntityType: string implements HasLabel
      */
     public static function pageTypes(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $type): bool => $type !== self::Media));
+        return [...array_filter(self::cases(), fn (self $type): bool => $type !== self::Media)];
     }
 }

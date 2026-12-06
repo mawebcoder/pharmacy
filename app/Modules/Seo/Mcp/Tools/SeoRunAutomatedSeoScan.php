@@ -13,7 +13,6 @@ use App\Modules\Seo\Mcp\Support\SeoTool;
 use App\Modules\Seo\Mcp\Support\SiteScan;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -61,7 +60,7 @@ final class SeoRunAutomatedSeoScan extends SeoTool
         'H1 overrides: phase 2',
     ];
 
-    public function handle(Request $request, AppPageRenderer $renderer, SiteScan $sitemap): Response|ResponseFactory
+    public function handle(Request $request, AppPageRenderer $renderer, SiteScan $sitemap): ResponseFactory
     {
         $input = $request->validate([
             'include_pages' => ['sometimes', 'boolean'],
@@ -73,7 +72,7 @@ final class SeoRunAutomatedSeoScan extends SeoTool
             'priority_tiers.*' => ['string', 'in:'.implode(',', SeoIssue::TIERS)],
         ]);
         $offset = (int) ($input['page_offset'] ?? 0);
-        $types = isset($input['entity_types']) ? array_map(fn (string $type): SeoEntityType => SeoEntityType::from($type), $input['entity_types']) : SeoEntityType::pageTypes();
+        $types = isset($input['entity_types']) ? array_values(array_map(fn (string $type): SeoEntityType => SeoEntityType::from($type), $input['entity_types'])) : SeoEntityType::pageTypes();
         $wholeSite = ! isset($input['entity_types']);
         $issues = $offset === 0 ? SeoRecordChecks::run($types) : [];
         $site = null;

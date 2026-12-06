@@ -10,7 +10,6 @@ use App\Modules\Seo\Mcp\Support\SeoTool;
 use App\Modules\Seo\Models\SeoProposal;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -23,7 +22,7 @@ final class SeoApplyProposals extends SeoTool
 {
     public const int MAX = 20;
 
-    public function handle(Request $request, ApplySeoProposal $apply): Response|ResponseFactory
+    public function handle(Request $request, ApplySeoProposal $apply): ResponseFactory
     {
         $input = $request->validate([
             'proposal_ids' => ['required', 'array', 'min:1', 'max:'.self::MAX],
@@ -33,7 +32,7 @@ final class SeoApplyProposals extends SeoTool
         $results = [];
 
         foreach ($input['proposal_ids'] as $id) {
-            $proposal = SeoProposal::query()->find($id);
+            $proposal = SeoProposal::query()->find((int) $id);
 
             if ($proposal === null) {
                 $results[] = ['proposal_id' => $id, 'status' => 'refused', 'reason' => 'not_found', 'url' => null];
