@@ -1,13 +1,20 @@
 ---
 name: hutana-seo-mcp
-description: Build, extend or review Hutana's internal SEO MCP server, which lets an AI agent audit SEO and propose seo_title/seo_description changes that an admin approves in Filament before they go live. Use for any work on the SEO MCP tools, the seo_proposals approval flow or the SEO change log.
+description: Build, extend or review Hutana's internal SEO MCP server, which lets Claude audit the whole site's SEO and edit SEO fields, descriptions, page bodies, image alt text and internal links, each change staged first and applied only after the user confirms it in chat (or an admin approves it in Filament). Use for any work on the SEO MCP tools, the seo_proposals approval flow or the SEO change log.
 ---
 
 # Hutana SEO MCP server
 
-An internal MCP server for hutana.ir. The agent can **read** catalog SEO data and **propose** changes to two fields
-(`seo_title`, `seo_description`) on existing records. Only an admin in Filament can approve a proposal and publish it.
-The agent never writes to live records, never approves anything and never creates or deletes anything.
+**Status:** phase 1 is built (`app/Modules/Seo/Mcp`, `HutanaSeoServer`, «پیشنهادهای سئو» at `/admin/seo-proposals`,
+tests in `app/Modules/Seo/Tests/Feature/SeoMcpTest.php`). Start it with `php artisan mcp:start hutana-seo`.
+
+An internal MCP server for hutana.ir. Claude can **read** everything SEO needs and **edit** existing content: SEO
+title and meta, descriptions, static page bodies, image alt text, and the internal links inside that rich text.
+Every edit is two steps: `seo_stage_metadata_update` stores a pending proposal (validated), then
+`seo_apply_proposals` applies it **only after the user said yes in chat to exactly those proposals**. Claude Code's
+permission prompt for that tool is the user's click. An admin can also approve proposals in Filament. Claude never
+creates or deletes records and never touches prices, stock, orders, users, names, slugs or settings. (User decision,
+2026-12-06.)
 
 Read these before writing code:
 - `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
@@ -15,6 +22,8 @@ Read these before writing code:
 - `references/tools.md`: phases, tool contracts, the per-entity allowlist, error codes.
 - `references/storage.md`: tables, models, the approval page and the publishing flow.
 - `references/seo-rules.md`: how titles, descriptions, canonical and `noindex` work today, plus the content rules.
+- `references/google-guidance.md`: Google's current documentation, rule by rule, with Hutana's state and the
+  scan check that enforces each rule. The scan's issue codes come from it.
 
 If this skill and the code disagree, **the code wins**. Fix the skill in the same change.
 
@@ -43,8 +52,11 @@ If this skill and the code disagree, **the code wins**. Fix the skill in the sam
    without auth.
 3. **The actor.** Every proposal records who proposed it: a fixed `agent` label plus the SSH or token identity. The
    agent has no Filament login and no admin user of its own.
-4. **Tools** (contracts and phases in `references/tools.md`). **There is no approve, apply or publish tool, and
-   none may be added.** The spec's `seo_publish_and_log_seo_changes` is replaced by the Filament approval.
+4. **Tools** (contracts and phases in `references/tools.md`). `seo_apply_proposals` is the **only** tool that writes
+   live data. It applies pending proposals only, is annotated `IsDestructive`, and must never be allowlisted in
+   Claude Code, so the user confirms every call. `seo_revert_change` stages the logged `before` value; it doesn't
+   write. The spec's `seo_publish_and_log_seo_changes` becomes `seo_apply_proposals` without the free-text
+   `approved_by` (the approver is recorded as `user-confirmed-in-chat`, or the Filament admin).
 
 ## Phases
 
@@ -93,8 +105,9 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 
 ## Security checklist (every item has a test)
 
-- [ ] No tool writes to a live catalog or page record. Grep the `Mcp/` folder for `save(`, `update(`, `delete(`,
-      `create(`, `DB::`; the only allowed write is `SeoProposal::create` in `seo_stage_metadata_update`.
+- [ ] No tool writes to a live record except `seo_apply_proposals` (through `ApplySeoProposal`). Grep the `Mcp/`
+      folder for `save(`, `update(`, `delete(`, `create(`, `DB::`; the only other allowed write is the proposal
+      insert in `seo_stage_metadata_update` / `seo_revert_change`.
 - [ ] Unknown entity type, unknown field, `slug`, `name_*`, `price`, `status`, any non-allowlisted column, and in
       phase 1 `meta_description`, `h1`, `canonical_url`, `robots_directive`, `image_alt_map`, `faq_schema_items`:
       refused with `field_not_allowed` / `entity_not_allowed`.
@@ -102,7 +115,11 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 - [ ] More than 20 records in one call: `batch_too_large`.
 - [ ] Tool output never contains customer, order, payment, address, phone, email, commission, cost or supplier
       fields. Responses are built from explicit arrays, never `toArray()` on a model.
-- [ ] The agent can't approve or apply: there's no such tool, and the Filament action requires `Approve:SeoProposal`.
+- [ ] Only `seo_apply_proposals` writes live data (a grep test over `Mcp/` proves it). It applies **pending**
+      proposals only, through `ApplySeoProposal`, and its description tells Claude to call it only after the user's
+      yes in chat. The Filament approve action requires `Approve:SeoProposal`.
+- [ ] Rich text is sanitized with the admin's own sanitizer (`DescriptionHtml` / `PageHtml::clean`), and every
+      internal link is a relative path to a page that renders 200 and isn't `noindex` (`link_invalid`).
 - [ ] A proposal whose live value changed since it was proposed is marked `stale` and isn't applied.
 - [ ] `seo_change_log` has no update or delete path: no Filament edit or delete, and the model throws on update or
       delete.
@@ -128,7 +145,9 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 
 - Every forbidden field and operation is refused: slug, price, stock, status, create, delete, an unknown field, an
   unknown entity.
-- No tool exists that approves or applies, and a Filament user without `Approve:SeoProposal` can't approve.
+- `seo_apply_proposals` applies only pending proposals and logs `user-confirmed-in-chat`; a Filament user without
+  `Approve:SeoProposal` can't approve; `seo_revert_change` restores the `before` value through stage and apply.
+- Rich text with disallowed tags is cleaned; an external, broken or `noindex` link is refused.
 - A stale proposal fails and is marked `stale`; the live value is untouched.
 - An approved proposal: the column changes, a `seo_change_log` row exists, and the rendered page shows the new
   `<title>` (with « | هوتانا») and `<meta name="description">`.

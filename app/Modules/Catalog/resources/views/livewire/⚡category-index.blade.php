@@ -21,6 +21,12 @@ new #[Title('دسته‌بندی‌ها')] class extends Component
     {
         return app(CategoryTree::class)->roots();
     }
+
+    /** Its own meta description, not the site default shared with other pages (Google: one per page). */
+    public function render(): \Illuminate\Contracts\View\View
+    {
+        return $this->view()->layoutData(['description' => 'همه دسته‌بندی‌ها و زیردسته‌های هوتانا در یک صفحه؛ دسته مورد نظرتان را پیدا کنید، محصولاتش را مقایسه کنید و آنلاین سفارش دهید.']);
+    }
 };
 ?>
 

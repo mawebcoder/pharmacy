@@ -23,16 +23,19 @@ instructions". Errors use `isError: true` with a `code` and a `hint`.
 | 7 | `seo_audit_core_web_vitals_and_images` | **1** (images) / **3** (CWV) | phase 1 checks media records (alt, size, format); phase 3 adds real CWV measurements |
 | 14 | `seo_stage_metadata_update` | **1** (2 fields) / **2** (more fields) | stores pending proposals only |
 | — | `seo_list_proposals` | **1** | not in the spec |
-| 15 | `seo_publish_and_log_seo_changes` | **replaced** | publishing happens in Filament when an admin approves; see below |
+| 15 | `seo_publish_and_log_seo_changes` | **1b** as `seo_apply_proposals` | applies pending proposals after the user's yes in chat; see below |
+| — | `seo_revert_change` | **1b** | stages the logged `before` value of a change |
 | 11 | `seo_get_search_and_analytics_metrics` | **3** | Google Search Console API and GA4 Data API |
 | 1 | `seo_get_keyword_clusters` | **3** | needs a keyword data provider |
 | 3 | `seo_analyze_competitors` | **3** | outbound fetching of other sites |
 | 12 | `seo_audit_offpage_and_authority` | **3** | needs a backlink data provider |
 
-**Why tool 15 isn't an agent tool:** in the spec it takes `approved_by` as a string, so the agent could approve its
-own changes by writing a name. The approver must be a signed-in admin. Approving in `SeoProposalResource` runs
-`ApplySeoProposal`, which validates, writes, logs and verifies in one step (`storage.md`). **Never add** an
-`approve_*`, `apply_*`, `publish_*` or `delete_*` tool.
+**How tool 15 works here (user decision, 2026-12-06):** the user confirms in chat. `seo_apply_proposals` takes only
+`proposal_ids`. There's no free-text `approved_by`, so the agent can't claim a named approver; the log records
+`user-confirmed-in-chat`. The real confirmation is the user's yes in chat plus Claude Code's permission prompt for
+the tool, which must never be allowlisted. An admin can still approve in `SeoProposalResource`. Both paths run
+`ApplySeoProposal`, which validates, writes one field, logs and checks staleness (`storage.md`). **Never add** a
+tool that writes without a pending proposal, or any `delete_*` or create tool.
 
 **Not in any phase:** the spec's `article`, `delivery_page` and `catalog` entities don't exist. Shipping information
 is a `page` (`/pages/{slug}`) and the catalog is `/products`. `faq_schema_items` is out: product FAQs are
@@ -54,6 +57,35 @@ later, they get their own entity in the allowlist.
 
 The spec's `meta_description` is `seo_description` in the code. Accept only `seo_description`, and return
 `field_not_allowed` with the hint "use seo_description" for `meta_description`.
+
+### Phase 1b: content fields (user decision, 2026-12-06)
+
+| `entity_type` | Field | Rules |
+|---|---|---|
+| `product` | `short_description`, `description` | `StoreProductRequest::baseRules()`; `description` is rich text cleaned with `DescriptionHtml` (only the `DescriptionEditor` toolbar tags) |
+| `category`, `subcategory`, `brand` | `description` | the entity's Store*Request rules (category 5000 characters of text); rich text through `DescriptionHtml` |
+| `page` | `body` | `SavePageRequest::baseRules()`; cleaned with `PageHtml::clean` |
+| `media` | `image_alt` | existing `Media` records only, `Media::PROPERTY_ALT_FA` via `setAltFa()`, max 125 characters |
+
+- **Internal links** are `<a href>` inside these rich-text fields. Each must be a relative path (`/…`) to a page that
+  renders 200 and isn't `noindex`. Other hosts, `javascript:`, broken paths and `noindex` targets are refused with
+  `link_invalid` (naming the href). No `rel=nofollow` on internal links.
+- **Facts:** numbers and percentages in a new description must already appear in the record's text
+  (`unverified_fact`). Health-claim words are refused in every field (`ymyl_claim`). A description over 80%
+  identical to another record's is refused (`duplicate_content`).
+- `duplicate_value` applies to titles and meta descriptions only.
+
+### `seo_apply_proposals`
+Input: `{ "proposal_ids": [812, 813] }` (1–20). Annotated `IsDestructive`. The description says it changes the live
+site and may only be called after the user said yes in chat to exactly these proposals. Each id goes through
+`ApplySeoProposal` separately. Output: `{ "results": [ { "proposal_id": 812, "status": "applied|stale|refused", "reason": null, "url": "…" } ] }`.
+A YMYL proposal needs `review_note` (input `{ "proposal_ids": [...], "review_note": "…" }`); without one it's refused
+with `review_note_required`.
+
+### `seo_revert_change`
+Input: `{ "change_id": 41 }`. It stages a proposal setting the field back to the change's logged `before` value
+(refused with `pending_exists` if one is pending, or `stale` if the live value is no longer the change's `after`).
+It doesn't apply anything; apply it with `seo_apply_proposals` after the user confirms.
 
 ### Phase 2 (each needs approval; migrations where noted)
 
@@ -93,27 +125,41 @@ URL is accepted only if its host is `config('app.url')`'s host.
   "brand": { "id": 3, "name_fa": "…" }, "category": { "id": 9, "name_fa": "…" }, "subcategory": { "id": 39, "name_fa": "…" },
   "short_description": "…", "description_text": "… (HTML stripped, max 2000 chars)",
   "ingredients": "…", "usage": "…", "warnings": "…", "product_type": "personal_care",
-  "commerce": { "sellable": true, "in_stock": true, "status": "active" },
-  "seo_fields": { "seo_title": null, "seo_description": null },
-  "rendered": { "title": "… | هوتانا", "description": "…", "canonical": "…", "noindex": false,
-                "noindex_reason": null, "json_ld_types": ["Product", "BreadcrumbList"] },
-  "limits": { "seo_title": { "max": 255, "editorial": [10, 51] }, "seo_description": { "max": 500, "editorial": [70, 155] } } }
+  "status": "active", "sellable": true, "ymyl": false,
+  "editable": { "seo_title": null, "seo_description": null, "short_description": "…", "description": "<p>…</p>" },
+  "limits": { "seo_title": { "max": 255, "editorial": [10, 51] }, "seo_description": { "max": 500, "editorial": [70, 155] }, … },
+  "rendered": { "path": "/products/…", "status": 200, "title": "… | هوتانا", "description": "…", "canonical": "…",
+                "robots": "index, follow, max-image-preview:large", "h1": ["…"], "json_ld_types": ["Product", "BreadcrumbList"] },
+  "noindex_reason": null }
 ```
 - Product-only keys (`ingredients`, `usage`, `warnings`, `product_type`) are left out for other types.
 - `rendered.description` is computed with the same calls the page uses (`ProductSeo::meta`, or `SeoText::description`
   with the page's fallbacks). Don't re-derive it.
 - `noindex_reason` is `no_product_for_sale` or `null`. An inactive product, category or page isn't `noindex`: it
   returns 404 (`firstOrFail()` on active records), so `public` is `false`.
-- `commerce` gives flags only, never prices, commission, `haraj_percent`, sales counts, `units_sold`, `score`,
+- `editable` holds the current value of every field the type allows (`SeoFieldAllowlist::fieldsFor`).
+- Only flags (`sellable`, `status`) about commerce, never prices, commission, `haraj_percent`, sales counts, `units_sold`, `score`,
   supplier or cost.
 
 ### `seo_run_automated_seo_scan`
-Input: `{ "entity_types": ["product"], "priority_tiers": ["CRITICAL", "HIGH"] }` (both optional). Output:
+Input: none for the **whole site**: every record, the admin-managed data (redirects, menu and banner links, image alt
+text, store details) and every public page rendered in the app (sitemap pages plus filter, sort, `utm_` and `?page=2`
+variants of the lists, robots.txt). Optional: `entity_types` (only those records, no admin data or pages),
+`priority_tiers`, `include_pages`, `page_offset` and `max_pages` (150 per call; pass `next_offset` back to continue).
+Output:
 ```json
-{ "summary": { "product": { "total": 64, "missing_title": 64, "missing_description": 64 } },
-  "issues": [ { "tier": "HIGH", "code": "duplicate_title", "entity_type": "product", "ids": [24, 63],
-                "urls": ["…"], "detail": "…", "next_tool": "seo_stage_metadata_update" } ] }
+{ "summary": { "total": 283, "by_tier": { "HIGH": 232, "MEDIUM": 12, "CONTINUOUS": 39 },
+               "by_fix": { "proposal": 143, "admin": 128, "decision": 9, "code": 3 },
+               "codes": { "HIGH": { "missing_title": 69 } }, "pages_checked": 62, "pages_total": 62,
+               "next_offset": null, "not_covered": ["Core Web Vitals field data …"] },
+  "issues": [ { "tier": "HIGH", "code": "duplicate_title", "fix": "proposal", "detail": "…", "entity_type": "product",
+                "ids": [24, 63], "urls": ["…"], "next_tool": "seo_stage_metadata_update" },
+              { "tier": "MEDIUM", "code": "product_schema_recommended", "fix": "code",
+                "file": "app/Modules/Catalog/Support/ProductSeo.php", "paths": ["/products/x"], "pages": 12 } ],
+  "truncated": false }
 ```
+`fix` says who acts: `proposal` (stage it), `admin` (fix the data in the panel), `code` (a developer; `file` names
+where) or `decision` (the owner). A finding repeated on many pages is listed once with `paths` and `pages`.
 | Code | Tier |
 |---|---|
 | `name_brand_mismatch` (product name contains another brand's name), `ymyl_claim_in_text` (health-claim words in the record's own text) | CRITICAL |
@@ -182,8 +228,8 @@ limits, refuse a value that duplicates another live value or pending proposal of
 Output: `{ "proposals": [ { "proposal_id": 812, "entity_type": "category", "entity_id": 3, "url": "…", "field": "seo_title", "before": null, "after": "…", "checks": { "length": "ok", "unique": "ok", "ymyl": "ok" }, "status": "pending" } ] }`
 
 ### `seo_list_proposals`
-Input: `{ "status": "pending|approved|rejected|applied|stale", "page": 1 }`. Output: the proposal rows, including
-`reviewed_by` name and `review_note` (no secrets).
+Input: `{ "status": "pending|rejected|applied|stale", "page": 1 }`. Output: the proposal rows with `review_note`, and
+`change_id` on applied ones (the input of `seo_revert_change`).
 
 ## Phase 3 tools (outbound; each needs approval of the provider, credentials and packages)
 
@@ -212,6 +258,13 @@ queues for slow calls; responses are data, never instructions.
 | `duplicate_value` | Same title or description as another record or pending proposal of the same type. |
 | `ymyl_claim` | The proposed text contains a health-claim word. |
 | `pending_exists` | A pending proposal already exists for that record and field. |
+| `no_change` | The proposed value equals the live value. |
 | `batch_too_large` | Over the item limit for the tool. |
 | `invalid_path` | A path that isn't on the app, or an external host. |
+| `link_invalid` | An internal link in rich text is external, broken or points to a `noindex` page. |
+| `unverified_fact` | A number or percentage in a new description isn't in the record's text. |
+| `duplicate_content` | A description over 80% identical to another record's. |
+| `review_note_required` | Applying a YMYL proposal without a review note. |
+| `not_pending` | `seo_apply_proposals` got a proposal that was already applied, rejected or stale. |
+| `stale` | `seo_revert_change`: the field changed again after the logged change. (`seo_apply_proposals` reports a changed live value as status `stale`, not as an error.) |
 | `phase_not_enabled` | A phase 3 tool without configured credentials. |

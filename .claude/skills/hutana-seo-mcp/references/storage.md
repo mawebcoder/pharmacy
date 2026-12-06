@@ -17,7 +17,7 @@ them with `php artisan make:migration` and match the sibling `create_seo_redirec
 | `after` | text, nullable | proposed value (null clears the override) |
 | `rationale` | text | |
 | `flags` | json | for example `["ymyl_review"]` |
-| `status` | string(16) | enum `SeoProposalStatus`: `pending`, `approved`, `rejected`, `applied`, `stale` |
+| `status` | string(16) | enum `SeoProposalStatus`: `pending`, `rejected`, `applied`, `stale` (approving applies at once, so there is no separate `approved`) |
 | `proposed_by` | string(120) | `agent:<identity>` |
 | `reviewed_by` | foreignId → `admin_users`, nullable | |
 | `review_note` | text, nullable | required when `flags` has `ymyl_review` and the status is `approved` |

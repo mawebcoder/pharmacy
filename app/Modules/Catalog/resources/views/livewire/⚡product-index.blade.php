@@ -57,7 +57,8 @@ new #[Title('همه کالاها')] class extends Component
 
     public function render(): \Illuminate\Contracts\View\View
     {
-        return $this->view()->title($this->heading());
+        return $this->view()->title($this->heading())
+            ->layoutData(['description' => 'همه کالاهای هوتانا در یک فهرست: محصولات آرایشی، بهداشتی، مکمل و تجهیزات پزشکی را با فیلتر برند، قیمت و موجودی مقایسه کنید و آنلاین سفارش دهید.']);
     }
 
     /**

@@ -12,7 +12,7 @@ use Illuminate\Http\Response;
  */
 final class RobotsController
 {
-    private const array CLOSED = ['/admin', '/horizon', '/telescope', '/livewire', '/account', '/cart', '/checkout', '/login', '/pay/', '/payment/', '/track', '/search/open/'];
+    public const array CLOSED = ['/admin', '/horizon', '/telescope', '/livewire', '/account', '/cart', '/checkout', '/login', '/pay/', '/payment/', '/track', '/search/open/'];
 
     public function __invoke(): Response
     {
