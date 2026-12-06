@@ -22,7 +22,7 @@ final class SeoRevertChange extends SeoTool
     public function handle(Request $request, StageSeoProposals $stage): Response|ResponseFactory
     {
         $input = $request->validate(['change_id' => ['required', 'integer']]);
-        $change = SeoChange::query()->find($input['change_id']);
+        $change = SeoChange::query()->find((int) $input['change_id']);
 
         if ($change === null) {
             return $this->refused(new SeoProposalRefused('not_found', "No logged change #{$input['change_id']}."));
