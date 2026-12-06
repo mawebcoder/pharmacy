@@ -15,8 +15,9 @@ use App\Modules\Seo\Support\StructuredData;
 
 /**
  * What the product page tells search engines and link previews (roadmap S38): its description, share photo, price and
- * stock for Open Graph, and Product and BreadcrumbList JSON-LD. Prices are in rial (IRR), as stored; prescription drugs
- * have no offer, as they are not sold online yet.
+ * stock for Open Graph, and Product and BreadcrumbList JSON-LD, the offer carrying the store's delivery time and return
+ * policy (StructuredData). Prices are in rial (IRR), as stored; prescription drugs have no offer, as they are not sold
+ * online yet.
  */
 final class ProductSeo
 {
@@ -131,6 +132,8 @@ final class ProductSeo
             },
             'itemCondition' => 'https://schema.org/NewCondition',
             'seller' => ['@type' => 'Organization', 'name' => (string) config('app.display_name')],
+            'shippingDetails' => StructuredData::shippingDetails(),
+            'hasMerchantReturnPolicy' => StructuredData::returnPolicy(),
         ];
 
         if (count($variants) < 2) {
