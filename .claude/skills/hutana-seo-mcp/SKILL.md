@@ -1,0 +1,142 @@
+---
+name: hutana-seo-mcp
+description: Build, extend or review Hutana's internal SEO MCP server, which lets an AI agent audit SEO and propose seo_title/seo_description changes that an admin approves in Filament before they go live. Use for any work on the SEO MCP tools, the seo_proposals approval flow or the SEO change log.
+---
+
+# Hutana SEO MCP server
+
+An internal MCP server for hutana.ir. The agent can **read** catalog SEO data and **propose** changes to two fields
+(`seo_title`, `seo_description`) on existing records. Only an admin in Filament can approve a proposal and publish it.
+The agent never writes to live records, never approves anything and never creates or deletes anything.
+
+Read these before writing code:
+- `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
+  becomes in the code and in which phase.
+- `references/tools.md`: phases, tool contracts, the per-entity allowlist, error codes.
+- `references/storage.md`: tables, models, the approval page and the publishing flow.
+- `references/seo-rules.md`: how titles, descriptions, canonical and `noindex` work today, plus the content rules.
+
+If this skill and the code disagree, **the code wins**. Fix the skill in the same change.
+
+## Ground truth (verified 2026-12-06)
+
+- PHP 8.5, Laravel 13, Livewire 4, Filament 5 (+ Shield), MySQL, Redis, Meilisearch via Scout, Pest.
+  Modules live in `app/Modules/*`. Production runs Octane: no static state, use `scoped()` bindings, no singletons
+  holding request data.
+- The SEO layer is `app/Modules/Seo`: `Data/SeoMeta`, `Support/SeoText`, `Support/SeoDefaults`, `Support/SeoPath`,
+  `Support/StructuredData`, `Queries/SitemapUrls`, `Listeners/RecordSlugRedirects`, `components/head.blade.php`.
+  Product SEO is in `app/Modules/Catalog/Support/ProductSeo.php`. **Reuse these; don't reimplement them.**
+- Build the server inside `app/Modules/Seo` (for example `Mcp/`, `Actions/`, `Models/SeoProposal.php`), following
+  that module's existing layout.
+- `laravel/mcp` is **not installed**. Adding it needs the user's approval. Once it's approved, run `search-docs` for
+  the installed version's server, tool and transport APIs before writing tools; don't rely on memory.
+
+## Architecture
+
+1. **Transport: stdio only (default).** Register a local server (`Mcp::local(...)` in `routes/ai.php`, check the
+   installed API) started by `php artisan mcp:start <name>`. The agent connects with SSH:
+   `ssh root@<server> 'cd /var/www/hutana/current && php artisan mcp:start hutana-seo'`. No port is opened and no
+   public route exists.
+2. **HTTP transport: only if the user asks for it.** `AdminUser` has no `HasApiTokens` today (only `Customer` does),
+   so HTTP needs: `HasApiTokens` on `AdminUser`, a route outside the storefront, `auth:sanctum` with abilities
+   `seo:read` and `seo:propose`, an IP allowlist middleware, and a `RateLimiter` named limiter. Never expose it
+   without auth.
+3. **The actor.** Every proposal records who proposed it: a fixed `agent` label plus the SSH or token identity. The
+   agent has no Filament login and no admin user of its own.
+4. **Tools** (contracts and phases in `references/tools.md`). **There is no approve, apply or publish tool, and
+   none may be added.** The spec's `seo_publish_and_log_seo_changes` is replaced by the Filament approval.
+
+## Phases
+
+Build one phase at a time. Each phase is its own change, with tests, and needs the user's go-ahead.
+
+| Phase | Scope | Needs approval for |
+|---|---|---|
+| **1. Internal** | Read and audit tools working on the app's own data and rendered pages (spec tools 2, 4, 5, 6, 7-images, 8, 9, 10, 13), `seo_list_entities`, `seo_stage_metadata_update` for `seo_title` and `seo_description`, `seo_list_proposals`, the proposal and log tables, and the Filament approval page. No outbound HTTP. | `laravel/mcp`, two migrations, the Shield custom permission |
+| **2. New SEO fields** | `image_alt` (existing `Media` `alt_fa`, no migration), `h1_override`, SEO columns on tags and collections. `canonical_url` and `robots_directive` overrides only if the user explicitly decides, and only ever more restrictive. | each migration and each page component change |
+| **3. External data** | Search Console and GA4 metrics, keyword clusters and volume, PageSpeed/CrUX Core Web Vitals, competitor pages, backlinks (spec tools 1, 3, 11, 12, plus the outbound halves of 2 and 7). | the provider, credentials, any package, and the domains competitor fetching may reach |
+
+Not planned in any phase: the spec's `article`, `delivery_page` and `catalog` entities (they don't exist) and
+`faq_schema_items` (product FAQs are records; creating records is forbidden).
+5. **One allowlist** (`SeoFieldAllowlist`, see `references/tools.md`) decides which entity types and fields are
+   writable. Both `seo_stage_metadata_update` and the publishing Action call it. Nothing else decides this.
+6. **Approval and publishing** happen in a Filament resource for `SeoProposal`, guarded by a policy with Shield
+   permissions (`ViewAny:SeoProposal`, `Approve:SeoProposal`). Approving calls `ApplySeoProposal`
+   (`references/storage.md`).
+
+## Why there's a dedicated publishing Action
+
+`UpdateProduct`, `UpdateCategory`, `UpdateBrand`, `SaveSubcategory` and `SavePage` take a **full** Data object and
+rewrite the whole record. `UpdateProduct` also re-checks activation, re-syncs attributes and links, and may fire
+pricing events. Using them for a two-field change risks side effects. So `ApplySeoProposal`:
+- validates the value with the entity's own rules (`Store*Request::baseRules()` / `SavePageRequest::baseRules()`,
+  key `COLUMN_SEO_*`);
+- writes **only** that column, inside a transaction with `lockForUpdate()` and a stale check;
+- then does what the full Action does after saving, as long as it affects SEO output (see `references/storage.md`).
+
+## Build order (phase 1)
+
+1. Ask for approval: `laravel/mcp` dependency, two migrations, a Shield permission. Wait.
+2. Migrations, models and factories for `seo_proposals` and `seo_change_log` (one table per migration, schema only).
+3. `SeoFieldAllowlist`, `SeoContentRules` (health-claim words, editorial limits) and `ApplySeoProposal`, with tests
+   (forbidden fields, stale, validation, logging).
+4. Read tools in this order: `seo_list_entities`, `seo_get_entity_snapshot`, `seo_run_automated_seo_scan`, then
+   the page-rendering audits (`seo_audit_onpage_and_links`, `seo_audit_canonicals_and_indexability`,
+   `seo_audit_sitemap`, `seo_audit_robots_and_crawl`, `seo_audit_catalog_commerce_and_schema`), then
+   `seo_map_keywords_to_urls` and `seo_audit_core_web_vitals_and_images` (internal parts). Put the shared internal
+   page rendering in one class used by all of them.
+5. `seo_stage_metadata_update` and `seo_list_proposals`, with tests per tool.
+6. The Filament `SeoProposalResource`: a list filtered by status, a diff view (before/after), Approve and Reject
+   actions, a required reviewer note when `ymyl_review` is set, and bulk approve of up to 20 records.
+7. Run `vendor/bin/pint --dirty --format agent`, the module's tests and `graphify update app`.
+8. Ask before committing. Push only to `dev`; the user merges to `main` and deploys.
+
+## Security checklist (every item has a test)
+
+- [ ] No tool writes to a live catalog or page record. Grep the `Mcp/` folder for `save(`, `update(`, `delete(`,
+      `create(`, `DB::`; the only allowed write is `SeoProposal::create` in `seo_stage_metadata_update`.
+- [ ] Unknown entity type, unknown field, `slug`, `name_*`, `price`, `status`, any non-allowlisted column, and in
+      phase 1 `meta_description`, `h1`, `canonical_url`, `robots_directive`, `image_alt_map`, `faq_schema_items`:
+      refused with `field_not_allowed` / `entity_not_allowed`.
+- [ ] Proposing for a record that doesn't exist or is soft-deleted: `not_found`.
+- [ ] More than 20 records in one call: `batch_too_large`.
+- [ ] Tool output never contains customer, order, payment, address, phone, email, commission, cost or supplier
+      fields. Responses are built from explicit arrays, never `toArray()` on a model.
+- [ ] The agent can't approve or apply: there's no such tool, and the Filament action requires `Approve:SeoProposal`.
+- [ ] A proposal whose live value changed since it was proposed is marked `stale` and isn't applied.
+- [ ] `seo_change_log` has no update or delete path: no Filament edit or delete, and the model throws on update or
+      delete.
+- [ ] Text from records is passed to the agent as data. Tool descriptions say so; nothing in a record changes tool
+      behaviour.
+- [ ] Phase 1 makes no outbound HTTP: page audits render inside the app, and paths with a host or scheme are
+      refused (`invalid_path`). In tests, `Http::preventStrayRequests()` proves it.
+- [ ] Phase 3: credentials only in `.env` and config, never in tool output; outbound domains allowlisted.
+- [ ] Octane: no static caches in tools or Actions.
+
+## Ask the user before
+
+- adding `laravel/mcp` or any other package;
+- creating migrations or Shield permissions;
+- adding HTTP transport, tokens to `AdminUser`, or any new route;
+- starting phase 2 or phase 3, and each field, migration, provider or credential inside them. Phase 2 fields
+  (H1 override, image `alt`, tag and collection SEO, canonical or robots overrides) need new columns, migrations
+  and Filament fields, except `image_alt`, which already exists on `Media`. Canonical and `noindex` are computed by code today (see
+  `references/seo-rules.md`) and must not become agent-writable without an explicit decision;
+- committing, and any deploy (production is deployed from `main` by the user).
+
+## Tests (Pest, feature tests in `app/Modules/Seo/Tests/Feature`)
+
+- Every forbidden field and operation is refused: slug, price, stock, status, create, delete, an unknown field, an
+  unknown entity.
+- No tool exists that approves or applies, and a Filament user without `Approve:SeoProposal` can't approve.
+- A stale proposal fails and is marked `stale`; the live value is untouched.
+- An approved proposal: the column changes, a `seo_change_log` row exists, and the rendered page shows the new
+  `<title>` (with « | هوتانا») and `<meta name="description">`.
+- Validation: a title over the column's rule (for example 121 characters on a Page) is refused at propose time.
+- No response contains forbidden keys (assert on the JSON keys of each tool's output).
+- The page audit tools refuse absolute URLs and other hosts, accept only paths on the app, and make no outbound
+  request (`Http::preventStrayRequests()`).
+- `seo_stage_metadata_update` forces `ymyl_review` on supplement, OTC, Rx and medical-device products and refuses
+  health-claim words.
+- Phase 3 tools return `phase_not_enabled` when their credentials aren't configured.
+- If HTTP is built: an unauthenticated request returns 401, and a token without `seo:propose` can't propose.
