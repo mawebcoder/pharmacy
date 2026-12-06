@@ -109,3 +109,15 @@ it('shows the category description with its rich-editor formatting and without s
         ->assertSeeHtml('<ol><li>ویتامین‌ها</li></ol>')
         ->assertDontSeeHtml('<script>alert(1)</script>');
 });
+
+it('shows the category description under the product list, folded to five lines with «مشاهده بیشتر»', function (): void {
+    Category::factory()->create([
+        Category::COLUMN_NAME_FA => 'مکمل‌ها',
+        Category::COLUMN_SLUG => 'supplements',
+        Category::COLUMN_DESCRIPTION => '<h2>خرید آنلاین مکمل‌ها</h2>',
+    ]);
+
+    livewire('catalog::category-page', ['slug' => 'supplements'])
+        ->assertSeeHtmlInOrder(['<h1', 'catalog::product-listing', '<h2>خرید آنلاین مکمل‌ها</h2>', 'مشاهده بیشتر'])
+        ->assertSeeHtml('this.more = bottoms.length > 5;');
+});
