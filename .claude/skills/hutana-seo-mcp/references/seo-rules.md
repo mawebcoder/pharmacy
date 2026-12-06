@@ -30,8 +30,9 @@ Re-check the files named here before relying on a rule; the code wins.
     - brand and tag: no sellable product (`products()->sellable()`, `Product::scopeSellable`).
 - Inactive records aren't `noindex`; they return 404.
 - Paginated lists (`?page=N`) stay indexable with their own canonical.
-- Slug changes are redirected automatically (`Listeners/RecordSlugRedirects`, `SeoRedirect`), but the agent never
-  changes slugs anyway.
+- Slug changes are redirected automatically (`Listeners/RecordSlugRedirects`, `SeoRedirect`), also when the agent
+  applies one. Change an address only when the old one is wrong (Persian, misleading or a duplicate): a 301 passes
+  its signals on, but Google takes time to move to the new URL.
 
 ## robots.txt (`Seo/Http/Controllers/RobotsController.php`)
 

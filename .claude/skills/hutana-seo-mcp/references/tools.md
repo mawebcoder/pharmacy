@@ -97,8 +97,18 @@ It doesn't apply anything; apply it with `seo_apply_proposals` after the user co
 | `robots_directive`, `canonical_url` | — | **Decision required, not planned.** `noindex` and canonical are computed (`seo-rules.md`). A per-record override would need the user's explicit decision, a column, and `SeoDefaults` changes that can only make a page **more** restrictive (for example force `noindex`), never index a filtered or empty page. |
 
 - Take rules from the request classes at runtime (`baseRules($id)[$column]`); don't copy the numbers.
-- Every other column is forbidden, for example `slug`, `name_fa`, `name_en`, `title`, `description`,
-  `short_description`, `body`, `status`, `is_active`, prices, stock, brand, category and media files.
+- Writable (`SeoFieldAllowlist::fieldsFor()`): `seo_title`, `seo_description` everywhere; `description` on product,
+  category, subcategory and brand; product `short_description`; page `body`; media `image_alt`; and `name_fa`,
+  `name_en`, `slug` on product, category, subcategory and brand, `title` on a page (user decision, 2026-12-06).
+- Every other column is forbidden, for example a page's `slug`, `status`, `is_active`, `sort`, prices, stock, brand,
+  category and media files.
+- **Names and slugs** (`SeoContentRules::identityProblem()`, refused at stage time): `name_fa` and page `title` 3–90
+  characters with Persian words (Arabic ي ك become ی ک); `name_en` 3–90 in Latin letters; `slug` 3–80, lowercase
+  Latin words and digits joined by single hyphens (`SeoContentRules::SLUG_PATTERN`). None can be cleared; each is
+  unique per type (`duplicate_value`); numbers in a new name must be in the record (`unverified_fact`). Applying a
+  slug saves the model normally, so `RecordSlugRedirects` adds the 301 from the old address (a category's slug moves
+  its subcategories' addresses too), and `seo_apply_proposals` answers with `new_url`. Names and slugs rebuild the
+  search documents that carry them, as the admin's update Actions do.
 - All writable models use `SoftDeletes`. Trashed records are `not_found`.
 - **Editorial limits** (stricter than the column rules; enforced at stage time, error `length_out_of_range`):
   `seo_title` 10–51 characters (the layout appends « | هوتانا», 9 characters, so it stays within about 60);
@@ -167,7 +177,8 @@ where) or `decision` (the owner). A finding repeated on many pages is listed onc
 | `title_length`, `description_length`, `persian_slug`, `english_name_mismatch` | MEDIUM |
 | `noindex_empty` (no product for sale) | CONTINUOUS |
 
-The scan only reports and stages nothing. `persian_slug` is reported, but slugs are never changed by the agent.
+The scan only reports and stages nothing. `persian_slug` is a `decision`: a Latin slug can be staged once the owner
+decides the address should change.
 
 ### `seo_audit_onpage_and_links`
 Input: `{ "urls_or_ids": ["/categories/supplements", "product:66"], "check_anchor_diversity": true }` (max 20).

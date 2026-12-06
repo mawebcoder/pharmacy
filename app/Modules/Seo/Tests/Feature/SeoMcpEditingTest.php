@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Enums\ProductType;
+use App\Modules\Catalog\Events\ProductsSearchFieldsChanged;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Content\Models\Page;
@@ -15,6 +16,7 @@ use App\Modules\Seo\Mcp\Tools\SeoRevertChange;
 use App\Modules\Seo\Mcp\Tools\SeoStageMetadataUpdate;
 use App\Modules\Seo\Models\SeoChange;
 use App\Modules\Seo\Models\SeoProposal;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -141,4 +143,70 @@ it('writes Persian alt text on an existing image', function (): void {
     applyAll()->assertSee('"status":"applied"');
 
     expect(Media::query()->find($media->getKey())->getAltFa())->toBe('کرم آبرسان صورت در تیوب سفید');
+});
+
+it('renames a product and moves it to a new slug, the old address redirecting to the new one', function (): void {
+    Event::fake([ProductsSearchFieldsChanged::class]);
+    $product = Product::factory()->active()->create([
+        Product::COLUMN_NAME_FA => 'کرم ضد لک قوی',
+        Product::COLUMN_SLUG => 'strong-cream',
+        Product::COLUMN_SHORT_DESCRIPTION => 'کرم ضد لک با روغن هسته آلبالو، بدون هیدروکینون.',
+    ]);
+
+    HutanaSeoServer::tool(SeoStageMetadataUpdate::class, ['items' => [['entity_type' => 'product', 'entity_id' => $product->getId(), 'rationale' => 'نام گویا.', 'updates' => [
+        'name_fa' => 'كرم ضد لک بدون هیدروکینون روغن هسته آلبالو',
+        'name_en' => 'Anti Pigmentation Cream With Cherry Kernel Oil',
+        'slug' => 'anti-pigmentation-cream-cherry-kernel-oil',
+    ]]]])->assertOk();
+    expect($product->fresh()->getSlug())->toBe('strong-cream');
+
+    applyAll()->assertOk()->assertSee(['"status":"applied"', '"new_url":"'.route('products.show', 'anti-pigmentation-cream-cherry-kernel-oil')], false);
+
+    $product->refresh();
+    expect($product->getNameFa())->toBe('کرم ضد لک بدون هیدروکینون روغن هسته آلبالو')
+        ->and($product->getNameEn())->toBe('Anti Pigmentation Cream With Cherry Kernel Oil')
+        ->and($product->getSlug())->toBe('anti-pigmentation-cream-cherry-kernel-oil')
+        ->and(SeoChange::query()->count())->toBe(3);
+    $this->get('/products/strong-cream')->assertRedirect(route('products.show', 'anti-pigmentation-cream-cherry-kernel-oil'))->assertStatus(301);
+    $this->get(route('products.show', $product->getSlug()))->assertSee('<h1', false)->assertSee('کرم ضد لک بدون هیدروکینون روغن هسته آلبالو');
+    Event::assertDispatched(ProductsSearchFieldsChanged::class);
+});
+
+it('refuses names and slugs that are malformed, taken, cleared or claim a cure', function (string $type, array $updates, string $code): void {
+    Category::factory()->create([Category::COLUMN_SLUG => 'hair-care', Category::COLUMN_NAME_FA => 'مراقبت مو']);
+    $category = Category::factory()->create([Category::COLUMN_SLUG => 'skin-care', Category::COLUMN_NAME_FA => 'مراقبت پوست']);
+    $id = $type === 'page' ? Page::factory()->create()->getId() : $category->getId();
+
+    HutanaSeoServer::tool(SeoStageMetadataUpdate::class, stageItem($type, $id, $updates))->assertHasErrors([$code]);
+
+    expect(SeoProposal::query()->count())->toBe(0);
+})->with([
+    'Persian slug' => ['category', ['slug' => 'مراقبت-پوست'], 'validation_failed'],
+    'capitals in the slug' => ['category', ['slug' => 'Skin-Care'], 'validation_failed'],
+    'double hyphen' => ['category', ['slug' => 'skin--care'], 'validation_failed'],
+    'slug taken' => ['category', ['slug' => 'hair-care'], 'duplicate_value'],
+    'name taken' => ['category', ['name_fa' => 'مراقبت مو'], 'duplicate_value'],
+    'cleared name' => ['category', ['name_fa' => ''], 'validation_failed'],
+    'cleared slug' => ['category', ['slug' => ''], 'validation_failed'],
+    'Persian in the English name' => ['category', ['name_en' => 'Skin مراقبت'], 'validation_failed'],
+    'Latin-only Persian name' => ['category', ['name_fa' => 'Skin Care'], 'validation_failed'],
+    'treatment claim in the name' => ['category', ['name_fa' => 'درمان پوست'], 'ymyl_claim'],
+    'name too long' => ['category', ['name_fa' => str_repeat('مراقبت پوست ', 10)], 'length_out_of_range'],
+    'a page slug' => ['page', ['slug' => 'new-page'], 'field_not_allowed'],
+]);
+
+it('refuses a number in a new name that the record does not state', function (): void {
+    $product = Product::factory()->active()->create([Product::COLUMN_NAME_FA => 'کرم ضد آفتاب', Product::COLUMN_NAME_EN => null, Product::COLUMN_SHORT_DESCRIPTION => null, Product::COLUMN_DESCRIPTION => null]);
+
+    HutanaSeoServer::tool(SeoStageMetadataUpdate::class, stageItem('product', $product->getId(), ['name_fa' => 'کرم ضد آفتاب SPF50']))->assertHasErrors(['unverified_fact']);
+});
+
+it('renames a static page without touching its slug', function (): void {
+    $page = Page::factory()->create();
+    $slug = $page->getSlug();
+
+    stage('page', $page->getId(), ['title' => 'شیوه‌های ارسال سفارش']);
+    applyAll()->assertSee('"status":"applied"');
+
+    expect($page->fresh())->getTitle()->toBe('شیوه‌های ارسال سفارش')->getSlug()->toBe($slug);
 });

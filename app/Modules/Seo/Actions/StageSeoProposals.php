@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * seo_stage_metadata_update). Nothing on the site changes until the user confirms in chat (seo_apply_proposals) or
  * an admin approves. Values are cleaned like the admin forms clean them and checked against Google's guidance: no
  * health claims, no numbers the record does not state, no text copied from another record, internal links only to
- * pages that open and are indexable. All or nothing: if one value breaks a rule, nothing of the call is stored.
+ * pages that open and are indexable, and names and slugs that are well formed and unique. All or nothing: if one value breaks a rule, nothing of the call is stored.
  */
 final readonly class StageSeoProposals
 {
@@ -128,14 +128,23 @@ final readonly class StageSeoProposals
         }
 
         $this->assertNotPending($type, $id, $field);
+        $isIdentity = in_array($field, SeoFieldAllowlist::IDENTITY_FIELDS, true);
 
         if ($after === null) {
+            if ($isIdentity) {
+                throw SeoProposalRefused::validationFailed($field, 'cannot be cleared; propose the new value instead.');
+            }
+
             return;
         }
 
         $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($after), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
 
-        if (in_array($field, SeoFieldAllowlist::FIELDS, true)) {
+        if ($isIdentity && ($problem = SeoContentRules::identityProblem($field, $text)) !== null) {
+            throw SeoProposalRefused::validationFailed($field, $problem);
+        }
+
+        if ($isIdentity || in_array($field, SeoFieldAllowlist::FIELDS, true)) {
             [$min, $max] = SeoContentRules::lengthRange($field);
 
             if (mb_strlen($text) < $min || mb_strlen($text) > $max) {
@@ -155,9 +164,14 @@ final readonly class StageSeoProposals
             throw SeoProposalRefused::ymylClaim($field, $word);
         }
 
+        // Before the admin rules, so a taken slug reads as duplicate_value, not as a failed unique rule.
+        if ($isIdentity) {
+            $this->assertUnique($type, $id, $field, $after, $seen);
+        }
+
         SeoFieldAllowlist::validate($type, $id, $field, $after);
 
-        if (in_array($field, [SeoFieldAllowlist::FIELD_SHORT_DESCRIPTION, SeoFieldAllowlist::FIELD_CONTENT], true)) {
+        if (in_array($field, [SeoFieldAllowlist::FIELD_SHORT_DESCRIPTION, SeoFieldAllowlist::FIELD_CONTENT, SeoFieldAllowlist::FIELD_NAME, SeoFieldAllowlist::FIELD_NAME_EN], true)) {
             $this->assertFactsKnown($record, $field, $text);
         }
 
@@ -165,9 +179,11 @@ final readonly class StageSeoProposals
             $this->assertLinks($after);
         }
 
-        in_array($field, SeoFieldAllowlist::CONTENT_FIELDS, true)
-            ? $this->assertNotCopied($type, $id, $field, $text)
-            : $this->assertUnique($type, $id, $field, $after, $seen);
+        if (in_array($field, SeoFieldAllowlist::CONTENT_FIELDS, true)) {
+            $this->assertNotCopied($type, $id, $field, $text);
+        } elseif (! $isIdentity) {
+            $this->assertUnique($type, $id, $field, $after, $seen);
+        }
     }
 
     /**

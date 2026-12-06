@@ -155,7 +155,7 @@ final class SeoRecordChecks
             }
 
             if (preg_match('/[^\x20-\x7E]/', (string) $record->getAttribute('slug')) === 1) {
-                $issues[] = SeoIssue::make('persian_slug', 'Persian slug (valid, but unlike the rest; report only, never change).', $at);
+                $issues[] = SeoIssue::make('persian_slug', 'Persian slug (valid, but unlike the rest). A Latin slug can be staged (seo_stage_metadata_update, field slug); the old address redirects 301. Changing addresses is the owner\'s decision.', $at);
             }
         }
 

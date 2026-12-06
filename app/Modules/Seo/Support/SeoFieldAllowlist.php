@@ -9,14 +9,18 @@ use App\Modules\Content\Support\PageHtml;
 use App\Modules\Media\Models\Media;
 use App\Modules\Seo\Enums\SeoEntityType;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
+use App\Modules\Shared\Support\PersianNormalizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
 
 /**
  * The one place that decides what the SEO MCP agent may change (hutana-seo-mcp): SEO titles and meta descriptions,
- * the descriptions of products, categories, subcategories and brands, static page bodies, and the Persian alt text of
- * images, on existing records only. Staging (StageSeoProposals) and applying (ApplySeoProposal) both go through it,
- * and rich text is cleaned with the same sanitizers the admin forms use.
+ * the descriptions of products, categories, subcategories and brands, static page bodies, the Persian alt text of
+ * images, and the names, English names and slugs of products, categories, subcategories and brands (user decision,
+ * 2026-12-06; a new slug redirects the old address, RecordSlugRedirects), on existing records only. A static page's
+ * title may change but not its slug: the seeders recreate the system pages by slug. Staging (StageSeoProposals) and
+ * applying (ApplySeoProposal) both go through it, and rich text is cleaned with the same sanitizers the admin forms
+ * use.
  */
 final class SeoFieldAllowlist
 {
@@ -31,6 +35,18 @@ final class SeoFieldAllowlist
     public const string FIELD_BODY = 'body';
 
     public const string FIELD_IMAGE_ALT = 'image_alt';
+
+    public const string FIELD_NAME = 'name_fa';
+
+    public const string FIELD_NAME_EN = 'name_en';
+
+    public const string FIELD_SLUG = 'slug';
+
+    /** A static page's name (its H1). */
+    public const string FIELD_PAGE_TITLE = 'title';
+
+    /** What a record is called and where it lives: never cleared, unique per type, checked for length. */
+    public const array IDENTITY_FIELDS = [self::FIELD_NAME, self::FIELD_NAME_EN, self::FIELD_SLUG, self::FIELD_PAGE_TITLE];
 
     /** The SEO title and meta description, writable on every page type. */
     public const array FIELDS = [self::FIELD_TITLE, self::FIELD_DESCRIPTION];
@@ -47,9 +63,9 @@ final class SeoFieldAllowlist
     public static function fieldsFor(SeoEntityType $type): array
     {
         return match ($type) {
-            SeoEntityType::Product => [...self::FIELDS, self::FIELD_SHORT_DESCRIPTION, self::FIELD_CONTENT],
-            SeoEntityType::Category, SeoEntityType::Subcategory, SeoEntityType::Brand => [...self::FIELDS, self::FIELD_CONTENT],
-            SeoEntityType::Page => [...self::FIELDS, self::FIELD_BODY],
+            SeoEntityType::Product => [...self::FIELDS, self::FIELD_SHORT_DESCRIPTION, self::FIELD_CONTENT, self::FIELD_NAME, self::FIELD_NAME_EN, self::FIELD_SLUG],
+            SeoEntityType::Category, SeoEntityType::Subcategory, SeoEntityType::Brand => [...self::FIELDS, self::FIELD_CONTENT, self::FIELD_NAME, self::FIELD_NAME_EN, self::FIELD_SLUG],
+            SeoEntityType::Page => [...self::FIELDS, self::FIELD_BODY, self::FIELD_PAGE_TITLE],
             SeoEntityType::Media => [self::FIELD_IMAGE_ALT],
             SeoEntityType::Tag, SeoEntityType::Collection => [],
         };
@@ -126,7 +142,8 @@ final class SeoFieldAllowlist
     }
 
     /**
-     * The value as the admin would save it: rich text through the form's sanitizer, plain fields without tags.
+     * The value as the admin would save it: rich text through the form's sanitizer, plain fields without tags, and
+     * Persian names with Persian letters (ی, ک), as the admin form normalizes them.
      */
     public static function clean(SeoEntityType $type, string $field, ?string $value): ?string
     {
@@ -139,6 +156,7 @@ final class SeoFieldAllowlist
         $clean = match (true) {
             $field === self::FIELD_BODY => PageHtml::clean($value),
             $field === self::FIELD_CONTENT => DescriptionHtml::toHtml($value),
+            in_array($field, [self::FIELD_NAME, self::FIELD_PAGE_TITLE], true) => PersianNormalizer::letters(trim((string) preg_replace('/\s+/u', ' ', strip_tags($value)))),
             default => trim((string) preg_replace('/\s+/u', ' ', strip_tags($value))),
         };
 
