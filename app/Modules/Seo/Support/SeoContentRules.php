@@ -12,8 +12,9 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The editorial rules SEO proposals must meet (hutana-seo-mcp, references/seo-rules.md): lengths that fit search
- * results (the layout adds « | هوتانا» to titles; SeoText cuts descriptions at 155 characters), no health claims,
- * and which records need a pharmacist's review before their SEO text goes live.
+ * results (the layout adds « | هوتانا» to titles; SeoText cuts descriptions at 155 characters), names and slugs
+ * that read well (a slug is lowercase Latin words joined by hyphens), no health claims, and which records need a
+ * pharmacist's review before their SEO text goes live.
  */
 final class SeoContentRules
 {
@@ -25,6 +26,18 @@ final class SeoContentRules
     public const int DESCRIPTION_MIN = 70;
 
     public const int DESCRIPTION_MAX = SeoText::DESCRIPTION_LENGTH;
+
+    public const int NAME_MIN = 3;
+
+    /** The H1 and the fallback title; longer names wrap on phones and get cut in search results. */
+    public const int NAME_MAX = 90;
+
+    public const int SLUG_MIN = 3;
+
+    public const int SLUG_MAX = 80;
+
+    /** Lowercase Latin words and digits joined by single hyphens, like the rest of the site's addresses. */
+    public const string SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
     /** Words that promise treatment or results; refused in proposals and flagged in record text. */
     public const array HEALTH_CLAIM_WORDS = ['درمان', 'علاج', 'معجزه', 'تضمین', 'قطعی', 'صددرصد', 'صد درصد', '۱۰۰٪', '100%', 'بدون عارضه', 'شفا'];
@@ -42,9 +55,26 @@ final class SeoContentRules
      */
     public static function lengthRange(string $field): array
     {
-        return $field === 'seo_title'
-            ? [self::TITLE_MIN, self::TITLE_MAX]
-            : [self::DESCRIPTION_MIN, self::DESCRIPTION_MAX];
+        return match ($field) {
+            SeoFieldAllowlist::FIELD_TITLE => [self::TITLE_MIN, self::TITLE_MAX],
+            SeoFieldAllowlist::FIELD_NAME, SeoFieldAllowlist::FIELD_NAME_EN, SeoFieldAllowlist::FIELD_PAGE_TITLE => [self::NAME_MIN, self::NAME_MAX],
+            SeoFieldAllowlist::FIELD_SLUG => [self::SLUG_MIN, self::SLUG_MAX],
+            default => [self::DESCRIPTION_MIN, self::DESCRIPTION_MAX],
+        };
+    }
+
+    /**
+     * Why a name or slug reads wrong, or null when it is fine: a slug outside the pattern, Persian or Arabic letters
+     * in an English name, Latin-only text in a Persian name.
+     */
+    public static function identityProblem(string $field, string $value): ?string
+    {
+        return match (true) {
+            $field === SeoFieldAllowlist::FIELD_SLUG && preg_match(self::SLUG_PATTERN, $value) !== 1 => 'use lowercase Latin words and digits joined by single hyphens, like «sunscreen-spf50-oily-skin».',
+            $field === SeoFieldAllowlist::FIELD_NAME_EN && preg_match('/\p{Arabic}/u', $value) === 1 => 'the English name must be in Latin letters.',
+            in_array($field, [SeoFieldAllowlist::FIELD_NAME, SeoFieldAllowlist::FIELD_PAGE_TITLE], true) && preg_match('/\p{Arabic}/u', $value) !== 1 => 'the Persian name needs Persian words; put the Latin form in name_en.',
+            default => null,
+        };
     }
 
     public static function claimWordIn(?string $text): ?string

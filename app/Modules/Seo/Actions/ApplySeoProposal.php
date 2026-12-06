@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo\Actions;
 
+use App\Modules\Catalog\Events\BrandSearchFieldsChanged;
+use App\Modules\Catalog\Events\CategorySearchFieldsChanged;
 use App\Modules\Catalog\Events\ProductsSearchFieldsChanged;
+use App\Modules\Catalog\Events\SubcategorySearchFieldsChanged;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Enums\SeoEntityType;
 use App\Modules\Seo\Enums\SeoProposalStatus;
@@ -12,6 +17,7 @@ use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Models\SeoChange;
 use App\Modules\Seo\Models\SeoProposal;
 use App\Modules\Seo\Support\SeoFieldAllowlist;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -20,7 +26,8 @@ use LogicException;
  * the user having confirmed it in chat (seo_apply_proposals). The one field is written to the live record and the
  * change is logged with how it was approved. Only that column is saved; the full update Actions are not used, as they
  * rewrite every field of the record. If the live value changed since the proposal was made, nothing is written and
- * the proposal turns stale. Product texts are in the search documents, so those are rebuilt.
+ * the proposal turns stale. Names, slugs and product texts are in search documents, so those are rebuilt as the admin's
+ * update Actions rebuild them; a new slug redirects the old address (RecordSlugRedirects, on the model's update).
  */
 final readonly class ApplySeoProposal
 {
@@ -87,13 +94,34 @@ final readonly class ApplySeoProposal
                 ->forceFill([SeoProposal::COLUMN_APPLIED_AT => now()])
                 ->save();
 
-            if ($type === SeoEntityType::Product && in_array($field, [SeoFieldAllowlist::FIELD_SHORT_DESCRIPTION, SeoFieldAllowlist::FIELD_CONTENT], true)) {
-                ProductsSearchFieldsChanged::dispatch([$proposal->getEntityId()]);
-            }
+            self::refreshSearch($type, $record, $field);
 
             return SeoProposalStatus::Applied;
         });
 
         return $status;
+    }
+
+    /**
+     * The search documents that carry the field: a product's own texts, name and address; the name of its category,
+     * subcategory or brand; a category's slug in its subcategories' addresses (as UpdateCategory, SaveSubcategory and
+     * UpdateBrand do). The record's own document follows its save.
+     */
+    private static function refreshSearch(SeoEntityType $type, Model $record, string $field): void
+    {
+        $id = (int) $record->getKey();
+        $isName = in_array($field, [SeoFieldAllowlist::FIELD_NAME, SeoFieldAllowlist::FIELD_NAME_EN], true);
+
+        if ($type === SeoEntityType::Product && in_array($field, [SeoFieldAllowlist::FIELD_SHORT_DESCRIPTION, SeoFieldAllowlist::FIELD_CONTENT, SeoFieldAllowlist::FIELD_NAME, SeoFieldAllowlist::FIELD_NAME_EN, SeoFieldAllowlist::FIELD_SLUG], true)) {
+            ProductsSearchFieldsChanged::dispatch([$id]);
+        } elseif ($type === SeoEntityType::Category && $isName) {
+            CategorySearchFieldsChanged::dispatch($id);
+        } elseif ($record instanceof Category && $field === SeoFieldAllowlist::FIELD_SLUG) {
+            $record->subcategories()->get()->each(fn (Subcategory $subcategory) => $subcategory->searchable());
+        } elseif ($type === SeoEntityType::Subcategory && $isName) {
+            SubcategorySearchFieldsChanged::dispatch($id);
+        } elseif ($type === SeoEntityType::Brand && $isName) {
+            BrandSearchFieldsChanged::dispatch($id);
+        }
     }
 }

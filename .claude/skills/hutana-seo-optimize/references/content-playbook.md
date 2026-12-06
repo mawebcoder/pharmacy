@@ -14,9 +14,28 @@ the code if the server refuses something this file allows.
 | category, subcategory, brand `description` | **below** the product list, folded to 5 lines with «مشاهده بیشتر» (brand page: 3 lines) | same rich text; max 5000 |
 | page `body` | `/pages/{slug}` under its H1 | rich text plus alignment, horizontal rule and tables; no H1 |
 | `image_alt` | the `alt` of that image everywhere it's used | plain text, max about 125 characters |
+| `name_fa` (page: `title`) | the H1, breadcrumbs, product cards, menus; the `<title>` when `seo_title` is empty | plain Persian text; 3–90 characters |
+| `name_en` | product page under the name, search (shoppers type Latin brand and product names) | Latin letters; 3–90 characters |
+| `slug` | the address: `/products/{slug}`, `/categories/{category}/{subcategory}`, `/brands/{slug}` | lowercase Latin words and digits joined by hyphens; 3–80; the old address redirects 301 |
 
 The record's name is always the page's H1. Rich text starts at **H2**. Never write an H1, and never repeat the H1
 word for word as the first H2.
+
+The product page already renders the record's ingredients, usage, interactions and warnings in their own sections
+under the description. Don't repeat them in `description`; refer to them only when the description needs it.
+
+## Names and slugs
+
+- **Product name:** product type + what tells it apart (variant, key active, skin or hair type, size) + brand, from
+  the record's facts only. «کرم ضد لک بدون هیدروکینون شیلاندر حاوی روغن هسته آلبالو», not «کرم ضد لک قوی». No hype
+  («قوی»، «جادویی»، «بی‌نظیر»), no claims, no word repeated («شامپو شامپو…»). One brand spelling everywhere.
+- **Category and subcategory name:** the shopper's word for the group («ضدآفتاب‌ها»), not a condition or a claim
+  («ضد التهاب و اگزما» → «مراقبت پوست حساس»). Two listings never share a name.
+- **English name (`name_en`):** the manufacturer's Latin product name or the plain English translation; unique per
+  product, so variants differ («Very High Protection Sun Cream Oily Skin»).
+- **Slug:** the English name, lowercase, hyphenated, without stop words or sizes that may change
+  («anti-pigmentation-cream-cherry-kernel-oil»). Never `-2`, never Persian. Keep a working Latin slug unless it is
+  wrong: every change starts a 301 that Google must follow.
 
 ## Keywords and intent
 

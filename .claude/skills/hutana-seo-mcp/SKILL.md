@@ -1,6 +1,6 @@
 ---
 name: hutana-seo-mcp
-description: Build, extend or review Hutana's internal SEO MCP server, which lets Claude audit the whole site's SEO and edit SEO fields, descriptions, page bodies, image alt text and internal links, each change staged first and applied only after the user confirms it in chat (or an admin approves it in Filament). Use for any work on the SEO MCP tools, the seo_proposals approval flow or the SEO change log.
+description: Build, extend or review Hutana's internal SEO MCP server, which lets Claude audit the whole site's SEO and edit SEO fields, descriptions, page bodies, image alt text, internal links, names, English names and slugs, each change staged first and applied only after the user confirms it in chat (or an admin approves it in Filament). Use for any work on the SEO MCP tools, the seo_proposals approval flow or the SEO change log.
 ---
 
 # Hutana SEO MCP server
@@ -9,12 +9,15 @@ description: Build, extend or review Hutana's internal SEO MCP server, which let
 tests in `app/Modules/Seo/Tests/Feature/SeoMcpTest.php`). Start it with `php artisan mcp:start hutana-seo`.
 
 An internal MCP server for hutana.ir. Claude can **read** everything SEO needs and **edit** existing content: SEO
-title and meta, descriptions, static page bodies, image alt text, and the internal links inside that rich text.
+title and meta, descriptions, static page bodies, image alt text, the internal links inside that rich text, and the
+names, English names and slugs of products, categories, subcategories and brands (a static page's title, not its slug).
 Every edit is two steps: `seo_stage_metadata_update` stores a pending proposal (validated), then
 `seo_apply_proposals` applies it **only after the user said yes in chat to exactly those proposals**. Claude Code's
 permission prompt for that tool is the user's click. An admin can also approve proposals in Filament. Claude never
-creates or deletes records and never touches prices, stock, orders, users, names, slugs or settings. (User decision,
-2026-12-06.)
+creates or deletes records and never touches prices, stock, orders, users, brands or categories of a product, a static
+page's slug, or settings. (User decisions, 2026-12-06: names and slugs were added the same day. A new slug redirects
+the old address with a 301 through `RecordSlugRedirects`; the seeders recreate system pages by slug, so page slugs
+stay out.)
 
 Read these before writing code:
 - `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
@@ -108,7 +111,7 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 - [ ] No tool writes to a live record except `seo_apply_proposals` (through `ApplySeoProposal`). Grep the `Mcp/`
       folder for `save(`, `update(`, `delete(`, `create(`, `DB::`; the only other allowed write is the proposal
       insert in `seo_stage_metadata_update` / `seo_revert_change`.
-- [ ] Unknown entity type, unknown field, `slug`, `name_*`, `price`, `status`, any non-allowlisted column, and in
+- [ ] Unknown entity type, unknown field, a page `slug`, `price`, `status`, `is_active`, any non-allowlisted column, and in
       phase 1 `meta_description`, `h1`, `canonical_url`, `robots_directive`, `image_alt_map`, `faq_schema_items`:
       refused with `field_not_allowed` / `entity_not_allowed`.
 - [ ] Proposing for a record that doesn't exist or is soft-deleted: `not_found`.
@@ -143,8 +146,11 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 
 ## Tests (Pest, feature tests in `app/Modules/Seo/Tests/Feature`)
 
-- Every forbidden field and operation is refused: slug, price, stock, status, create, delete, an unknown field, an
-  unknown entity.
+- Every forbidden field and operation is refused: a page slug, price, stock, status, create, delete, an unknown field,
+  an unknown entity.
+- Names and slugs: a malformed, Persian, taken or cleared slug, a taken or cleared name, Persian in `name_en`, a
+  Latin-only `name_fa`, a claim word or an unstated number in a name are refused; an applied slug answers `new_url`
+  and the old address redirects 301.
 - `seo_apply_proposals` applies only pending proposals and logs `user-confirmed-in-chat`; a Filament user without
   `Approve:SeoProposal` can't approve; `seo_revert_change` restores the `before` value through stage and apply.
 - Rich text with disallowed tags is cleaned; an external, broken or `noindex` link is refused.

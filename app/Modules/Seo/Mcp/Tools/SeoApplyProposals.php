@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Seo\Mcp\Tools;
 
 use App\Modules\Seo\Actions\ApplySeoProposal;
+use App\Modules\Seo\Enums\SeoProposalStatus;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Mcp\Support\SeoTool;
 use App\Modules\Seo\Models\SeoProposal;
+use App\Modules\Seo\Support\SeoFieldAllowlist;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\ResponseFactory;
@@ -16,7 +18,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('seo_apply_proposals')]
-#[Description('CHANGES THE LIVE SITE. Applies pending proposals (1–20) to hutana.ir. Call it ONLY after you showed the user the before and after of exactly these proposal ids and the user said yes in chat; never on your own judgement and never for ids the user did not confirm. Each id is applied on its own: one field written, logged as user-confirmed-in-chat, refused if it is no longer pending, marked stale if the live value changed since it was proposed. Health (YMYL) proposals need review_note: what the user confirmed about the wording. Every change can be undone with seo_revert_change.')]
+#[Description('CHANGES THE LIVE SITE. Applies pending proposals (1–20) to hutana.ir. Call it ONLY after you showed the user the before and after of exactly these proposal ids and the user said yes in chat; never on your own judgement and never for ids the user did not confirm. Each id is applied on its own: one field written, logged as user-confirmed-in-chat, refused if it is no longer pending, marked stale if the live value changed since it was proposed. Health (YMYL) proposals need review_note: what the user confirmed about the wording. A new slug answers with new_url; the old url redirects 301. Every change can be undone with seo_revert_change.')]
 #[IsDestructive]
 final class SeoApplyProposals extends SeoTool
 {
@@ -42,7 +44,15 @@ final class SeoApplyProposals extends SeoTool
 
             try {
                 $status = $apply($proposal, null, $input['review_note'] ?? null);
-                $results[] = ['proposal_id' => $id, 'status' => $status->value, 'reason' => null, 'url' => $proposal->getUrl()];
+                $result = ['proposal_id' => $id, 'status' => $status->value, 'reason' => null, 'url' => $proposal->getUrl()];
+
+                // A new slug moves the page; the old url now redirects (301) to this one.
+                if ($status === SeoProposalStatus::Applied && $proposal->getField() === SeoFieldAllowlist::FIELD_SLUG) {
+                    $type = $proposal->getEntityType();
+                    $result['new_url'] = $type->url(SeoFieldAllowlist::find($type, $proposal->getEntityId()));
+                }
+
+                $results[] = $result;
             } catch (SeoProposalRefused $refused) {
                 $results[] = ['proposal_id' => $id, 'status' => 'refused', 'reason' => $refused->reason, 'message' => $refused->getMessage(), 'url' => $proposal->getUrl()];
             }

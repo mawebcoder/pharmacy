@@ -60,8 +60,8 @@ it('refuses fields, types and records outside the allowlist, and stores nothing'
 
     expect(SeoProposal::query()->count())->toBe(0);
 })->with([
-    'slug' => [['slug' => 'new-slug'], 'category', 'field_not_allowed'],
-    'name' => [['name_fa' => 'نام تازه'], 'category', 'field_not_allowed'],
+    'active switch' => [['is_active' => '0'], 'category', 'field_not_allowed'],
+    'sort order' => [['sort' => '1'], 'category', 'field_not_allowed'],
     'a product field on a category' => [['short_description' => 'متن کوتاه'], 'category', 'field_not_allowed'],
     'spec name of the description' => [['meta_description' => SEO_DESCRIPTION], 'category', 'field_not_allowed'],
     'canonical' => [['canonical_url' => 'https://example.com'], 'category', 'field_not_allowed'],
