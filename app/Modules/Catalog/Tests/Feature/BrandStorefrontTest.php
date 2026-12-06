@@ -17,7 +17,7 @@ it('sends the old brand list to the product list', function (): void {
     $this->get('/brands')->assertMovedPermanently()->assertRedirect('/products');
 });
 
-it('lists the active brands with a product for sale in the header and mobile menus, in Persian order, each to the product list', function (): void {
+it('lists the active brands with a product for sale in the header and mobile menus, in Persian order, each to its brand page', function (): void {
     $this->seed(DraftPagesSeeder::class);
     $this->seed(MenusSeeder::class);
     $forSale = fn (Brand $brand): Brand => tap($brand, fn (Brand $brand) => ProductVariant::factory()->for(Product::factory()->active()->for($brand)->create())->create());
@@ -32,7 +32,8 @@ it('lists the active brands with a product for sale in the header and mobile men
 
     foreach ([$header, $mobile] as $html) {
         expect($html)->toMatch('/آردن.*سینره/su')
-            ->toContain(e(route('products.index', ['brand' => [$arden->getId()]])), e(route('products.index', ['brand' => [$cinere->getId()]])))
+            ->toContain(e(route('brands.show', $arden->getSlug())), e(route('brands.show', $cinere->getSlug())))
+            ->not->toContain(e(route('products.index', ['brand' => [$arden->getId()]])))
             ->not->toContain('برند غیرفعال')->not->toContain('برند پیش‌نویس')->not->toContain('برند بی‌کالا');
     }
 });

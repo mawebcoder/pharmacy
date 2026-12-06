@@ -96,6 +96,13 @@ describe('related and same-brand rails', function (): void {
             ->assertSee('href="'.route('products.show', $related).'"', false);
     });
 
+    it('leaves «مشاهده بیشتر» off the brand rail when the brand is inactive, as its page would be not found', function (): void {
+        ProductVariant::factory()->for($this->product)->create();
+        $this->product->getBrand()->setIsActive(false)->save();
+
+        expect(livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])->instance()->moreLinks['brand'])->toBeNull();
+    });
+
     it('shows 6 buyable products of the same subcategory, then 6 of the brand without repeating them', function (): void {
         ProductVariant::factory()->for($this->product)->create();
         $sameSubcategory = [Product::COLUMN_PRIMARY_SUBCATEGORY_ID => $this->product->getPrimarySubcategoryId()];
@@ -115,7 +122,7 @@ describe('related and same-brand rails', function (): void {
         livewire('catalog::product-neighbours', ['productId' => $this->product->getId()])
             ->assertSeeHtmlInOrder([
                 'محصولات مرتبط', e($this->product->getPrimarySubcategory()->url()), 'مشاهده بیشتر',
-                'از همین برند', e(route('products.index', ['brand' => [$this->product->getBrandId()]])), 'مشاهده بیشتر',
+                'از همین برند', e(route('brands.show', $this->product->getBrand()->getSlug())), 'مشاهده بیشتر',
                 'فقط هم‌برند',
             ]);
     });
