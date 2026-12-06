@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * The brands list of the header mega menu and the mobile menu (owner, 2026-11-30, replacing the /brands page): active
- * brands with a product for sale, sorted by Persian name, each linking to the product list filtered by that brand.
+ * brands with a product for sale, sorted by Persian name, each linking to its brand page (/brands/{slug}), the
+ * indexable page, not the noindex list filtered by the brand (owner, 2026-12-06).
  * Cached for ten minutes, like the menus, so a brand whose last product stops selling drops out on its own.
  */
 final class BrandMenu
@@ -32,12 +33,12 @@ final class BrandMenu
     {
         $collator = new Collator('fa');
 
-        $brands = Brand::query()->active()->withProductsForSale()->get([Brand::COLUMN_ID, Brand::COLUMN_NAME_FA])->all();
+        $brands = Brand::query()->active()->withProductsForSale()->get([Brand::COLUMN_ID, Brand::COLUMN_NAME_FA, Brand::COLUMN_SLUG])->all();
         usort($brands, fn (Brand $a, Brand $b): int => (int) $collator->compare($a->getNameFa(), $b->getNameFa()));
 
         return array_map(fn (Brand $brand): array => [
             'name' => $brand->getNameFa(),
-            'url' => route('products.index', ['brand' => [$brand->getId()]]),
+            'url' => route('brands.show', $brand->getSlug()),
         ], $brands);
     }
 }

@@ -35,19 +35,19 @@ new class extends Component
     }
 
     /**
-     * «مشاهده بیشتر» of each rail (owner, 2026-11-30): the product's subcategory page, and the product list filtered by
-     * its brand.
+     * «مشاهده بیشتر» of each rail (owner, 2026-11-30): the product's subcategory page, and its brand's page (owner,
+     * 2026-12-06: the indexable /brands/{slug}, not the noindex list filtered by the brand).
      *
      * @return array{related: string|null, brand: string|null}
      */
     #[Computed]
     public function moreLinks(): array
     {
-        $product = Product::query()->with('primarySubcategory.category')->find($this->productId);
+        $product = Product::query()->with(['primarySubcategory.category', 'brand'])->find($this->productId);
 
         return [
             'related' => $product?->getPrimarySubcategory()?->url(),
-            'brand' => $product?->getBrandId() === null ? null : route('products.index', ['brand' => [$product->getBrandId()]]),
+            'brand' => $product?->getBrand()?->isActive() === true ? route('brands.show', $product->getBrand()->getSlug()) : null,
         ];
     }
 };
