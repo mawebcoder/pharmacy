@@ -28,6 +28,8 @@ final class SaveCollection
             ->setNameEn($data->nameEn)
             ->setSlug($slug)
             ->setDescription($data->description)
+            ->setSeoTitle($data->seoTitle)
+            ->setSeoDescription($data->seoDescription)
             ->setIsActive($data->isActive)
             ->setStartsAt($data->startsAt)
             ->setEndsAt($data->endsAt)

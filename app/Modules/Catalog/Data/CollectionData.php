@@ -22,6 +22,8 @@ final readonly class CollectionData
         public ?Carbon $startsAt,
         public ?Carbon $endsAt,
         public int $sort,
+        public ?string $seoTitle = null,
+        public ?string $seoDescription = null,
     ) {}
 
     /**
@@ -45,6 +47,8 @@ final readonly class CollectionData
             startsAt: $time(ProductCollection::COLUMN_STARTS_AT),
             endsAt: $time(ProductCollection::COLUMN_ENDS_AT),
             sort: (int) ($data[ProductCollection::COLUMN_SORT] ?? 0),
+            seoTitle: $text(ProductCollection::COLUMN_SEO_TITLE),
+            seoDescription: $text(ProductCollection::COLUMN_SEO_DESCRIPTION),
         );
     }
 }
