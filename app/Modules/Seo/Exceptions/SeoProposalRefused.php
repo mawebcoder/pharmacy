@@ -127,4 +127,12 @@ final class SeoProposalRefused extends RuntimeException
     {
         return new self('already_in_collection', 'Products '.implode(', ', $productIds)." are already in collection #{$collectionId}; leave them out.");
     }
+
+    /**
+     * @param  list<string>  $phrases
+     */
+    public static function alreadyEqual(array $phrases, string $normalized): self
+    {
+        return new self('already_equal', '«'.implode('» and «', $phrases)."» are the same to the search after normalization («{$normalized}»); keep one, no synonym is needed.");
+    }
 }

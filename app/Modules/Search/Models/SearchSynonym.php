@@ -13,7 +13,8 @@ use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Words that mean the same in a search (roadmap D21.5.6), e.g. «ویتامین دی» = «ویتامین d» = «d3» = «vitamin d».
- * The term and its synonyms form one group: searching any of them finds the others.
+ * The term and its synonyms form one group: searching any of them finds the others. A one-way group only works from
+ * the term: searching the term finds its synonyms, searching a synonym does not find the term.
  */
 final class SearchSynonym extends Model implements HasActivityLogLabel
 {
@@ -27,6 +28,8 @@ final class SearchSynonym extends Model implements HasActivityLogLabel
     public const string COLUMN_TERM = 'term';
 
     public const string COLUMN_SYNONYMS = 'synonyms';
+
+    public const string COLUMN_IS_ONE_WAY = 'is_one_way';
 
     public function getId(): int
     {
@@ -61,11 +64,21 @@ final class SearchSynonym extends Model implements HasActivityLogLabel
         return $this->setAttribute(self::COLUMN_SYNONYMS, $synonyms);
     }
 
+    public function isOneWay(): bool
+    {
+        return (bool) $this->getAttribute(self::COLUMN_IS_ONE_WAY);
+    }
+
+    public function setIsOneWay(bool $isOneWay): static
+    {
+        return $this->setAttribute(self::COLUMN_IS_ONE_WAY, $isOneWay);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
             ->useLogName('search')
-            ->logOnly([self::COLUMN_TERM, self::COLUMN_SYNONYMS])
+            ->logOnly([self::COLUMN_TERM, self::COLUMN_SYNONYMS, self::COLUMN_IS_ONE_WAY])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -80,6 +93,6 @@ final class SearchSynonym extends Model implements HasActivityLogLabel
      */
     protected function casts(): array
     {
-        return [self::COLUMN_SYNONYMS => 'array'];
+        return [self::COLUMN_SYNONYMS => 'array', self::COLUMN_IS_ONE_WAY => 'boolean'];
     }
 }

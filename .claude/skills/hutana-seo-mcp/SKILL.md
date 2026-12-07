@@ -118,7 +118,8 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 ## Security checklist (every item has a test)
 
 - [ ] No tool writes to a live record except `seo_apply_proposals` (through `ApplySeoProposal`) and
-      `catalog_apply_collection_proposals` (through `ApplyCollectionProposal`). Grep the `Mcp/`
+      `catalog_apply_collection_proposals` (through `ApplyCollectionProposal`) and `search_apply_synonym_proposals`
+      (through `ApplySynonymProposal`; search synonyms, skill `hutana-search-synonyms`). Grep the `Mcp/`
       folder for `save(`, `update(`, `delete(`, `create(`, `DB::`; the only other allowed write is the proposal
       insert in `seo_stage_metadata_update` / `seo_revert_change`.
 - [ ] Unknown entity type, unknown field, a page `slug`, `price`, `status`, `is_active`, any non-allowlisted column, and in

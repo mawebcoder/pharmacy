@@ -56,6 +56,25 @@ later, they get their own entity in the allowlist.
 
 Error codes added: `product_not_sellable`, `already_in_collection`.
 
+## Search synonym tools (2026-12-07)
+
+The live groups are the Search module's `search_synonyms` (admin «مترادف‌های جستجو»), sent to the product, brand,
+category, subcategory and tag indexes by `SyncSearchSynonyms` → `ApplySearchSynonyms`. A group is mutual, or one-way
+(`is_one_way`: only the term finds the synonyms). Workflow: the `hutana-search-synonyms` skill.
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `search_list_synonym_material` | no | names (fa, en) of sellable products, categories, subcategories, brands, tags; `already_equal_spellings`; existing groups; pending count; top 100 zero-result searches in `days` (default 90), query text and counts only, long numbers and «@» left out |
+| `search_stage_synonym_proposals` | proposal rows only | `add` (term, 1–20 synonyms, each ≤ 60 characters, `is_one_way`) or `remove` (`search_synonym_id`); an `add` for an existing term stages only its new synonyms; ≤ 30 items; all or nothing |
+| `search_list_synonym_proposals` | no | by status |
+| `search_apply_synonym_proposals` | **yes**, `IsDestructive` | only after the user's yes; through `SaveSearchSynonym` / `DeleteSearchSynonym`, which queue the index sync; stale when the term now exists, or the group to extend or remove is gone or was edited |
+
+Phrases are compared by `StageSynonymProposals::searchKey()` (`SearchText::normalize`, spaces dropped), the form the
+search already matches. Error codes added: `already_equal` (two phrases the search reads as one). Also used:
+`validation_failed` (empty group, direction differs from the existing group), `length_out_of_range`, `ymyl_claim`,
+`duplicate_value`, `no_change`, `pending_exists`, `not_found`. Admins approve in «پیشنهادهای مترادف» with
+`Approve:SynonymProposal`.
+
 ## Allowlist (`SeoFieldAllowlist`, the single source of truth)
 
 ### Phase 1

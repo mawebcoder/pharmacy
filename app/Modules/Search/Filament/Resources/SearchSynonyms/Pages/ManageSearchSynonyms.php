@@ -87,6 +87,7 @@ final class ManageSearchSynonyms extends ManageRecords
                 ->using(fn (array $data, SaveSearchSynonym $saveSynonym): SearchSynonym => $saveSynonym(
                     (string) $data[SearchSynonym::COLUMN_TERM],
                     array_values(array_map(strval(...), (array) $data[SearchSynonym::COLUMN_SYNONYMS])),
+                    isOneWay: (bool) ($data[SearchSynonym::COLUMN_IS_ONE_WAY] ?? false),
                 )),
         ];
     }
