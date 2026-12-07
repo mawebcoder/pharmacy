@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo\Mcp;
 
+use App\Modules\Seo\Mcp\Support\ServedRelease;
 use App\Modules\Seo\Mcp\Tools\CatalogApplyCollectionProposals;
 use App\Modules\Seo\Mcp\Tools\CatalogApplyTagProposals;
 use App\Modules\Seo\Mcp\Tools\CatalogListBrands;
@@ -41,10 +42,12 @@ use App\Modules\Seo\Mcp\Tools\SeoMapKeywordsToUrls;
 use App\Modules\Seo\Mcp\Tools\SeoRevertChange;
 use App\Modules\Seo\Mcp\Tools\SeoRunAutomatedSeoScan;
 use App\Modules\Seo\Mcp\Tools\SeoStageMetadataUpdate;
+use Laravel\Mcp\Enums\ErrorCode;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
+use Laravel\Mcp\Transport\JsonRpcResponse;
 
 /**
  * Hutana's internal SEO MCP server (.claude/skills/hutana-seo-mcp): the agent reads the catalog and audits the whole
@@ -111,4 +114,36 @@ final class HutanaSeoServer extends Server
         SearchListSynonymProposals::class,
         SearchApplySynonymProposals::class,
     ];
+
+    /**
+     * Once a deploy has replaced the release this process runs, every request gets an error that asks for a reconnect
+     * instead of an answer rendered with old code. Reconnecting closes the SSH session, which ends this process, and
+     * starts a fresh one on the live release.
+     */
+    public function handle(string $rawMessage): void
+    {
+        $liveRelease = ServedRelease::supersededBy(base_path());
+
+        if ($liveRelease === null) {
+            parent::handle($rawMessage);
+
+            return;
+        }
+
+        if (array_key_exists('id', (array) json_decode($rawMessage, true))) {
+            $this->transport->send(self::supersededReleaseError($rawMessage, basename(base_path()), basename($liveRelease)));
+        }
+    }
+
+    public static function supersededReleaseError(string $rawMessage, string $servedRelease, string $liveRelease): string
+    {
+        $request = json_decode($rawMessage, true);
+
+        return JsonRpcResponse::error(
+            is_array($request) ? ($request['id'] ?? null) : null,
+            ErrorCode::INTERNAL_ERROR->value,
+            "This SEO server process still runs release {$servedRelease}, which a deploy replaced with {$liveRelease}. "
+                .'Ask the user to reconnect the server (/mcp), then call the tool again.',
+        )->toJson();
+    }
 }
