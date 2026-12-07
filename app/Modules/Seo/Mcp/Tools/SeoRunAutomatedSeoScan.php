@@ -51,10 +51,10 @@ final class SeoRunAutomatedSeoScan extends SeoTool
 
     private const int PAGES_PER_CALL = 150;
 
-    /** What phase 1 cannot measure. */
+    /** What this scan cannot measure. */
     private const array NOT_COVERED = [
         'Core Web Vitals field data (LCP, INP, CLS): phase 3, CrUX and PageSpeed Insights',
-        'Rankings, impressions, CTR and queries: phase 3, Search Console',
+        'Rankings, impressions, CTR and queries: not in this scan; use the gsc_* and seo_find_*/seo_detect_* Search Console tools',
         'Search volume and keyword difficulty: phase 3, a keyword provider',
         'Backlinks and brand mentions: phase 3, a backlink provider',
         'H1 overrides: phase 2',

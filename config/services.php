@@ -53,6 +53,20 @@ return [
         'no_token_hourly' => 3,
     ],
 
+    /*
+    | Google Search Console (owner, 2026-12-07): read-only search performance, URL inspection and sitemaps for the SEO
+    | MCP server's gsc_* tools (hutana-seo-mcp, phase 3). A service account is added as a user of the property; its JSON
+    | key stays on the server, given as a file path or as the JSON itself, never in the repo. Without it the tools answer
+    | phase_not_enabled. «proxy» is optional, for a server whose own address Google refuses.
+    */
+    'search_console' => [
+        'credentials' => env('GSC_CREDENTIALS'),
+        'property' => env('GSC_PROPERTY', 'sc-domain:hutana.ir'),
+        'proxy' => env('GSC_PROXY'),
+        'cache_minutes' => (int) env('GSC_CACHE_MINUTES', 60),
+        'timeout_seconds' => 20,
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
