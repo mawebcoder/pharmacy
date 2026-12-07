@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Validator;
  * The one place that decides what the SEO MCP agent may change (hutana-seo-mcp): SEO titles and meta descriptions,
  * the descriptions of products, categories, subcategories and brands, static page bodies, the Persian alt text of
  * images, and the names, English names and slugs of products, categories, subcategories and brands (user decision,
- * 2026-12-06; a new slug redirects the old address, RecordSlugRedirects), on existing records only. A static page's
+ * 2026-12-06; a new slug redirects the old address, RecordSlugRedirects), on existing records only. A collection's SEO
+ * title and meta description may change (2026-12-07), never its name, slug or text: the hutana-collections flow owns those. A static page's
  * title may change but not its slug: the seeders recreate the system pages by slug. Staging (StageSeoProposals) and
  * applying (ApplySeoProposal) both go through it, and rich text is cleaned with the same sanitizers the admin forms
  * use.
@@ -67,7 +68,8 @@ final class SeoFieldAllowlist
             SeoEntityType::Category, SeoEntityType::Subcategory, SeoEntityType::Brand => [...self::FIELDS, self::FIELD_CONTENT, self::FIELD_NAME, self::FIELD_NAME_EN, self::FIELD_SLUG],
             SeoEntityType::Page => [...self::FIELDS, self::FIELD_BODY, self::FIELD_PAGE_TITLE],
             SeoEntityType::Media => [self::FIELD_IMAGE_ALT],
-            SeoEntityType::Tag, SeoEntityType::Collection => [],
+            SeoEntityType::Collection => self::FIELDS,
+            SeoEntityType::Tag => [],
         };
     }
 
