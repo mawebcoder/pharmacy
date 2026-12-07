@@ -111,4 +111,20 @@ final class SeoProposalRefused extends RuntimeException
     {
         return new self('not_authorized', 'اجازه تأیید پیشنهادهای سئو را ندارید.');
     }
+
+    /**
+     * @param  list<int>  $productIds
+     */
+    public static function productsNotSellable(array $productIds): self
+    {
+        return new self('product_not_sellable', 'Products '.implode(', ', $productIds).' do not exist or are not for sale; a collection lists only products shoppers can buy (catalog_list_products with sellable_only).');
+    }
+
+    /**
+     * @param  list<int>  $productIds
+     */
+    public static function alreadyInCollection(int $collectionId, array $productIds): self
+    {
+        return new self('already_in_collection', 'Products '.implode(', ', $productIds)." are already in collection #{$collectionId}; leave them out.");
+    }
 }

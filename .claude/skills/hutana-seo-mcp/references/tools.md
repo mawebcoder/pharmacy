@@ -42,6 +42,20 @@ is a `page` (`/pages/{slug}`) and the catalog is `/products`. `faq_schema_items`
 `ProductFaq` records created through `SaveProductFaq`, and creating records is forbidden. If articles are built
 later, they get their own entity in the allowlist.
 
+## Catalog and collection tools (user decision, 2026-12-07)
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `catalog_list_categories` | no | tree with `sellable_products` per main category and subcategory |
+| `catalog_list_brands`, `catalog_list_tags` | no | `sellable_products` per brand or tag |
+| `catalog_list_collections` | no | counts of all and sellable members; `with_members` lists products in pivot order |
+| `catalog_list_products` | no | 100 per page; `price_toman` (lowest `currentPrice()` of active variants ÷ 10), `in_stock`, `on_sale`, tags, `collection_ids`; filters; `sort` id, newest, popular (sales_30d then score, no figures), name |
+| `catalog_stage_collection_proposals` | proposal rows only | `create` (name_fa, name_en, slug, description, required `is_active`, product_ids) or `add_products` (collection_id, product_ids); ≤ 20 items, 1–100 sellable products; identity rules from `SeoContentRules`; name_fa and slug unique among live, trashed and pending; all or nothing |
+| `catalog_list_collection_proposals` | no | by status |
+| `catalog_apply_collection_proposals` | **yes**, `IsDestructive` | only after the user's yes; stale when the name or slug was taken or the collection deleted; non-sellable products dropped |
+
+Error codes added: `product_not_sellable`, `already_in_collection`.
+
 ## Allowlist (`SeoFieldAllowlist`, the single source of truth)
 
 ### Phase 1
