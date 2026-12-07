@@ -82,13 +82,6 @@ Present a table. Each row has:
 Also list `attach_products` suggestions for existing tags. Prefer tags with at least about 3 products for sale; a
 tag page with one product is thin. Don't make a tag that only repeats a category or a brand.
 
-Typical first tags for this catalog, to check against the products rather than create blindly:
-- need: پوست خشک (`dry-skin`), پوست چرب (`oily-skin`), پوست حساس (`sensitive-skin`), لک و تیرگی پوست
-  (`dark-spots`), چین و چروک (`wrinkles`), ریزش مو (`hair-loss`), موی آسیب‌دیده (`damaged-hair`), موی رنگ‌شده
-  (`colored-hair`), شوره سر (`dandruff`), آکنه و جوش (`acne`).
-- nutrient: ویتامین C (`vitamin-c`), نیاسینامید (`niacinamide`), هیالورونیک اسید (`hyaluronic-acid`), کافئین
-  (`caffeine`), رتینول (`retinol`), اوره (`urea`), روغن آرگان (`argan-oil`), کراتین (`keratin`).
-
 ### 5. Modify and confirm
 
 Ask the user to modify names, slugs, types, products and which tags to drop, and to decide `is_featured` per tag.
@@ -119,3 +112,17 @@ Use AskUserQuestion for yes/no decisions. Repeat until the user says which tags 
   tag deleted, in the meantime); `refused` with the reason.
 - Remind the user what remains in the admin: a chip icon for featured tags, the chip order, and any tag to remove
   from a product.
+
+## Good tag names (examples)
+
+Check each against the products before suggesting it; never create one blindly.
+
+- Need: «پوست خشک» (`dry-skin`), «پوست چرب» (`oily-skin`), «پوست حساس» (`sensitive-skin`), «لک و تیرگی پوست»
+  (`dark-spots`), «چین و چروک» (`wrinkles`), «آکنه و جوش» (`acne`), «ریزش مو» (`hair-loss`), «موی آسیب‌دیده»
+  (`damaged-hair`), «موی رنگ‌شده» (`colored-hair`), «شوره سر» (`dandruff`).
+- Nutrient: «ویتامین C» (`vitamin-c`), «نیاسینامید» (`niacinamide`), «هیالورونیک اسید» (`hyaluronic-acid`),
+  «کافئین» (`caffeine`), «رتینول» (`retinol`), «اوره» (`urea`), «روغن آرگان» (`argan-oil`), «کراتین» (`keratin`).
+- General: «بدون عطر» (`fragrance-free`), «وگان» (`vegan`), only when the products' own text says so.
+
+Avoid names that promise results («درمان ریزش مو», «رفع قطعی لک», «۱۰۰٪»), superlatives without data
+(«پرفروش‌ترین»), and tags that only repeat a category or a brand.
