@@ -14,10 +14,19 @@ names, English names and slugs of products, categories, subcategories and brands
 Every edit is two steps: `seo_stage_metadata_update` stores a pending proposal (validated), then
 `seo_apply_proposals` applies it **only after the user said yes in chat to exactly those proposals**. Claude Code's
 permission prompt for that tool is the user's click. An admin can also approve proposals in Filament. Claude never
-creates or deletes records and never touches prices, stock, orders, users, brands or categories of a product, a static
+deletes records and creates only collections (below), and never touches prices, stock, orders, users, brands or categories of a product, a static
 page's slug, or settings. (User decisions, 2026-12-06: names and slugs were added the same day. A new slug redirects
 the old address with a 301 through `RecordSlugRedirects`; the seeders recreate system pages by slug, so page slugs
 stay out.)
+
+**Collections** (user decision, 2026-12-07): the `catalog_*` tools read categories, brands, tags, collections and
+products (with lowest current price in toman, stock and a `popular` sort without figures; never cost, commission or
+sales numbers), and stage new collections or products to add to an existing one in `collection_proposals`
+(`StageCollectionProposals`). `catalog_apply_collection_proposals` (`ApplyCollectionProposal`, through the admin's
+`SaveCollection` and `AddProductsToCollection`) creates them only after the user's yes in chat; admins approve in
+«پیشنهادهای کالکشن» with `Approve:CollectionProposal`. `is_active` is decided per collection. Collections are never
+renamed, emptied, reordered or deleted through the server. The workflow is the `hutana-collections` skill; tests in
+`app/Modules/Seo/Tests/Feature/CollectionProposalMcpTest.php`.
 
 Read these before writing code:
 - `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
@@ -108,7 +117,8 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 
 ## Security checklist (every item has a test)
 
-- [ ] No tool writes to a live record except `seo_apply_proposals` (through `ApplySeoProposal`). Grep the `Mcp/`
+- [ ] No tool writes to a live record except `seo_apply_proposals` (through `ApplySeoProposal`) and
+      `catalog_apply_collection_proposals` (through `ApplyCollectionProposal`). Grep the `Mcp/`
       folder for `save(`, `update(`, `delete(`, `create(`, `DB::`; the only other allowed write is the proposal
       insert in `seo_stage_metadata_update` / `seo_revert_change`.
 - [ ] Unknown entity type, unknown field, a page `slug`, `price`, `status`, `is_active`, any non-allowlisted column, and in
