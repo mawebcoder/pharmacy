@@ -14,7 +14,7 @@ names, English names and slugs of products, categories, subcategories and brands
 Every edit is two steps: `seo_stage_metadata_update` stores a pending proposal (validated), then
 `seo_apply_proposals` applies it **only after the user said yes in chat to exactly those proposals**. Claude Code's
 permission prompt for that tool is the user's click. An admin can also approve proposals in Filament. Claude never
-deletes records and creates only collections (below), and never touches prices, stock, orders, users, brands or categories of a product, a static
+deletes records and creates only collections and tags (below), and never touches prices, stock, orders, users, brands or categories of a product, a static
 page's slug, or settings. (User decisions, 2026-12-06: names and slugs were added the same day. A new slug redirects
 the old address with a 301 through `RecordSlugRedirects`; the seeders recreate system pages by slug, so page slugs
 stay out.)
@@ -25,8 +25,17 @@ sales numbers), and stage new collections or products to add to an existing one 
 (`StageCollectionProposals`). `catalog_apply_collection_proposals` (`ApplyCollectionProposal`, through the admin's
 `SaveCollection` and `AddProductsToCollection`) creates them only after the user's yes in chat; admins approve in
 «پیشنهادهای کالکشن» with `Approve:CollectionProposal`. `is_active` is decided per collection. Collections are never
-renamed, emptied, reordered or deleted through the server. The workflow is the `hutana-collections` skill; tests in
+renamed, emptied, reordered or deleted through the server; their `seo_title` and `seo_description` are staged with
+`seo_stage_metadata_update` like any page's (`SeoFieldAllowlist`). The workflow is the `hutana-collections` skill; tests in
 `app/Modules/Seo/Tests/Feature/CollectionProposalMcpTest.php`.
+
+**Tags** (user request, 2026-12-07): `catalog_stage_tag_proposals` stages new tags (name, English name, slug, type
+nutrient / need / general, whether featured, optional products) or products to tag with an existing one in
+`tag_proposals` (`StageTagProposals`). `catalog_apply_tag_proposals` (`ApplyTagProposal`, through the admin's
+`SaveTag` and `AttachProductsToTag`, which rebuilds the products' search documents) applies them only after the
+user's yes in chat; admins approve in «پیشنهادهای برچسب» with `Approve:TagProposal`. Tags are never renamed,
+untagged or deleted through the server. The workflow is the `hutana-tags` skill; tests in
+`app/Modules/Seo/Tests/Feature/TagProposalMcpTest.php`.
 
 Read these before writing code:
 - `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
@@ -117,9 +126,10 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 
 ## Security checklist (every item has a test)
 
-- [ ] No tool writes to a live record except `seo_apply_proposals` (through `ApplySeoProposal`) and
-      `catalog_apply_collection_proposals` (through `ApplyCollectionProposal`) and `search_apply_synonym_proposals`
-      (through `ApplySynonymProposal`; search synonyms, skill `hutana-search-synonyms`). Grep the `Mcp/`
+- [ ] No tool writes to a live record except `seo_apply_proposals` (through `ApplySeoProposal`),
+      `catalog_apply_collection_proposals` (through `ApplyCollectionProposal`), `catalog_apply_tag_proposals`
+      (through `ApplyTagProposal`) and `search_apply_synonym_proposals` (through `ApplySynonymProposal`; search
+      synonyms, skill `hutana-search-synonyms`). Grep the `Mcp/`
       folder for `save(`, `update(`, `delete(`, `create(`, `DB::`; the only other allowed write is the proposal
       insert in `seo_stage_metadata_update` / `seo_revert_change`.
 - [ ] Unknown entity type, unknown field, a page `slug`, `price`, `status`, `is_active`, any non-allowlisted column, and in

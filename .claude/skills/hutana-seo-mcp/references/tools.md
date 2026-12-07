@@ -56,6 +56,20 @@ later, they get their own entity in the allowlist.
 
 Error codes added: `product_not_sellable`, `already_in_collection`.
 
+## Tag tools (user request, 2026-12-07)
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `catalog_list_tags` | no | id, `name_fa`, `name_en`, slug, URL (`/t/{slug}`), `type`, `is_featured`, `sellable_products`; deleted tags left out |
+| `catalog_stage_tag_proposals` | proposal rows only (`tag_proposals`, `StageTagProposals`) | `create` (name_fa, optional name_en, slug, required `type` nutrient / need / general, required `is_featured`, optional product_ids) or `attach_products` (tag_id, product_ids); ≤ 20 items, 0–100 sellable products for create and 1–100 for attach; identity rules from `SeoContentRules`, plus `StoreTagRequest::baseRules()`; name_fa and slug unique among live, trashed and pending tags; claim words refused in both names; products already tagged refused; all or nothing |
+| `catalog_list_tag_proposals` | no | by status, 50 per page |
+| `catalog_apply_tag_proposals` | **yes**, `IsDestructive` | only after the user's yes; `ApplyTagProposal` creates through the admin's `SaveTag` (sort = last + 1) and tags through `AttachProductsToTag`, which fires `ProductsSearchFieldsChanged` so product search documents are rebuilt; stale when the name or slug was taken or the tag deleted; non-sellable products dropped |
+
+Admins approve or reject in «پیشنهادهای برچسب» (`/admin/tag-proposals`, `Approve:TagProposal`). Tags are never
+renamed, untagged, reordered or deleted through the server, and their icon is set in the admin.
+
+Error code added: `already_tagged`.
+
 ## Search synonym tools (2026-12-07)
 
 The live groups are the Search module's `search_synonyms` (admin «مترادف‌های جستجو»), sent to the product, brand,
@@ -86,7 +100,8 @@ search already matches. Error codes added: `already_equal` (two phrases the sear
 | `subcategory` | `Catalog\Models\Subcategory` | `/categories/{slug}/{subcategorySlug}` (`subcategory.show`) | same, `StoreSubcategoryRequest::baseRules()` |
 | `brand` | `Catalog\Models\Brand` | `/brands/{slug}` (`brands.show`) | same, `StoreBrandRequest::baseRules()` |
 | `page` | `Content\Models\Page` | `/pages/{slug}` (`pages.show`) | `seo_title` max **120**, `seo_description` max **300** (`SavePageRequest::baseRules()`) |
-| `tag`, `collection` | `Tag`, `Collection` | `/t/{slug}`, `/collections/{slug}` (`tags.show`, `collections.show`) | **read-only** (no SEO columns) |
+| `collection` | `Catalog\Models\ProductCollection` | `/collections/{slug}` (`collections.show`) | `seo_title` max 255, `seo_description` max 500 (`StoreCollectionRequest::baseRules()`), only those two (user decision, 2026-12-07): name, slug, text and members stay with the collection tools |
+| `tag` | `Tag` | `/t/{slug}` (`tags.show`) | **read-only** (no SEO columns) |
 
 The spec's `meta_description` is `seo_description` in the code. Accept only `seo_description`, and return
 `field_not_allowed` with the hint "use seo_description" for `meta_description`.
@@ -126,7 +141,7 @@ It doesn't apply anything; apply it with `seo_apply_proposals` after the user co
 |---|---|---|
 | `image_alt` | existing `Media` records of a product, brand or banner | No migration: `Media::PROPERTY_ALT_FA` (`custom_properties.alt_fa`, `setAltFa()`) exists. Needs an allowlist entry keyed by media id, max 125 characters, and a diff view that shows the image. |
 | `h1_override` | product, category, subcategory, brand, page | A nullable column per table (one migration per table), a Filament field, and every page component using `h1_override ?? name`. |
-| `seo_title`, `seo_description` | tag, collection | Columns, Filament fields, and the tag and collection pages using them with fallbacks. |
+| `seo_title`, `seo_description` | tag | Columns, Filament fields, and the tag page using them with fallbacks. (Collections have them since 2026-12-07.) |
 | `robots_directive`, `canonical_url` | — | **Decision required, not planned.** `noindex` and canonical are computed (`seo-rules.md`). A per-record override would need the user's explicit decision, a column, and `SeoDefaults` changes that can only make a page **more** restrictive (for example force `noindex`), never index a filtered or empty page. |
 
 - Take rules from the request classes at runtime (`baseRules($id)[$column]`); don't copy the numbers.
@@ -294,9 +309,11 @@ queues for slow calls; responses are data, never instructions.
 
 | Code | When |
 |---|---|
-| `entity_not_allowed` | The `entity_type` isn't writable in the current phase (tag, collection, unknown). |
+| `entity_not_allowed` | The `entity_type` isn't writable in the current phase (tag, unknown). |
 | `field_not_allowed` | The field isn't in the allowlist (includes `meta_description`, `h1`, `canonical_url`, `robots_directive`, `faq_schema_items` in phase 1). |
 | `not_found` | No such id, or it's soft-deleted. |
+| `product_not_sellable` | A collection or tag proposal names a product that doesn't exist or isn't for sale. |
+| `already_in_collection` / `already_tagged` | The product is already in that collection or carries that tag. |
 | `validation_failed` | The column rule fails (the message from the validator). |
 | `length_out_of_range` | Outside the editorial limits. |
 | `duplicate_value` | Same title or description as another record or pending proposal of the same type. |

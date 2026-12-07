@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Modules\Catalog\Actions\AddProductsToCollection;
 use App\Modules\Catalog\Enums\ProductType;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Actions\ApplySeoProposal;
@@ -36,19 +38,20 @@ function seoApprover(AdminRole $role = AdminRole::SuperAdmin): AdminUser
 
 beforeEach(fn () => Http::preventStrayRequests());
 
-it('has two tools that change the live site, seo_apply_proposals and catalog_apply_collection_proposals, and nothing that deletes, creates or approves', function (): void {
+it('has three tools that change the live site, seo_apply_proposals, catalog_apply_collection_proposals and catalog_apply_tag_proposals, and nothing that deletes, creates or approves', function (): void {
     HutanaSeoServer::tools()->assertRegistered([SeoStageMetadataUpdate::class, SeoRunAutomatedSeoScan::class]);
     $names = collect((new ReflectionClass(HutanaSeoServer::class))->getDefaultProperties()['tools'])->map(fn (string $tool): string => app($tool)->name());
 
     expect($names)->toContain('seo_stage_metadata_update', 'seo_run_automated_seo_scan', 'seo_apply_proposals', 'seo_revert_change')
-        ->and($names->filter(fn (string $name): bool => preg_match('/approve|apply|publish|delete|create/', $name) === 1)->values()->all())->toBe(['seo_apply_proposals', 'catalog_apply_collection_proposals', 'search_apply_synonym_proposals']);
+        ->and($names->filter(fn (string $name): bool => preg_match('/approve|apply|publish|delete|create/', $name) === 1)->values()->all())->toBe(['seo_apply_proposals', 'catalog_apply_collection_proposals', 'catalog_apply_tag_proposals', 'search_apply_synonym_proposals']);
 
-    // In code too: only the two apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
+    // In code too: only the four apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
     foreach (glob(app_path('Modules/Seo/Mcp/Tools/*.php')) as $file) {
         $code = (string) file_get_contents($file);
 
         expect(str_contains($code, 'ApplySeoProposal'))->toBe(basename($file) === 'SeoApplyProposals.php')
             ->and(str_contains($code, 'ApplyCollectionProposal'))->toBe(basename($file) === 'CatalogApplyCollectionProposals.php')
+            ->and(str_contains($code, 'ApplyTagProposal'))->toBe(basename($file) === 'CatalogApplyTagProposals.php')
             ->and(str_contains($code, 'ApplySynonymProposal'))->toBe(basename($file) === 'SearchApplySynonymProposals.php')
             ->and(preg_match('/->(save|update|delete|forceDelete|forceFill|fill)\(|::(create|insert|update|delete)\(|DB::/', $code))->toBe(0, basename($file));
     }
@@ -130,6 +133,37 @@ it('publishes an approved proposal: only that column changes, the change is logg
         ->getApprovedBy()->toBe($admin->getKey());
 
     $this->get($category->url())->assertSee('<title>خرید محصولات مراقبت مو و شامپو | هوتانا</title>', false);
+});
+
+it('edits a collection\'s SEO title and meta description only, never its name, slug or text', function (array $updates, ?string $code): void {
+    $collection = ProductCollection::factory()->create([ProductCollection::COLUMN_NAME_FA => 'ضدآفتاب‌ها', ProductCollection::COLUMN_SLUG => 'sunscreens']);
+
+    $response = HutanaSeoServer::tool(SeoStageMetadataUpdate::class, stageItem('collection', $collection->getId(), $updates));
+
+    $code === null ? $response->assertOk() : $response->assertHasErrors([$code]);
+    expect(SeoProposal::query()->count())->toBe($code === null ? count($updates) : 0)
+        ->and($collection->fresh())->getNameFa()->toBe('ضدآفتاب‌ها')->getSlug()->toBe('sunscreens')->getSeoTitle()->toBeNull();
+})->with([
+    'seo title and description' => [['seo_title' => 'خرید ضدآفتاب تابستانی اصل', 'seo_description' => SEO_DESCRIPTION], null],
+    'name' => [['name_fa' => 'ضدآفتاب‌های تابستان'], 'field_not_allowed'],
+    'slug' => [['slug' => 'summer-sunscreens'], 'field_not_allowed'],
+    'description' => [['description' => 'متن تازه کالکشن'], 'field_not_allowed'],
+]);
+
+it('shows an applied collection SEO title on the collection page', function (): void {
+    $collection = ProductCollection::factory()->create([ProductCollection::COLUMN_NAME_FA => 'ضدآفتاب‌ها']);
+    app(AddProductsToCollection::class)($collection, [Product::factory()->active()->withVariants()->create()->getId()]);
+    $proposal = SeoProposal::factory()->create([
+        SeoProposal::COLUMN_ENTITY_TYPE => SeoEntityType::Collection,
+        SeoProposal::COLUMN_ENTITY_ID => $collection->getId(),
+        SeoProposal::COLUMN_URL => route('collections.show', $collection),
+        SeoProposal::COLUMN_AFTER => 'خرید ضدآفتاب تابستانی اصل',
+    ]);
+
+    expect(app(ApplySeoProposal::class)($proposal, null))->toBe(SeoProposalStatus::Applied)
+        ->and($collection->fresh()->getSeoTitle())->toBe('خرید ضدآفتاب تابستانی اصل');
+
+    $this->get(route('collections.show', $collection))->assertSee('<title>خرید ضدآفتاب تابستانی اصل | هوتانا</title>', false);
 });
 
 it('needs a pharmacist note to approve health content', function (): void {

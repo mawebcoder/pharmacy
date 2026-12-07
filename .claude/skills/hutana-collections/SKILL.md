@@ -24,9 +24,15 @@ Tools (server `hutana-seo` locally, `hutana-seo-prod` on production; contracts i
 
 The server can't rename, re-slug, reorder, empty or delete a collection, remove products from one, or add an
 icon. For those, tell the user exactly what to change in the admin (`/admin` → کالکشن‌ها). Names, slugs and
-descriptions of existing collections are not in the SEO allowlist either.
+descriptions of existing collections are not in the SEO allowlist either. A collection's SEO title and meta
+description are: once a collection is created, offer to write them with the hutana-seo-optimize workflow
+(`seo_stage_metadata_update`, `entity_type: collection`).
 
 If a tool fails to connect, say so and stop. Never fall back to SQL writes.
+
+Tags are planned with the `hutana-tags` skill (`catalog_stage_tag_proposals`). When a collection idea is really a
+need or an ingredient that should filter products everywhere («پوست خشک», «نیاسینامید»), suggest it as a tag
+instead, or as both.
 
 ## Ground rules
 
