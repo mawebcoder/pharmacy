@@ -25,7 +25,8 @@ sales numbers), and stage new collections or products to add to an existing one 
 (`StageCollectionProposals`). `catalog_apply_collection_proposals` (`ApplyCollectionProposal`, through the admin's
 `SaveCollection` and `AddProductsToCollection`) creates them only after the user's yes in chat; admins approve in
 «پیشنهادهای کالکشن» with `Approve:CollectionProposal`. `is_active` is decided per collection. Collections are never
-renamed, emptied, reordered or deleted through the server. The workflow is the `hutana-collections` skill; tests in
+renamed, emptied, reordered or deleted through the server; their `seo_title` and `seo_description` are staged with
+`seo_stage_metadata_update` like any page's (`SeoFieldAllowlist`). The workflow is the `hutana-collections` skill; tests in
 `app/Modules/Seo/Tests/Feature/CollectionProposalMcpTest.php`.
 
 Read these before writing code:

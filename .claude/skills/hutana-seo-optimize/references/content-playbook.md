@@ -44,6 +44,8 @@ under the description. Don't repeat them in `description`; refer to them only wh
   - subcategory: «خرید + topic» («خرید شامپو ضد شوره»);
   - category: the broader topic («خرید محصولات مراقبت مو»);
   - brand: «محصولات + brand»;
+  - collection: what the list gathers, as shoppers search it («خرید ضدآفتاب تابستانی», «هدیه یلدا برای پوست»);
+    never the collection's own season or date unless its schedule says so;
   - page: the question it answers («هزینه ارسال سفارش»).
 - Two or three **supporting phrases**: synonyms and common Persian spellings (ضدآفتاب / ضد آفتاب; ویتامین C /
   ویتامین سی), and the main use («برای پوست چرب»).

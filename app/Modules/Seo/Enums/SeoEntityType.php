@@ -6,6 +6,7 @@ namespace App\Modules\Seo\Enums;
 
 use App\Modules\Catalog\Http\Requests\StoreBrandRequest;
 use App\Modules\Catalog\Http\Requests\StoreCategoryRequest;
+use App\Modules\Catalog\Http\Requests\StoreCollectionRequest;
 use App\Modules\Catalog\Http\Requests\StoreProductRequest;
 use App\Modules\Catalog\Http\Requests\StoreSubcategoryRequest;
 use App\Modules\Catalog\Models\Brand;
@@ -22,8 +23,8 @@ use App\Modules\Shared\Enums\LabelledEnum;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The records the SEO MCP server knows (hutana-seo-mcp): their model, public address and name. Tags and collections
- * are read-only; an image (media) is edited only for its Persian alt text.
+ * The records the SEO MCP server knows (hutana-seo-mcp): their model, public address and name. Tags are read-only, a
+ * collection is edited only for its SEO title and meta description, and an image (media) only for its Persian alt text.
  */
 enum SeoEntityType: string implements HasLabel
 {
@@ -71,7 +72,7 @@ enum SeoEntityType: string implements HasLabel
 
     public function isWritable(): bool
     {
-        return ! in_array($this, [self::Tag, self::Collection], true);
+        return $this !== self::Tag;
     }
 
     /**
@@ -86,9 +87,10 @@ enum SeoEntityType: string implements HasLabel
             self::Category => StoreCategoryRequest::baseRules($id),
             self::Subcategory => StoreSubcategoryRequest::baseRules($id),
             self::Brand => StoreBrandRequest::baseRules($id),
+            self::Collection => StoreCollectionRequest::baseRules($id),
             self::Page => SavePageRequest::baseRules($id),
             self::Media => ['image_alt' => ['nullable', 'string', 'max:125']],
-            self::Tag, self::Collection => [],
+            self::Tag => [],
         };
     }
 
