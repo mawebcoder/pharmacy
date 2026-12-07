@@ -158,6 +158,28 @@ describe('storefront', function (): void {
         $this->get(route('collections.show', [$collection, 'sort' => 'featured']))->assertOk()->assertSeeInOrder(['سرم', 'کرم']);
     });
 
+    it('uses the admin SEO title and meta description, else the name and description', function (): void {
+        $tuned = collectionWith([collectionProduct('کرم')], ProductCollection::factory()->create([
+            ProductCollection::COLUMN_NAME_FA => 'ضدآفتاب‌ها',
+            ProductCollection::COLUMN_DESCRIPTION => 'توضیح کوتاه کالکشن.',
+            ProductCollection::COLUMN_SEO_TITLE => 'خرید ضدآفتاب تابستانی',
+            ProductCollection::COLUMN_SEO_DESCRIPTION => 'ضدآفتاب‌های سبک و مناسب پوست چرب برای روزهای گرم تابستان.',
+        ]));
+        $plain = collectionWith([collectionProduct('سرم')], ProductCollection::factory()->create([
+            ProductCollection::COLUMN_NAME_FA => 'سرم‌ها',
+            ProductCollection::COLUMN_DESCRIPTION => 'سرم‌های منتخب برای پوست.',
+        ]));
+
+        $this->get(route('collections.show', $tuned))
+            ->assertOk()
+            ->assertSee('<title>خرید ضدآفتاب تابستانی', escape: false)
+            ->assertSee('<meta name="description" content="ضدآفتاب‌های سبک و مناسب پوست چرب برای روزهای گرم تابستان.">', escape: false);
+        $this->get(route('collections.show', $plain))
+            ->assertOk()
+            ->assertSee('<title>سرم‌ها', escape: false)
+            ->assertSee('<meta name="description" content="سرم‌های منتخب برای پوست.">', escape: false);
+    });
+
     it('does not show a hidden collection', function (Closure $makeCollection): void {
         $this->get(route('collections.show', $makeCollection()))->assertNotFound();
     })->with([

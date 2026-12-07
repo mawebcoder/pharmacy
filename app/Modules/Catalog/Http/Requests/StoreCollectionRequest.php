@@ -26,6 +26,8 @@ final class StoreCollectionRequest extends FormRequest
             ProductCollection::COLUMN_NAME_EN => ['nullable', 'string', 'max:255'],
             ProductCollection::COLUMN_SLUG => ['nullable', 'string', 'max:255', 'regex:'.StoreBrandRequest::SLUG_PATTERN, Rule::unique(ProductCollection::class, ProductCollection::COLUMN_SLUG)->ignore($collectionId)],
             ProductCollection::COLUMN_DESCRIPTION => ['nullable', 'string', 'max:2000'],
+            ProductCollection::COLUMN_SEO_TITLE => ['nullable', 'string', 'max:255'],
+            ProductCollection::COLUMN_SEO_DESCRIPTION => ['nullable', 'string', 'max:500'],
             ProductCollection::COLUMN_IS_ACTIVE => ['boolean'],
             ProductCollection::COLUMN_STARTS_AT => ['nullable', 'date'],
             ProductCollection::COLUMN_ENDS_AT => ['nullable', 'date', 'after:'.ProductCollection::COLUMN_STARTS_AT],

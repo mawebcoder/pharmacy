@@ -121,6 +121,20 @@ final class CollectionResource extends Resource
                     ->schema([
                         ImageUpload::make(ProductCollection::IMAGE_ICON, 'category_icon')->label('آیکن'),
                     ]),
+                Section::make('سئو')
+                    ->description('خالی بگذارید تا از نام و توضیح کوتاه کالکشن استفاده شود.')
+                    ->collapsible()
+                    ->schema([
+                        TextInput::make(ProductCollection::COLUMN_SEO_TITLE)
+                            ->label('عنوان صفحه')
+                            ->maxLength(255)
+                            ->rules(fn (?ProductCollection $record): array => $rules($record, ProductCollection::COLUMN_SEO_TITLE)),
+                        Textarea::make(ProductCollection::COLUMN_SEO_DESCRIPTION)
+                            ->label('توضیحات متا')
+                            ->rows(3)
+                            ->maxLength(500)
+                            ->rules(fn (?ProductCollection $record): array => $rules($record, ProductCollection::COLUMN_SEO_DESCRIPTION)),
+                    ]),
             ]);
     }
 

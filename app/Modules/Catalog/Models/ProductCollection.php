@@ -46,6 +46,10 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
 
     public const string COLUMN_DESCRIPTION = 'description';
 
+    public const string COLUMN_SEO_TITLE = 'seo_title';
+
+    public const string COLUMN_SEO_DESCRIPTION = 'seo_description';
+
     public const string COLUMN_IS_SYSTEM = 'is_system';
 
     public const string COLUMN_IS_ACTIVE = 'is_active';
@@ -112,6 +116,30 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
     public function setDescription(?string $description): static
     {
         return $this->setAttribute(self::COLUMN_DESCRIPTION, $description);
+    }
+
+    public function getSeoTitle(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_SEO_TITLE);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setSeoTitle(?string $seoTitle): static
+    {
+        return $this->setAttribute(self::COLUMN_SEO_TITLE, $seoTitle);
+    }
+
+    public function getSeoDescription(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_SEO_DESCRIPTION);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setSeoDescription(?string $seoDescription): static
+    {
+        return $this->setAttribute(self::COLUMN_SEO_DESCRIPTION, $seoDescription);
     }
 
     public function isSystem(): bool
@@ -236,7 +264,7 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
     {
         return LogOptions::defaults()
             ->useLogName('catalog')
-            ->logOnly([self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_DESCRIPTION, self::COLUMN_IS_ACTIVE, self::COLUMN_STARTS_AT, self::COLUMN_ENDS_AT, self::COLUMN_SORT])
+            ->logOnly([self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_DESCRIPTION, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION, self::COLUMN_IS_ACTIVE, self::COLUMN_STARTS_AT, self::COLUMN_ENDS_AT, self::COLUMN_SORT])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }

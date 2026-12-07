@@ -20,8 +20,8 @@ new class extends Component
 
     public function render(): \Illuminate\Contracts\View\View
     {
-        return $this->view()->title($this->collection->getNameFa())
-            ->layoutData(['seo' => new SeoMeta(description: SeoText::description($this->collection->getDescription(), $this->collection->getNameFa().' در هوتانا.'))]);
+        return $this->view()->title($this->collection->getSeoTitle() ?? $this->collection->getNameFa())
+            ->layoutData(['seo' => new SeoMeta(description: SeoText::description($this->collection->getSeoDescription(), $this->collection->getDescription(), $this->collection->getNameFa().' در هوتانا.'))]);
     }
 };
 ?>
