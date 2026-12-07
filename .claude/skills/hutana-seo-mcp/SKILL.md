@@ -37,6 +37,14 @@ user's yes in chat; admins approve in «پیشنهادهای برچسب» with `
 untagged or deleted through the server. The workflow is the `hutana-tags` skill; tests in
 `app/Modules/Seo/Tests/Feature/TagProposalMcpTest.php`.
 
+**Search Console** (user decision, 2026-12-07, phase 3): eight read-only tools (`gsc_query_performance`,
+`gsc_compare_periods`, `seo_find_striking_distance`, `seo_detect_content_decay`, `seo_find_ctr_anomalies`,
+`seo_detect_query_cannibalization`, `gsc_inspect_url`, `gsc_list_sitemaps`) through `Mcp/Support/SearchConsole`: a
+service account (Restricted user of `sc-domain:hutana.ir`) whose key is in `GSC_CREDENTIALS` on the server, a JWT
+signed with openssl and plain `Http::integration` calls, no Google package; answers cached. Without the key they
+answer `phase_not_enabled`. Contracts in `references/tools.md`; tests in `Tests/Feature/SearchConsoleMcpTest.php`.
+GA4, CrUX/PageSpeed, keyword volume, competitors and backlinks are still not built.
+
 Read these before writing code:
 - `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
   becomes in the code and in which phase.
