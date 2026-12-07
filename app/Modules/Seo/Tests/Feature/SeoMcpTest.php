@@ -43,15 +43,16 @@ it('has three tools that change the live site, seo_apply_proposals, catalog_appl
     $names = collect((new ReflectionClass(HutanaSeoServer::class))->getDefaultProperties()['tools'])->map(fn (string $tool): string => app($tool)->name());
 
     expect($names)->toContain('seo_stage_metadata_update', 'seo_run_automated_seo_scan', 'seo_apply_proposals', 'seo_revert_change')
-        ->and($names->filter(fn (string $name): bool => preg_match('/approve|apply|publish|delete|create/', $name) === 1)->values()->all())->toBe(['seo_apply_proposals', 'catalog_apply_collection_proposals', 'catalog_apply_tag_proposals']);
+        ->and($names->filter(fn (string $name): bool => preg_match('/approve|apply|publish|delete|create/', $name) === 1)->values()->all())->toBe(['seo_apply_proposals', 'catalog_apply_collection_proposals', 'catalog_apply_tag_proposals', 'search_apply_synonym_proposals']);
 
-    // In code too: only the three apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
+    // In code too: only the four apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
     foreach (glob(app_path('Modules/Seo/Mcp/Tools/*.php')) as $file) {
         $code = (string) file_get_contents($file);
 
         expect(str_contains($code, 'ApplySeoProposal'))->toBe(basename($file) === 'SeoApplyProposals.php')
             ->and(str_contains($code, 'ApplyCollectionProposal'))->toBe(basename($file) === 'CatalogApplyCollectionProposals.php')
             ->and(str_contains($code, 'ApplyTagProposal'))->toBe(basename($file) === 'CatalogApplyTagProposals.php')
+            ->and(str_contains($code, 'ApplySynonymProposal'))->toBe(basename($file) === 'SearchApplySynonymProposals.php')
             ->and(preg_match('/->(save|update|delete|forceDelete|forceFill|fill)\(|::(create|insert|update|delete)\(|DB::/', $code))->toBe(0, basename($file));
     }
 });

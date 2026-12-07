@@ -31,8 +31,12 @@ final class SyncSearchSynonyms implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $applySynonyms(array_values(SearchSynonym::query()->get()
+        $synonyms = SearchSynonym::query()->get();
+        $groups = fn (bool $isOneWay): array => array_values($synonyms
+            ->filter(fn (SearchSynonym $synonym): bool => $synonym->isOneWay() === $isOneWay)
             ->map(fn (SearchSynonym $synonym): array => [$synonym->getTerm(), ...$synonym->getSynonyms()])
-            ->all()));
+            ->all());
+
+        $applySynonyms($groups(false), $groups(true));
     }
 }

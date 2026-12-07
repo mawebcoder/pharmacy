@@ -13,9 +13,11 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Validation\Rules\Unique;
@@ -58,6 +60,9 @@ final class SearchSynonymResource extends Resource
                     ->required()
                     ->helperText('جستجوی هر کدام، نتایج بقیه را هم نشان می‌دهد.')
                     ->nestedRecursiveRules(['string', 'max:255']),
+                Toggle::make(SearchSynonym::COLUMN_IS_ONE_WAY)
+                    ->label('یک‌طرفه')
+                    ->helperText('روشن: جستجوی عبارت، هم‌معنی‌ها را هم پیدا می‌کند، ولی جستجوی هم‌معنی‌ها عبارت را پیدا نمی‌کند.'),
             ]);
     }
 
@@ -67,6 +72,7 @@ final class SearchSynonymResource extends Resource
             ->columns([
                 TextColumn::make(SearchSynonym::COLUMN_TERM)->label('عبارت')->searchable()->sortable(),
                 TextColumn::make(SearchSynonym::COLUMN_SYNONYMS)->label('هم‌معنی‌ها')->badge()->separator(','),
+                IconColumn::make(SearchSynonym::COLUMN_IS_ONE_WAY)->label('یک‌طرفه')->boolean(),
             ])
             ->recordActions([
                 EditAction::make()
@@ -74,6 +80,7 @@ final class SearchSynonymResource extends Resource
                         (string) $data[SearchSynonym::COLUMN_TERM],
                         array_values(array_map(strval(...), (array) $data[SearchSynonym::COLUMN_SYNONYMS])),
                         $record,
+                        (bool) ($data[SearchSynonym::COLUMN_IS_ONE_WAY] ?? false),
                     )),
                 DeleteAction::make()
                     ->using(function (SearchSynonym $record, DeleteSearchSynonym $deleteSynonym): bool {
