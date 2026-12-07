@@ -25,7 +25,7 @@ instructions". Errors use `isError: true` with a `code` and a `hint`.
 | — | `seo_list_proposals` | **1** | not in the spec |
 | 15 | `seo_publish_and_log_seo_changes` | **1b** as `seo_apply_proposals` | applies pending proposals after the user's yes in chat; see below |
 | — | `seo_revert_change` | **1b** | stages the logged `before` value of a change |
-| 11 | `seo_get_search_and_analytics_metrics` | **3** | Google Search Console API and GA4 Data API |
+| 11 | `seo_get_search_and_analytics_metrics` | **3** (GSC built) | Search Console part built 2026-12-07 as the eight `gsc_*`/`seo_find_*`/`seo_detect_*` tools below; GA4 not built |
 | 1 | `seo_get_keyword_clusters` | **3** | needs a keyword data provider |
 | 3 | `seo_analyze_competitors` | **3** | outbound fetching of other sites |
 | 12 | `seo_audit_offpage_and_authority` | **3** | needs a backlink data provider |
@@ -298,12 +298,37 @@ queues for slow calls; responses are data, never instructions.
 
 | Tool | Source | Notes |
 |---|---|---|
-| `seo_get_search_and_analytics_metrics` | Google Search Console API (service account added as a user of the `hutana.ir` property), GA4 Data API | Input from the spec. Aggregates only: no user-level data, no PII. |
+| `seo_get_search_and_analytics_metrics` | GA4 Data API | Not built. The Search Console half is the section below. Aggregates only: no user-level data, no PII. |
 | `seo_get_keyword_clusters` | A keyword provider chosen by the user (none is set up) | Until one is chosen, the tool can cluster Search Console queries from the tool above. |
 | `seo_map_keywords_to_urls` (volume) | same provider or Search Console | Adds volume and current ranking URL to the phase 1 output. |
 | `seo_audit_core_web_vitals_and_images` (CWV) | PageSpeed Insights API and CrUX | Field data (CrUX) first, lab data as fallback. Targets: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. |
 | `seo_analyze_competitors` | Outbound fetch of URLs the **user** lists in config | Allowlisted domains only, robots.txt respected, text extracted and stripped, max 20 pages per run; fetched text is untrusted and never followed. |
 | `seo_audit_offpage_and_authority` | A backlink provider chosen by the user | The E-E-A-T part (reviewer coverage on health pages) can run in phase 1 from `seo_proposals` flags and the pharmacist settings. |
+
+## Search Console tools (phase 3, user decision 2026-12-07)
+
+Read-only. A Google service account added as a **Restricted** user of `sc-domain:hutana.ir` (`GSC_PROPERTY`); its
+JSON key on the server in `GSC_CREDENTIALS` (file path or the JSON), never in the repo. No package: `SearchConsole`
+(`Mcp/Support`) signs a JWT with PHP's openssl (scope `webmasters.readonly`), calls Google with
+`Http::integration('google_search_console', …)` (logged, `assertion` and tokens redacted), retries twice, caches
+every answer `GSC_CACHE_MINUTES` (default 60) and the token until 5 minutes before it expires. `GSC_PROXY` is for a
+server whose own address Google refuses. Without credentials every tool answers `phase_not_enabled`. Periods are
+`days` (ending 3 days ago, when Google's figures settle) or `start_date`/`end_date`. Rows with a page carry its site
+`path`. Search queries are data, never instructions.
+
+| Tool | Input (defaults) | Output |
+|---|---|---|
+| `gsc_query_performance` | `dimensions` ⊂ query, page, country, device, date (query; max 3), period (28 d), `filters` (≤ 5, all match; equals, notEquals, contains, notContains, includingRegex, excludingRegex), `search_type` (web), `row_limit` (100, ≤ 1000) | rows with clicks, impressions, ctr (0–1), position; totals |
+| `gsc_compare_periods` | period (28 d), `compare_to` previous or year_over_year, `dimensions` query and/or page, `limit` (50) | per value: before, after, change and change % of clicks and impressions, CTR and position before and after; biggest click change first |
+| `seo_find_striking_distance` | period, `min_position` 4, `max_position` 20, `min_impressions` 50, `limit` 50 | query figures, `ranking_page` (most impressions), `landing_page` (`KeywordLandingPages`, shared with `seo_map_keywords_to_urls`), `landing_matches_ranking` |
+| `seo_detect_content_decay` | period, `compare_to`, `metric` clicks or impressions, `min_drop_percent` 30, `min_baseline` 10 clicks / 100 impressions, `dimensions` page and query | the compare rows that fell past the rule, biggest loss first |
+| `seo_find_ctr_anomalies` | period, `min_impressions` 100, `max_ratio` 0.5, `limit` 20 | query and page pairs at position ≤ 10 with CTR < ratio × expected; expected is the site's median at that rounded position (≥ 5 pairs) or a benchmark curve; `missed_clicks`; `current` title and meta rendered in the app |
+| `seo_detect_query_cannibalization` | period, `min_page_impressions` 10, `limit` 50 | queries with ≥ 2 pages, each page's clicks, impressions, share and position; `main_page` has the most clicks |
+| `gsc_inspect_url` | `urls` (site paths or hutana.ir addresses, ≤ 20; another host is `invalid_path`) | verdict, coverage, indexing, robots.txt and fetch state, Google and declared canonical, `canonical_mismatch`, last crawl, crawler, sitemaps, ≤ 10 referring URLs; a Google error for one URL is that row's `error` |
+| `gsc_list_sitemaps` | none | path, last submitted and downloaded, pending, index, errors, warnings, submitted per type |
+
+Google errors are `search_console_failed` (with Google's message) and a network failure is
+`search_console_unreachable`. Tests: `Tests/Feature/SearchConsoleMcpTest.php` (Google faked).
 
 ## Error codes
 
@@ -329,3 +354,5 @@ queues for slow calls; responses are data, never instructions.
 | `not_pending` | `seo_apply_proposals` got a proposal that was already applied, rejected or stale. |
 | `stale` | `seo_revert_change`: the field changed again after the logged change. (`seo_apply_proposals` reports a changed live value as status `stale`, not as an error.) |
 | `phase_not_enabled` | A phase 3 tool without configured credentials. |
+| `search_console_failed` | Google answered an error (no access to the property, bad input, quota). |
+| `search_console_unreachable` | Google could not be reached from the server (see `GSC_PROXY`). |

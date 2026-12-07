@@ -93,6 +93,20 @@ super_admin has it. To let another role approve, add the key to that role in
 `app/Modules/Identity/Database/Seeders/RolesSeeder.php` and re-run the seeder. That's a permission change, so ask
 first.
 
+## 6. Connect Search Console (optional, read-only)
+
+The `gsc_*`, `seo_find_*` and `seo_detect_*` Search Console tools answer `phase_not_enabled` until this is done. The
+user does the Google side; Claude never handles the key's contents.
+1. Google Cloud console: a project, **Google Search Console API** enabled, a service account, a JSON key.
+2. Search Console → `hutana.ir` (Domain property) → Settings → Users and permissions → add the service account's
+   email as **Restricted**.
+3. On the server, as root: put the key outside the release (for example `/var/www/hutana/shared/gsc-key.json`,
+   owner `deploy`, mode 600), then in the shared `.env`: `GSC_CREDENTIALS=/var/www/hutana/shared/gsc-key.json`
+   (`GSC_PROPERTY` defaults to `sc-domain:hutana.ir`). Then `php artisan config:cache` as `deploy` and restart Octane.
+4. Verify with `gsc_list_sitemaps`. `search_console_failed` with "sufficient permission" means step 2 is missing;
+   `search_console_unreachable`, or a 403 about the region, means Google refuses the server's address: set
+   `GSC_PROXY` to an HTTP proxy the user provides.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
