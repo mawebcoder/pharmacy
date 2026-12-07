@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Seo\Models\CollectionProposal;
+use App\Modules\Seo\Models\TagProposal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -127,6 +128,31 @@ final class CatalogFacts
             'slug' => $proposal->getSlug(),
             'description' => $proposal->getDescription(),
             'is_active' => $proposal->getIsActive(),
+            'product_ids' => $proposal->getProductIds(),
+            'rationale' => $proposal->getRationale(),
+            'status' => $proposal->getStatus()->value,
+            'review_note' => $proposal->getReviewNote(),
+            'created_at' => $proposal->getCreatedAt()?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function tagProposal(TagProposal $proposal): array
+    {
+        $tag = $proposal->getTag();
+
+        return [
+            'proposal_id' => $proposal->getId(),
+            'action' => $proposal->getAction()->value,
+            'tag_id' => $proposal->getTagId(),
+            'tag_url' => $tag === null ? null : route('tags.show', $tag->getSlug()),
+            'name_fa' => $proposal->getNameFa() ?? $tag?->getNameFa(),
+            'name_en' => $proposal->getNameEn(),
+            'slug' => $proposal->getSlug(),
+            'type' => $proposal->getType()?->value,
+            'is_featured' => $proposal->getIsFeatured(),
             'product_ids' => $proposal->getProductIds(),
             'rationale' => $proposal->getRationale(),
             'status' => $proposal->getStatus()->value,

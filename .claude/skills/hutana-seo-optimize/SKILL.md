@@ -44,8 +44,9 @@ for "tricks". They lead to demotion or removal. Explain this, and offer the legi
 5. **Stay in scope.** You may edit SEO title and meta, descriptions, page bodies, image alt text, internal links in
    rich text, and the names (`name_fa`, the H1), English names and slugs of products, categories, subcategories and
    brands, plus a static page's title. Collections («کالکشن», `/collections/{slug}`): only their `seo_title` and
-   `seo_description`; their name, slug, text and products belong to the hutana-collections workflow. A page's slug, a product's brand or category, prices, stock, settings and
-   code are the user's or a developer's: report them with the exact record or file.
+   `seo_description`; their name, slug, text and products belong to the hutana-collections workflow. Creating tags
+   and tagging products belong to the hutana-tags workflow. A page's slug, a product's brand or category, prices,
+   stock, settings and code are the user's or a developer's: report them with the exact record or file.
 6. **Production.** Say which server you're on. On production, ask before the first stage in a conversation, and every
    apply needs its own yes.
 7. **Names and slugs change what shoppers and Google already know.** Propose them in their own small batch, show the

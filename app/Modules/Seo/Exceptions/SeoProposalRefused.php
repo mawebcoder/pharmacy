@@ -117,7 +117,7 @@ final class SeoProposalRefused extends RuntimeException
      */
     public static function productsNotSellable(array $productIds): self
     {
-        return new self('product_not_sellable', 'Products '.implode(', ', $productIds).' do not exist or are not for sale; a collection lists only products shoppers can buy (catalog_list_products with sellable_only).');
+        return new self('product_not_sellable', 'Products '.implode(', ', $productIds).' do not exist or are not for sale; collections and tags list only products shoppers can buy (catalog_list_products with sellable_only).');
     }
 
     /**
@@ -126,5 +126,13 @@ final class SeoProposalRefused extends RuntimeException
     public static function alreadyInCollection(int $collectionId, array $productIds): self
     {
         return new self('already_in_collection', 'Products '.implode(', ', $productIds)." are already in collection #{$collectionId}; leave them out.");
+    }
+
+    /**
+     * @param  list<int>  $productIds
+     */
+    public static function alreadyTagged(int $tagId, array $productIds): self
+    {
+        return new self('already_tagged', 'Products '.implode(', ', $productIds)." already carry tag #{$tagId}; leave them out.");
     }
 }

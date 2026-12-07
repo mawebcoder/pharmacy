@@ -56,6 +56,20 @@ later, they get their own entity in the allowlist.
 
 Error codes added: `product_not_sellable`, `already_in_collection`.
 
+## Tag tools (user request, 2026-12-07)
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `catalog_list_tags` | no | id, `name_fa`, `name_en`, slug, URL (`/t/{slug}`), `type`, `is_featured`, `sellable_products`; deleted tags left out |
+| `catalog_stage_tag_proposals` | proposal rows only (`tag_proposals`, `StageTagProposals`) | `create` (name_fa, optional name_en, slug, required `type` nutrient / need / general, required `is_featured`, optional product_ids) or `attach_products` (tag_id, product_ids); ≤ 20 items, 0–100 sellable products for create and 1–100 for attach; identity rules from `SeoContentRules`, plus `StoreTagRequest::baseRules()`; name_fa and slug unique among live, trashed and pending tags; claim words refused in both names; products already tagged refused; all or nothing |
+| `catalog_list_tag_proposals` | no | by status, 50 per page |
+| `catalog_apply_tag_proposals` | **yes**, `IsDestructive` | only after the user's yes; `ApplyTagProposal` creates through the admin's `SaveTag` (sort = last + 1) and tags through `AttachProductsToTag`, which fires `ProductsSearchFieldsChanged` so product search documents are rebuilt; stale when the name or slug was taken or the tag deleted; non-sellable products dropped |
+
+Admins approve or reject in «پیشنهادهای برچسب» (`/admin/tag-proposals`, `Approve:TagProposal`). Tags are never
+renamed, untagged, reordered or deleted through the server, and their icon is set in the admin.
+
+Error code added: `already_tagged`.
+
 ## Allowlist (`SeoFieldAllowlist`, the single source of truth)
 
 ### Phase 1
@@ -279,6 +293,8 @@ queues for slow calls; responses are data, never instructions.
 | `entity_not_allowed` | The `entity_type` isn't writable in the current phase (tag, unknown). |
 | `field_not_allowed` | The field isn't in the allowlist (includes `meta_description`, `h1`, `canonical_url`, `robots_directive`, `faq_schema_items` in phase 1). |
 | `not_found` | No such id, or it's soft-deleted. |
+| `product_not_sellable` | A collection or tag proposal names a product that doesn't exist or isn't for sale. |
+| `already_in_collection` / `already_tagged` | The product is already in that collection or carries that tag. |
 | `validation_failed` | The column rule fails (the message from the validator). |
 | `length_out_of_range` | Outside the editorial limits. |
 | `duplicate_value` | Same title or description as another record or pending proposal of the same type. |

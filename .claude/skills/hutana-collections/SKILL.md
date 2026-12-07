@@ -30,6 +30,10 @@ description are: once a collection is created, offer to write them with the huta
 
 If a tool fails to connect, say so and stop. Never fall back to SQL writes.
 
+Tags are planned with the `hutana-tags` skill (`catalog_stage_tag_proposals`). When a collection idea is really a
+need or an ingredient that should filter products everywhere («پوست خشک», «نیاسینامید»), suggest it as a tag
+instead, or as both.
+
 ## Ground rules
 
 1. **Confirm before anything goes live.** The flow is: suggest, let the user modify, get the user's yes, stage,
