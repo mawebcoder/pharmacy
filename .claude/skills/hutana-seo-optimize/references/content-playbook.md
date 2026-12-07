@@ -26,11 +26,12 @@ under the description. Don't repeat them in `description`; refer to them only wh
 
 ## Names and slugs
 
-- **Product name:** product type + what tells it apart (variant, key active, skin or hair type, size) + brand, from
-  the record's facts only. «کرم ضد لک بدون هیدروکینون شیلاندر حاوی روغن هسته آلبالو», not «کرم ضد لک قوی». No hype
-  («قوی»، «جادویی»، «بی‌نظیر»), no claims, no word repeated («شامپو شامپو…»). One brand spelling everywhere.
-- **Category and subcategory name:** the shopper's word for the group («ضدآفتاب‌ها»), not a condition or a claim
-  («ضد التهاب و اگزما» → «مراقبت پوست حساس»). Two listings never share a name.
+- **Product, category and subcategory Persian names (`name_fa`) are never staged** (user decision, 2026-12-07). When
+  one is weak, put the better wording in the `seo_title`, and report the name to the user for the admin. A good
+  product name is product type + what tells it apart (variant, key active, skin or hair type, size) + brand, with no
+  hype and no claims. A good category name is the shopper's word for the group («ضدآفتاب‌ها»), and no two listings
+  share one.
+- **Brand name:** one spelling everywhere («جولیتا اُستی»); it may be staged.
 - **English name (`name_en`):** the manufacturer's Latin product name or the plain English translation; unique per
   product, so variants differ («Very High Protection Sun Cream Oily Skin»).
 - **Slug:** the English name, lowercase, hyphenated, without stop words or sizes that may change
