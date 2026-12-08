@@ -36,12 +36,12 @@ it picks up the server, then go to step 4.
 
 Production is the live store. The user has granted **read-only** access to its data. Two consequences:
 
-- Audit and read tools are fine.
-- `seo_stage_metadata_update` and `seo_revert_change` **write a pending row** to production's `seo_proposals`. The
-  live site doesn't change. Before the first stage on production in a conversation, ask the user and wait for a
-  clear yes.
-- `seo_apply_proposals` **changes the live site.** Call it only after the user has seen the before and after of
-  exactly those proposals in chat and said yes to them. Each batch needs its own yes.
+- Audit, catalog and Search Console tools are read-only and fine. SEO fields and collections can't be changed
+  through the server at all (user decision, 2026-12-08); their skills write a PDF report.
+- `catalog_stage_tag_proposals` and `search_stage_synonym_proposals` **write a pending row** to production. The live
+  site doesn't change. Before the first stage on production in a conversation, ask the user and wait for a clear yes.
+- `catalog_apply_tag_proposals` and `search_apply_synonym_proposals` **change the live site.** Call them only after
+  the user has seen exactly those proposals in chat and said yes to them. Each batch needs its own yes.
 
 **Authentication is an SSH key that can do nothing but start this server.** There's no token, no `.env` value and no
 open port. The user runs these steps; never type passwords or copy private keys.
@@ -63,8 +63,8 @@ open port. The user runs these steps; never type passwords or copy private keys.
 4. To revoke access, delete that line from `authorized_keys`.
 
 Don't connect with the root key: it can do anything on the server, and running artisan as root leaves root-owned
-cache and log files that break the site. Every proposal is recorded as `agent:stdio`; the change log also records
-how it was approved (`user-confirmed-in-chat` or the admin).
+cache and log files that break the site. Every tag and synonym proposal is recorded as `agent:stdio`, with
+`user-confirmed-in-chat` or the admin's note when applied.
 - Keep the two names apart (`hutana-seo` local, `hutana-seo-prod` production), and always say which one you're using.
 
 ## 4. Verify
@@ -73,25 +73,29 @@ how it was approved (`user-confirmed-in-chat` or the admin).
 2. Its tools are: `seo_list_entities`, `seo_get_entity_snapshot`, `seo_run_automated_seo_scan`,
    `seo_audit_onpage_and_links`, `seo_audit_canonicals_and_indexability`, `seo_audit_sitemap`,
    `seo_audit_robots_and_crawl`, `seo_audit_catalog_commerce_and_schema`, `seo_map_keywords_to_urls`,
-   `seo_audit_core_web_vitals_and_images`, `seo_stage_metadata_update`, `seo_list_proposals`, and (phase 1b)
-   `seo_apply_proposals` and `seo_revert_change`. If a delete, create or any other writing tool shows up, stop and
-   report it: the server is wrong.
-3. **Permissions:** read tools may be allowlisted ("always allow"). **Never allowlist `seo_apply_proposals`**, in
-   `.claude/settings*.json` or by choosing "don't ask again". Its permission prompt is the user's click on every
-   live change. If you find it allowlisted, tell the user and suggest removing it.
+   `seo_audit_core_web_vitals_and_images`, the `catalog_list_*` tools, the Search Console tools (`gsc_*`,
+   `seo_find_*`, `seo_detect_*`), and the tag and synonym tools (`catalog_stage_tag_proposals`,
+   `catalog_list_tag_proposals`, `catalog_apply_tag_proposals`, `search_list_synonym_material`,
+   `search_stage_synonym_proposals`, `search_list_synonym_proposals`, `search_apply_synonym_proposals`). If
+   `seo_stage_metadata_update`, `seo_apply_proposals`, a collection stage or apply tool, or any delete tool shows up,
+   the server runs an old release: ask the user to reconnect (`/mcp`), and report it if it stays.
+3. **Permissions:** read tools may be allowlisted ("always allow"). **Never allowlist the two apply tools**
+   (`catalog_apply_tag_proposals`, `search_apply_synonym_proposals`), in `.claude/settings*.json` or by choosing
+   "don't ask again". Their permission prompt is the user's click on every live change. If you find one allowlisted,
+   tell the user and suggest removing it.
 4. Call `seo_list_entities` with `{"entity_type": "category"}` and check the categories match the admin.
 5. Call `seo_get_entity_snapshot` for one product and check `rendered.title` ends with « | هوتانا».
-6. Don't stage or apply anything as a test on production. Test the stage, apply and revert round trip locally.
+6. Don't stage or apply anything as a test on production. Test the tag and synonym round trips locally.
 
 ## 5. Who can approve
 
-Two ways, both through `ApplySeoProposal` (validated, one field, logged, refused if stale):
-- **In chat:** the user says yes to the shown before and after, Claude calls `seo_apply_proposals`, and the user
-  allows the tool call. The log records `user-confirmed-in-chat`. Undo with `seo_revert_change` plus apply.
-- **In the admin:** /admin → «سیستم» → «پیشنهادهای سئو». The policy checks `Approve:SeoProposal`, and only
-super_admin has it. To let another role approve, add the key to that role in
-`app/Modules/Identity/Database/Seeders/RolesSeeder.php` and re-run the seeder. That's a permission change, so ask
-first.
+Only tags and synonyms are approved, two ways, both through `ApplyTagProposal` / `ApplySynonymProposal`:
+- **In chat:** the user says yes to the shown proposals, Claude calls the apply tool, and the user allows the tool
+  call. The review note records `user-confirmed-in-chat`.
+- **In the admin:** /admin → «پیشنهادهای برچسب» or «پیشنهادهای مترادف». The policies check `Approve:TagProposal` and
+  `Approve:SynonymProposal`. To let another role approve, add the key to that role in
+  `app/Modules/Identity/Database/Seeders/RolesSeeder.php` and re-run the seeder. That's a permission change, so ask
+  first.
 
 ## 6. Connect Search Console (optional, read-only)
 

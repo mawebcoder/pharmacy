@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo\Exceptions;
 
-use App\Modules\Seo\Enums\SeoEntityType;
-use App\Modules\Seo\Support\SeoFieldAllowlist;
 use RuntimeException;
 
 /**
- * Why an SEO proposal cannot be staged, approved or rejected (hutana-seo-mcp): a stable code for the agent (see the
+ * Why a tag or synonym proposal cannot be staged, approved or rejected, or a read tool cannot answer (hutana-seo-mcp): a stable code for the agent (see the
  * skill's references/tools.md) and a message in the admin's words.
  */
 final class SeoProposalRefused extends RuntimeException
@@ -21,35 +19,7 @@ final class SeoProposalRefused extends RuntimeException
 
     public static function entityNotAllowed(string $type): self
     {
-        return new self('entity_not_allowed', "«{$type}» SEO fields cannot be changed. Writable types: product, category, subcategory, brand, page.");
-    }
-
-    public static function fieldNotAllowed(string $field, ?SeoEntityType $type = null): self
-    {
-        $hint = $field === 'meta_description' ? ' Use seo_description.' : '';
-        $allowed = $type === null ? 'seo_title, seo_description' : implode(', ', SeoFieldAllowlist::fieldsFor($type));
-
-        return new self('field_not_allowed', "Field «{$field}» is not allowed. Writable fields here: {$allowed}.{$hint}");
-    }
-
-    public static function linkInvalid(string $href, string $why): self
-    {
-        return new self('link_invalid', "Link «{$href}» {$why}. Internal links must be site paths like /categories/x to pages that open and are indexable.");
-    }
-
-    public static function unverifiedFact(string $field, string $number): self
-    {
-        return new self('unverified_fact', "{$field} states «{$number}», which is not in the record's own text; use only facts from seo_get_entity_snapshot.");
-    }
-
-    public static function duplicateContent(string $field, string $where, int $percent): self
-    {
-        return new self('duplicate_content', "{$field} is {$percent}% the same as {$where}; write text for this record.");
-    }
-
-    public static function stale(string $message): self
-    {
-        return new self('stale', $message);
+        return new self('entity_not_allowed', "«{$type}» is not a page type. Types: product, category, subcategory, brand, collection, page.");
     }
 
     public static function notFound(string $type, int|string $id): self
@@ -97,11 +67,6 @@ final class SeoProposalRefused extends RuntimeException
         return new self('not_pending', 'این پیشنهاد دیگر در انتظار بررسی نیست.');
     }
 
-    public static function reviewNoteRequired(): self
-    {
-        return new self('review_note_required', 'این پیشنهاد به محتوای سلامت مربوط است؛ برای تأیید، یادداشت بازبین (داروساز) لازم است.');
-    }
-
     public static function rejectNoteRequired(): self
     {
         return new self('review_note_required', 'برای رد پیشنهاد، دلیل را بنویسید.');
@@ -117,15 +82,7 @@ final class SeoProposalRefused extends RuntimeException
      */
     public static function productsNotSellable(array $productIds): self
     {
-        return new self('product_not_sellable', 'Products '.implode(', ', $productIds).' do not exist or are not for sale; collections and tags list only products shoppers can buy (catalog_list_products with sellable_only).');
-    }
-
-    /**
-     * @param  list<int>  $productIds
-     */
-    public static function alreadyInCollection(int $collectionId, array $productIds): self
-    {
-        return new self('already_in_collection', 'Products '.implode(', ', $productIds)." are already in collection #{$collectionId}; leave them out.");
+        return new self('product_not_sellable', 'Products '.implode(', ', $productIds).' do not exist or are not for sale; tags list only products shoppers can buy (catalog_list_products with sellable_only).');
     }
 
     /**

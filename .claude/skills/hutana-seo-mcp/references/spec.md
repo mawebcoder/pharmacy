@@ -1,5 +1,7 @@
 # Hutana.ir SEO MCP Tools Specification
 
+> **2026-12-08:** SEO fields and collections are read-only (user decision). `seo_stage_metadata_update`, `seo_list_proposals`, `seo_apply_proposals`, `seo_revert_change` and the three `catalog_*_collection_proposals` tools, with their Actions, policies and admin pages, were removed; the `seo_proposals`, `seo_change_log` and `collection_proposals` tables and models stay as history. Only the tag and synonym tools write. Where this file describes the removed tools, it is history; the code wins.
+
 Complete reference of Model Context Protocol (MCP) tools designed to cover every section (1–18) and every public page/catalog scope (**PDP**, **Categories**, **Subcategories**, **Brands**, **Tags [PLP]**, **Catalog**, **Search**, **Delivery**, **Static & Contact pages**, and **Educational/YMYL Articles**) for **Hutana.ir** (`hutana.ir`).
 
 ## Global Safety, Scope & Execution Rules

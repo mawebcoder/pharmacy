@@ -26,12 +26,12 @@ under the description. Don't repeat them in `description`; refer to them only wh
 
 ## Names and slugs
 
-- **Product, category and subcategory Persian names (`name_fa`) are never staged** (user decision, 2026-12-07). When
+- **Never suggest a new Persian name (`name_fa`) for a product, category or subcategory** (user decision, 2026-12-07). When
   one is weak, put the better wording in the `seo_title`, and report the name to the user for the admin. A good
   product name is product type + what tells it apart (variant, key active, skin or hair type, size) + brand, with no
   hype and no claims. A good category name is the shopper's word for the group («ضدآفتاب‌ها»), and no two listings
   share one.
-- **Brand name:** one spelling everywhere («جولیتا اُستی»); it may be staged.
+- **Brand name:** one spelling everywhere («جولیتا اُستی»); a new spelling may be suggested.
 - **English name (`name_en`):** the manufacturer's Latin product name or the plain English translation; unique per
   product, so variants differ («Very High Protection Sun Cream Oily Skin»).
 - **Slug:** the English name, lowercase, hyphenated, without stop words or sizes that may change
@@ -160,5 +160,5 @@ pages are trust pages: link `/pharmacist` and `/contact`.
 | بدون عارضه، کاملاً بی‌خطر | پیش از مصرف، برگه راهنما را بخوانید |
 | تقویت سیستم ایمنی (supplement) | ویتامین C از ویتامین‌های ضروری بدن است؛ میزان مصرف را با پزشک یا داروساز هماهنگ کنید |
 
-Supplements, medicines, medical devices, baby formula and pregnancy products always get a caution line and a
-reviewer note before applying.
+Supplements, medicines, medical devices, baby formula and pregnancy products always get a caution line and are marked
+for a pharmacist's review in the report.

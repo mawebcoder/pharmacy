@@ -8,7 +8,6 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Tag;
-use App\Modules\Seo\Models\CollectionProposal;
 use App\Modules\Seo\Models\TagProposal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -108,31 +107,6 @@ final class CatalogFacts
             'has_icon' => $collection->getIcon() !== null,
             'members_count' => (int) $collection->getAttribute('members_count'),
             'sellable_members_count' => (int) $collection->getAttribute('sellable_members_count'),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public static function proposal(CollectionProposal $proposal): array
-    {
-        $collection = $proposal->getCollection();
-
-        return [
-            'proposal_id' => $proposal->getId(),
-            'action' => $proposal->getAction()->value,
-            'collection_id' => $proposal->getCollectionId(),
-            'collection_url' => $collection === null ? null : route('collections.show', $collection->getSlug()),
-            'name_fa' => $proposal->getNameFa() ?? $collection?->getNameFa(),
-            'name_en' => $proposal->getNameEn(),
-            'slug' => $proposal->getSlug(),
-            'description' => $proposal->getDescription(),
-            'is_active' => $proposal->getIsActive(),
-            'product_ids' => $proposal->getProductIds(),
-            'rationale' => $proposal->getRationale(),
-            'status' => $proposal->getStatus()->value,
-            'review_note' => $proposal->getReviewNote(),
-            'created_at' => $proposal->getCreatedAt()?->toIso8601String(),
         ];
     }
 
