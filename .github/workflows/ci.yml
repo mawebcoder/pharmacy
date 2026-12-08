@@ -75,6 +75,17 @@ jobs:
           path: node_modules
           key: node-modules-${{ hashFiles('package-lock.json') }}
 
+      # The Vazirmatn font is downloaded from fonts.bunny.net at build time (vite.config.js), and a timeout there failed
+      # a release (2026-12-07). laravel-vite-plugin keeps what it downloaded in node_modules/.cache/laravel-vite-plugin/fonts
+      # and asks nothing for files it has, but npm ci empties node_modules, so the folder is kept in .cache/vite-fonts
+      # and copied in before the build and back after it. A cold cache still downloads; the build is retried once.
+      - name: Cache downloaded fonts
+        uses: actions/cache@v6
+        with:
+          path: .cache/vite-fonts
+          key: vite-fonts-${{ hashFiles('vite.config.js', 'package-lock.json') }}
+          restore-keys: vite-fonts-
+
       - name: Cache Larastan results
         uses: actions/cache@v6
         with:
@@ -111,7 +122,13 @@ jobs:
           echo "::warning::composer audit skipped: Packagist's advisory API is unreachable."
 
       - name: Build front-end assets
-        run: docker compose exec -T app sh -c 'npm ci --no-audit --no-fund && npm run build'
+        run: |
+          docker compose exec -T app sh -ec "npm ci --no-audit --no-fund
+            mkdir -p .cache/vite-fonts node_modules/.cache/laravel-vite-plugin
+            rm -rf node_modules/.cache/laravel-vite-plugin/fonts
+            cp -a .cache/vite-fonts node_modules/.cache/laravel-vite-plugin/fonts
+            npm run build || { echo 'Asset build failed, retrying once.'; sleep 20; npm run build; }
+            cp -a node_modules/.cache/laravel-vite-plugin/fonts/. .cache/vite-fonts/"
 
       - name: Stack logs
         if: failure()
@@ -161,13 +178,25 @@ jobs:
           path: vendor
           key: vendor-prod-${{ hashFiles('composer.lock') }}
 
+      - name: Cache downloaded fonts
+        uses: actions/cache@v6
+        with:
+          path: .cache/vite-fonts
+          key: vite-fonts-${{ hashFiles('vite.config.js', 'package-lock.json') }}
+          restore-keys: vite-fonts-
+
       - name: Start the stack
         run: docker compose up --detach --wait app
 
       - name: Install production packages and build assets
         run: |
           docker compose exec -T app composer install --no-dev --classmap-authoritative --no-interaction --no-progress --prefer-dist
-          docker compose exec -T app sh -c 'npm ci --no-audit --no-fund && npm run build'
+          docker compose exec -T app sh -ec "npm ci --no-audit --no-fund
+            mkdir -p .cache/vite-fonts node_modules/.cache/laravel-vite-plugin
+            rm -rf node_modules/.cache/laravel-vite-plugin/fonts
+            cp -a .cache/vite-fonts node_modules/.cache/laravel-vite-plugin/fonts
+            npm run build || { echo 'Asset build failed, retrying once.'; sleep 20; npm run build; }
+            cp -a node_modules/.cache/laravel-vite-plugin/fonts/. .cache/vite-fonts/"
 
       # The same release commands as deploy/release.sh, on an empty database, without dev packages.
       - name: Release commands
@@ -199,7 +228,7 @@ jobs:
           docker compose stop
           tar --create --gzip --file "${RUNNER_TEMP}/release.tar.gz" \
             --exclude=./.git --exclude=./.github --exclude=./.claude --exclude=./.env --exclude='./.env.*' \
-            --exclude=./node_modules --exclude=./tests --exclude='./app/Modules/*/Tests' \
+            --exclude=./node_modules --exclude=./.cache --exclude=./tests --exclude='./app/Modules/*/Tests' \
             --exclude=./docker --exclude=./docker-compose.yml --exclude=./deploy --exclude=./docs \
             --exclude=./storage --exclude=./public/storage --exclude=./public/hot \
             --exclude='./bootstrap/cache/*.php' --exclude=./graphify-out --exclude=./app/graphify-out \
