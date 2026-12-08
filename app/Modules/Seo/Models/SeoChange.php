@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
 /**
- * One SEO field change made live from an approved proposal (hutana-seo-mcp phase 1). Append-only: a row is written
- * once by ApplySeoProposal and can never be updated or deleted.
+ * One SEO field change made live from an approved proposal (hutana-seo-mcp phase 1), kept as history: SEO work is
+ * read-only since 2026-12-08, so no new rows are written. Append-only: a row can never be updated or deleted. Tag and
+ * synonym proposals applied in chat use VIA_CHAT as their review note.
  */
 final class SeoChange extends Model
 {
@@ -41,7 +42,7 @@ final class SeoChange extends Model
     /** An admin approved it in «پیشنهادهای سئو». */
     public const string VIA_ADMIN = 'admin';
 
-    /** The user said yes in chat and allowed the seo_apply_proposals call. */
+    /** The user said yes in chat and allowed the apply call. */
     public const string VIA_CHAT = 'user-confirmed-in-chat';
 
     protected $table = 'seo_change_log';

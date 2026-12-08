@@ -1,33 +1,27 @@
 ---
 name: hutana-seo-mcp
-description: Build, extend or review Hutana's internal SEO MCP server, which lets Claude audit the whole site's SEO and edit SEO fields, descriptions, page bodies, image alt text, internal links, names, English names and slugs, each change staged first and applied only after the user confirms it in chat (or an admin approves it in Filament). Use for any work on the SEO MCP tools, the seo_proposals approval flow or the SEO change log.
+description: Build, extend or review Hutana's internal SEO MCP server, which lets Claude audit the whole site's SEO and read Google Search Console (read-only), read the catalog for collection reports, and stage and apply tags and search synonyms only after the user confirms in chat (or an admin approves in Filament). SEO fields and collections are read-only since 2026-12-08. Use for any work on the SEO MCP tools or the tag and synonym proposal flows.
 ---
 
 # Hutana SEO MCP server
 
-**Status:** phase 1 is built (`app/Modules/Seo/Mcp`, `HutanaSeoServer`, «پیشنهادهای سئو» at `/admin/seo-proposals`,
-tests in `app/Modules/Seo/Tests/Feature/SeoMcpTest.php`). Start it with `php artisan mcp:start hutana-seo`.
+**Status:** built (`app/Modules/Seo/Mcp`, `HutanaSeoServer`, tests in `app/Modules/Seo/Tests/Feature/SeoMcpTest.php`).
+Start it with `php artisan mcp:start hutana-seo`.
 
-An internal MCP server for hutana.ir. Claude can **read** everything SEO needs and **edit** existing content: SEO
-title and meta, descriptions, static page bodies, image alt text, the internal links inside that rich text, and the
-names, English names and slugs of products, categories, subcategories and brands (a static page's title, not its slug).
-Every edit is two steps: `seo_stage_metadata_update` stores a pending proposal (validated), then
-`seo_apply_proposals` applies it **only after the user said yes in chat to exactly those proposals**. Claude Code's
-permission prompt for that tool is the user's click. An admin can also approve proposals in Filament. Claude never
-deletes records and creates only collections and tags (below), and never touches prices, stock, orders, users, brands or categories of a product, a static
-page's slug, or settings. (User decisions, 2026-12-06: names and slugs were added the same day. A new slug redirects
-the old address with a 301 through `RecordSlugRedirects`; the seeders recreate system pages by slug, so page slugs
-stay out.)
+**Read-only for SEO and collections (user decision, 2026-12-08).** The server audits the whole site, reads the
+catalog and Search Console, and the `hutana-seo-optimize` and `hutana-collections` skills turn that into a PDF
+report of suggestions; an admin makes the changes in the panel. The SEO and collection write path was removed:
+`seo_stage_metadata_update`, `seo_list_proposals`, `seo_apply_proposals`, `seo_revert_change`,
+`catalog_stage_collection_proposals`, `catalog_list_collection_proposals`, `catalog_apply_collection_proposals`, their
+Stage/Apply/Reject Actions, policies and the «پیشنهادهای سئو» and «پیشنهادهای کالکشن» admin pages. The tables
+`seo_proposals`, `seo_change_log` and `collection_proposals` and their models (`SeoProposal`, `SeoChange`,
+`CollectionProposal`) stay as history; nothing writes them. The only tools that change the site are the tag and
+synonym apply tools below. `SeoMcpTest` proves it (tool names and a grep over `Mcp/Tools`). Do not add an SEO or
+collection write tool back without the user asking. Sections below that describe the staging flow for SEO fields or
+collections are history; the code wins.
 
-**Collections** (user decision, 2026-12-07): the `catalog_*` tools read categories, brands, tags, collections and
-products (with lowest current price in toman, stock and a `popular` sort without figures; never cost, commission or
-sales numbers), and stage new collections or products to add to an existing one in `collection_proposals`
-(`StageCollectionProposals`). `catalog_apply_collection_proposals` (`ApplyCollectionProposal`, through the admin's
-`SaveCollection` and `AddProductsToCollection`) creates them only after the user's yes in chat; admins approve in
-«پیشنهادهای کالکشن» with `Approve:CollectionProposal`. `is_active` is decided per collection. Collections are never
-renamed, emptied, reordered or deleted through the server; their `seo_title` and `seo_description` are staged with
-`seo_stage_metadata_update` like any page's (`SeoFieldAllowlist`). The workflow is the `hutana-collections` skill; tests in
-`app/Modules/Seo/Tests/Feature/CollectionProposalMcpTest.php`.
+The `catalog_*` read tools list categories, brands, tags, collections and products (with lowest current price in
+toman, stock and a `popular` sort without figures; never cost, commission or sales numbers).
 
 **Tags** (user request, 2026-12-07): `catalog_stage_tag_proposals` stages new tags (name, English name, slug, type
 nutrient / need / general, whether featured, optional products) or products to tag with an existing one in

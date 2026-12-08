@@ -19,34 +19,34 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('seo_run_automated_seo_scan')]
-#[Description('The whole-site SEO check against Google\'s guidance; call it with no arguments for everything. (1) Admin-managed data from the database: every product, category, subcategory, brand, page, tag and collection (missing, duplicate, badly sized or boilerplate titles and descriptions, thin listings, missing or shared product text, overlapping taxonomy, brand mismatches, health claims, empty listings), redirects (loops, chains, broken targets), menu and banner links, image alt text, store details. (2) The public site rendered inside the app: every sitemap page plus filter, sort, tracking and pagination variants, robots.txt (title, meta, canonical, robots, H1, JSON-LD, images, anchors, duplicates across pages). Each issue has a tier (CRITICAL, HIGH, MEDIUM, CONTINUOUS) and fix: proposal (seo_stage_metadata_update), admin (fix the data in the panel), code (a developer; file named) or decision (the owner). Pages are checked in batches: pass next_offset back as page_offset to continue. It changes nothing.')]
+#[Description('The whole-site SEO check against Google\'s guidance; call it with no arguments for everything. (1) Admin-managed data from the database: every product, category, subcategory, brand, page, tag and collection (missing, duplicate, badly sized or boilerplate titles and descriptions, thin listings, missing or shared product text, overlapping taxonomy, brand mismatches, health claims, empty listings), redirects (loops, chains, broken targets), menu and banner links, image alt text, store details. (2) The public site rendered inside the app: every sitemap page plus filter, sort, tracking and pagination variants, robots.txt (title, meta, canonical, robots, H1, JSON-LD, images, anchors, duplicates across pages). Each issue has a tier (CRITICAL, HIGH, MEDIUM, CONTINUOUS) and fix: proposal (new text to suggest in the report; read the record with seo_get_entity_snapshot), admin (fix the data in the panel), code (a developer; file named) or decision (the owner). Pages are checked in batches: pass next_offset back as page_offset to continue. It changes nothing.')]
 #[IsReadOnly]
 final class SeoRunAutomatedSeoScan extends SeoTool
 {
     private const int MAX_ISSUES = 300;
 
-    /** The tool that acts on each issue code; anything else needs a developer or an admin decision. */
+    /** The tool to read next for each issue code (the record's facts before suggesting new text); anything else needs a developer or an admin decision. */
     private const array NEXT_TOOL = [
-        'missing_title' => 'seo_stage_metadata_update',
-        'missing_description' => 'seo_stage_metadata_update',
-        'duplicate_title' => 'seo_stage_metadata_update',
-        'duplicate_description' => 'seo_stage_metadata_update',
-        'title_length' => 'seo_stage_metadata_update',
-        'description_length' => 'seo_stage_metadata_update',
-        'title_repetition' => 'seo_stage_metadata_update',
-        'title_script' => 'seo_stage_metadata_update',
-        'title_year' => 'seo_stage_metadata_update',
-        'title_boilerplate' => 'seo_stage_metadata_update',
-        'description_keyword_list' => 'seo_stage_metadata_update',
+        'missing_title' => 'seo_get_entity_snapshot',
+        'missing_description' => 'seo_get_entity_snapshot',
+        'duplicate_title' => 'seo_get_entity_snapshot',
+        'duplicate_description' => 'seo_get_entity_snapshot',
+        'title_length' => 'seo_get_entity_snapshot',
+        'description_length' => 'seo_get_entity_snapshot',
+        'title_repetition' => 'seo_get_entity_snapshot',
+        'title_script' => 'seo_get_entity_snapshot',
+        'title_year' => 'seo_get_entity_snapshot',
+        'title_boilerplate' => 'seo_get_entity_snapshot',
+        'description_keyword_list' => 'seo_get_entity_snapshot',
         'noindex_empty' => 'seo_audit_canonicals_and_indexability',
-        'thin_listing' => 'seo_stage_metadata_update',
-        'product_text_missing' => 'seo_stage_metadata_update',
-        'description_shared' => 'seo_stage_metadata_update',
-        'ymyl_claim_in_text' => 'seo_stage_metadata_update',
-        'media_alt_missing' => 'seo_stage_metadata_update',
-        'duplicate_page_title' => 'seo_stage_metadata_update',
-        'duplicate_page_description' => 'seo_stage_metadata_update',
-        'description_missing_on_page' => 'seo_stage_metadata_update',
+        'thin_listing' => 'seo_get_entity_snapshot',
+        'product_text_missing' => 'seo_get_entity_snapshot',
+        'description_shared' => 'seo_get_entity_snapshot',
+        'ymyl_claim_in_text' => 'seo_get_entity_snapshot',
+        'media_alt_missing' => 'seo_get_entity_snapshot',
+        'duplicate_page_title' => 'seo_get_entity_snapshot',
+        'duplicate_page_description' => 'seo_get_entity_snapshot',
+        'description_missing_on_page' => 'seo_get_entity_snapshot',
     ];
 
     private const int PAGES_PER_CALL = 150;

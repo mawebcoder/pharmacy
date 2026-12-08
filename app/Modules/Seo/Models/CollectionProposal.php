@@ -16,10 +16,9 @@ use Illuminate\Support\Carbon;
 
 /**
  * A collection proposed by the SEO MCP agent (hutana-seo-mcp): a new collection (name, English name, slug,
- * description, whether it goes live, its products in order) or products to add to an existing one. It changes the
- * site when the user confirms it in chat (catalog_apply_collection_proposals) or an admin approves it in
- * «پیشنهادهای کالکشن» (both run ApplyCollectionProposal); an admin can also reject it. Once a new collection is
- * created, collection_id points to it.
+ * description, whether it goes live, its products in order) or products to add to an existing one. Kept as history:
+ * collection work is read-only since 2026-12-08 (the agent suggests collections in a PDF report), so nothing stages
+ * or applies proposals any more. collection_id points to the collection an applied proposal created or extended.
  */
 final class CollectionProposal extends Model
 {
