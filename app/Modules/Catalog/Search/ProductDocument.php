@@ -135,10 +135,11 @@ final class ProductDocument
     public static function indexSettings(): array
     {
         return [
-            // In score order (owner, 2026-11-28): the product's own name and codes, then its brand, subcategory, category
-            // and tags, so searching a brand or a category lists its products, below any whose name matches. The phonetic
-            // field last, so it never outranks a real match.
-            'searchableAttributes' => ['name_fa', 'name_en', 'codes', 'brand_fa', 'brand_en', 'subcategory_names', 'category_names', 'tags', 'attribute_values', 'ingredients', 'phonetic'],
+            // In score order (owner, 2026-12-10): the product's own name and codes, then its subcategory and category, then
+            // its brand, then its details and ingredients, and its tags last, so searching a category, a brand or a tag
+            // («پوست چرب») lists its products, below any whose name matches. The phonetic field after all, so it never
+            // outranks a real match.
+            'searchableAttributes' => ['name_fa', 'name_en', 'codes', 'subcategory_names', 'category_names', 'brand_fa', 'brand_en', 'attribute_values', 'ingredients', 'tags', 'phonetic'],
             'filterableAttributes' => ['id', 'is_visible', 'status', 'category_ids', 'subcategory_ids', 'brand_id', 'tag_ids', 'collection_ids', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal', 'product_type'],
             'sortableAttributes' => ['price', 'discount_pct', 'sales_30d', 'created_at', 'in_stock_rank', 'score', 'units_sold'],
             // attributeRank (the field order above) right after words: a name match, even with a typo, comes before an

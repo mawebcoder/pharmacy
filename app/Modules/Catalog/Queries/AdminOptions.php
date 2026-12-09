@@ -26,7 +26,7 @@ final readonly class AdminOptions
 {
     private const int LIMIT = 20;
 
-    private const array TYPES_WITHOUT_IMAGES = ['category', 'subcategory'];
+    private const array TYPES_WITHOUT_IMAGES = ['category', 'subcategory', 'tag'];
 
     /**
      * @return array<int, string> id => option HTML
@@ -186,7 +186,7 @@ final readonly class AdminOptions
             'category' => [Category::query(), fn (): null => null, 0],
             'subcategory' => [Subcategory::query(), fn (): null => null, 0],
             'collection' => [ProductCollection::query(), fn (ProductCollection $collection): ?\App\Modules\Media\Contracts\StoredImage => $collection->getIcon(), 96],
-            'tag' => [Tag::query(), fn (Tag $tag): ?\App\Modules\Media\Contracts\StoredImage => $tag->getIcon(), 96],
+            'tag' => [Tag::query(), fn (): null => null, 0],
             default => [null, null, 0],
         };
 

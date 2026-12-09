@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The brands, categories and tags a home widget chose, in the admin's order, with their images (categories have
- * none: owner, 2026-12-03); hidden ones are skipped, at most 6 (roadmap D3.6, S14). Also the collection a rail shows.
+ * The brands, categories and tags a home widget chose, in the admin's order, with their images (categories and tags
+ * have none: owners, 2026-12-03 and 2026-12-10); hidden ones are skipped, at most 6 (roadmap D3.6, S14). Also the collection a rail shows.
  */
 final readonly class HomeItems
 {
@@ -42,7 +42,7 @@ final readonly class HomeItems
      */
     public function tags(array $ids): Collection
     {
-        return $this->inOrder(Tag::query(), $ids);
+        return $this->inOrder(Tag::query(), $ids, withImages: false);
     }
 
     public function collection(int $id): ?ProductCollection

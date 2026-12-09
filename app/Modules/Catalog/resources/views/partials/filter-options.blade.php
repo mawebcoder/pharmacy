@@ -17,8 +17,8 @@
 
     <ul @class(['space-y-1', 'max-h-64 overflow-y-auto' => $scroll])>
         @foreach ($group->options as $option)
-            @php($isBrand = $group->key === 'brand')
-            @php($isChecked = $isBrand ? in_array($option->id, $this->brands) : in_array($option->id, $this->selectedAttributeValues($group->key), true))
+            @php($model = ['brand' => 'brands', 'tag' => 'tags'][$group->key] ?? null)
+            @php($isChecked = in_array($option->id, $this->selectedFacetValues($group->key), true))
             <li x-show="search === '' || @js($option->label).includes(search)" wire:key="{{ $idPrefix }}-{{ $group->key }}-{{ $option->id }}-{{ (int) $isChecked }}">
                 <label class="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-1 text-sm text-ink-900 hover:bg-surface-50">
                     {{-- Our own box, not the browser's (owner, 2026-11-30). --}}
@@ -26,7 +26,7 @@
                         <input
                             type="checkbox"
                             value="{{ $option->id }}"
-                            @if ($isBrand) wire:model.live="brands" @else wire:click="toggleAttributeValue(@js($group->key), {{ $option->id }})" @checked($isChecked) @endif
+                            @if ($model) wire:model.live="{{ $model }}" @else wire:click="toggleAttributeValue(@js($group->key), {{ $option->id }})" @checked($isChecked) @endif
                             class="peer size-5 cursor-pointer appearance-none rounded-md border-2 border-line-300 bg-card transition-colors checked:border-primary-700 checked:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 motion-reduce:transition-none"
                         >
                         <x-heroicon-m-check class="pointer-events-none absolute size-4 text-white opacity-0 peer-checked:opacity-100" aria-hidden="true" />

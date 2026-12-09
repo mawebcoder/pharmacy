@@ -28,6 +28,9 @@ final class StoreTagRequest extends FormRequest
             Tag::COLUMN_NAME_EN => ['nullable', 'string', 'max:255'],
             Tag::COLUMN_SLUG => ['nullable', 'string', 'max:255', 'regex:'.StoreBrandRequest::SLUG_PATTERN, Rule::unique(Tag::class, Tag::COLUMN_SLUG)->ignore($tagId)],
             Tag::COLUMN_TYPE => ['required', Rule::enum(TagType::class)],
+            Tag::COLUMN_DESCRIPTION => ['nullable', 'string', 'max:5000'],
+            Tag::COLUMN_SEO_TITLE => ['nullable', 'string', 'max:255'],
+            Tag::COLUMN_SEO_DESCRIPTION => ['nullable', 'string', 'max:500'],
             Tag::COLUMN_IS_FEATURED => ['boolean'],
             Tag::COLUMN_SORT => ['nullable', 'integer', 'min:0'],
         ];

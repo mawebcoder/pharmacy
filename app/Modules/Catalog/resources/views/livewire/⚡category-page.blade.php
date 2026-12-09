@@ -5,12 +5,14 @@ use App\Modules\Seo\Support\SeoText;
 use App\Modules\Seo\Data\SeoMeta;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Catalog\Models\Tag;
 use Livewire\Component;
 
 /**
  * Category page (roadmap B5, B9.3), also a subcategory's page (owner, 2026-11-15: /categories/{category}/{subcategory},
  * subcategories in their own table): breadcrumb, placed banners, title, a swipeable row of its subcategories as text chips, the open one
- * marked (no box for the category itself: this page is it; owner, 2026-11-30), the product list (a category lists
+ * marked (no box for the category itself: this page is it; owner, 2026-11-30), a «خرید بر اساس نیاز» row of the concern
+ * tags its products for sale carry (owner, 2026-12-10), the product list (a category lists
  * its subcategories' products too), and under it the description, folded.
  * Found only while the category, and the subcategory, are active.
  */
@@ -44,6 +46,9 @@ new class extends Component
             'page' => $page,
             // Only subcategories with at least one product for sale (owner, 2026-11-15).
             'subcategories' => $this->category->subcategories()->active()->withProductsForSale()->get(),
+            'needTags' => Tag::query()->needsAmong(fn ($products) => $this->subcategory instanceof Subcategory
+                ? $products->inSubcategory($this->subcategory->getId())
+                : $products->inCategory($this->category->getId()))->get(),
         ])->title($page->getSeoTitle() ?? $page->getNameFa())
             ->layoutData(['seo' => $this->seo($page)]);
     }
@@ -117,6 +122,8 @@ new class extends Component
             <x-content::slider-arrows previous="زیردسته‌های قبلی" next="زیردسته‌های بعدی" />
         </nav>
     @endif
+
+    <x-catalog::tag-chips :tags="$needTags" label="خرید بر اساس نیاز" />
 
     @if ($subcategory)
         <livewire:catalog::product-listing :subcategory-id="$subcategory->getId()" :key="'listing-subcategory-'.$subcategory->getId()" />

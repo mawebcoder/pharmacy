@@ -11,7 +11,8 @@ Turn codebase and UX findings into clean, maintainable engineering fixes that im
 1. **URL, Routing & Facet Hygiene:** Address duplicate/parameterized URLs, filter/sort/pagination crawl traps, canonical logic, redirects, and clean slug structures.
 2. **Rendering, Schema & Core Web Vitals:** Fix client-only rendering gaps on key pages, invalid/missing JSON-LD schema, and query/template/caching/asset bottlenecks slowing load or interaction.
 3. **Conversion & Refill UX:** Identify friction in product/category/search/filter pages, trust/dosage/stock clarity, cart/checkout flows, and repeat-purchase/refill loops.
-4. **Implementation-Ready Change Specs:** Specify exact files, routes, templates, components, queries, or schema blocks to update, plus verification steps.
+4. **Tags in the Journey:** Check every place in `../hutana-tags/references/where-tags-show.md` still works as it says (product-page chips, the «نیاز و ترکیب» listing filter, the category «خرید بر اساس نیاز» row, search suggestions, the tag page and its intro), whether filtered tag URLs stay out of the index, and where a shopper with a concern still has no path to the matching tag page. Report gaps as change specs; new tags and products go to `hutana-tags`.
+5. **Implementation-Ready Change Specs:** Specify exact files, routes, templates, components, queries, or schema blocks to update, plus verification steps.
 
 ## Output Rules
 * Reference actual files, routes, components, and queries observed during inspection; state assumptions clearly.
@@ -27,7 +28,7 @@ Every run of this skill ends by saving it on the server, so its page in the admi
 2. After the checks above, `marketing_save_analysis` with `skill: product-ux-codebase-growth`, `idempotency_key:
    product-ux-codebase-growth-<UTC timestamp>`, `run_key` when a `hutana-marketing-pipeline` pass gave you one, the areas (technical, conversion, analytics), every
    source read with its window and `captured_at`, every unavailable source in `gaps`, the findings by section (observed
-   or assumption), and these datasets when the data exists: `headline` (stat: issues by severity), `url_hygiene` (table: pattern, problem, file), `rendering_and_schema` (table: page type, issue, file), `performance` (bar: page type, issue count), `ux_friction` (table: step, friction, file, fix).
+   or assumption), and these datasets when the data exists: `headline` (stat: issues by severity), `url_hygiene` (table: pattern, problem, file), `rendering_and_schema` (table: page type, issue, file), `performance` (bar: page type, issue count), `ux_friction` (table: step, friction, file, fix), `tag_surfaces` (table: place, works, issue, file).
 3. Suggestions: yes: implementation-ready change specs (files, routes, components, verification), proposals only. When it makes them, `marketing_save_suggestions` with the `analysis_id` from step 2; they stay
    `proposed`.
 4. Reply with the short summary, the `analysis_id` and the page `url`. If the server is not reachable, say so and keep

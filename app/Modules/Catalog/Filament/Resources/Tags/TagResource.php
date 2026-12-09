@@ -8,19 +8,19 @@ use App\Modules\Catalog\Actions\DeleteTag;
 use App\Modules\Catalog\Actions\SaveTag;
 use App\Modules\Catalog\Data\TagData;
 use App\Modules\Catalog\Enums\TagType;
+use App\Modules\Catalog\Filament\Forms\DescriptionEditor;
 use App\Modules\Catalog\Filament\Resources\Tags\Pages\CreateTag;
 use App\Modules\Catalog\Filament\Resources\Tags\Pages\EditTag;
 use App\Modules\Catalog\Filament\Resources\Tags\Pages\ListTags;
 use App\Modules\Catalog\Http\Requests\StoreTagRequest;
 use App\Modules\Catalog\Models\Tag;
-use App\Modules\Media\Filament\Forms\ImageUpload;
-use App\Modules\Media\Filament\Tables\ImageThumbnail;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -39,7 +39,9 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
 /**
- * Tags (roadmap S11, D15.3): nutrient and need shortcuts shown as chips; featured ones appear on the home page.
+ * Tags (roadmap S11, D15.3): nutrient and need shortcuts shown as chips and a listing filter, each with an intro and
+ * its own SEO title and description (owner, 2026-12-10). Featured ones are suggested on the search page and on other
+ * tags' pages; the home page shows the tags its «برچسب‌ها» widget picks. No icon (owner, 2026-12-10).
  */
 final class TagResource extends Resource
 {
@@ -89,17 +91,31 @@ final class TagResource extends Resource
                                 ? 'تغییر نامک، پیوندهای قبلی این برچسب را از کار می‌اندازد.'
                                 : 'خالی بگذارید تا از نام انگلیسی (یا فارسی) ساخته شود.'),
                         Toggle::make(Tag::COLUMN_IS_FEATURED)
-                            ->label('نمایش در صفحه اصلی')
-                            ->helperText('برچسب‌های ویژه به ترتیب «ترتیب» در صفحه اصلی نمایش داده می‌شوند (۸ تا ۱۲ برچسب).'),
+                            ->label('برچسب پیشنهادی')
+                            ->helperText('برچسب‌های پیشنهادی به ترتیب «ترتیب» در صفحه جستجو و صفحه برچسب‌های دیگر پیشنهاد می‌شوند (۶ تا ۱۲ برچسب). برای صفحه اصلی، ویجت «برچسب‌ها» را بسازید.'),
                         TextInput::make(Tag::COLUMN_SORT)
                             ->label('ترتیب')
                             ->numeric()
                             ->default(0)
                             ->rules(fn (?Tag $record): array => $rules($record, Tag::COLUMN_SORT)),
                     ]),
-                Section::make('آیکن')
+                Section::make('معرفی')
                     ->schema([
-                        ImageUpload::make(Tag::IMAGE_ICON, 'category_icon')->label('آیکن'),
+                        DescriptionEditor::make(Tag::COLUMN_DESCRIPTION, maxLength: 5000),
+                    ]),
+                Section::make('سئو')
+                    ->description('خالی بگذارید تا از نام و معرفی برچسب استفاده شود.')
+                    ->collapsible()
+                    ->schema([
+                        TextInput::make(Tag::COLUMN_SEO_TITLE)
+                            ->label('عنوان صفحه')
+                            ->maxLength(255)
+                            ->rules(fn (?Tag $record): array => $rules($record, Tag::COLUMN_SEO_TITLE)),
+                        Textarea::make(Tag::COLUMN_SEO_DESCRIPTION)
+                            ->label('توضیحات متا')
+                            ->rows(3)
+                            ->maxLength(500)
+                            ->rules(fn (?Tag $record): array => $rules($record, Tag::COLUMN_SEO_DESCRIPTION)),
                     ]),
             ]);
     }
@@ -109,7 +125,6 @@ final class TagResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('products'))
             ->columns([
-                ImageThumbnail::make(Tag::IMAGE_ICON, 'category_icon'),
                 TextColumn::make(Tag::COLUMN_NAME_FA)
                     ->label('نام')
                     ->description(fn (Tag $record): ?string => $record->getNameEn())
@@ -121,7 +136,7 @@ final class TagResource extends Resource
                     ->formatStateUsing(fn (TagType $state): string => $state->label())
                     ->color(fn (TagType $state): string => $state->color()),
                 ToggleColumn::make(Tag::COLUMN_IS_FEATURED)
-                    ->label('صفحه اصلی')
+                    ->label('پیشنهادی')
                     ->disabled(fn (Tag $record): bool => $record->trashed() || ! (auth('admin')->user()?->can('update', $record) ?? false))
                     ->updateStateUsing(fn (Tag $record, bool $state, SaveTag $saveTag): bool => $saveTag(
                         TagData::fromArray([...$record->attributesToArray(), Tag::COLUMN_IS_FEATURED => $state]),
@@ -132,7 +147,7 @@ final class TagResource extends Resource
             ])
             ->filters([
                 SelectFilter::make(Tag::COLUMN_TYPE)->label('نوع')->options(TagType::options()),
-                TernaryFilter::make(Tag::COLUMN_IS_FEATURED)->label('صفحه اصلی'),
+                TernaryFilter::make(Tag::COLUMN_IS_FEATURED)->label('پیشنهادی'),
                 TrashedFilter::make(),
             ])
             ->recordActions([EditAction::make(), self::deleteAction(), RestoreAction::make()])

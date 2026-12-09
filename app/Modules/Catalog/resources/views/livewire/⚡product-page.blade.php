@@ -3,6 +3,7 @@
 use App\Modules\Catalog\Support\ProductSeo;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Catalog\Models\Tag;
 use App\Modules\Settings\Queries\Pharmacists;
 use App\Modules\Settings\Queries\StoreSettings;
 use Livewire\Attributes\Computed;
@@ -10,7 +11,7 @@ use Livewire\Component;
 
 /**
  * Product page (roadmap B5 /products/{slug}, B9.5; layout built ahead of S13 by the owner, 2026-11-14): gallery with
- * swipe, thumbnails, hover and full-screen zoom; info (brand, name, badges, key attributes); a buy box with the SKU
+ * swipe, thumbnails, hover and full-screen zoom; info (brand, name, badges, its need / nutrient tags, key attributes); a buy box with the SKU
  * picker (only when there is more than one SKU), price, shelf-life guarantee, stock, shipping and add to cart, sticky on desktop
  * and repeated as a bottom bar on phones and tablets once scrolled past; tabs that show one section at a time
  * (description, ingredients, usage, side effects, drug interactions, warnings, questions); «سؤال خود را اینجا
@@ -29,7 +30,7 @@ new class extends Component
     {
         $this->product = Product::query()
             ->active()
-            ->with(['brand', 'primaryCategory', 'primarySubcategory', 'media', 'faqs', 'attributeValues.attribute', 'variants' => fn ($variants) => $variants->where(ProductVariant::COLUMN_IS_ACTIVE, true), 'variants.media'])
+            ->with(['brand', 'primaryCategory', 'primarySubcategory', 'media', 'faqs', 'tags' => fn ($tags) => $tags->orderBy(Tag::COLUMN_SORT)->orderBy('tags.'.Tag::COLUMN_ID), 'attributeValues.attribute', 'variants' => fn ($variants) => $variants->where(ProductVariant::COLUMN_IS_ACTIVE, true), 'variants.media'])
             ->where(Product::COLUMN_SLUG, $slug)
             ->firstOrFail();
         $this->variantId = $this->product->getDefaultVariant()?->getId() ?? 0;
@@ -237,6 +238,9 @@ new class extends Component
                     </li>
                 @endif
             </ul>
+
+            {{-- Its need / nutrient tags, each to the tag's page of products for the same concern (owner, 2026-12-10). --}}
+            <x-catalog::tag-chips :tags="$product->getTags()" label="نیاز و ترکیب" />
 
             {{-- Why it is discounted, with the exact expiry date, whenever the selected SKU's supplier stock is «زودمصرف»
                  (owner, 2026-11-17). --}}

@@ -7,7 +7,7 @@ Re-check the files named here before relying on a rule; the code wins.
 - `app/Modules/Seo/resources/views/components/head.blade.php` renders `<title>{title} | هوتانا</title>` (the site
   name comes from settings). Stored `seo_title` values must **not** contain «هوتانا».
 - Title fallbacks: product, category, subcategory and page use `seo_title ?? name/title`. Brand uses
-  `seo_title ?? 'برند '.name_fa`. Collection uses `seo_title ?? name_fa` and `seo_description`, then `description`. Tag uses `name_fa` and has no SEO columns.
+  `seo_title ?? 'برند '.name_fa`. Collection uses `seo_title ?? name_fa` and `seo_description`, then `description`. Tag uses `seo_title ?? name_fa` and `seo_description`, then its intro `description` (columns added 2026-12-10).
 - Description: `SeoText::description(...$candidates)` takes the first non-empty candidate, strips HTML, collapses
   whitespace and cuts at a word near **155** characters, adding «…».
   - Product: `seo_description`, then `short_description`, then `description` (`Catalog/Support/ProductSeo.php`).
@@ -53,7 +53,7 @@ products. Tags only appear when they have a sellable product. They're cached for
 | URL type | Agent |
 |---|---|
 | Product, category, subcategory, brand, collection, page | audit, and propose `seo_title`/`seo_description` |
-| Tag `/t/{slug}` | audit and report only. A tag that duplicates a category or subcategory topic gets an `overlapping_taxonomy` issue for a human to decide (merge, drop, or Phase 2 SEO fields). |
+| Tag `/t/{slug}` | audit and report only. A tag that duplicates a category or subcategory topic gets an `overlapping_taxonomy` issue for a human to decide (merge, drop, or write its intro and SEO fields). |
 | `/products` with filters or sort, `/search`, `/deals` | read and report only; `noindex` and canonical are handled by code |
 | `/contact`, `/faq`, `/pharmacist`, `/track`, home | read and report only; titles are hard-coded in the components |
 

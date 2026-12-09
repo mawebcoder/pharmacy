@@ -132,6 +132,66 @@ it('lists the products of a brand and of a tag', function (): void {
         ->and(listedNames(new ListingCriteria(tagId: $tag->getId())))->toBe(['با این برچسب']);
 });
 
+it('finds products by the names of their tags', function (): void {
+    $tagged = sellable([Product::COLUMN_NAME_FA => 'سرم آلفا آربوتین']);
+    $tagged->tags()->attach(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'لک و تیرگی پوست', Tag::COLUMN_NAME_EN => 'Dark Spots']));
+    sellable([Product::COLUMN_NAME_FA => 'شامپو بدن']);
+    indexProductsForSearch();
+
+    expect(listedNames(new ListingCriteria(query: 'تیرگی پوست', sort: ListingSort::Relevant)))->toBe(['سرم آلفا آربوتین'])
+        ->and(listedNames(new ListingCriteria(query: 'dark spots', sort: ListingSort::Relevant)))->toBe(['سرم آلفا آربوتین']);
+});
+
+it('ranks a match in the product name first, then its category, then its brand, and its tags last', function (): void {
+    $byTag = sellable([Product::COLUMN_NAME_FA => 'محصول چهارم']);
+    $byTag->tags()->attach(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'آبرسان']));
+    sellable([Product::COLUMN_NAME_FA => 'محصول سوم', Product::COLUMN_BRAND_ID => Brand::factory()->create([Brand::COLUMN_NAME_FA => 'آبرسان'])->getId()]);
+    sellable([Product::COLUMN_NAME_FA => 'محصول دوم', Product::COLUMN_PRIMARY_CATEGORY_ID => Category::factory()->create([Category::COLUMN_NAME_FA => 'آبرسان'])->getId()]);
+    sellable([Product::COLUMN_NAME_FA => 'کرم آبرسان']);
+    indexProductsForSearch();
+
+    expect(listedNames(new ListingCriteria(query: 'آبرسان', sort: ListingSort::Relevant)))->toBe(['کرم آبرسان', 'محصول دوم', 'محصول سوم', 'محصول چهارم']);
+});
+
+it('filters by tag, from search and from the database', function (bool $searchIsDown): void {
+    $dry = Tag::factory()->create();
+    $oily = Tag::factory()->create();
+    sellable([Product::COLUMN_NAME_FA => 'کرم پوست خشک'])->tags()->attach($dry);
+    sellable([Product::COLUMN_NAME_FA => 'ژل پوست چرب'])->tags()->attach($oily);
+    sellable([Product::COLUMN_NAME_FA => 'بدون برچسب']);
+    indexProductsForSearch();
+
+    if ($searchIsDown) {
+        config(['scout.meilisearch.host' => 'http://127.0.0.1:1']);
+        app()->forgetInstance(Client::class);
+    }
+
+    expect(listedNames(new ListingCriteria(tagIds: [$dry->getId()])))->toBe(['کرم پوست خشک'])
+        ->and(listedNames(new ListingCriteria(tagIds: [$dry->getId(), $oily->getId()])))->toEqualCanonicalizing(['کرم پوست خشک', 'ژل پوست چرب']);
+})->with(['search' => [false], 'database' => [true]]);
+
+it('offers the listed products\' tags as a filter, except on a tag\'s own page', function (): void {
+    $dry = Tag::factory()->create([Tag::COLUMN_NAME_FA => 'پوست خشک']);
+    Tag::factory()->create([Tag::COLUMN_NAME_FA => 'بی‌استفاده']);
+    sellable([Product::COLUMN_NAME_FA => 'کرم پوست خشک'])->tags()->attach($dry);
+    sellable([Product::COLUMN_NAME_FA => 'بدون برچسب']);
+    indexProductsForSearch();
+
+    $tagFacet = fn (ListingCriteria $criteria): ?array => collect(app(ProductListing::class)->get($criteria)->facets)
+        ->firstWhere('key', 'tag')?->options;
+
+    expect(array_map(fn ($option): string => $option->label, $tagFacet(new ListingCriteria) ?? []))->toBe(['پوست خشک'])
+        ->and($tagFacet(new ListingCriteria(tagId: $dry->getId())))->toBeNull();
+
+    livewire(ProductListingComponent::class)
+        ->set('tags', [$dry->getId()])
+        ->assertSee('کرم پوست خشک')
+        ->assertDontSee('بدون برچسب')
+        ->call('removeTag', $dry->getId())
+        ->assertSet('tags', [])
+        ->assertSee('بدون برچسب');
+});
+
 describe('filters', function (): void {
     beforeEach(function (): void {
         $this->eucerin = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'اوسرین']);

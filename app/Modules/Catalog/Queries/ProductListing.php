@@ -17,6 +17,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Catalog\Models\Tag;
 use App\Modules\Catalog\Support\SearchQueryText;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\SearchText;
@@ -35,7 +36,7 @@ use Psr\Http\Client\ClientExceptionInterface;
  * Product lists for the category, brand, tag and search pages (roadmap B9.3, D21; Meilisearch decided 2026-11-07
  * in S12). One multi-search returns the page and the filter counts: each filter group with a choice gets its own
  * count query without that group's filter, so its other options still show what they would add.
- * When Meilisearch is unreachable the list falls back to the database: newest first, page scope and brands only,
+ * When Meilisearch is unreachable the list falls back to the database: newest first, page scope, brands and tags only,
  * no text search or counts (degraded).
  */
 final readonly class ProductListing
@@ -137,7 +138,7 @@ final readonly class ProductListing
                 ->setQuery($text)
                 ->setLocales(self::LOCALES)
                 ->setFilter($this->filtersExcept($criteria, $groups, null))
-                ->setFacets(['brand_id', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal'])
+                ->setFacets(['brand_id', 'tag_ids', 'attribute_value_ids', 'price', 'discount_pct', 'in_stock', 'is_near_expiry', 'has_flash_deal'])
                 ->setSort($sort->meilisearchSort(outOfStockLast: $text === ''))
                 ->setAttributesToRetrieve(['id']),
         ];
@@ -158,7 +159,12 @@ final readonly class ProductListing
                 ->setQuery($text)
                 ->setLocales(self::LOCALES)
                 ->setFilter($this->filtersExcept($criteria, $groups, $group))
-                ->setFacets([$group === 'brand' ? 'brand_id' : ($group === 'price' ? 'price' : 'attribute_value_ids')])
+                ->setFacets([match ($group) {
+                    'brand' => 'brand_id',
+                    'tag' => 'tag_ids',
+                    'price' => 'price',
+                    default => 'attribute_value_ids',
+                }])
                 ->setLimit(0);
 
             if ($attributes !== null) {
@@ -203,6 +209,7 @@ final readonly class ProductListing
             products: $this->page($ids, $total, $criteria),
             facets: [
                 ...$this->brandFacet($criteria, $distributionFor('brand', 'brand_id')),
+                ...$this->tagFacet($criteria, $distributionFor('tag', 'tag_ids')),
                 ...$this->attributeFacets($criteria, fn (string $code): array => $distributionFor('attribute:'.$code, 'attribute_value_ids')),
             ],
             priceFloor: $priceStats === null ? null : (int) $priceStats['min'],
@@ -228,6 +235,10 @@ final readonly class ProductListing
 
         if ($criteria->brandIds !== []) {
             $groups['brand'] = 'brand_id IN ['.implode(', ', $criteria->brandIds).']';
+        }
+
+        if ($criteria->tagIds !== []) {
+            $groups['tag'] = 'tag_ids IN ['.implode(', ', $criteria->tagIds).']';
         }
 
         foreach ($criteria->attributeValueIds as $code => $valueIds) {
@@ -296,6 +307,32 @@ final readonly class ProductListing
             $brand->getNameFa(),
             (int) ($distribution[$brand->getId()] ?? 0),
             in_array($brand->getId(), $criteria->brandIds, true),
+        ))->all()))];
+    }
+
+    /**
+     * «نیاز و ترکیب»: the tags of the listed products, in their chip order. Not on a tag's own page.
+     *
+     * @param  array<int|string, int>  $distribution  tag id => count
+     * @return list<FacetGroup>
+     */
+    private function tagFacet(ListingCriteria $criteria, array $distribution): array
+    {
+        if ($criteria->tagId !== null || ($distribution === [] && $criteria->tagIds === [])) {
+            return [];
+        }
+
+        $tags = Tag::query()
+            ->whereKey([...array_keys($distribution), ...$criteria->tagIds])
+            ->orderBy(Tag::COLUMN_SORT)
+            ->orderBy(Tag::COLUMN_ID)
+            ->get();
+
+        return [new FacetGroup('tag', 'نیاز و ترکیب', array_values($tags->map(fn (Tag $tag): FacetOption => new FacetOption(
+            $tag->getId(),
+            $tag->getNameFa(),
+            (int) ($distribution[$tag->getId()] ?? 0),
+            in_array($tag->getId(), $criteria->tagIds, true),
         ))->all()))];
     }
 
@@ -385,6 +422,7 @@ final readonly class ProductListing
             ->when($criteria->brandId !== null, fn (Builder $query) => $query->where(Product::COLUMN_BRAND_ID, $criteria->brandId))
             ->when($criteria->brandIds !== [], fn (Builder $query) => $query->whereIn(Product::COLUMN_BRAND_ID, $criteria->brandIds))
             ->when($criteria->tagId !== null, fn (Builder $query) => $query->whereHas('tags', fn (Builder $tags) => $tags->whereKey($criteria->tagId)))
+            ->when($criteria->tagIds !== [], fn (Builder $query) => $query->whereHas('tags', fn (Builder $tags) => $tags->whereKey($criteria->tagIds)))
             ->when($criteria->collectionId !== null, fn (Builder $query) => $query->whereHas('collections', fn (Builder $collections) => $collections->whereKey($criteria->collectionId)))
             ->when($criteria->isSearch() && $degraded, fn (Builder $query) => $query->whereRaw('1 = 0'))
             ->when($criteria->inStock || ! $this->settings->showsOutOfStock(), fn (Builder $query) => $query->whereHas('variants', fn (Builder $variants) => $variants

@@ -20,6 +20,9 @@ final readonly class TagData
         public TagType $type,
         public bool $isFeatured,
         public int $sort,
+        public ?string $description = null,
+        public ?string $seoTitle = null,
+        public ?string $seoDescription = null,
     ) {}
 
     /**
@@ -38,6 +41,16 @@ final readonly class TagData
             type: $type instanceof TagType ? $type : TagType::from((string) $type),
             isFeatured: (bool) ($data[Tag::COLUMN_IS_FEATURED] ?? false),
             sort: (int) ($data[Tag::COLUMN_SORT] ?? 0),
+            description: self::text($data[Tag::COLUMN_DESCRIPTION] ?? null),
+            seoTitle: self::text($data[Tag::COLUMN_SEO_TITLE] ?? null),
+            seoDescription: self::text($data[Tag::COLUMN_SEO_DESCRIPTION] ?? null),
         );
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value === '' ? null : $value;
     }
 }

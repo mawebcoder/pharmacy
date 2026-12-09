@@ -1,0 +1,44 @@
+# Where tags reach shoppers (checked in the code on 2026-12-10)
+
+Read this before judging, suggesting or changing tags. The code wins if it has moved on: query the graphify graph,
+then read the files named here.
+
+## Who decides what
+
+| Decision | Who | How |
+|---|---|---|
+| Which tags exist, their names, slugs and type | `hutana-tags` | stages, the user confirms in chat, then applies |
+| Which products carry a tag | `hutana-tags` | `attach_products` after the user's yes; the product's own name, text or ingredients must say it |
+| Removing a tag from a product, renaming, deleting, un-featuring | an admin | `/admin` → برچسب‌ها, or the product's form |
+| A tag's intro, SEO title and meta description | an admin | `/admin` → برچسب‌ها → «معرفی» and «سئو»; skills only suggest the text |
+| Which tags the home page shows | an admin | `/admin` → home widgets → «برچسب‌ها (نیازها و مواد مغذی)», up to 6, picked by hand |
+| New tag ideas, missing products, rewrites | the marketing skills | report and `marketing_save_suggestions` only; they point to `hutana-tags` for the change |
+
+No marketing skill stages or applies tags.
+
+## Places
+
+| Place | What shows | Code |
+|---|---|---|
+| Tag page `/t/{slug}` | H1, type, the «نیازهای دیگر» row (featured tags), the product list with filters, then the intro folded under it. Title = `seo_title` ?? name; meta description = `seo_description` ?? intro ?? «خرید آنلاین محصولات … در هوتانا.»; BreadcrumbList. `noindex` while it has no product for sale. A banner slot (`place="tag"`). | `app/Modules/Catalog/resources/views/livewire/⚡tag-page.blade.php` |
+| Product page | the product's tags as chips under the badges («نیاز و ترکیب»), in chip order, each linking to its tag page | `⚡product-page.blade.php` |
+| Product lists (category, subcategory, brand, search, collection) | a «نیاز و ترکیب» filter group with the listed products' tags (URL `?tag[0]=id`); not on a tag's own page | `app/Modules/Catalog/Queries/ProductListing.php` (`tagFacet`), `Livewire/ProductListing.php` |
+| Category and subcategory pages | «خرید بر اساس نیاز»: the `need` tags of its products for sale, linking to the tag pages | `⚡category-page.blade.php`, `Tag::scopeNeedsAmong` |
+| Search page `/search` | featured tags under «پیشنهاد ما / جستجوهای پرطرفدار» when the box is empty or nothing was found | `search-page.blade.php` |
+| Instant search (typing) | up to 3 matching tags, typo-tolerant, with synonyms | `SearchSuggestionsQuery.php` |
+| Product search | tag names are in the product documents, so «پوست چرب» finds the tagged products | `Search/ProductDocument.php` |
+| Home page | only the tags a «برچسب‌ها» widget picks. The featured row shows there only when the home page has no widgets at all (not the case on production). | `widgets/tags.blade.php`, `⚡home-page.blade.php` |
+| Sitemap | tag pages with a product for sale | `Queries/SitemapAddresses.php` |
+
+## What the flags mean
+
+- `is_featured` («برچسب پیشنهادی» in the admin): suggested on the search page and on other tags' pages, at most 12, in
+  `sort` order. It does not put a tag on the home page.
+- Tags take no icon (owner, 2026-12-10). Don't ask for one.
+
+## Is a tag page a landing page?
+
+Yes. `/t/{slug}` is the landing page for a concern or ingredient search («کرم پوست چرب», «سرم نیاسینامید»). Don't
+suggest building a separate landing page for a topic that has a tag. Suggest instead: the tag's intro, SEO title and
+meta description, products to add to it, and internal links to it. Suggest a new tag only when about 3 or more
+products for sale fit it and it doesn't repeat a category or a brand.
