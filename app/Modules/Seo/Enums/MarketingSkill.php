@@ -26,6 +26,7 @@ enum MarketingSkill: string implements HasLabel
     case LocalReputationGbp = 'local-reputation-gbp';
     case ProfitUnitEconomics = 'profit-unit-economics';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
+    case LandingPages = 'hutana-landing-pages';
     case MarketingAnalysis = 'hutana-marketing-analysis';
 
     public function label(): string
@@ -40,6 +41,7 @@ enum MarketingSkill: string implements HasLabel
             self::LocalReputationGbp => 'سئوی محلی و اعتبار',
             self::ProfitUnitEconomics => 'سود و اقتصاد واحد',
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
+            self::LandingPages => 'صفحات فرود',
             self::MarketingAnalysis => 'تحلیل جامع بازاریابی',
         };
     }
@@ -56,6 +58,7 @@ enum MarketingSkill: string implements HasLabel
             self::LocalReputationGbp => Heroicon::OutlinedMapPin,
             self::ProfitUnitEconomics => Heroicon::OutlinedBanknotes,
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
+            self::LandingPages => Heroicon::OutlinedWindow,
             self::MarketingAnalysis => Heroicon::OutlinedDocumentChartBar,
         };
     }
