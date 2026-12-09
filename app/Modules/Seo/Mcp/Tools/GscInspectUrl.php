@@ -7,6 +7,7 @@ namespace App\Modules\Seo\Mcp\Tools;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Mcp\Support\AppPageRenderer;
 use App\Modules\Seo\Mcp\Support\SearchConsole;
+use App\Modules\Seo\Mcp\Support\SearchConsoleInsights;
 use App\Modules\Seo\Mcp\Support\SeoTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -23,7 +24,7 @@ final class GscInspectUrl extends SeoTool
 {
     public const int MAX_URLS = 20;
 
-    public function handle(Request $request, SearchConsole $searchConsole): Response|ResponseFactory
+    public function handle(Request $request, SearchConsole $searchConsole, SearchConsoleInsights $insights): Response|ResponseFactory
     {
         $input = $request->validate([
             'urls' => ['required', 'array', 'min:1', 'max:'.self::MAX_URLS],
@@ -38,7 +39,7 @@ final class GscInspectUrl extends SeoTool
                 $url = $searchConsole->url($path);
 
                 try {
-                    $results[] = ['path' => $path, 'url' => $url, ...$this->summary($searchConsole->inspect($url))];
+                    $results[] = ['path' => $path, 'url' => $url, ...$insights->inspectionSummary($searchConsole->inspect($url))];
                 } catch (SeoProposalRefused $refused) {
                     if ($refused->reason !== 'search_console_failed') {
                         throw $refused;
@@ -58,33 +59,6 @@ final class GscInspectUrl extends SeoTool
     {
         return [
             'urls' => $schema->array()->max(self::MAX_URLS)->items($schema->string())->description('Site paths like /products/x (or full hutana.ir addresses).')->required(),
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $result
-     * @return array<string, mixed>
-     */
-    private function summary(array $result): array
-    {
-        $index = (array) ($result['indexStatusResult'] ?? []);
-        $googleCanonical = $index['googleCanonical'] ?? null;
-        $userCanonical = $index['userCanonical'] ?? null;
-
-        return [
-            'verdict' => $index['verdict'] ?? null,
-            'coverage_state' => $index['coverageState'] ?? null,
-            'indexing_state' => $index['indexingState'] ?? null,
-            'robots_txt_state' => $index['robotsTxtState'] ?? null,
-            'page_fetch_state' => $index['pageFetchState'] ?? null,
-            'google_canonical' => $googleCanonical,
-            'user_canonical' => $userCanonical,
-            'canonical_mismatch' => $googleCanonical !== null && $userCanonical !== null && rawurldecode((string) $googleCanonical) !== rawurldecode((string) $userCanonical),
-            'last_crawl_time' => $index['lastCrawlTime'] ?? null,
-            'crawled_as' => $index['crawledAs'] ?? null,
-            'sitemaps' => array_values((array) ($index['sitemap'] ?? [])),
-            'referring_urls' => array_slice(array_values((array) ($index['referringUrls'] ?? [])), 0, 10),
-            'rich_results_verdict' => $result['richResultsResult']['verdict'] ?? null,
         ];
     }
 }

@@ -64,6 +64,10 @@ return [
         'property' => env('GSC_PROPERTY', 'sc-domain:hutana.ir'),
         'proxy' => env('GSC_PROXY'),
         'cache_minutes' => (int) env('GSC_CACHE_MINUTES', 60),
+        // The marketing panel's saved refreshes («بازاریابی»): kept this many days, then pruned.
+        'snapshot_retention_days' => (int) env('GSC_SNAPSHOT_RETENTION_DAYS', 90),
+        // Pages a refresh asks Google's URL Inspection about (Google allows about 2,000 a day per property).
+        'inspection_limit' => (int) env('GSC_INSPECTION_LIMIT', 100),
         'timeout_seconds' => 20,
     ],
 

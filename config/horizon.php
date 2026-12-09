@@ -224,10 +224,11 @@ return [
 
         // Slow jobs, one at a time: image processing (AVIF encoding, S09), catalog imports (reading the file, then
         // chunks of about 100 rows with their image downloads; one process, so chunks never create the same brand or
-        // category twice) and supplier price imports (D9, S18).
+        // category twice), supplier price imports (D9, S18) and the marketing panel's Search Console refreshes ("reports":
+        // one URL Inspection request per page).
         'supervisor-heavy' => [
             'connection' => 'redis',
-            'queue' => ['media', 'catalog-import', 'price-import'],
+            'queue' => ['media', 'catalog-import', 'price-import', 'reports'],
             'balance' => false,
             'maxProcesses' => 1,
             'maxTime' => 3600,

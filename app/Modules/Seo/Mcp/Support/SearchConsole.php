@@ -33,6 +33,20 @@ final class SearchConsole
 
     private const string INSPECTION_URL = 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
 
+    /** True when every answer is asked of Google again instead of read from the cache (the panel's refresh). */
+    private bool $skipsCache = false;
+
+    /**
+     * A copy that asks Google again for every answer and caches the new one: «به‌روزرسانی از گوگل» in the marketing panel.
+     */
+    public function fresh(): self
+    {
+        $fresh = clone $this;
+        $fresh->skipsCache = true;
+
+        return $fresh;
+    }
+
     public function property(): string
     {
         return (string) config('services.search_console.property');
@@ -54,7 +68,6 @@ final class SearchConsole
             'endDate' => $period->end->toDateString(),
             'dimensions' => $dimensions,
             'type' => $searchType,
-            'rowLimit' => min($limit, self::MAX_ROWS),
             'dataState' => 'final',
         ];
 
@@ -62,7 +75,15 @@ final class SearchConsole
             $body['dimensionFilterGroups'] = [['groupType' => 'and', 'filters' => $filters]];
         }
 
-        $answer = $this->call('searchanalytics.query', fn (PendingRequest $http): Response => $http->post(self::WEBMASTERS_URL.rawurlencode($this->property()).'/searchAnalytics/query', $body), $body);
+        $rows = [];
+
+        // Google answers at most MAX_ROWS rows a request: ask for the next ones from startRow until a short page.
+        do {
+            $page = [...$body, 'rowLimit' => min($limit - count($rows), self::MAX_ROWS), 'startRow' => count($rows)];
+            $answer = $this->call('searchanalytics.query', fn (PendingRequest $http): Response => $http->post(self::WEBMASTERS_URL.rawurlencode($this->property()).'/searchAnalytics/query', $page), $page);
+            $received = array_values($answer['rows'] ?? []);
+            array_push($rows, ...$received);
+        } while (count($received) === $page['rowLimit'] && count($rows) < $limit);
 
         return array_map(function (array $row) use ($dimensions): array {
             $values = [];
@@ -83,7 +104,7 @@ final class SearchConsole
                 'ctr' => round((float) ($row['ctr'] ?? 0), 4),
                 'position' => round((float) ($row['position'] ?? 0), 1),
             ];
-        }, array_values($answer['rows'] ?? []));
+        }, $rows);
     }
 
     /**
@@ -95,8 +116,20 @@ final class SearchConsole
      */
     public function compare(string $dimension, SearchConsolePeriod $current, SearchConsolePeriod $baseline, int $limit = self::MAX_ROWS): array
     {
-        $before = array_column($this->rows([$dimension], $baseline, limit: $limit), null, $dimension);
-        $after = array_column($this->rows([$dimension], $current, limit: $limit), null, $dimension);
+        return $this->merge($dimension, $this->rows([$dimension], $baseline, limit: $limit), $this->rows([$dimension], $current, limit: $limit));
+    }
+
+    /**
+     * Rows of one dimension from two periods side by side, as compare() returns them.
+     *
+     * @param  list<array<string, mixed>>  $baselineRows
+     * @param  list<array<string, mixed>>  $currentRows
+     * @return list<array<string, mixed>>
+     */
+    public function merge(string $dimension, array $baselineRows, array $currentRows): array
+    {
+        $before = array_column($baselineRows, null, $dimension);
+        $after = array_column($currentRows, null, $dimension);
         $compared = [];
 
         foreach (array_keys($before + $after) as $value) {
@@ -191,7 +224,7 @@ final class SearchConsole
     private function call(string $operation, callable $send, array $cacheKey): array
     {
         $key = 'seo:gsc:'.$operation.':'.md5((string) json_encode([$this->property(), $cacheKey]));
-        $cached = Cache::get($key);
+        $cached = $this->skipsCache ? null : Cache::get($key);
 
         if (is_array($cached)) {
             return $cached;
