@@ -10,6 +10,7 @@ use App\Modules\Catalog\Actions\SaveCollection;
 use App\Modules\Catalog\Data\CollectionData;
 use App\Modules\Catalog\Data\ListingCriteria;
 use App\Modules\Catalog\Database\Seeders\PopularCollectionSeeder;
+use App\Modules\Catalog\Enums\CollectionKind;
 use App\Modules\Catalog\Enums\ListingSort;
 use App\Modules\Catalog\Enums\StockStatus;
 use App\Modules\Catalog\Exceptions\CollectionChangeRefused;
@@ -18,6 +19,8 @@ use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Queries\CollectionProducts;
 use App\Modules\Catalog\Queries\ProductListing;
+use App\Modules\Seo\Mcp\HutanaSeoServer;
+use App\Modules\Seo\Mcp\Tools\CatalogListCollections;
 use Meilisearch\Client;
 
 beforeEach(function (): void {
@@ -209,6 +212,78 @@ describe('storefront', function (): void {
         $listed = app(ProductListing::class)->get(new ListingCriteria(collectionId: $collection->getId(), sort: ListingSort::Featured));
 
         expect($listed->products->getCollection()->map->getNameFa()->all())->toBe(['دوم', 'اول']);
+    });
+});
+
+describe('SEO lifecycle by kind', function (): void {
+    it('keeps a seasonal collection up between seasons with an off-season note, still indexable', function (Closure $makeCollection, string $note): void {
+        $collection = collectionWith([collectionProduct('کرم دست')], $makeCollection());
+
+        $this->get(route('collections.show', $collection))
+            ->assertOk()
+            ->assertSee('کرم دست')
+            ->assertSee($note)
+            ->assertSee('<meta name="robots" content="index, follow', escape: false);
+    })->with([
+        'season ended' => [fn () => ProductCollection::factory()->seasonal()->ended()->create(), 'فصل این کالکشن به پایان رسیده است'],
+        'season not started' => [fn () => ProductCollection::factory()->seasonal()->create([ProductCollection::COLUMN_STARTS_AT => now()->addWeek()]), 'این کالکشن فصلی است و از'],
+    ]);
+
+    it('shows no off-season note while a seasonal collection is in season', function (): void {
+        $collection = collectionWith([collectionProduct('کرم دست')], ProductCollection::factory()->seasonal()->create());
+
+        $this->get(route('collections.show', $collection))->assertOk()->assertDontSee('فصل این کالکشن');
+    });
+
+    it('does not show a seasonal collection the admin switched off', function (): void {
+        $this->get(route('collections.show', ProductCollection::factory()->seasonal()->inactive()->create()))->assertNotFound();
+    });
+
+    it('redirects an ended or switched-off temporary collection permanently', function (Closure $makeCollection, string $target): void {
+        $this->get(route('collections.show', $makeCollection()))->assertStatus(301)->assertRedirect($target);
+    })->with([
+        'ended, to its redirect path' => [fn () => ProductCollection::factory()->temporary()->ended()->create([ProductCollection::COLUMN_REDIRECT_TO => '/categories/skin-care']), '/categories/skin-care'],
+        'ended, no redirect path' => [fn () => ProductCollection::factory()->temporary()->ended()->create(), '/collections'],
+        'switched off' => [fn () => ProductCollection::factory()->temporary()->inactive()->create([ProductCollection::COLUMN_REDIRECT_TO => '/deals']), '/deals'],
+    ]);
+
+    it('keeps temporary and «don\'t index» collections out of search results', function (Closure $makeCollection, bool $noindex): void {
+        $collection = collectionWith([collectionProduct('سرم')], $makeCollection());
+
+        $this->get(route('collections.show', $collection))
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="'.($noindex ? 'noindex, follow' : 'index, follow'), escape: false);
+    })->with([
+        'evergreen' => [fn () => ProductCollection::factory()->create(), false],
+        'evergreen marked «don\'t index»' => [fn () => ProductCollection::factory()->create([ProductCollection::COLUMN_NOINDEX => true]), true],
+        'temporary' => [fn () => ProductCollection::factory()->temporary()->create(), true],
+    ]);
+
+    it('lists in the sitemap only indexable collections with at least six products for sale', function (): void {
+        $six = array_map(fn (int $number): Product => collectionProduct("محصول {$number}"), range(1, ProductCollection::MIN_INDEXABLE_PRODUCTS));
+        $make = fn (string $slug, array $state = []): ProductCollection => ProductCollection::factory()->create([ProductCollection::COLUMN_SLUG => $slug, ...$state]);
+        collectionWith($six, $make('full-evergreen'));
+        collectionWith($six, $make('off-season', [ProductCollection::COLUMN_KIND => CollectionKind::Seasonal, ProductCollection::COLUMN_ENDS_AT => now()->subDay()]));
+        collectionWith(array_slice($six, 1), $make('five-products'));
+        collectionWith($six, $make('campaign', [ProductCollection::COLUMN_KIND => CollectionKind::Temporary]));
+        collectionWith($six, $make('marked-noindex', [ProductCollection::COLUMN_NOINDEX => true]));
+        collectionWith($six, $make('ended-evergreen', [ProductCollection::COLUMN_ENDS_AT => now()->subDay()]));
+
+        $this->get('/sitemaps/collections.xml')
+            ->assertOk()
+            ->assertSee([route('collections.show', 'full-evergreen'), route('collections.show', 'off-season')], false)
+            ->assertDontSee(['five-products', 'campaign', 'marked-noindex', 'ended-evergreen']);
+    });
+
+    it('tells the SEO agent each collection\'s kind and whether it is in the sitemap', function (): void {
+        $six = array_map(fn (int $number): Product => collectionProduct("محصول {$number}"), range(1, ProductCollection::MIN_INDEXABLE_PRODUCTS));
+        $seasonal = collectionWith($six, ProductCollection::factory()->seasonal()->ended()->create());
+        $campaign = collectionWith($six, ProductCollection::factory()->temporary()->create([ProductCollection::COLUMN_REDIRECT_TO => '/deals']));
+
+        HutanaSeoServer::tool(CatalogListCollections::class, ['collection_id' => $seasonal->getId()])
+            ->assertSee(['"kind":"seasonal"', '"off_season":true', '"in_sitemap":true']);
+        HutanaSeoServer::tool(CatalogListCollections::class, ['collection_id' => $campaign->getId()])
+            ->assertSee(['"kind":"temporary"', '"kept_out_of_search":true', '"redirect_to":"/deals"', '"in_sitemap":false']);
     });
 });
 

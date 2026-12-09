@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Models;
 
 use App\Modules\Catalog\Database\Factories\ProductCollectionFactory;
+use App\Modules\Catalog\Enums\CollectionKind;
 use App\Modules\Media\Concerns\InteractsWithImagePresets;
 use App\Modules\Media\Contracts\HasImagePresets;
 use App\Modules\Media\Contracts\StoredImage;
@@ -22,8 +23,9 @@ use Spatie\Activitylog\Support\LogOptions;
 /**
  * A hand-picked list of products in the admin's order, e.g. «ضدآفتاب تابستان» (roadmap D3.1, S14). Listed at
  * /collections/{slug} and usable as a home widget. The system collection «محصولات محبوب» (slug popular) feeds the
- * empty search box and cannot be deleted. Each may have a small icon shown beside its name. Named ProductCollection
- * so it is not confused with Eloquent collections.
+ * empty search box and cannot be deleted. Each may have a small icon shown beside its name. Its kind sets its SEO
+ * lifecycle (CollectionKind): whether it is indexed, what its page does outside its schedule, and where a temporary one
+ * redirects once it ends. Named ProductCollection so it is not confused with Eloquent collections.
  */
 final class ProductCollection extends Model implements HasActivityLogLabel, HasImagePresets, HasSlugAddresses
 {
@@ -35,6 +37,11 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
     use SoftDeletes;
 
     public const string POPULAR_SLUG = 'popular';
+
+    /**
+     * Fewer products for sale than this make a thin page, so the collection stays out of the sitemap.
+     */
+    public const int MIN_INDEXABLE_PRODUCTS = 6;
 
     public const string COLUMN_ID = 'id';
 
@@ -51,6 +58,12 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
     public const string COLUMN_SEO_DESCRIPTION = 'seo_description';
 
     public const string COLUMN_IS_SYSTEM = 'is_system';
+
+    public const string COLUMN_KIND = 'kind';
+
+    public const string COLUMN_NOINDEX = 'noindex';
+
+    public const string COLUMN_REDIRECT_TO = 'redirect_to';
 
     public const string COLUMN_IS_ACTIVE = 'is_active';
 
@@ -140,6 +153,75 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
     public function setSeoDescription(?string $seoDescription): static
     {
         return $this->setAttribute(self::COLUMN_SEO_DESCRIPTION, $seoDescription);
+    }
+
+    public function getKind(): CollectionKind
+    {
+        return $this->getAttribute(self::COLUMN_KIND) ?? CollectionKind::Evergreen;
+    }
+
+    public function setKind(CollectionKind $kind): static
+    {
+        return $this->setAttribute(self::COLUMN_KIND, $kind);
+    }
+
+    /**
+     * The admin's own «don't index» switch; a temporary collection is kept out of search whatever it says.
+     */
+    public function isNoindex(): bool
+    {
+        return (bool) $this->getAttribute(self::COLUMN_NOINDEX);
+    }
+
+    public function getNoindex(): bool
+    {
+        return $this->isNoindex();
+    }
+
+    public function setNoindex(bool $noindex): static
+    {
+        return $this->setAttribute(self::COLUMN_NOINDEX, $noindex);
+    }
+
+    /**
+     * A site path such as /categories/skin-care that a temporary collection redirects to once it ends; blank sends
+     * visitors to the collections list.
+     */
+    public function getRedirectTo(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_REDIRECT_TO);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setRedirectTo(?string $redirectTo): static
+    {
+        return $this->setAttribute(self::COLUMN_REDIRECT_TO, $redirectTo);
+    }
+
+    public function keepsOutOfSearch(): bool
+    {
+        return $this->getKind() === CollectionKind::Temporary || $this->isNoindex();
+    }
+
+    /**
+     * An active seasonal collection outside its schedule: its page stays up with an off-season note.
+     */
+    public function isOffSeason(): bool
+    {
+        return $this->getKind() === CollectionKind::Seasonal && $this->isActive() && ! $this->trashed() && ! $this->isVisible();
+    }
+
+    /**
+     * The same test as scopeIndexable() for one collection, given how many of its products are for sale.
+     */
+    public function isIndexableWith(int $sellableProducts): bool
+    {
+        return $this->isActive()
+            && ! $this->trashed()
+            && ! $this->keepsOutOfSearch()
+            && ($this->getKind() === CollectionKind::Seasonal || $this->isVisible())
+            && $sellableProducts >= self::MIN_INDEXABLE_PRODUCTS;
     }
 
     public function isSystem(): bool
@@ -255,6 +337,22 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
             ->where(fn (Builder $ends) => $ends->whereNull(self::COLUMN_ENDS_AT)->orWhere(self::COLUMN_ENDS_AT, '>', now()));
     }
 
+    /**
+     * Collections whose page search engines should find: shown now (or a seasonal one between seasons), not kept out
+     * of search, and with at least MIN_INDEXABLE_PRODUCTS products for sale.
+     *
+     * @param  Builder<ProductCollection>  $query
+     * @return Builder<ProductCollection>
+     */
+    public function scopeIndexable(Builder $query): Builder
+    {
+        return $query->where(self::COLUMN_IS_ACTIVE, true)
+            ->where(self::COLUMN_NOINDEX, false)
+            ->where(self::COLUMN_KIND, '!=', CollectionKind::Temporary->value)
+            ->where(fn (Builder $shown) => $shown->where(self::COLUMN_KIND, CollectionKind::Seasonal->value)->orWhere(fn (Builder $now) => $now->visible()))
+            ->whereHas('products', fn (Builder $products) => $products->sellable(), '>=', self::MIN_INDEXABLE_PRODUCTS);
+    }
+
     public function getRouteKeyName(): string
     {
         return self::COLUMN_SLUG;
@@ -264,7 +362,7 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
     {
         return LogOptions::defaults()
             ->useLogName('catalog')
-            ->logOnly([self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_DESCRIPTION, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION, self::COLUMN_IS_ACTIVE, self::COLUMN_STARTS_AT, self::COLUMN_ENDS_AT, self::COLUMN_SORT])
+            ->logOnly([self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_DESCRIPTION, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION, self::COLUMN_KIND, self::COLUMN_NOINDEX, self::COLUMN_REDIRECT_TO, self::COLUMN_IS_ACTIVE, self::COLUMN_STARTS_AT, self::COLUMN_ENDS_AT, self::COLUMN_SORT])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -281,6 +379,8 @@ final class ProductCollection extends Model implements HasActivityLogLabel, HasI
     {
         return [
             self::COLUMN_IS_SYSTEM => 'boolean',
+            self::COLUMN_KIND => CollectionKind::class,
+            self::COLUMN_NOINDEX => 'boolean',
             self::COLUMN_IS_ACTIVE => 'boolean',
             self::COLUMN_STARTS_AT => 'datetime',
             self::COLUMN_ENDS_AT => 'datetime',

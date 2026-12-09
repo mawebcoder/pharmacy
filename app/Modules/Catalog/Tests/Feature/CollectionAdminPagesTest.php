@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Database\Seeders\PopularCollectionSeeder;
+use App\Modules\Catalog\Enums\CollectionKind;
+use App\Modules\Catalog\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Modules\Catalog\Filament\Resources\Collections\Pages\EditCollection;
 use App\Modules\Catalog\Filament\Resources\Collections\RelationManagers\CollectionProductsRelationManager;
 use App\Modules\Catalog\Models\Product;
@@ -40,6 +42,96 @@ describe('as a content editor', function (): void {
             ->assertHasNoFormErrors();
 
         expect($collection->products()->pluck('products.id')->all())->toBe([$product->getId()]);
+    });
+
+    it('saves a temporary collection with its redirect path', function (): void {
+        livewire(CreateCollection::class)
+            ->fillForm([
+                ProductCollection::COLUMN_NAME_FA => 'انتخاب‌های هفته',
+                ProductCollection::COLUMN_KIND => CollectionKind::Temporary->value,
+                ProductCollection::COLUMN_REDIRECT_TO => '/categories/skin-care',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $collection = ProductCollection::query()->where(ProductCollection::COLUMN_NAME_FA, 'انتخاب‌های هفته')->sole();
+        expect($collection->getKind())->toBe(CollectionKind::Temporary)
+            ->and($collection->getSlug())->toStartWith('promo-')
+            ->and($collection->getRedirectTo())->toBe('/categories/skin-care');
+    });
+
+    it('refuses a slug that does not fit the collection\'s kind', function (CollectionKind $kind, string $slug): void {
+        livewire(CreateCollection::class)
+            ->fillForm([
+                ProductCollection::COLUMN_NAME_FA => 'کالکشن',
+                ProductCollection::COLUMN_KIND => $kind->value,
+                ProductCollection::COLUMN_SLUG => $slug,
+            ])
+            ->call('create')
+            ->assertHasFormErrors([ProductCollection::COLUMN_SLUG]);
+    })->with([
+        'temporary without promo-' => [CollectionKind::Temporary, 'nowruz-sale'],
+        'evergreen with promo-' => [CollectionKind::Evergreen, 'promo-skin-care'],
+        'seasonal with a Jalali year' => [CollectionKind::Seasonal, 'nowruz-gifts-1406'],
+        'evergreen with a Gregorian year' => [CollectionKind::Evergreen, 'sunscreen-2027'],
+    ]);
+
+    it('accepts a slug that fits the collection\'s kind', function (CollectionKind $kind, string $slug): void {
+        livewire(CreateCollection::class)
+            ->fillForm([
+                ProductCollection::COLUMN_NAME_FA => 'کالکشن',
+                ProductCollection::COLUMN_KIND => $kind->value,
+                ProductCollection::COLUMN_SLUG => $slug,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        expect(ProductCollection::query()->where(ProductCollection::COLUMN_SLUG, $slug)->exists())->toBeTrue();
+    })->with([
+        'temporary' => [CollectionKind::Temporary, 'promo-nowruz-1406'],
+        'seasonal' => [CollectionKind::Seasonal, 'nowruz-gifts'],
+        'evergreen with a number that is not a year' => [CollectionKind::Evergreen, 'sunscreen-spf50'],
+    ]);
+
+    it('gives an evergreen collection no end date', function (): void {
+        $collection = ProductCollection::factory()->seasonal()->create([ProductCollection::COLUMN_ENDS_AT => now()->addMonth()]);
+
+        livewire(EditCollection::class, ['record' => $collection->getRouteKey()])
+            ->assertFormFieldVisible(ProductCollection::COLUMN_ENDS_AT)
+            ->fillForm([ProductCollection::COLUMN_KIND => CollectionKind::Evergreen->value])
+            ->assertFormFieldHidden(ProductCollection::COLUMN_ENDS_AT)
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($collection->fresh()->getKind())->toBe(CollectionKind::Evergreen)
+            ->and($collection->fresh()->getEndsAt())->toBeNull();
+    });
+
+    it('accepts only a path on this site as the redirect', function (string $redirect): void {
+        livewire(CreateCollection::class)
+            ->fillForm([
+                ProductCollection::COLUMN_NAME_FA => 'کمپین',
+                ProductCollection::COLUMN_KIND => CollectionKind::Temporary->value,
+                ProductCollection::COLUMN_REDIRECT_TO => $redirect,
+            ])
+            ->call('create')
+            ->assertHasFormErrors([ProductCollection::COLUMN_REDIRECT_TO => 'regex']);
+    })->with(['another site' => 'https://example.com/x', 'protocol-relative' => '//example.com', 'no leading slash' => 'categories/skin-care', 'with a space' => '/a b']);
+
+    it('saves an evergreen collection marked «don\'t index» and keeps no redirect path', function (): void {
+        livewire(CreateCollection::class)
+            ->fillForm([
+                ProductCollection::COLUMN_NAME_FA => 'شامپوها',
+                ProductCollection::COLUMN_KIND => CollectionKind::Evergreen->value,
+                ProductCollection::COLUMN_NOINDEX => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $collection = ProductCollection::query()->where(ProductCollection::COLUMN_NAME_FA, 'شامپوها')->sole();
+        expect($collection->getKind())->toBe(CollectionKind::Evergreen)
+            ->and($collection->isNoindex())->toBeTrue()
+            ->and($collection->getRedirectTo())->toBeNull();
     });
 
     it('cannot delete «محصولات محبوب»', function (): void {
