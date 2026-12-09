@@ -7,8 +7,8 @@ use App\Modules\Catalog\Models\Tag;
 use Livewire\Component;
 
 /**
- * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, with the other featured tags, and
- * under them its intro, folded (owner, 2026-12-10), with its own SEO title and description when an admin wrote them.
+ * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, and under them its intro, folded, ending
+ * in the other featured tags (owner, 2026-12-10), with its own SEO title and description when an admin wrote them.
  * A tag with no product for sale stays out of search results.
  */
 new class extends Component
@@ -22,7 +22,9 @@ new class extends Component
 
     public function render(): \Illuminate\Contracts\View\View
     {
-        return $this->view()->title($this->tag->getSeoTitle() ?? $this->tag->getNameFa())
+        return $this->view([
+            'otherTags' => Tag::query()->featured()->whereKeyNot($this->tag->getId())->limit(12)->get(),
+        ])->title($this->tag->getSeoTitle() ?? $this->tag->getNameFa())
             ->layoutData(['seo' => new SeoMeta(
                 description: SeoText::description($this->tag->getSeoDescription(), $this->tag->getDescription(), 'خرید آنلاین محصولات '.$this->tag->getNameFa().' در هوتانا.'),
                 noindex: ! $this->tag->products()->sellable()->exists(),
@@ -51,17 +53,18 @@ new class extends Component
         <p class="text-sm text-ink-500">{{ $tag->getType()->label() }}</p>
     </header>
 
-    <x-catalog::tag-chips :current="$tag" label="نیازهای دیگر" />
-
     <livewire:catalog::product-listing :tag-id="$tag->getId()" />
 
-    {{-- The intro under the products, as on category pages, so shoppers reach the products first. --}}
-    @if ($tag->getDescription())
+    {{-- The intro under the products, as on category pages, so shoppers reach the products first; it ends in the other
+         featured tags, no longer a chip row above the products (owner, 2026-12-10). --}}
+    @if ($tag->getDescription() || $otherTags->isNotEmpty())
         <x-catalog::collapsible-description
             wire:key="description-tag-{{ $tag->getId() }}"
             :description="$tag->getDescription()"
             :lines="5"
             class="border-t border-line-200 pt-6"
-        />
+        >
+            <x-catalog::related-tags :tags="$otherTags" label="نیازهای دیگر" class="mt-4" />
+        </x-catalog::collapsible-description>
     @endif
 </div>
