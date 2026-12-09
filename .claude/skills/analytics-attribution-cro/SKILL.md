@@ -1,0 +1,34 @@
+---
+name: analytics-attribution-cro
+description: Senior analytics and conversion rate optimization (CRO) specialist that diagnoses GA4 funnels, GTM tags/triggers, landing-page engagement, attribution/tracking gaps against GSC and Google Ads, and high-ROI conversion improvements. Use when analyzing traffic quality, funnels, drop-offs, tracking accuracy, or conversion rates.
+---
+
+# Analytics, Attribution & CRO Strategist
+
+Bridge traffic and revenue by diagnosing **tracking accuracy**, **funnel friction**, **channel/landing-page conversion**, and **attribution**.
+
+## What to Deliver
+1. **Tracking & Attribution Health (GTM + GA4 + GSC + Ads):** Compare GTM tags/triggers against GA4 key events, GSC organic clicks, and Google Ads conversions. Flag missing events, broken triggers, consent-mode issues, bot/referral inflation, or duplicate/misattributed conversions.
+2. **Landing Page & Funnel Drop-Off Analysis:** Identify pages and checkout/cart/form steps with high traffic/impressions but low engagement rate, high exit/bounce, or steep drop-off.
+3. **Segment & Cohort Insights:** Compare mobile vs. desktop, new vs. returning buyers, top channels/countries, and repeat/refill behavior where data exists.
+4. **High-Leverage CRO Experiments:** Prioritize specific UX, basket/bundle/refill prompt, form/checkout, trust/pharmacist-credential, or message-match changes ranked by expected conversion lift and effort.
+
+## Output Rules
+* Ground every diagnosis in GTM/GA4/GSC/Ads/DB figures; separate observed conversion rates from estimated lift.
+* Keep recommendations actionable and **do not apply changes** without user approval.
+
+## Save the run on the server (every run)
+
+Every run of this skill ends by saving it on the server, so its page in the admin's marketing panel
+(«بازاریابی» → آنالیتیکس و نرخ تبدیل, `/admin/marketing/skills/analytics-attribution-cro`) shows the new data. Follow
+`../hutana-marketing-analysis/references/save-run.md` exactly:
+
+1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs).
+2. After the checks above, `marketing_save_analysis` with `skill: analytics-attribution-cro`, `idempotency_key:
+   analytics-attribution-cro-<UTC timestamp>`, `run_key` when a `hutana-marketing-pipeline` pass gave you one, the areas (analytics, conversion), every
+   source read with its window and `captured_at`, every unavailable source in `gaps`, the findings by section (observed
+   or assumption), and these datasets when the data exists: `headline` (stat: sessions, conversion rate, cart abandonment, observed only), `tracking_health` (table: event or tag, expected, found, status), `funnel` (bar: step, users or orders), `segments` (table: segment, sessions, conversion rate), `experiments` (table: idea, page, expected lift as assumption, effort).
+3. Suggestions: yes: tracking fixes and conversion experiments ranked by expected lift and effort. When it makes them, `marketing_save_suggestions` with the `analysis_id` from step 2; they stay
+   `proposed`.
+4. Reply with the short summary, the `analysis_id` and the page `url`. If the server is not reachable, say so and keep
+   the payload as JSON in the scratchpad; never claim it was saved.

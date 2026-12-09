@@ -39,6 +39,18 @@ signed with openssl and plain `Http::integration` calls, no Google package; answ
 answer `phase_not_enabled`. Contracts in `references/tools.md`; tests in `Tests/Feature/SearchConsoleMcpTest.php`.
 GA4, CrUX/PageSpeed, keyword volume, competitors and backlinks are still not built.
 
+**Marketing records** (user request, 2026-12-09): seven tools save and read the runs of the marketing skills
+(`marketing_get_context`, `marketing_save_analysis`, `marketing_list_analyses`, `marketing_get_analysis`,
+`marketing_save_suggestions`, `marketing_list_suggestions`, `marketing_update_suggestion_status`). Every run of a
+marketing skill is a new `MarketingAnalysis` (tagged with its `MarketingSkill`, its findings and its datasets) shown on
+that skill's page in «بازاریابی» (`MarketingSkillPage`, one subclass per skill) and on «تحلیل‌ها»; suggestions
+(`MarketingSuggestion`) go to «پیشنهادها». Saves are idempotent (`idempotency_key`), refuse personal data, and write only
+these tables (through `SaveMarketingAnalysis`, `SaveMarketingSuggestions`, `ChangeMarketingSuggestionStatus`); they never
+change the site. Statuses are bookkeeping, logged in `marketing_suggestion_events`; approved and applied need
+`user_confirmed` from chat or `Approve:MarketingSuggestion` in the panel. Payload and error codes:
+`../hutana-marketing-analysis/references/save-run.md`; the pass of all skills: `hutana-marketing-pipeline`; tests in
+`app/Modules/Seo/Tests/Feature/MarketingRecordsMcpTest.php`.
+
 Read these before writing code:
 - `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
   becomes in the code and in which phase.
