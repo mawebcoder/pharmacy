@@ -9,6 +9,7 @@ use App\Modules\Catalog\Http\Requests\StoreCategoryRequest;
 use App\Modules\Catalog\Http\Requests\StoreCollectionRequest;
 use App\Modules\Catalog\Http\Requests\StoreProductRequest;
 use App\Modules\Catalog\Http\Requests\StoreSubcategoryRequest;
+use App\Modules\Catalog\Http\Requests\StoreTagRequest;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
@@ -18,6 +19,7 @@ use App\Modules\Catalog\Models\Tag;
 use App\Modules\Content\Http\Requests\SavePageRequest;
 use App\Modules\Content\Models\Page;
 use App\Modules\Media\Models\Media;
+use App\Modules\Seo\Support\SeoFieldAllowlist;
 use App\Modules\Shared\Contracts\HasLabel;
 use App\Modules\Shared\Enums\LabelledEnum;
 use Illuminate\Database\Eloquent\Model;
@@ -70,9 +72,12 @@ enum SeoEntityType: string implements HasLabel
         };
     }
 
+    /**
+     * Whether the type has SEO fields of its own (tags too since 2026-12-10).
+     */
     public function isWritable(): bool
     {
-        return $this !== self::Tag;
+        return SeoFieldAllowlist::fieldsFor($this) !== [];
     }
 
     /**
@@ -90,7 +95,7 @@ enum SeoEntityType: string implements HasLabel
             self::Collection => StoreCollectionRequest::baseRules($id),
             self::Page => SavePageRequest::baseRules($id),
             self::Media => ['image_alt' => ['nullable', 'string', 'max:125']],
-            self::Tag => [],
+            self::Tag => StoreTagRequest::baseRules($id),
         };
     }
 

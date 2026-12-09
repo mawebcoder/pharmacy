@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The SEO fields of each page type the SEO MCP agent reads and reports on (hutana-seo-mcp): SEO titles and meta
- * descriptions, the descriptions of products, categories, subcategories and brands, static page bodies, the Persian alt
+ * descriptions, the descriptions of products, categories, subcategories, brands and tags, static page bodies, the Persian alt
  * text of images, and the names, English names and slugs. The agent never changes them (user decision, 2026-12-08): it
  * suggests new values in its report and an admin edits them in the panel.
  */
@@ -48,11 +48,10 @@ final class SeoFieldAllowlist
     {
         return match ($type) {
             SeoEntityType::Product => [...self::FIELDS, self::FIELD_SHORT_DESCRIPTION, self::FIELD_CONTENT, self::FIELD_NAME, self::FIELD_NAME_EN, self::FIELD_SLUG],
-            SeoEntityType::Category, SeoEntityType::Subcategory, SeoEntityType::Brand => [...self::FIELDS, self::FIELD_CONTENT, self::FIELD_NAME, self::FIELD_NAME_EN, self::FIELD_SLUG],
+            SeoEntityType::Category, SeoEntityType::Subcategory, SeoEntityType::Brand, SeoEntityType::Tag => [...self::FIELDS, self::FIELD_CONTENT, self::FIELD_NAME, self::FIELD_NAME_EN, self::FIELD_SLUG],
             SeoEntityType::Page => [...self::FIELDS, self::FIELD_BODY, self::FIELD_PAGE_TITLE],
             SeoEntityType::Media => [self::FIELD_IMAGE_ALT],
             SeoEntityType::Collection => self::FIELDS,
-            SeoEntityType::Tag => [],
         };
     }
 

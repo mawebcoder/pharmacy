@@ -13,13 +13,15 @@ Turn raw GSC, codebase, catalog/DB, and market/adjacent-site data into high-leve
    * Identify high-intent commercial/transactional and informational queries, striking-distance terms (pos 4–15), CTR leaks, and decaying queries.
    * Map catalog/DB products, brands, categories, ingredients, and health topics that lack dedicated landing pages or search coverage.
    * Specify which **landing page types** to build or restructure (brand/category hubs, product pages, active-ingredient/concern/symptom hubs, comparison/pack-size guides, FAQs) and their exact conversion role.
+   * **Concern and ingredient hubs are tag pages (`/t/{slug}`)**: read `../hutana-tags/references/where-tags-show.md` and `catalog_list_tags` first, and never suggest a new hub for a topic a tag already covers.
 3. **Direct Competitors & Famous Non-Competing ("Adjacent") Sites:**
    * Analyze direct competitors' positioning, page formats, and gaps.
    * Research **famous non-competing (adjacent) websites** (authoritative health encyclopedias, medical reference portals, dermatologist/pharmacist educational hubs, wellness/lifestyle publishers that do not directly compete for your core cart/transaction) to extract proven keywords, problem angles, subtopics, and page formats adaptable to your offer.
 4. **Main Keyword Per Page:**
    * Assign **one primary ("main") keyword** per priority page based on dominant intent, commercial/margin value, ranking feasibility, and cannibalization avoidance.
    * Separate **secondary/supporting keywords** (on-page) from **distinct queries** (needing their own page or merge/301 consolidation).
-5. **Pharmacy YMYL & E-E-A-T Standards:** Verify pharmacist/medical review credentials, last-updated dates, clear dosage/usage/warnings/contraindications, pharmacy license/contact details, and compliant non-promotional health copy.
+5. **Tag Pages:** Match concern and ingredient queries in Search Console («کرم پوست چرب», «سرم نیاسینامید», «شامپو ضد ریزش») to the tag pages: which rank and where, which tag pages have no intro, SEO title or meta description (`seo_get_entity_snapshot` with `tag`), which queries have products for sale but no tag (about 3 or more products, not a repeat of a category or brand), and which products a tag is missing (their own name, text or ingredients must say it). Suggest the intro, title (10–51 characters) and meta description (70–155) for an admin to write, and point new tags and products to `hutana-tags`; never stage or apply tags here.
+6. **Pharmacy YMYL & E-E-A-T Standards:** Verify pharmacist/medical review credentials, last-updated dates, clear dosage/usage/warnings/contraindications, pharmacy license/contact details, and compliant non-promotional health copy.
 
 ## Output Rules
 * Cite exact GSC metrics, code paths, DB counts, or web/market findings; mark assumptions clearly.
@@ -35,8 +37,8 @@ Every run of this skill ends by saving it on the server, so its page in the admi
 2. After the checks above, `marketing_save_analysis` with `skill: search-seo-strategist`, `idempotency_key:
    search-seo-strategist-<UTC timestamp>`, `run_key` when a `hutana-marketing-pipeline` pass gave you one, the areas (search, landing_pages, technical, content, competitors), every
    source read with its window and `captured_at`, every unavailable source in `gaps`, the findings by section (observed
-   or assumption), and these datasets when the data exists: `headline` (stat), `striking_distance` (table: query, position, impressions, ranking page, best landing page), `ctr_leaks` (table), `main_keywords` (table: path, main keyword, supporting keywords, intent, action), `landing_page_types` (table: type, topic, catalog products, conversion role), `technical_issues` (bar: check, count), `adjacent_sites` (table: site, angle, keywords, format to borrow).
-3. Suggestions: yes: title and description rewrites, landing pages to build or restructure, internal links, schema and route fixes, one main keyword per priority page. When it makes them, `marketing_save_suggestions` with the `analysis_id` from step 2; they stay
+   or assumption), and these datasets when the data exists: `headline` (stat), `striking_distance` (table: query, position, impressions, ranking page, best landing page), `ctr_leaks` (table), `main_keywords` (table: path, main keyword, supporting keywords, intent, action), `landing_page_types` (table: type, topic, catalog products, conversion role), `technical_issues` (bar: check, count), `adjacent_sites` (table: site, angle, keywords, format to borrow), `tag_pages` (table: tag path, main query, position, impressions, intro or SEO missing, action), `tag_gaps` (table: concern or ingredient, query, products for sale, existing tag or none).
+3. Suggestions: yes: title and description rewrites, landing pages to build or restructure, internal links, schema and route fixes, one main keyword per priority page, tag intros and SEO text, and new tags or missing products for `hutana-tags`. When it makes them, `marketing_save_suggestions` with the `analysis_id` from step 2; they stay
    `proposed`.
 4. Reply with the short summary, the `analysis_id` and the page `url`. If the server is not reachable, say so and keep
    the payload as JSON in the scratchpad; never claim it was saved.

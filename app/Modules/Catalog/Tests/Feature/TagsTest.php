@@ -5,7 +5,10 @@ declare(strict_types=1);
 use App\Modules\Catalog\Actions\DeleteTag;
 use App\Modules\Catalog\Actions\SaveTag;
 use App\Modules\Catalog\Data\TagData;
+use App\Modules\Catalog\Enums\TagType;
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Tag;
 
 it('builds the tag slug from the English name, else the Persian name', function (): void {
@@ -57,3 +60,66 @@ it('does not show deleted or unknown tags', function (Closure $makeTag): void {
     'deleted' => [fn () => Tag::factory()->create([Tag::COLUMN_SLUG => 'iron'])->delete()],
     'unknown' => [fn (): null => null],
 ]);
+
+it('shows a product\'s tags as chips in their order, each linking to its tag page', function (): void {
+    $product = Product::factory()->active()->create();
+    ProductVariant::factory()->for($product)->create();
+    $product->tags()->attach([
+        Tag::factory()->create([Tag::COLUMN_NAME_FA => 'نیاسینامید', Tag::COLUMN_SLUG => 'niacinamide', Tag::COLUMN_SORT => 2])->getId(),
+        Tag::factory()->create([Tag::COLUMN_NAME_FA => 'پوست چرب', Tag::COLUMN_SLUG => 'oily-skin', Tag::COLUMN_SORT => 1])->getId(),
+    ]);
+
+    $this->get(route('products.show', $product->getSlug()))
+        ->assertOk()
+        ->assertSeeInOrder(['پوست چرب', 'نیاسینامید'])
+        ->assertSee('href="'.route('tags.show', 'oily-skin').'"', escape: false);
+});
+
+it('shows a tag\'s intro and uses its own SEO title and description, else the name and the intro', function (): void {
+    $oily = app(SaveTag::class)(TagData::fromArray([
+        Tag::COLUMN_NAME_FA => 'پوست چرب',
+        Tag::COLUMN_NAME_EN => 'Oily Skin',
+        Tag::COLUMN_TYPE => 'need',
+        Tag::COLUMN_DESCRIPTION => '<p>محصولاتی که برای پوست چرب ساخته شده‌اند.</p>',
+        Tag::COLUMN_SEO_TITLE => 'محصولات پوست چرب',
+        Tag::COLUMN_SEO_DESCRIPTION => 'ژل شستشو، کرم آبرسان و ضدآفتاب مناسب پوست چرب.',
+    ]));
+    $acne = app(SaveTag::class)(TagData::fromArray([
+        Tag::COLUMN_NAME_FA => 'آکنه و جوش',
+        Tag::COLUMN_NAME_EN => 'Acne',
+        Tag::COLUMN_TYPE => 'need',
+        Tag::COLUMN_DESCRIPTION => '<p>برای پوست مستعد جوش.</p>',
+        Tag::COLUMN_SEO_TITLE => '  ',
+    ]));
+
+    $this->get('/t/oily-skin')
+        ->assertOk()
+        ->assertSee('<title>محصولات پوست چرب', escape: false)
+        ->assertSee('<meta name="description" content="ژل شستشو، کرم آبرسان و ضدآفتاب مناسب پوست چرب.">', escape: false)
+        ->assertSee('محصولاتی که برای پوست چرب ساخته شده‌اند.');
+
+    expect($oily->getSlug())->toBe('oily-skin')
+        ->and($acne->getSeoTitle())->toBeNull();
+    $this->get('/t/acne')
+        ->assertSee('<title>آکنه و جوش', escape: false)
+        ->assertSee('<meta name="description" content="برای پوست مستعد جوش.">', escape: false);
+});
+
+it('offers the concern tags of a category\'s products for sale on its page', function (): void {
+    $category = Category::factory()->create();
+    $forSale = Product::factory()->active()->create([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId()]);
+    ProductVariant::factory()->for($forSale)->create();
+    $notForSale = Product::factory()->create([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId()]);
+    $forSale->tags()->attach([
+        Tag::factory()->create([Tag::COLUMN_NAME_FA => 'ریزش مو', Tag::COLUMN_TYPE => TagType::Need])->getId(),
+        Tag::factory()->create([Tag::COLUMN_NAME_FA => 'کافئین', Tag::COLUMN_TYPE => TagType::Nutrient])->getId(),
+    ]);
+    $notForSale->tags()->attach(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'شوره سر', Tag::COLUMN_TYPE => TagType::Need]));
+
+    $this->get($category->url())
+        ->assertOk()
+        ->assertSee('خرید بر اساس نیاز')
+        ->assertSee('ریزش مو')
+        ->assertDontSee('کافئین')
+        ->assertDontSee('شوره سر');
+});

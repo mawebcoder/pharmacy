@@ -1,5 +1,5 @@
 {{--
-    A rich-editor description (brand, category, subcategory) folded to its first lines, the last of them faded under a
+    A rich-editor description (brand, category, subcategory, tag) folded to its first lines, the last of them faded under a
     blur (measured from the text, so a title or a paragraph gap never cuts a line in half), until «مشاهده بیشتر» slides
     the rest open. All of it is in the HTML, folded or not, so search engines read the whole text.
     <x-catalog::collapsible-description :description="$brand->getDescription()" :lines="3" />

@@ -22,8 +22,10 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
 /**
- * A nutrient or need shortcut, e.g. «آهن» or «بی‌خوابی» (roadmap D3.1, B1 Darochi). Shown as chips; featured tags
- * appear on the home page. /t/{slug} lists its products.
+ * A nutrient or need shortcut, e.g. «آهن» or «بی‌خوابی» (roadmap D3.1, B1 Darochi). Shown as chips on its products'
+ * pages and as a listing filter; featured tags are suggested on the search page and other tags' pages, and a home
+ * «برچسب‌ها» widget shows the ones an admin picks. /t/{slug} lists its products under its intro. Tags take no icon
+ * (owner, 2026-12-10): icons stored earlier stay but are neither edited nor shown.
  */
 final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, HasSlugAddresses
 {
@@ -44,6 +46,12 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
     public const string COLUMN_SLUG = 'slug';
 
     public const string COLUMN_TYPE = 'type';
+
+    public const string COLUMN_DESCRIPTION = 'description';
+
+    public const string COLUMN_SEO_TITLE = 'seo_title';
+
+    public const string COLUMN_SEO_DESCRIPTION = 'seo_description';
 
     public const string COLUMN_IS_FEATURED = 'is_featured';
 
@@ -103,6 +111,45 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
         return $this->setAttribute(self::COLUMN_TYPE, $type);
     }
 
+    /**
+     * The intro on its page (rich text, cleaned like a category's).
+     */
+    public function getDescription(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_DESCRIPTION);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        return $this->setAttribute(self::COLUMN_DESCRIPTION, $description);
+    }
+
+    public function getSeoTitle(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_SEO_TITLE);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setSeoTitle(?string $seoTitle): static
+    {
+        return $this->setAttribute(self::COLUMN_SEO_TITLE, $seoTitle);
+    }
+
+    public function getSeoDescription(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_SEO_DESCRIPTION);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setSeoDescription(?string $seoDescription): static
+    {
+        return $this->setAttribute(self::COLUMN_SEO_DESCRIPTION, $seoDescription);
+    }
+
     public function isFeatured(): bool
     {
         return (bool) $this->getAttribute(self::COLUMN_IS_FEATURED);
@@ -160,6 +207,22 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
         return $query->where(self::COLUMN_IS_FEATURED, true)->orderBy(self::COLUMN_SORT)->orderBy(self::COLUMN_ID);
     }
 
+    /**
+     * Concern tags («نیاز») with a product for sale among the given products, in their chip order: the «خرید بر اساس
+     * نیاز» row of a category page (owner, 2026-12-10).
+     *
+     * @param  Builder<Tag>  $query
+     * @param  \Closure(Builder<Product>): mixed  $products
+     * @return Builder<Tag>
+     */
+    public function scopeNeedsAmong(Builder $query, \Closure $products): Builder
+    {
+        return $query->where(self::COLUMN_TYPE, TagType::Need)
+            ->whereHas('products', fn (Builder $tagged) => $products($tagged->sellable()))
+            ->orderBy(self::COLUMN_SORT)
+            ->orderBy(self::COLUMN_ID);
+    }
+
     public function getRouteKeyName(): string
     {
         return self::COLUMN_SLUG;
@@ -169,7 +232,10 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
     {
         return LogOptions::defaults()
             ->useLogName('catalog')
-            ->logOnly([self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_TYPE, self::COLUMN_IS_FEATURED, self::COLUMN_SORT])
+            ->logOnly([
+                self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_TYPE, self::COLUMN_DESCRIPTION,
+                self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION, self::COLUMN_IS_FEATURED, self::COLUMN_SORT,
+            ])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }

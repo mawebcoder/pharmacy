@@ -28,6 +28,9 @@ final class SaveTag
             ->setNameEn($data->nameEn)
             ->setSlug($slug)
             ->setType($data->type)
+            ->setDescription($data->description)
+            ->setSeoTitle($data->seoTitle)
+            ->setSeoDescription($data->seoDescription)
             ->setIsFeatured($data->isFeatured)
             ->setSort($data->sort)
             ->save();

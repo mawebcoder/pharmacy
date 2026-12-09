@@ -17,7 +17,7 @@
     $sections = [];
 
     foreach ($result->facets as $group) {
-        $selected = $group->key === 'brand' ? array_map(intval(...), $this->brands) : $this->selectedAttributeValues($group->key);
+        $selected = $this->selectedFacetValues($group->key);
         $sections[] = [
             'key' => $group->key,
             'label' => $group->label,

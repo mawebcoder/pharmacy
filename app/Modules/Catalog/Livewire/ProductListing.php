@@ -65,6 +65,14 @@ final class ProductListing extends Component
     public array $brands = [];
 
     /**
+     * Need / nutrient tags («نیاز و ترکیب»), on every list but a tag's own page.
+     *
+     * @var list<int>
+     */
+    #[Url(as: 'tag', except: [])]
+    public array $tags = [];
+
+    /**
      * Attribute filters: attribute code => value ids. Not "$attributes", which Livewire uses itself. Typed loosely
      * because the values come from the address bar; read them through selectedAttributeValues().
      *
@@ -158,6 +166,26 @@ final class ProductListing extends Component
         $this->updated('brands');
     }
 
+    public function removeTag(int $tagId): void
+    {
+        $this->tags = array_values(array_diff($this->tags, [$tagId]));
+        $this->updated('tags');
+    }
+
+    /**
+     * Brands, tags or an attribute's values the shopper picked in a filter group.
+     *
+     * @return list<int>
+     */
+    public function selectedFacetValues(string $group): array
+    {
+        return match ($group) {
+            'brand' => array_map(intval(...), $this->brands),
+            'tag' => array_map(intval(...), $this->tags),
+            default => $this->selectedAttributeValues($group),
+        };
+    }
+
     /**
      * Checks or unchecks an attribute value. Not wire:model: a group that has no key yet would be set to true
      * instead of getting the value id. A group left empty is dropped so the address stays clean.
@@ -187,12 +215,13 @@ final class ProductListing extends Component
     }
 
     /**
-     * «بازنشانی» on one filter group (owner, 2026-11-30): 'brand', 'price', 'discount' or an attribute's code.
+     * «بازنشانی» on one filter group (owner, 2026-11-30): 'brand', 'tag', 'price', 'discount' or an attribute's code.
      */
     public function resetFilter(string $group): void
     {
         match ($group) {
             'brand' => $this->brands = [],
+            'tag' => $this->tags = [],
             'price' => [$this->minPrice, $this->maxPrice] = [null, null],
             'discount' => $this->discount = null,
             default => $this->setAttributeValues($group, []),
@@ -203,7 +232,7 @@ final class ProductListing extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('brands', 'filters', 'minPrice', 'maxPrice', 'inStock', 'discount', 'flashDeal');
+        $this->reset('brands', 'tags', 'filters', 'minPrice', 'maxPrice', 'inStock', 'discount', 'flashDeal');
         $this->updated('filters');
     }
 
@@ -250,7 +279,11 @@ final class ProductListing extends Component
                 if ($option->selected) {
                     $chips[] = [
                         'label' => $option->label,
-                        'action' => $group->key === 'brand' ? "removeBrand({$option->id})" : "removeAttributeValue('{$group->key}', {$option->id})",
+                        'action' => match ($group->key) {
+                            'brand' => "removeBrand({$option->id})",
+                            'tag' => "removeTag({$option->id})",
+                            default => "removeAttributeValue('{$group->key}', {$option->id})",
+                        },
                     ];
                 }
             }
@@ -345,6 +378,7 @@ final class ProductListing extends Component
             tagId: $this->tagId,
             collectionId: $this->collectionId,
             brandIds: array_map(intval(...), $this->brands),
+            tagIds: $this->tagId === null ? array_map(intval(...), $this->tags) : [],
             attributeValueIds: $this->selectedAttributes(),
             minPrice: $this->minPrice === null ? null : Toman::toRial($this->minPrice),
             maxPrice: $this->maxPrice === null ? null : Toman::toRial($this->maxPrice),

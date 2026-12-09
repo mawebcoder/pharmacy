@@ -100,7 +100,7 @@ Build one phase at a time. Each phase is its own change, with tests, and needs t
 | Phase | Scope | Needs approval for |
 |---|---|---|
 | **1. Internal** | Read and audit tools working on the app's own data and rendered pages (spec tools 2, 4, 5, 6, 7-images, 8, 9, 10, 13), `seo_list_entities`, `seo_stage_metadata_update` for `seo_title` and `seo_description`, `seo_list_proposals`, the proposal and log tables, and the Filament approval page. No outbound HTTP. | `laravel/mcp`, two migrations, the Shield custom permission |
-| **2. New SEO fields** | `image_alt` (existing `Media` `alt_fa`, no migration), `h1_override`, SEO columns on tags and collections. `canonical_url` and `robots_directive` overrides only if the user explicitly decides, and only ever more restrictive. | each migration and each page component change |
+| **2. New SEO fields** | `image_alt` (existing `Media` `alt_fa`, no migration), `h1_override`, SEO columns on tags and collections (both done: collections 2026-12-07, tags 2026-12-10). `canonical_url` and `robots_directive` overrides only if the user explicitly decides, and only ever more restrictive. | each migration and each page component change |
 | **3. External data** | Search Console and GA4 metrics, keyword clusters and volume, PageSpeed/CrUX Core Web Vitals, competitor pages, backlinks (spec tools 1, 3, 11, 12, plus the outbound halves of 2 and 7). | the provider, credentials, any package, and the domains competitor fetching may reach |
 
 Not planned in any phase: the spec's `article`, `delivery_page` and `catalog` entities (they don't exist) and

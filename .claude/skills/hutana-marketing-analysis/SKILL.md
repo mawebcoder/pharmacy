@@ -59,7 +59,7 @@ build on their findings and datasets instead of fetching everything again. Cite 
 | `search` | Clicks, impressions, CTR, position against the comparison period; brand vs non-brand; top drivers and decliners; striking-distance queries (positions 4–15); high-position low-CTR queries; intent (transactional, commercial, informational). |
 | `landing_pages` | Top landing pages, decaying pages, low-yield pages, cannibalization (one main page per query). |
 | `technical` | Index coverage and canonicals (URL Inspection), sitemaps, crawl waste from filters, sort and pagination, titles, descriptions, H1s, structured data, Core Web Vitals and images, from the audits and the code. |
-| `content` | Catalog topics, brands, ingredients and concerns without a landing page; adjacent-site keyword and format angles; the **main keyword per priority page** (one each), its supporting keywords, and queries that need their own page. |
+| `content` | Catalog topics, brands, ingredients and concerns without a landing page (a tag page `/t/{slug}` is one: read `../hutana-tags/references/where-tags-show.md`), tag pages without an intro or SEO title and description, concerns and ingredients with products for sale but no tag; adjacent-site keyword and format angles; the **main keyword per priority page** (one each), its supporting keywords, and queries that need their own page. |
 | `analytics` | What is tracked (events, tags) from the code; what cannot be measured without GA4 or Tag Manager. |
 | `conversion` | Funnel friction visible in the code and data: product, cart, checkout, trust and stock clarity. |
 | `paid`, `feed`, `local` | Only from connected sources; otherwise one finding each saying it is not connected and what it blocks. |
@@ -77,11 +77,13 @@ Save at least these when the data exists (`references/save-run.md` has the forma
 - `audit_issues` (bar): tier or check, count.
 - `main_keywords` (table): path, main keyword, supporting keywords, intent, status (keep, retarget, new page).
 - `catalog_coverage` (table): topic, products in stock, landing page or none.
+- `tag_coverage` (table): tag, type, products for sale, main query, position, intro or SEO missing.
 
 ## Suggestions
 
 Save 10–40 suggestions, each tied to findings (`finding_refs`). Priority 1 = high impact and low or medium effort, or a
 critical risk; 3 = nice to have. For rewrites put the current text in `before` and the new text in `after` (titles
 10–51 characters with the main phrase first and no «هوتانا»; descriptions 70–155 characters). One `main_keyword` per
-`target_path`. Health topics: cosmetic and usage wording only. They stay `proposed`: never change their status
+`target_path`. Health topics: cosmetic and usage wording only. New tags and products to tag are suggestions that name `hutana-tags`
+as the way to apply them. They stay `proposed`: never change their status
 without the user's yes in chat.

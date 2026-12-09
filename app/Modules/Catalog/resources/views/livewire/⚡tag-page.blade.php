@@ -1,12 +1,14 @@
 <?php
 
+use App\Modules\Seo\Support\StructuredData;
 use App\Modules\Seo\Support\SeoText;
 use App\Modules\Seo\Data\SeoMeta;
 use App\Modules\Catalog\Models\Tag;
 use Livewire\Component;
 
 /**
- * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, with the other featured tags.
+ * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, with the other featured tags, and
+ * under them its intro, folded (owner, 2026-12-10), with its own SEO title and description when an admin wrote them.
  * A tag with no product for sale stays out of search results.
  */
 new class extends Component
@@ -15,15 +17,19 @@ new class extends Component
 
     public function mount(string $slug): void
     {
-        $this->tag = Tag::query()->with('media')->where(Tag::COLUMN_SLUG, $slug)->firstOrFail();
+        $this->tag = Tag::query()->where(Tag::COLUMN_SLUG, $slug)->firstOrFail();
     }
 
     public function render(): \Illuminate\Contracts\View\View
     {
-        return $this->view()->title($this->tag->getNameFa())
+        return $this->view()->title($this->tag->getSeoTitle() ?? $this->tag->getNameFa())
             ->layoutData(['seo' => new SeoMeta(
-                description: SeoText::description('خرید آنلاین محصولات '.$this->tag->getNameFa().' در هوتانا.'),
+                description: SeoText::description($this->tag->getSeoDescription(), $this->tag->getDescription(), 'خرید آنلاین محصولات '.$this->tag->getNameFa().' در هوتانا.'),
                 noindex: ! $this->tag->products()->sellable()->exists(),
+                structuredData: [StructuredData::breadcrumbs([
+                    ['name' => (string) config('app.display_name'), 'url' => route('home')],
+                    ['name' => $this->tag->getNameFa(), 'url' => route('tags.show', $this->tag)],
+                ])],
             )]);
     }
 };
@@ -40,19 +46,22 @@ new class extends Component
 
     <x-content::banners place="tag" :place-id="$tag->getId()" :priority="true" />
 
-    <header class="flex items-center gap-4">
-        @if ($tag->getIcon())
-            <span class="grid size-16 shrink-0 place-items-center rounded-card bg-primary-50">
-                <x-media::picture :media="$tag->getIcon()" slot-name="category-icon" alt="" :priority="true" class="size-12 object-contain" />
-            </span>
-        @endif
-        <div class="space-y-1">
-            <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $tag->getNameFa() }}</h1>
-            <p class="text-sm text-ink-500">{{ $tag->getType()->label() }}</p>
-        </div>
+    <header class="space-y-1">
+        <h1 class="max-md:sr-only text-2xl font-bold text-ink-900 xl:text-3xl">{{ $tag->getNameFa() }}</h1>
+        <p class="text-sm text-ink-500">{{ $tag->getType()->label() }}</p>
     </header>
 
     <x-catalog::tag-chips :current="$tag" label="نیازهای دیگر" />
 
     <livewire:catalog::product-listing :tag-id="$tag->getId()" />
+
+    {{-- The intro under the products, as on category pages, so shoppers reach the products first. --}}
+    @if ($tag->getDescription())
+        <x-catalog::collapsible-description
+            wire:key="description-tag-{{ $tag->getId() }}"
+            :description="$tag->getDescription()"
+            :lines="5"
+            class="border-t border-line-200 pt-6"
+        />
+    @endif
 </div>

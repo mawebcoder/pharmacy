@@ -69,7 +69,7 @@ final readonly class SearchSuggestionsQuery
             products: $this->inOrder(Product::query()->sellable()->with(ProductListing::CARD_RELATIONS)->whereKey($ids['products'])->get(), $ids['products']),
             brands: $brands->isEmpty() ? $this->shortcuts->brands() : $brands,
             categories: $categories->isEmpty() ? $pinnedCategories : $categories,
-            tags: $this->inOrder(Tag::query()->with('media')->whereKey($ids['tags'])->get(), $ids['tags']),
+            tags: $this->inOrder(Tag::query()->whereKey($ids['tags'])->get(), $ids['tags']),
             productsAvailable: $ids['available'],
             searchedFor: $ids['searched_for'],
             pinnedCategories: $categories->isEmpty(),

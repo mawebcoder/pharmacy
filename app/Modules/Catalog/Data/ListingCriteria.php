@@ -14,6 +14,7 @@ final readonly class ListingCriteria
 {
     /**
      * @param  list<int>  $brandIds
+     * @param  list<int>  $tagIds  the shopper's need / nutrient filter, on pages that are not a tag's own
      * @param  array<string, list<int>>  $attributeValueIds  attribute code => chosen value ids
      */
     public function __construct(
@@ -24,6 +25,7 @@ final readonly class ListingCriteria
         public ?int $tagId = null,
         public ?int $collectionId = null,
         public array $brandIds = [],
+        public array $tagIds = [],
         public array $attributeValueIds = [],
         public ?int $minPrice = null,
         public ?int $maxPrice = null,
