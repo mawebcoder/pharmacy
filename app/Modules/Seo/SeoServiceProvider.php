@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo;
 
+use App\Modules\Seo\Jobs\RefreshSearchConsoleSnapshots;
 use App\Modules\Seo\Listeners\RecordSlugRedirects;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
+use App\Modules\Seo\Models\SearchConsoleSnapshot;
 use App\Modules\Shared\ModuleServiceProvider;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Laravel\Mcp\Facades\Mcp;
 
@@ -26,5 +29,12 @@ final class SeoServiceProvider extends ModuleServiceProvider
         Event::listen('eloquent.updated: *', [RecordSlugRedirects::class, 'handle']);
 
         Mcp::local('hutana-seo', HutanaSeoServer::class);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            // The marketing panel's saved Search Console refreshes, kept services.search_console.snapshot_retention_days.
+            $schedule->command('model:prune', ['--model' => [SearchConsoleSnapshot::class]])->daily()->onOneServer();
+            // The marketing panel's Search Console data, fetched fresh every night at 00:00 Tehran time (owner, 2026-12-09).
+            $schedule->job(new RefreshSearchConsoleSnapshots)->dailyAt('00:00')->timezone((string) config('app.display_timezone'))->onOneServer();
+        });
     }
 }

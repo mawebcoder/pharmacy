@@ -6,6 +6,7 @@ namespace App\Modules\Seo\Mcp\Tools;
 
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Mcp\Support\SearchConsole;
+use App\Modules\Seo\Mcp\Support\SearchConsoleInsights;
 use App\Modules\Seo\Mcp\Support\SearchConsoleTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -20,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 final class SeoDetectQueryCannibalization extends SearchConsoleTool
 {
-    public function handle(Request $request, SearchConsole $searchConsole): Response|ResponseFactory
+    public function handle(Request $request, SearchConsole $searchConsole, SearchConsoleInsights $insights): Response|ResponseFactory
     {
         $input = $request->validate([
             ...$this->periodRules(),
@@ -36,41 +37,7 @@ final class SeoDetectQueryCannibalization extends SearchConsoleTool
             return $this->refused($refused);
         }
 
-        $byQuery = [];
-
-        foreach ($rows as $row) {
-            if ($row['impressions'] >= $minImpressions) {
-                $byQuery[$row['query']][] = $row;
-            }
-        }
-
-        $cannibalized = [];
-
-        foreach ($byQuery as $query => $pages) {
-            if (count($pages) < 2) {
-                continue;
-            }
-
-            $impressions = array_sum(array_column($pages, 'impressions'));
-            usort($pages, fn (array $a, array $b): int => [$b['clicks'], $b['impressions']] <=> [$a['clicks'], $a['impressions']]);
-
-            $cannibalized[] = [
-                'query' => (string) $query,
-                'impressions' => $impressions,
-                'clicks' => array_sum(array_column($pages, 'clicks')),
-                'main_page' => $pages[0]['page'],
-                'pages' => array_map(fn (array $page): array => [
-                    'page' => $page['page'],
-                    'path' => $page['path'],
-                    'clicks' => $page['clicks'],
-                    'impressions' => $page['impressions'],
-                    'impression_share' => round($page['impressions'] / max(1, $impressions), 2),
-                    'position' => $page['position'],
-                ], $pages),
-            ];
-        }
-
-        usort($cannibalized, fn (array $a, array $b): int => $b['impressions'] <=> $a['impressions']);
+        $cannibalized = $insights->cannibalized($rows, $minImpressions);
 
         return $this->answer([
             'property' => $searchConsole->property(),

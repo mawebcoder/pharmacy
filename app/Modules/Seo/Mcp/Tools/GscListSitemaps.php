@@ -6,6 +6,7 @@ namespace App\Modules\Seo\Mcp\Tools;
 
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Mcp\Support\SearchConsole;
+use App\Modules\Seo\Mcp\Support\SearchConsoleInsights;
 use App\Modules\Seo\Mcp\Support\SeoTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -20,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 final class GscListSitemaps extends SeoTool
 {
-    public function handle(Request $request, SearchConsole $searchConsole): Response|ResponseFactory
+    public function handle(Request $request, SearchConsole $searchConsole, SearchConsoleInsights $insights): Response|ResponseFactory
     {
         try {
             $sitemaps = $searchConsole->sitemaps();
@@ -30,19 +31,7 @@ final class GscListSitemaps extends SeoTool
 
         return $this->answer([
             'property' => $searchConsole->property(),
-            'sitemaps' => array_map(fn (array $sitemap): array => [
-                'path' => $sitemap['path'] ?? null,
-                'last_submitted' => $sitemap['lastSubmitted'] ?? null,
-                'last_downloaded' => $sitemap['lastDownloaded'] ?? null,
-                'is_pending' => (bool) ($sitemap['isPending'] ?? false),
-                'is_sitemaps_index' => (bool) ($sitemap['isSitemapsIndex'] ?? false),
-                'errors' => (int) ($sitemap['errors'] ?? 0),
-                'warnings' => (int) ($sitemap['warnings'] ?? 0),
-                'contents' => array_map(fn (array $content): array => [
-                    'type' => $content['type'] ?? null,
-                    'submitted' => (int) ($content['submitted'] ?? 0),
-                ], array_values((array) ($sitemap['contents'] ?? []))),
-            ], $sitemaps),
+            'sitemaps' => array_map($insights->sitemapSummary(...), $sitemaps),
         ]);
     }
 

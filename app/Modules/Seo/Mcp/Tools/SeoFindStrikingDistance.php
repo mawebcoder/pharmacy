@@ -7,6 +7,7 @@ namespace App\Modules\Seo\Mcp\Tools;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Mcp\Support\KeywordLandingPages;
 use App\Modules\Seo\Mcp\Support\SearchConsole;
+use App\Modules\Seo\Mcp\Support\SearchConsoleInsights;
 use App\Modules\Seo\Mcp\Support\SearchConsolePeriod;
 use App\Modules\Seo\Mcp\Support\SearchConsoleTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -22,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 final class SeoFindStrikingDistance extends SearchConsoleTool
 {
-    public function handle(Request $request, SearchConsole $searchConsole, KeywordLandingPages $landingPages): Response|ResponseFactory
+    public function handle(Request $request, SearchConsole $searchConsole, KeywordLandingPages $landingPages, SearchConsoleInsights $insights): Response|ResponseFactory
     {
         $input = $request->validate([
             ...$this->periodRules(),
@@ -37,12 +38,7 @@ final class SeoFindStrikingDistance extends SearchConsoleTool
         $minImpressions = (int) ($input['min_impressions'] ?? 50);
 
         try {
-            $queries = array_values(array_filter(
-                $searchConsole->rows(['query'], $period, limit: SearchConsole::MAX_ROWS),
-                fn (array $row): bool => $row['position'] >= $minPosition && $row['position'] <= $maxPosition && $row['impressions'] >= $minImpressions,
-            ));
-            usort($queries, fn (array $a, array $b): int => $b['impressions'] <=> $a['impressions']);
-            $queries = array_slice($queries, 0, (int) ($input['limit'] ?? 50));
+            $queries = array_slice($insights->strikingDistance($searchConsole->rows(['query'], $period, limit: SearchConsole::MAX_ROWS), $minPosition, $maxPosition, $minImpressions), 0, (int) ($input['limit'] ?? 50));
             $rankingPages = $this->rankingPages($searchConsole, $period, array_column($queries, 'query'));
         } catch (SeoProposalRefused $refused) {
             return $this->refused($refused);

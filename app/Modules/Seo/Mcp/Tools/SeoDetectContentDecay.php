@@ -6,6 +6,7 @@ namespace App\Modules\Seo\Mcp\Tools;
 
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Mcp\Support\SearchConsole;
+use App\Modules\Seo\Mcp\Support\SearchConsoleInsights;
 use App\Modules\Seo\Mcp\Support\SearchConsoleTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -20,7 +21,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsReadOnly]
 final class SeoDetectContentDecay extends SearchConsoleTool
 {
-    public function handle(Request $request, SearchConsole $searchConsole): Response|ResponseFactory
+    public function handle(Request $request, SearchConsole $searchConsole, SearchConsoleInsights $insights): Response|ResponseFactory
     {
         $input = $request->validate([
             ...$this->periodRules(240),
@@ -46,11 +47,7 @@ final class SeoDetectContentDecay extends SearchConsoleTool
 
         try {
             foreach ($input['dimensions'] ?? ['page', 'query'] as $dimension) {
-                $decayed = array_values(array_filter(
-                    $searchConsole->compare($dimension, $current, $baseline),
-                    fn (array $row): bool => $row[$metric.'_before'] >= $minBaseline && $row[$metric.'_change'] < 0 && -$row[$metric.'_change'] * 100 >= $minDrop * $row[$metric.'_before'],
-                ));
-                usort($decayed, fn (array $a, array $b): int => $a[$metric.'_change'] <=> $b[$metric.'_change']);
+                $decayed = $insights->decayed($searchConsole->compare($dimension, $current, $baseline), $metric, $minDrop, $minBaseline);
                 $answer[$dimension === 'query' ? 'queries' : 'pages'] = array_slice($decayed, 0, (int) ($input['limit'] ?? 50));
             }
         } catch (SeoProposalRefused $refused) {
