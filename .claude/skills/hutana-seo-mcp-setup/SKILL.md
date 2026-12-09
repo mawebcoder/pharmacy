@@ -105,7 +105,9 @@ user does the Google side; Claude never handles the key's contents.
 2. Search Console → `hutana.ir` (Domain property) → Settings → Users and permissions → add the service account's
    email as **Restricted**.
 3. On the server, as root: put the key outside the release (for example `/var/www/hutana/shared/gsc-key.json`,
-   owner `deploy`, mode 600), then in the shared `.env`: `GSC_CREDENTIALS=/var/www/hutana/shared/gsc-key.json`
+   owner `deploy`, group `www-data`, mode 640: Horizon and the web app run as `www-data` and the marketing panel's
+   refreshes fail with «Search Console وصل نیست» if they can't read it; fixed on production 2026-12-10), then in the
+   shared `.env`: `GSC_CREDENTIALS=/var/www/hutana/shared/gsc-key.json`
    (`GSC_PROPERTY` defaults to `sc-domain:hutana.ir`). Then `php artisan config:cache` as `deploy` and restart Octane.
 4. Verify with `gsc_list_sitemaps`. `search_console_failed` with "sufficient permission" means step 2 is missing;
    `search_console_unreachable`, or a 403 about the region, means Google refuses the server's address: set

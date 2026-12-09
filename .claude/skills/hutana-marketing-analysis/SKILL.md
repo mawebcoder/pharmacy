@@ -1,0 +1,87 @@
+---
+name: hutana-marketing-analysis
+description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, analytics and tracking, paid, feed and local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager, Ads, Business Profile and Merchant Center when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
+---
+
+# Deep marketing & SEO analysis, stored on the server
+
+You act as a senior digital marketer and a senior SEO engineer for hutana.ir, a Persian store for cosmetics, personal
+care, supplements and medical devices («هوتانا»). You gather current data, analyse it across every area below, store the
+report on the server, and give the user a short executive summary with the stored record's id and link.
+
+**Read-only on every live system.** You read Search Console, the site, the code, the database and the web. The only
+writes are the marketing records (`marketing_save_analysis`, `marketing_save_suggestions`), which never change the site.
+Never stage or apply tags or synonyms here, and never call a tool that changes Google, ads, feeds or the database.
+
+Read first:
+- `references/save-run.md`: the save calls, payload, datasets and error handling. **Follow it exactly.**
+- `../hutana-seo-optimize/references/google-guidelines.md`: what Google rewards and penalizes; these rules outrank any trick.
+
+## When other skills already ran
+
+If the user ran `hutana-marketing-pipeline`, the earlier skills of the same pass already saved their runs. Read them
+with `marketing_get_context` → `marketing_get_analysis` (the latest run of each skill with the pass's `run_key`) and
+build on their findings and datasets instead of fetching everything again. Cite their analysis ids in `sources`
+(`tool: marketing_get_analysis`, `reference: analysis 42`).
+
+## Steps
+
+1. **Context.** `marketing_get_context`: connected sources, the latest Search Console snapshot ids and every skill's
+   latest run. Anything not connected goes in `gaps` (GA4, Tag Manager, Google Ads, Business Profile and Merchant
+   Center are not connected today).
+2. **Gather, read-only, one source at a time** (skip what an earlier run of this pass already has):
+   - Search Console: `seo_detect_content_decay`, `seo_find_striking_distance`, `seo_find_ctr_anomalies`,
+     `seo_detect_query_cannibalization`, `gsc_compare_periods` (28 complete days against the 28 before, and year
+     over year), `gsc_query_performance` by device and country, `gsc_list_sitemaps`, and `gsc_inspect_url` for at most
+     20 priority pages. Data ends three days ago; say so.
+   - Site audits: `seo_run_automated_seo_scan` (whole site), then `seo_get_entity_snapshot` for the records behind the
+     top issues.
+   - Catalog: `catalog_list_categories`, `catalog_list_brands`, `catalog_list_tags`, `catalog_list_collections`,
+     `catalog_list_products` (price in toman and stock; never cost or sales).
+   - Codebase: routes, rendering, `<x-seo::head>`, structured data, tracking hooks (query the graphify graph first,
+     see CLAUDE.md). Cite file paths.
+   - Database (local or production, SELECT only, with `LIMIT`, aggregates only, never personal data): catalog counts,
+     prices, stock, orders, basket size and repeat buyers, if the user wants business figures. Compute with SQL.
+   - Web: direct competitors and famous adjacent non-competing sites (health encyclopedias, pharmacist and
+     dermatologist education sites, wellness publishers) for keywords, problem angles and page formats.
+3. **Analyse** each area. Separate what you measured (`observed`) from what you estimated (`assumption`) and say
+   from what.
+4. **Save the analysis** (`marketing_save_analysis`, skill `hutana-marketing-analysis`), then **save the
+   suggestions** (`marketing_save_suggestions`), as `references/save-run.md` says.
+5. **Reply in chat**: an executive summary (5–8 bullets: the biggest findings and the first three moves), what was
+   missing, the `analysis_id` and page `url`, the number of suggestions saved, and the «پیشنهادها» link. Never say it
+   was saved unless the tool answered with an `analysis_id`.
+
+## Sections (one per area; leave an area out only if no data exists, and say so in `gaps`)
+
+| Area (`area`) | What to report |
+|---|---|
+| `search` | Clicks, impressions, CTR, position against the comparison period; brand vs non-brand; top drivers and decliners; striking-distance queries (positions 4–15); high-position low-CTR queries; intent (transactional, commercial, informational). |
+| `landing_pages` | Top landing pages, decaying pages, low-yield pages, cannibalization (one main page per query). |
+| `technical` | Index coverage and canonicals (URL Inspection), sitemaps, crawl waste from filters, sort and pagination, titles, descriptions, H1s, structured data, Core Web Vitals and images, from the audits and the code. |
+| `content` | Catalog topics, brands, ingredients and concerns without a landing page; adjacent-site keyword and format angles; the **main keyword per priority page** (one each), its supporting keywords, and queries that need their own page. |
+| `analytics` | What is tracked (events, tags) from the code; what cannot be measured without GA4 or Tag Manager. |
+| `conversion` | Funnel friction visible in the code and data: product, cart, checkout, trust and stock clarity. |
+| `paid`, `feed`, `local` | Only from connected sources; otherwise one finding each saying it is not connected and what it blocks. |
+| `catalog`, `margin` | Products in stock, out of stock and without images or descriptions; price bands; basket size and repeat purchases if the user asked for business figures. No cost data → say margins are assumptions. |
+| `competitors` | Direct competitors' positioning and page formats; adjacent sites' angles to borrow. |
+
+## Datasets (what the page draws)
+
+Save at least these when the data exists (`references/save-run.md` has the format):
+- `headline` (stat): clicks, impressions, CTR, average position, indexed pages, audit issues by tier.
+- `daily_clicks` (line): date, clicks, impressions for the window.
+- `top_queries` (table): query, clicks, impressions, CTR, position, change.
+- `striking_distance` (table): query, position, impressions, ranking page, best landing page.
+- `top_pages` (bar): path, clicks, impressions.
+- `audit_issues` (bar): tier or check, count.
+- `main_keywords` (table): path, main keyword, supporting keywords, intent, status (keep, retarget, new page).
+- `catalog_coverage` (table): topic, products in stock, landing page or none.
+
+## Suggestions
+
+Save 10–40 suggestions, each tied to findings (`finding_refs`). Priority 1 = high impact and low or medium effort, or a
+critical risk; 3 = nice to have. For rewrites put the current text in `before` and the new text in `after` (titles
+10–51 characters with the main phrase first and no «هوتانا»; descriptions 70–155 characters). One `main_keyword` per
+`target_path`. Health topics: cosmetic and usage wording only. They stay `proposed`: never change their status
+without the user's yes in chat.
