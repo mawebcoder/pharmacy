@@ -83,10 +83,12 @@ describe('admin', function (): void {
         expect(TrustBadge::query()->count())->toBe(0);
     });
 
-    it('asks for an image when there is no code', function (): void {
+    it('saves a badge without an image or code', function (): void {
         livewire(ManageTrustBadges::class)
             ->callAction(TestAction::make(CreateAction::class), [TrustBadge::COLUMN_TITLE => 'مجوز وزارت بهداشت'])
-            ->assertHasFormErrors([TrustBadge::IMAGE => 'required']);
+            ->assertHasNoFormErrors();
+
+        expect(TrustBadge::query()->count())->toBe(1);
     });
 
     it('keeps the badges from content editors', function (): void {

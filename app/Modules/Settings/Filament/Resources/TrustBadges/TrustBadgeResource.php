@@ -72,7 +72,6 @@ final class TrustBadgeResource extends Resource
                     ->columnSpanFull(),
                 ImageUpload::make(TrustBadge::IMAGE, 'trust_badge')
                     ->label('تصویر')
-                    ->required(fn (Get $get): bool => blank($get(TrustBadge::COLUMN_EMBED_CODE)))
                     ->visible(fn (Get $get): bool => blank($get(TrustBadge::COLUMN_EMBED_CODE))),
                 TextInput::make(TrustBadge::COLUMN_LINK_URL)
                     ->label('پیوند تصویر')

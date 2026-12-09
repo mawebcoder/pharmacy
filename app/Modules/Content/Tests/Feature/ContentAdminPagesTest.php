@@ -75,11 +75,13 @@ describe('as a content editor', function (): void {
         $create(400)->assertHasNoFormErrors();
     });
 
-    it('asks for the desktop and mobile artwork', function (): void {
+    it('saves a banner without artwork', function (): void {
         livewire(CreateBanner::class)
             ->fillForm([Banner::COLUMN_TITLE => 'حراج', Banner::COLUMN_LINK_TYPE => LinkType::BrandsList->value])
             ->call('create')
-            ->assertHasFormErrors([Banner::IMAGE_DESKTOP => 'required', Banner::IMAGE_MOBILE => 'required']);
+            ->assertHasNoFormErrors();
+
+        expect(Banner::query()->count())->toBe(1);
     });
 
     it('adds a slider widget with its banners', function (): void {
