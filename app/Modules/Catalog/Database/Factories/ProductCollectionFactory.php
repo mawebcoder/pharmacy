@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Database\Factories;
 
+use App\Modules\Catalog\Enums\CollectionKind;
 use App\Modules\Catalog\Models\ProductCollection;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -35,6 +36,16 @@ final class ProductCollectionFactory extends Factory
     public function inactive(): static
     {
         return $this->state(fn (array $attributes): array => [ProductCollection::COLUMN_IS_ACTIVE => false]);
+    }
+
+    public function seasonal(): static
+    {
+        return $this->state(fn (array $attributes): array => [ProductCollection::COLUMN_KIND => CollectionKind::Seasonal]);
+    }
+
+    public function temporary(): static
+    {
+        return $this->state(fn (array $attributes): array => [ProductCollection::COLUMN_KIND => CollectionKind::Temporary]);
     }
 
     /**

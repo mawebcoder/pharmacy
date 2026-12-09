@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Filament\Resources\Collections;
 use App\Modules\Catalog\Actions\DeleteCollection;
 use App\Modules\Catalog\Actions\SaveCollection;
 use App\Modules\Catalog\Data\CollectionData;
+use App\Modules\Catalog\Enums\CollectionKind;
 use App\Modules\Catalog\Exceptions\CollectionChangeRefused;
 use App\Modules\Catalog\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Modules\Catalog\Filament\Resources\Collections\Pages\EditCollection;
@@ -23,16 +24,19 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,7 +67,7 @@ final class CollectionResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        $rules = fn (?ProductCollection $record, string $field): array => StoreCollectionRequest::baseRules($record?->getId())[$field];
+        $rules = fn (?ProductCollection $record, string $field, ?CollectionKind $kind = null): array => StoreCollectionRequest::baseRules($record?->getId(), $kind)[$field];
 
         return $schema
             ->columns(1)
@@ -84,11 +88,11 @@ final class CollectionResource extends Resource
                             ->prefix('/collections/')
                             ->extraInputAttributes(['dir' => 'ltr'])
                             ->disabled(fn (?ProductCollection $record): bool => $record?->isSystem() ?? false)
-                            ->rules(fn (?ProductCollection $record): array => $rules($record, ProductCollection::COLUMN_SLUG))
+                            ->rules(fn (?ProductCollection $record, Get $get): array => $rules($record, ProductCollection::COLUMN_SLUG, self::kind($get)))
                             ->helperText(fn (?ProductCollection $record): string => match (true) {
                                 $record?->isSystem() ?? false => 'نامک کالکشن سیستمی ثابت است.',
                                 $record instanceof ProductCollection => 'تغییر نامک، پیوندهای قبلی این کالکشن را از کار می‌اندازد.',
-                                default => 'خالی بگذارید تا از نام انگلیسی (یا فارسی) ساخته شود.',
+                                default => 'خالی بگذارید تا از نام انگلیسی (یا فارسی) ساخته شود. کالکشن موقت با promo- شروع می‌شود و دائمی و فصلی سال ندارند.',
                             }),
                         TextInput::make(ProductCollection::COLUMN_SORT)
                             ->label('ترتیب در فهرست کالکشن‌ها')
@@ -114,7 +118,36 @@ final class CollectionResource extends Resource
                         DateTimePicker::make(ProductCollection::COLUMN_ENDS_AT)
                             ->label('پایان نمایش')
                             ->helperText('خالی یعنی بدون پایان.')
-                            ->rules(fn (?ProductCollection $record): array => $rules($record, ProductCollection::COLUMN_ENDS_AT)),
+                            ->visible(fn (Get $get): bool => self::kind($get) !== CollectionKind::Evergreen)
+                            ->rules(fn (?ProductCollection $record, Get $get): array => $rules($record, ProductCollection::COLUMN_ENDS_AT, self::kind($get))),
+                    ]),
+                Section::make('نوع کالکشن و ایندکس گوگل')
+                    ->description('نوع کالکشن تعیین می‌کند گوگل آن را ایندکس کند یا نه و بیرون از بازهٔ نمایش چه اتفاقی بیفتد.')
+                    ->columns(3)
+                    ->schema([
+                        Select::make(ProductCollection::COLUMN_KIND)
+                            ->label('نوع')
+                            ->options(CollectionKind::options())
+                            ->default(CollectionKind::Evergreen->value)
+                            ->required()
+                            ->live()
+                            ->helperText(fn (Get $get): string => match (self::kind($get)) {
+                                CollectionKind::Seasonal => 'آدرس ثابت و بدون سال. بیرون از فصل صفحه با پیام «خارج از فصل» باز می‌ماند تا رتبهٔ گوگل حفظ شود.',
+                                CollectionKind::Temporary => 'کمپین یا انتخاب موقت: هرگز ایندکس نمی‌شود و پس از پایان با ریدایرکت ۳۰۱ به مقصد زیر می‌رود.',
+                                default => 'کالکشن همیشگی (نیاز، روتین، ترکیب یا برند): ایندکس می‌شود و تاریخ پایان ندارد.',
+                            }),
+                        Toggle::make(ProductCollection::COLUMN_NOINDEX)
+                            ->label('ایندکس نشود')
+                            ->helperText('برای کالکشن کم‌محتوا یا هم‌موضوع با یک دسته‌بندی. کالکشن موقت همیشه ایندکس نمی‌شود.')
+                            ->inline(false)
+                            ->visible(fn (Get $get): bool => self::kind($get) !== CollectionKind::Temporary),
+                        TextInput::make(ProductCollection::COLUMN_REDIRECT_TO)
+                            ->label('مقصد پس از پایان')
+                            ->placeholder('/categories/skin-care')
+                            ->extraInputAttributes(['dir' => 'ltr'])
+                            ->helperText('یک آدرس داخل سایت که با / شروع شود. خالی یعنی فهرست کالکشن‌ها.')
+                            ->visible(fn (Get $get): bool => self::kind($get) === CollectionKind::Temporary)
+                            ->rules(fn (?ProductCollection $record): array => $rules($record, ProductCollection::COLUMN_REDIRECT_TO)),
                     ]),
                 Section::make('آیکن')
                     ->description('آیکن کوچکی که کنار نام کالکشن نمایش داده می‌شود (اختیاری).')
@@ -150,6 +183,12 @@ final class CollectionResource extends Resource
                     ->searchable([ProductCollection::COLUMN_NAME_FA, ProductCollection::COLUMN_NAME_EN])
                     ->sortable(),
                 TextColumn::make('products_count')->label('محصولات')->numeric(),
+                TextColumn::make(ProductCollection::COLUMN_KIND)
+                    ->label('نوع')
+                    ->badge()
+                    ->formatStateUsing(fn (CollectionKind $state): string => $state->label())
+                    ->color(fn (CollectionKind $state): string => $state->color())
+                    ->description(fn (ProductCollection $record): ?string => $record->isNoindex() ? 'ایندکس نمی‌شود' : null),
                 ToggleColumn::make(ProductCollection::COLUMN_IS_ACTIVE)
                     ->label('فعال')
                     ->disabled(fn (ProductCollection $record): bool => $record->trashed() || ! (auth('admin')->user()?->can('update', $record) ?? false))
@@ -166,7 +205,7 @@ final class CollectionResource extends Resource
                     ->trueColor('gray'),
                 TextColumn::make(ProductCollection::COLUMN_SORT)->label('ترتیب')->sortable(),
             ])
-            ->filters([TrashedFilter::make()])
+            ->filters([SelectFilter::make(ProductCollection::COLUMN_KIND)->label('نوع')->options(CollectionKind::options()), TrashedFilter::make()])
             ->recordActions([EditAction::make(), self::deleteAction(), RestoreAction::make()])
             ->defaultSort(ProductCollection::COLUMN_SORT);
     }
@@ -187,6 +226,13 @@ final class CollectionResource extends Resource
 
                 return true;
             });
+    }
+
+    private static function kind(Get $get): ?CollectionKind
+    {
+        $value = $get(ProductCollection::COLUMN_KIND);
+
+        return $value instanceof CollectionKind ? $value : CollectionKind::tryFrom((string) $value);
     }
 
     public static function getRelations(): array

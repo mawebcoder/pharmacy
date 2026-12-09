@@ -2,12 +2,17 @@
 
 use App\Modules\Seo\Support\SeoText;
 use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Catalog\Enums\CollectionKind;
 use App\Modules\Catalog\Models\ProductCollection;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Livewire\Component;
 
 /**
  * Collection page (roadmap S14 /collections/{slug}): the collection's products with the usual filters, in the
- * admin's order by default («پیشنهادی»). Hidden collections (inactive or outside their schedule) are not found.
+ * admin's order by default («پیشنهادی»). Outside its schedule, or when inactive, it follows its kind (collection SEO
+ * strategy, owner 2026-12-08): a seasonal collection stays up with an off-season note, a temporary one redirects
+ * permanently (301) to its redirect path or the collections list, and an evergreen one is not found. A temporary
+ * collection, or one the admin marked «don't index», tells search engines not to index it.
  */
 new class extends Component
 {
@@ -15,13 +20,26 @@ new class extends Component
 
     public function mount(string $slug): void
     {
-        $this->collection = ProductCollection::query()->visible()->with('media')->where(ProductCollection::COLUMN_SLUG, $slug)->firstOrFail();
+        $collection = ProductCollection::query()->with('media')->where(ProductCollection::COLUMN_SLUG, $slug)->firstOrFail();
+
+        if (! $collection->isVisible() && ! $collection->isOffSeason()) {
+            if ($collection->getKind() !== CollectionKind::Temporary) {
+                abort(404);
+            }
+
+            throw new HttpResponseException(redirect()->to($collection->getRedirectTo() ?? route('collections.index', absolute: false), 301));
+        }
+
+        $this->collection = $collection;
     }
 
     public function render(): \Illuminate\Contracts\View\View
     {
         return $this->view()->title($this->collection->getSeoTitle() ?? $this->collection->getNameFa())
-            ->layoutData(['seo' => new SeoMeta(description: SeoText::description($this->collection->getSeoDescription(), $this->collection->getDescription(), $this->collection->getNameFa().' در هوتانا.'))]);
+            ->layoutData(['seo' => new SeoMeta(
+                description: SeoText::description($this->collection->getSeoDescription(), $this->collection->getDescription(), $this->collection->getNameFa().' در هوتانا.'),
+                noindex: $this->collection->keepsOutOfSearch(),
+            )]);
     }
 };
 ?>
@@ -50,6 +68,17 @@ new class extends Component
             <p class="text-ink-500">{{ $collection->getDescription() }}</p>
         @endif
     </header>
+
+    @if ($collection->isOffSeason())
+        <p class="flex items-start gap-2 rounded-card border border-warning-500 bg-warning-500/10 p-3 text-sm leading-7 text-ink-900" role="note">
+            <x-heroicon-s-calendar-days class="mt-1 size-5 shrink-0 text-warning-500" />
+            @if ($collection->getStartsAt()?->isFuture())
+                <span>این کالکشن فصلی است و از <strong>@jalali($collection->getStartsAt())</strong> شروع می‌شود؛ محصولات آن را از همین حالا می‌توانید ببینید.</span>
+            @else
+                <span>فصل این کالکشن به پایان رسیده است؛ محصولات آن را همچنان می‌توانید ببینید و بخرید.</span>
+            @endif
+        </p>
+    @endif
 
     <livewire:catalog::product-listing :collection-id="$collection->getId()" />
 </div>

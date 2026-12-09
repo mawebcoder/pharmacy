@@ -25,6 +25,8 @@ use Psr\Http\Client\ClientExceptionInterface;
  * is_visible / is_active, through the documents API, which is not capped like search results; if Meilisearch cannot
  * answer, from the database with the same rules. Collections and tags have no index and come from the database.
  * A brand, category or subcategory with no product for sale is left out: an empty list is thin content to Google.
+ * Collections follow ProductCollection::scopeIndexable(): no temporary or «don't index» ones, and none with fewer than
+ * six products for sale.
  */
 final readonly class SitemapAddresses
 {
@@ -81,7 +83,7 @@ final readonly class SitemapAddresses
             'categories' => $this->categories(),
             'brands' => $this->brands(),
             'tags' => $this->of(Tag::query()->whereHas('products', fn (Builder $products) => $products->sellable()), fn (Tag $tag): string => route('tags.show', $tag->getSlug())),
-            'collections' => $this->of(ProductCollection::query()->visible(), fn (ProductCollection $collection): string => route('collections.show', $collection->getSlug())),
+            'collections' => $this->of(ProductCollection::query()->indexable(), fn (ProductCollection $collection): string => route('collections.show', $collection->getSlug())),
             default => [],
         };
     }

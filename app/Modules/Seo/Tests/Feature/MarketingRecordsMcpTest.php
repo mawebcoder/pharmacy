@@ -10,6 +10,7 @@ use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
+use App\Modules\Seo\Filament\Pages\MarketingLandingPagesPage;
 use App\Modules\Seo\Filament\Pages\MarketingProfitUnitEconomicsPage;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
 use App\Modules\Seo\Filament\Widgets\MarketingDatasetChart;
@@ -208,6 +209,7 @@ describe('panel', function (): void {
             ->assertDontSee($earlier->getSummary());
         livewire(MarketingGoogleStackDataGathererPage::class, ['analysis' => $earlier->getId()])->assertSee($earlier->getSummary());
         livewire(MarketingProfitUnitEconomicsPage::class)->assertOk()->assertSee('هنوز اجرایی از این مهارت ذخیره نشده است');
+        livewire(MarketingLandingPagesPage::class)->assertOk()->assertSee(['صفحات فرود', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         $this->get('/admin/marketing/analyses')->assertOk()->assertSee('اجرای قدیمی');
     });
 

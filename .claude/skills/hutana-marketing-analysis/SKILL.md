@@ -23,6 +23,8 @@ If the user ran `hutana-marketing-pipeline`, the earlier skills of the same pass
 with `marketing_get_context` → `marketing_get_analysis` (the latest run of each skill with the pass's `run_key`) and
 build on their findings and datasets instead of fetching everything again. Cite their analysis ids in `sources`
 (`tool: marketing_get_analysis`, `reference: analysis 42`).
+The `landing_pages` section builds on the `hutana-landing-pages` run of the pass (its page scores, wrong-owner queries
+and new pages): summarize and rank them instead of redoing that work, and keep one main page per query consistent with it.
 
 ## Steps
 
