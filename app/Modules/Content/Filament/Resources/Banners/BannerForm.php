@@ -43,12 +43,12 @@ final class BannerForm
                         ...LinkTargetFields::make(),
                     ]),
                 Section::make('تصاویر')
-                    ->description('سه طرح جدا برای سه اندازه صفحه؛ متن مهم را در ۷۰٪ میانی تصویر بگذارید. تبلت اختیاری است و نبودش یعنی طرح دسکتاپ.')
+                    ->description('سه طرح جدا برای سه اندازه صفحه؛ متن مهم را در ۷۰٪ میانی تصویر بگذارید. همه اختیاری‌اند؛ نبود تبلت یعنی طرح دسکتاپ و با یک تصویر همان در همه اندازه‌ها نشان داده می‌شود.')
                     ->columns(3)
                     ->schema([
-                        ImageUpload::make(Banner::IMAGE_DESKTOP, 'banner_desktop')->label('دسکتاپ')->required(),
+                        ImageUpload::make(Banner::IMAGE_DESKTOP, 'banner_desktop')->label('دسکتاپ'),
                         ImageUpload::make(Banner::IMAGE_TABLET, 'banner_tablet')->label('تبلت'),
-                        ImageUpload::make(Banner::IMAGE_MOBILE, 'banner_mobile')->label('موبایل')->required(),
+                        ImageUpload::make(Banner::IMAGE_MOBILE, 'banner_mobile')->label('موبایل'),
                     ]),
             ]);
     }
