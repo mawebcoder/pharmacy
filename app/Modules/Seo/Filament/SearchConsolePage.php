@@ -7,10 +7,12 @@ namespace App\Modules\Seo\Filament;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Actions\RequestSearchConsoleRefresh;
 use App\Modules\Seo\Enums\SearchConsoleSnapshotStatus;
+use App\Modules\Seo\Filament\Concerns\HasPageGuide;
 use App\Modules\Seo\Filament\Widgets\SearchConsoleChart;
 use App\Modules\Seo\Models\SearchConsoleSnapshot;
 use App\Modules\Seo\Support\SearchConsoleFindings;
 use App\Modules\Seo\Support\SearchConsoleFormat;
+use App\Modules\Seo\Support\SearchConsoleGuide;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
@@ -38,12 +40,13 @@ use UnitEnum;
 
 /**
  * A page of the marketing panel («بازاریابی»): the latest ready Search Console snapshot for the chosen period and
- * comparison, with a guide and charts on top, then «تحلیل» (SearchConsoleFindings) and «داده خام» (the snapshot's rows, searchable,
+ * comparison, with its charts on top and its guide behind «راهنما», then «تحلیل» (SearchConsoleFindings) and «داده خام» (the snapshot's rows, searchable,
  * sortable and downloadable as CSV). «به‌روزرسانی از گوگل» queues a fresh fetch; the page polls until it is done and
  * then reloads with the new data. Each page is its own Shield permission (View:MarketingOverview, …).
  */
 abstract class SearchConsolePage extends Page implements HasTable
 {
+    use HasPageGuide;
     use HasPageShield;
     use InteractsWithTable;
 
@@ -72,7 +75,7 @@ abstract class SearchConsolePage extends Page implements HasTable
     abstract protected function findings(SearchConsoleFindings $findings, SearchConsoleSnapshot $snapshot): array;
 
     /**
-     * The «راهنما» box: what the page is for, its charts and its words (SearchConsoleGuide).
+     * The «راهنما» panel: what the page is for, its charts and its words (SearchConsoleGuide).
      *
      * @return array{intro: string, charts: array<string, string>, terms: list<string>}
      */
@@ -96,6 +99,28 @@ abstract class SearchConsolePage extends Page implements HasTable
      * @return list<string>
      */
     abstract protected function searchableKeys(): array;
+
+    /**
+     * The page's guide with the two tabs every Search Console page has.
+     *
+     * @return array{intro: string, sections: array<string, array<string, string>>, terms: array<string, string>}
+     */
+    protected function pageGuide(): array
+    {
+        $guide = $this->guide();
+
+        return [
+            'intro' => $guide['intro'],
+            'sections' => [
+                'نمودارها' => $guide['charts'],
+                'دو زبانهٔ پایین صفحه' => [
+                    'تحلیل' => 'نکته‌ها و کارهای پیشنهادی به زبان ساده؛ قرمز «فوری»، نارنجی «فرصت»، سبز «خوب» و آبی «نکته».',
+                    'دادهٔ خام' => 'همان عددهای گوگل بدون تغییر، با جستجو، مرتب‌سازی و دانلود CSV.',
+                ],
+            ],
+            'terms' => array_intersect_key(SearchConsoleGuide::TERMS, array_flip($guide['terms'])),
+        ];
+    }
 
     public function mount(): void
     {
@@ -175,13 +200,12 @@ abstract class SearchConsolePage extends Page implements HasTable
         $snapshot = $this->snapshot();
 
         return $schema->components([
-            View::make('seo::filament.search-console-guide')->viewData(fn (): array => ['guide' => $this->guide()]),
             View::make('seo::filament.search-console-status')->viewData(fn (): array => [
                 'snapshot' => $snapshot,
                 'unfinished' => $this->unfinished(),
                 'failure' => $this->lastFailure(),
             ]),
-            // Charts below the guide and status, not above them as header widgets.
+            // Charts below the status, not above it as header widgets.
             Grid::make(2)
                 ->visible($snapshot !== null)
                 ->schema(fn (): array => $snapshot === null ? [] : $this->getWidgetsSchemaComponents($this->charts())),
@@ -217,6 +241,7 @@ abstract class SearchConsolePage extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         return [
+            $this->guideAction(),
             ActionGroup::make(array_map(
                 fn (int $days, string $label): Action => Action::make('days'.$days)
                     ->label($label)

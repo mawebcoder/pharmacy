@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Seo\Support;
 
 /**
- * The «راهنما» box on each marketing page (user request 2026-12-09: "very simple"): what the page is for, what each chart
+ * The «راهنما» panel of each Search Console page (user request 2026-12-09: "very simple"; a side panel since 2026-12-10): what the page is for, what each chart
  * shows and how to read it, and the Search Console words it uses, in plain Persian for someone new to SEO.
  *
  * @phpstan-type Guide array{intro: string, charts: array<string, string>, terms: list<string>}

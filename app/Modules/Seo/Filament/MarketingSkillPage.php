@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Seo\Filament;
 
 use App\Modules\Seo\Enums\MarketingSkill;
+use App\Modules\Seo\Filament\Concerns\HasPageGuide;
 use App\Modules\Seo\Filament\Widgets\MarketingDatasetChart;
 use App\Modules\Seo\Mcp\Support\MarketingFacts;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Support\MarketingDatasets;
+use App\Modules\Seo\Support\MarketingGuide;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -33,6 +35,7 @@ use UnitEnum;
  */
 abstract class MarketingSkillPage extends Page
 {
+    use HasPageGuide;
     use HasPageShield;
 
     private const int RUNS_IN_MENU = 15;
@@ -110,6 +113,14 @@ abstract class MarketingSkillPage extends Page
     }
 
     /**
+     * @return array{intro: string, sections: array<string, array<string, string>>, terms: array<string, string>}
+     */
+    protected function pageGuide(): array
+    {
+        return MarketingGuide::skill(static::skill());
+    }
+
+    /**
      * @return list<Action|ActionGroup>
      */
     protected function getHeaderActions(): array
@@ -118,6 +129,7 @@ abstract class MarketingSkillPage extends Page
         $shown = $this->run()?->getId();
 
         return [
+            $this->guideAction(),
             ActionGroup::make($runs->map(fn (MarketingAnalysis $run): Action => Action::make('run'.$run->getId())
                 ->label(PersianDigits::toPersian(JalaliDate::display($run->getCreatedAt() ?? now(), 'j F Y، H:i')).' — '.$run->getTitle())
                 ->icon($run->getId() === $shown ? Heroicon::Check : null)
