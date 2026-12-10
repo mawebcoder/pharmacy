@@ -7,6 +7,7 @@ namespace App\Modules\Seo\Filament\Concerns;
 use Filament\Actions\Action;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * The «راهنما» button of every page in the marketing panel («بازاریابی»; owner, 2026-12-10): a side panel that says what
@@ -23,11 +24,13 @@ trait HasPageGuide
 
     protected function guideAction(): Action
     {
+        $title = $this->getTitle();
+
         return Action::make('guide')
             ->label('راهنما')
             ->icon(Heroicon::OutlinedQuestionMarkCircle)
             ->color('gray')
-            ->modalHeading('راهنمای «'.$this->getTitle().'»')
+            ->modalHeading('راهنمای «'.($title instanceof Htmlable ? strip_tags($title->toHtml()) : $title).'»')
             ->modalContent(fn () => view('seo::filament.marketing-guide', ['guide' => $this->pageGuide()]))
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('بستن')
