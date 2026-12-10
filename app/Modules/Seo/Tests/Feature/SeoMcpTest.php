@@ -13,14 +13,15 @@ use Illuminate\Support\Facades\Http;
 
 beforeEach(fn () => Http::preventStrayRequests());
 
-it('changes the live site only through tags and synonyms: no tool stages or applies SEO fields or collections', function (): void {
+it('changes the live site only through tags and synonyms: no tool stages or applies SEO fields, collections or code', function (): void {
     HutanaSeoServer::tools()->assertRegistered([SeoRunAutomatedSeoScan::class, SeoGetEntitySnapshot::class]);
     $names = collect((new ReflectionClass(HutanaSeoServer::class))->getDefaultProperties()['tools'])->map(fn (string $tool): string => app($tool)->name());
 
     expect($names)->toContain('seo_run_automated_seo_scan', 'gsc_query_performance', 'seo_find_ctr_anomalies')
         ->not->toContain('seo_stage_metadata_update', 'seo_apply_proposals', 'seo_revert_change', 'catalog_stage_collection_proposals', 'catalog_apply_collection_proposals')
         ->and($names->filter(fn (string $name): bool => preg_match('/stage|approve|apply|publish|revert|delete|create/', $name) === 1)->values()->all())
-        ->toBe(['catalog_stage_tag_proposals', 'catalog_apply_tag_proposals', 'search_stage_synonym_proposals', 'search_apply_synonym_proposals']);
+        // analytics_stage_event_proposals writes proposal rows only; the code change is made on dev, never by the server.
+        ->toBe(['catalog_stage_tag_proposals', 'catalog_apply_tag_proposals', 'search_stage_synonym_proposals', 'search_apply_synonym_proposals', 'analytics_stage_event_proposals']);
 
     // In code too: only the two apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
     foreach (glob(app_path('Modules/Seo/Mcp/Tools/*.php')) as $file) {

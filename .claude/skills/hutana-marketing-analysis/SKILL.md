@@ -1,6 +1,6 @@
 ---
 name: hutana-marketing-analysis
-description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, analytics and tracking, paid, feed and local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager, Ads, Business Profile and Merchant Center when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
+description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, Google Analytics (traffic, funnel, revenue) and tracking (the GA4 events of hutana-analytics-events), paid, feed and local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager, Ads, Business Profile and Merchant Center when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
 ---
 
 # Deep marketing & SEO analysis, stored on the server
@@ -25,6 +25,9 @@ build on their findings and datasets instead of fetching everything again. Cite 
 (`tool: marketing_get_analysis`, `reference: analysis 42`).
 The `landing_pages` section builds on the `hutana-landing-pages` run of the pass (its page scores, wrong-owner queries
 and new pages): summarize and rank them instead of redoing that work, and keep one main page per query consistent with it.
+The `analytics` section builds on the `hutana-analytics-events` run of the pass (what fires today, what GA4 shows, the
+missing events) and on `analytics_list_event_proposals` (what is proposed, approved and live): rank its gaps among the
+other findings instead of redoing the event plan, and never suggest an event that is already proposed or live.
 
 ## Steps
 
@@ -40,6 +43,15 @@ and new pages): summarize and rank them instead of redoing that work, and keep o
      top issues.
    - Catalog: `catalog_list_categories`, `catalog_list_brands`, `catalog_list_tags`, `catalog_list_collections`,
      `catalog_list_products` (price in toman and stock; never cost or sales).
+   - Google Analytics 4 (property `G-QKEX48M80L`): when the server has GA4 tools (`ga4_*`), read the last 28 complete
+     days against the 28 before: sessions, engaged sessions and engagement rate by channel, source/medium and device;
+     landing pages with sessions, engagement, add-to-cart, checkout and purchase rate; the funnel `view_item` →
+     `add_to_cart` → `begin_checkout` → `purchase` with drop-off per step; revenue, orders and average order value
+     (amounts in toman, labelled USD); top products; site search terms; key events. Note GA4's lag (about 24–48
+     hours), thresholding and sampling. When GA4 can't be read (no `ga4_*` tools as of 2026-12-10, no access, or no
+     data yet because the site sends nothing), say so in `gaps` and still write the `analytics` section from the code
+     and the `hutana-analytics-events` run: whether the tag is live, which funnel steps can't be measured, and what
+     each missing event blocks.
    - Codebase: routes, rendering, `<x-seo::head>`, structured data, tracking hooks (query the graphify graph first,
      see CLAUDE.md). Cite file paths.
    - Database (local or production, SELECT only, with `LIMIT`, aggregates only, never personal data): catalog counts,
@@ -62,7 +74,7 @@ and new pages): summarize and rank them instead of redoing that work, and keep o
 | `landing_pages` | Top landing pages, decaying pages, low-yield pages, cannibalization (one main page per query). |
 | `technical` | Index coverage and canonicals (URL Inspection), sitemaps, crawl waste from filters, sort and pagination, titles, descriptions, H1s, structured data, Core Web Vitals and images, from the audits and the code. |
 | `content` | Catalog topics, brands, ingredients and concerns without a landing page (a tag page `/t/{slug}` is one: read `../hutana-tags/references/where-tags-show.md`), tag pages without an intro or SEO title and description, concerns and ingredients with products for sale but no tag; adjacent-site keyword and format angles; the **main keyword per priority page** (one each), its supporting keywords, and queries that need their own page. |
-| `analytics` | What is tracked (events, tags) from the code; what cannot be measured without GA4 or Tag Manager. |
+| `analytics` | Google Analytics: traffic by channel, engagement, landing-page conversion, the funnel and its drop-offs, revenue and AOV, site search, key events, and GA4 against Search Console and the orders in the database (expect GA4 below the database: blocked scripts, Iran). Tracking health: whether the tag is live, the events that fire (from the code and `hutana-analytics-events`), the ones proposed or approved but not live, and what cannot be measured yet. |
 | `conversion` | Funnel friction visible in the code and data: product, cart, checkout, trust and stock clarity. |
 | `paid`, `feed`, `local` | Only from connected sources; otherwise one finding each saying it is not connected and what it blocks. |
 | `catalog`, `margin` | Products in stock, out of stock and without images or descriptions; price bands; basket size and repeat purchases if the user asked for business figures. No cost data → say margins are assumptions. |
@@ -80,6 +92,9 @@ Save at least these when the data exists (`references/save-run.md` has the forma
 - `main_keywords` (table): path, main keyword, supporting keywords, intent, status (keep, retarget, new page).
 - `catalog_coverage` (table): topic, products in stock, landing page or none.
 - `tag_coverage` (table): tag, type, products for sale, main query, position, intro or SEO missing.
+- `ga4_channels` (bar): channel, sessions, engaged sessions, purchases (when GA4 was read).
+- `ga4_funnel` (bar): step, users, drop-off percent (when GA4 was read).
+- `tracking_coverage` (table): funnel step, event, status (live, approved, proposed, missing), what it blocks.
 
 ## Suggestions
 
@@ -87,5 +102,5 @@ Save 10–40 suggestions, each tied to findings (`finding_refs`). Priority 1 = h
 critical risk; 3 = nice to have. For rewrites put the current text in `before` and the new text in `after` (titles
 10–51 characters with the main phrase first and no «هوتانا»; descriptions 70–155 characters). One `main_keyword` per
 `target_path`. Health topics: cosmetic and usage wording only. New tags and products to tag are suggestions that name `hutana-tags`
-as the way to apply them. They stay `proposed`: never change their status
+as the way to apply them, and GA4 events are not suggestions here: name `hutana-analytics-events` as the way to add them. They stay `proposed`: never change their status
 without the user's yes in chat.

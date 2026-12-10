@@ -1,7 +1,8 @@
 {{--
     A rich-editor description (brand, category, subcategory, tag) folded to its first lines, the last of them faded under a
     blur (measured from the text, so a title or a paragraph gap never cuts a line in half), until «مشاهده بیشتر» slides
-    the rest open. All of it is in the HTML, folded or not, so search engines read the whole text.
+    the rest open. All of it is in the HTML, folded or not, so search engines read the whole text. The slot goes at the end
+    of the folded text (the page's related tag links).
     <x-catalog::collapsible-description :description="$brand->getDescription()" :lines="3" />
 --}}
 @props(['description', 'lines' => 3])
@@ -44,6 +45,7 @@
             class="page-content overflow-hidden text-sm leading-7 text-ink-500 transition-[height] duration-300 ease-out motion-reduce:transition-none"
         >
             {!! \App\Modules\Catalog\Support\DescriptionHtml::toHtml($description) !!}
+            {{ $slot }}
         </div>
         <div
             x-show="more && ! expanded"

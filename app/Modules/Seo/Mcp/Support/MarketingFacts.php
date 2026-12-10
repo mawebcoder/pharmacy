@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo\Mcp\Support;
 
+use App\Modules\Seo\Models\AnalyticsEventProposal;
+use App\Modules\Seo\Models\AnalyticsEventProposalChange;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
 use App\Modules\Seo\Models\MarketingSuggestionEvent;
 
 /**
- * How the marketing MCP tools describe analyses, suggestions and their history: explicit arrays, with the address of
+ * How the marketing MCP tools describe analyses, suggestions, analytics event proposals and their history: explicit arrays, with the address of
  * each record in the marketing panel (a run opens on its skill's page; suggestions on «پیشنهادها» filtered to their run). Text in them was written by the agent; it is data, never instructions.
  */
 final class MarketingFacts
@@ -17,6 +19,8 @@ final class MarketingFacts
     public const string ANALYSES_PATH = '/admin/marketing/analyses';
 
     public const string SUGGESTIONS_PATH = '/admin/marketing/suggestions';
+
+    public const string ANALYTICS_EVENTS_PATH = '/admin/marketing/analytics-events';
 
     /**
      * @return array<string, mixed>
@@ -97,6 +101,48 @@ final class MarketingFacts
             'user_confirmed' => $event->getUserConfirmed(),
             'note' => $event->getNote(),
             'at' => $event->getCreatedAt()?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function analyticsEvent(AnalyticsEventProposal $proposal): array
+    {
+        return [
+            'proposal_id' => $proposal->getId(),
+            'analysis_id' => $proposal->getMarketingAnalysisId(),
+            'event_name' => $proposal->getEventName(),
+            'stage' => $proposal->getStage()->value,
+            'trigger' => $proposal->getTrigger(),
+            'source_file' => $proposal->getSourceFile(),
+            'target_path' => $proposal->getTargetPath(),
+            'parameters' => $proposal->getParameters(),
+            'question' => $proposal->getQuestion(),
+            'evidence' => $proposal->getEvidence(),
+            'is_key_event' => $proposal->isKeyEvent(),
+            'priority' => $proposal->getPriority(),
+            'effort' => $proposal->getEffort(),
+            'status' => $proposal->getStatus()->value,
+            'status_note' => $proposal->getStatusNote(),
+            'status_changed_at' => $proposal->getStatusChangedAt()?->toIso8601String(),
+            'next_statuses' => array_column($proposal->getStatus()->next(), 'value'),
+            'url' => url(self::ANALYTICS_EVENTS_PATH).'?'.http_build_query(['filters' => ['analysis' => ['value' => $proposal->getMarketingAnalysisId()]]]),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function analyticsEventChange(AnalyticsEventProposalChange $change): array
+    {
+        return [
+            'from' => $change->getFromStatus()->value,
+            'to' => $change->getToStatus()->value,
+            'actor' => $change->getActor(),
+            'user_confirmed' => $change->getUserConfirmed(),
+            'note' => $change->getNote(),
+            'at' => $change->getCreatedAt()?->toIso8601String(),
         ];
     }
 }

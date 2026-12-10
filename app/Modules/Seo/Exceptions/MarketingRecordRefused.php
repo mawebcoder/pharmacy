@@ -7,8 +7,8 @@ namespace App\Modules\Seo\Exceptions;
 use RuntimeException;
 
 /**
- * Why a marketing analysis or suggestion cannot be saved or change status (hutana-marketing-analysis): a stable code,
- * a message, and a hint the agent can act on.
+ * Why a marketing analysis, suggestion or analytics event proposal cannot be saved or change status
+ * (hutana-marketing-analysis, hutana-analytics-events): a stable code, a message, and a hint the agent can act on.
  */
 final class MarketingRecordRefused extends RuntimeException
 {
@@ -52,9 +52,9 @@ final class MarketingRecordRefused extends RuntimeException
         return new self('batch_too_large', "{$count} items; at most {$max} per call.", "Split them into calls of {$max} or fewer.");
     }
 
-    public static function invalidTransition(int $id, string $from, string $to): self
+    public static function invalidTransition(int $id, string $from, string $to, string $what = 'Suggestion'): self
     {
-        return new self('invalid_transition', "Suggestion {$id} is {$from} and cannot become {$to}.", 'Allowed: proposed → approved or dismissed; approved → applied or dismissed. Nothing was changed.');
+        return new self('invalid_transition', "{$what} {$id} is {$from} and cannot become {$to}.", 'Allowed: proposed → approved or dismissed; approved → applied or dismissed. Nothing was changed.');
     }
 
     public static function confirmationRequired(string $to): self
@@ -62,9 +62,17 @@ final class MarketingRecordRefused extends RuntimeException
         return new self('confirmation_required', "Setting {$to} needs user_confirmed: true.", 'Show the user the suggestions and ask; send user_confirmed: true only after their yes in chat. Nothing was changed.');
     }
 
-    public static function notAuthorized(): self
+    public static function notAuthorized(string $permission = 'Approve:MarketingSuggestion'): self
     {
-        return new self('not_authorized', 'This admin may not review marketing suggestions (Approve:MarketingSuggestion).', 'Ask a super admin.');
+        return new self('not_authorized', "This admin may not review these proposals ({$permission}).", 'Ask a super admin.');
+    }
+
+    /**
+     * @param  list<string>  $events
+     */
+    public static function eventsAlreadyProposed(array $events): self
+    {
+        return new self('already_proposed', 'Already proposed, approved or live: '.implode(', ', $events).'.', 'Leave these events out (analytics_list_event_proposals shows them), or dismiss the old proposal first.');
     }
 
     public static function invalidDataset(string $key, string $problem): self

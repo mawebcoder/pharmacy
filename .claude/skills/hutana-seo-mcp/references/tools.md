@@ -91,6 +91,17 @@ search already matches. Error codes added: `already_equal` (two phrases the sear
 `duplicate_value`, `no_change`, `pending_exists`, `not_found`. Admins approve in «پیشنهادهای مترادف» with
 `Approve:SynonymProposal`.
 
+## GA4 event proposal tools (user request, 2026-12-10)
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `analytics_stage_event_proposals` | proposal rows only (`analytics_event_proposals`, `StageAnalyticsEventProposals`) | for a saved `hutana-analytics-events` run; ≤ 40 events; `event_name` snake_case ≤ 40 without `google_`/`firebase_`/`ga_`, `stage`, Persian `trigger`, `source_file`, `target_path`, `parameters` (`{name, value}`, ≤ 25), `question`, `evidence`, `is_key_event`, `priority`, `effort`; idempotent by `idempotency_key`; personal data refused; an event already proposed, approved or applied refused (`already_proposed`); all or nothing |
+| `analytics_list_event_proposals` | no | by status, stage, run or event name, 50 per page, with the status history |
+| `analytics_update_event_proposal_status` | status and history only | proposed → approved or dismissed, approved → applied or dismissed; approved and applied need `user_confirmed`; every change logged in `analytics_event_proposal_events` |
+
+Admins approve, dismiss or mark applied in «پیشنهاد رویدادها» (`/admin/marketing/analytics-events`,
+`Approve:AnalyticsEventProposal`). The server never changes the code or GA4. Error code added: `already_proposed`.
+
 ## Allowlist (`SeoFieldAllowlist`, the single source of truth)
 
 ### Phase 1

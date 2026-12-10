@@ -11,7 +11,7 @@ use Livewire\Component;
 
 /**
  * Product page (roadmap B5 /products/{slug}, B9.5; layout built ahead of S13 by the owner, 2026-11-14): gallery with
- * swipe, thumbnails, hover and full-screen zoom; info (brand, name, badges, its need / nutrient tags, key attributes); a buy box with the SKU
+ * swipe, thumbnails, hover and full-screen zoom; info (brand, name, badges, key attributes); a buy box with the SKU
  * picker (only when there is more than one SKU), price, shelf-life guarantee, stock, shipping and add to cart, sticky on desktop
  * and repeated as a bottom bar on phones and tablets once scrolled past; tabs that show one section at a time
  * (description, ingredients, usage, side effects, drug interactions, warnings, questions); «سؤال خود را اینجا
@@ -239,9 +239,6 @@ new class extends Component
                 @endif
             </ul>
 
-            {{-- Its need / nutrient tags, each to the tag's page of products for the same concern (owner, 2026-12-10). --}}
-            <x-catalog::tag-chips :tags="$product->getTags()" label="نیاز و ترکیب" />
-
             {{-- Why it is discounted, with the exact expiry date, whenever the selected SKU's supplier stock is «زودمصرف»
                  (owner, 2026-11-17). --}}
             @if ($variant?->isNearExpiry())
@@ -421,6 +418,10 @@ new class extends Component
             </div>
         </section>
     @endif
+
+    {{-- Its need / nutrient tags, each to the tag's page of products for the same concern, at the bottom of the page rather
+         than beside the buy box (owner, 2026-12-10). --}}
+    <x-catalog::related-tags :tags="$product->getTags()" label="نیاز و ترکیب" />
 
     <livewire:catalog::product-neighbours :product-id="$product->getId()" wire:key="neighbours-{{ $product->getId() }}" />
 

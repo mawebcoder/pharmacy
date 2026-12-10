@@ -51,6 +51,16 @@ change the site. Statuses are bookkeeping, logged in `marketing_suggestion_event
 `../hutana-marketing-analysis/references/save-run.md`; the pass of all skills: `hutana-marketing-pipeline`; tests in
 `app/Modules/Seo/Tests/Feature/MarketingRecordsMcpTest.php`.
 
+**GA4 event proposals** (user request, 2026-12-10): three tools stage and track the events the
+`hutana-analytics-events` skill proposes (`analytics_stage_event_proposals`, `analytics_list_event_proposals`,
+`analytics_update_event_proposal_status`). Each staged event is an `AnalyticsEventProposal` tied to the skill's run,
+shown on «پیشنهاد رویدادها» (`/admin/marketing/analytics-events`); its statuses move like a marketing suggestion's
+(`StageAnalyticsEventProposals`, `ChangeAnalyticsEventProposalStatus`) and every change is logged in
+`analytics_event_proposal_events` (`AnalyticsEventProposalChange`, append-only). Approved and applied need
+`user_confirmed` from chat or `Approve:AnalyticsEventProposal` in the panel. An event already proposed, approved or
+applied is refused (`already_proposed`). The code change itself is made by the skill on `dev`, never by the server;
+tests in `app/Modules/Seo/Tests/Feature/AnalyticsEventProposalsTest.php`.
+
 Read these before writing code:
 - `references/spec.md`: the original 15-tool spec (sections 1–18). It's the target; `tools.md` says what each tool
   becomes in the code and in which phase.

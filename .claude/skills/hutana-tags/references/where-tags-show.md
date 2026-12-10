@@ -1,5 +1,8 @@
 # Where tags reach shoppers (checked in the code on 2026-12-10)
 
+Tag links are always visible to shoppers too, never hidden for Google only: hidden links break Google's spam
+policies (owner chose the folded bottom placement, 2026-12-10).
+
 Read this before judging, suggesting or changing tags. The code wins if it has moved on: query the graphify graph,
 then read the files named here.
 
@@ -20,10 +23,10 @@ No marketing skill stages or applies tags.
 
 | Place | What shows | Code |
 |---|---|---|
-| Tag page `/t/{slug}` | H1, type, the «نیازهای دیگر» row (featured tags), the product list with filters, then the intro folded under it. Title = `seo_title` ?? name; meta description = `seo_description` ?? intro ?? «خرید آنلاین محصولات … در هوتانا.»; BreadcrumbList. `noindex` while it has no product for sale. A banner slot (`place="tag"`). | `app/Modules/Catalog/resources/views/livewire/⚡tag-page.blade.php` |
-| Product page | the product's tags as chips under the badges («نیاز و ترکیب»), in chip order, each linking to its tag page | `⚡product-page.blade.php` |
+| Tag page `/t/{slug}` | H1, type, the product list with filters, then the intro folded under it, ending in a «نیازهای دیگر» line of links to the other featured tags. Title = `seo_title` ?? name; meta description = `seo_description` ?? intro ?? «خرید آنلاین محصولات … در هوتانا.»; BreadcrumbList. `noindex` while it has no product for sale. A banner slot (`place="tag"`). | `app/Modules/Catalog/resources/views/livewire/⚡tag-page.blade.php` |
+| Product page | a «نیاز و ترکیب» line of links to its tags, in chip order, at the bottom under the info tabs (not beside the buy box) | `⚡product-page.blade.php`, `components/related-tags.blade.php` |
 | Product lists (category, subcategory, brand, search, collection) | a «نیاز و ترکیب» filter group with the listed products' tags (URL `?tag[0]=id`); not on a tag's own page | `app/Modules/Catalog/Queries/ProductListing.php` (`tagFacet`), `Livewire/ProductListing.php` |
-| Category and subcategory pages | «خرید بر اساس نیاز»: the `need` tags of its products for sale, linking to the tag pages | `⚡category-page.blade.php`, `Tag::scopeNeedsAmong` |
+| Category and subcategory pages | no tag row above the products (shoppers use the «نیاز و ترکیب» filter); a «خرید بر اساس نیاز» line of links to the `need` tags of its products for sale ends the folded description under the list | `⚡category-page.blade.php`, `Tag::scopeNeedsAmong` |
 | Search page `/search` | featured tags under «پیشنهاد ما / جستجوهای پرطرفدار» when the box is empty or nothing was found | `search-page.blade.php` |
 | Instant search (typing) | up to 3 matching tags, typo-tolerant, with synonyms | `SearchSuggestionsQuery.php` |
 | Product search | tag names are in the product documents, so «پوست چرب» finds the tagged products | `Search/ProductDocument.php` |

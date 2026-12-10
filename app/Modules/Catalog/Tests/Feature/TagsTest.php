@@ -10,6 +10,7 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Tag;
+use Illuminate\Support\Str;
 
 it('builds the tag slug from the English name, else the Persian name', function (): void {
     $iron = app(SaveTag::class)(TagData::fromArray([Tag::COLUMN_NAME_FA => 'آهن', Tag::COLUMN_NAME_EN => 'Iron', Tag::COLUMN_TYPE => 'nutrient']));
@@ -43,13 +44,18 @@ it('shows the featured tags on the home page in their order, linking to /t/{slug
         ->assertDontSee('برچسب عادی');
 });
 
-it('shows the tag page with the current chip selected', function (): void {
+it('ends the tag page with the other featured tags as links, not its own', function (): void {
     Tag::factory()->featured()->create([Tag::COLUMN_NAME_FA => 'آهن', Tag::COLUMN_SLUG => 'iron']);
+    Tag::factory()->featured()->create([Tag::COLUMN_NAME_FA => 'پوست خشک', Tag::COLUMN_SLUG => 'dry-skin']);
 
-    $this->get('/t/iron')
+    $page = $this->get('/t/iron')
         ->assertOk()
         ->assertSee('<title>آهن', escape: false)
-        ->assertSee('aria-current="page"', escape: false);
+        ->assertSee('href="'.route('tags.show', 'dry-skin').'"', escape: false)
+        ->getContent();
+    $otherTags = Str::between($page, 'نیازهای دیگر:', '</nav>');
+
+    expect($otherTags)->toContain('پوست خشک')->not->toContain('آهن');
 });
 
 it('does not show deleted or unknown tags', function (Closure $makeTag): void {
@@ -61,7 +67,7 @@ it('does not show deleted or unknown tags', function (Closure $makeTag): void {
     'unknown' => [fn (): null => null],
 ]);
 
-it('shows a product\'s tags as chips in their order, each linking to its tag page', function (): void {
+it('shows a product\'s tags at the bottom of its page in their order, each linking to its tag page', function (): void {
     $product = Product::factory()->active()->create();
     ProductVariant::factory()->for($product)->create();
     $product->tags()->attach([
@@ -71,7 +77,7 @@ it('shows a product\'s tags as chips in their order, each linking to its tag pag
 
     $this->get(route('products.show', $product->getSlug()))
         ->assertOk()
-        ->assertSeeInOrder(['پوست چرب', 'نیاسینامید'])
+        ->assertSeeInOrder(['نیاز و ترکیب:', 'پوست چرب', 'نیاسینامید'])
         ->assertSee('href="'.route('tags.show', 'oily-skin').'"', escape: false);
 });
 
@@ -105,9 +111,9 @@ it('shows a tag\'s intro and uses its own SEO title and description, else the na
         ->assertSee('<meta name="description" content="برای پوست مستعد جوش.">', escape: false);
 });
 
-it('offers the concern tags of a category\'s products for sale on its page', function (): void {
+it('offers the concern tags of a category\'s products for sale under its product list', function (): void {
     $category = Category::factory()->create();
-    $forSale = Product::factory()->active()->create([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId()]);
+    $forSale = Product::factory()->active()->create([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId(), Product::COLUMN_NAME_FA => 'شامپو تقویت مو']);
     ProductVariant::factory()->for($forSale)->create();
     $notForSale = Product::factory()->create([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId()]);
     $forSale->tags()->attach([
@@ -118,8 +124,7 @@ it('offers the concern tags of a category\'s products for sale on its page', fun
 
     $this->get($category->url())
         ->assertOk()
-        ->assertSee('خرید بر اساس نیاز')
-        ->assertSee('ریزش مو')
+        ->assertSeeInOrder(['شامپو تقویت مو', 'خرید بر اساس نیاز:', 'ریزش مو'])
         ->assertDontSee('کافئین')
         ->assertDontSee('شوره سر');
 });
