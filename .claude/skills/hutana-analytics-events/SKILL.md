@@ -65,7 +65,7 @@ Read before working:
   If the server doesn't answer, say so and stop (skill `hutana-seo-mcp-setup`).
 - **What is live already**: search the code for the tag and events (`grep -rn "gtag\|analytics" resources app/Modules`)
   and list each event that already fires, with its file. Without the base tag, the first suggestion is the tag itself.
-- **GA4** when the server has GA4 tools (`ga4_*`; not built yet as of 2026-12-10): events received in the last 28 days,
+- **GA4** (`ga4_list_events`, `ga4_funnel`, `ga4_run_report`; `phase_not_enabled` until connected): events received in the last 28 days,
   their counts, parameters, key events, and events that arrive without items or value. Otherwise put GA4 in `gaps`.
 
 ### 2. Business scope
@@ -135,7 +135,7 @@ history shows who approved them and when.
    `php artisan test --compact` on the files you changed.
 4. `vendor/bin/pint --dirty --format agent`, then `graphify update app`.
 5. Show the diff summary and ask before committing; commit and push only to `dev`, with the project's commit style.
-6. Once the user says it is live on production and they saw the events in GA4 (Realtime or DebugView),
+6. Once the user says it is live on production, check with `ga4_realtime` that each event arrives (or the user saw it in GA4 DebugView), then,
    `analytics_update_event_proposal_status` with `status: applied` and `user_confirmed: true` for exactly those ids.
    Marking `purchase` (and `begin_checkout` if wanted) as a key event is the user's step in GA4 (Admin → Events).
 

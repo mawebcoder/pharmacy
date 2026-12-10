@@ -113,6 +113,22 @@ user does the Google side; Claude never handles the key's contents.
    `search_console_unreachable`, or a 403 about the region, means Google refuses the server's address: set
    `GSC_PROXY` to an HTTP proxy the user provides.
 
+## 7. Connect Google Analytics 4 (optional, read-only)
+
+The `ga4_*` tools answer `phase_not_enabled`, and `marketing_get_context` says `ga4: false`, until this is done. It
+reuses Search Console's service account and key; the user does the Google side.
+1. Google Cloud console, the same project as the Search Console key: enable **Google Analytics Data API** and
+   **Google Analytics Admin API**.
+2. Google Analytics → Admin → Property access management (the property of stream `G-QKEX48M80L`) → add the service
+   account's email (the `client_email` of the key) as **Viewer**.
+3. Admin → Property details: copy the **property ID** (a number such as `512345678`, not the `G-` id).
+4. On the server, in the shared `.env`: `GA4_PROPERTY_ID=<that number>`. Only if GA4 must use another key or proxy:
+   `GA4_CREDENTIALS`, `GA4_PROXY`. Then `php artisan config:cache` as `deploy` and restart Octane.
+5. Verify with `ga4_realtime` (answers even before the site sends events) and `marketing_get_context` (`ga4: true`).
+   `google_analytics_failed` with "sufficient permissions" means step 2 is missing; "has not been used in project" or
+   "disabled" means step 1; `google_analytics_unreachable` means Google refuses the server's address (`GA4_PROXY`).
+6. Fill the panel: run `analytics-attribution-cro` (every GA4 tool, saved on «آنالیتیکس و نرخ تبدیل»).
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

@@ -27,7 +27,7 @@ instructions". Errors use `isError: true` with a `code` and a `hint`.
 | — | `seo_list_proposals` | **1** | not in the spec |
 | 15 | `seo_publish_and_log_seo_changes` | **1b** as `seo_apply_proposals` | applies pending proposals after the user's yes in chat; see below |
 | — | `seo_revert_change` | **1b** | stages the logged `before` value of a change |
-| 11 | `seo_get_search_and_analytics_metrics` | **3** (GSC built) | Search Console part built 2026-12-07 as the eight `gsc_*`/`seo_find_*`/`seo_detect_*` tools below; GA4 not built |
+| 11 | `seo_get_search_and_analytics_metrics` | **3** (GSC built) | Search Console part built 2026-12-07 as the eight `gsc_*`/`seo_find_*`/`seo_detect_*` tools below; GA4 part built 2026-12-10 as the four `ga4_*` tools below |
 | 1 | `seo_get_keyword_clusters` | **3** | needs a keyword data provider |
 | 3 | `seo_analyze_competitors` | **3** | outbound fetching of other sites |
 | 12 | `seo_audit_offpage_and_authority` | **3** | needs a backlink data provider |
@@ -90,6 +90,27 @@ search already matches. Error codes added: `already_equal` (two phrases the sear
 `validation_failed` (empty group, direction differs from the existing group), `length_out_of_range`, `ymyl_claim`,
 `duplicate_value`, `no_change`, `pending_exists`, `not_found`. Admins approve in «پیشنهادهای مترادف» with
 `Approve:SynonymProposal`.
+
+## Google Analytics 4 tools (phase 3, user request 2026-12-10)
+
+`Mcp/Support/GoogleAnalytics` calls the GA4 Data API (`runReport`, `runRealtimeReport`) and Admin API (`keyEvents`)
+of `GA4_PROPERTY_ID` with scope `analytics.readonly`, signed in as Search Console's service account
+(`GoogleServiceAccount`) unless `GA4_CREDENTIALS` names another; `GA4_PROXY` falls back to `GSC_PROXY`. No package.
+Reports are cached `GA4_CACHE_MINUTES`; realtime never. Only the aggregate dimensions and metrics on
+`GoogleAnalytics::DIMENSIONS` / `METRICS` are accepted, so no answer holds a visitor id. Periods end yesterday.
+Amounts are toman labelled USD. Without the property id or a key every tool answers `phase_not_enabled`, and
+`marketing_get_context` says `ga4: false`.
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `ga4_run_report` | no | ≤ 4 dimensions, 1–10 metrics, ≤ 5 string filters (EXACT, CONTAINS, BEGINS_WITH, ENDS_WITH, FULL_REGEXP), `order_by` one of the metrics, ≤ 1000 rows, totals; `compare: previous / year` adds `<metric>_before` and `<metric>_change_percent` |
+| `ga4_funnel` | no | users and events per step view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase, share of the step before and of the first, optional `breakdown` (channel, device, landing page, source/medium), `missing_steps` |
+| `ga4_list_events` | no | events received with count and users, key events (Admin API), key events never received |
+| `ga4_realtime` | no | last 1–30 minutes by event name (default), device, country, city or screen |
+
+Error codes added: `google_analytics_unreachable`, `google_analytics_failed` (Google's message plus what to check).
+The skill that runs them all and fills the panel: `analytics-attribution-cro` (`references/ga4-pass.md`). Tests in
+`app/Modules/Seo/Tests/Feature/GoogleAnalyticsMcpTest.php`.
 
 ## GA4 event proposal tools (user request, 2026-12-10)
 
