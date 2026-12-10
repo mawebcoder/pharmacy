@@ -33,7 +33,7 @@ this pass's `run_key`. Finish one skill (saved, `analysis_id` in hand) before st
 | 1 | `google-stack-data-gatherer` | Raw Google data first: Search Console now; GA4, Tag Manager, Ads, Business Profile, Merchant Center once connected. |
 | 2 | `app-db-data-gatherer` | Ground truth from the code and database, so later skills cite real routes, counts and figures. |
 | 3 | `search-seo-strategist` | SEO and keyword strategy from 1 and 2. |
-| 4 | `analytics-attribution-cro` | Tracking and conversion, from 1 and 2. |
+| 4 | `analytics-attribution-cro` | Runs every GA4 tool and fills its page with the GA4 data, then tracking and conversion, from 1 and 2. |
 | 5 | `paid-acquisition-growth` | Paid efficiency against the funnel from 4. |
 | 6 | `merchant-center-shopping` | Feed and Shopping against the catalog from 2. |
 | 7 | `local-reputation-gbp` | Local listing and reviews against the site's NAP and schema. |
@@ -49,7 +49,7 @@ Reuse, don't refetch: a later skill reads the earlier runs of this pass with `ma
 
 ## When a skill cannot do its job
 
-A skill whose sources are not connected (today: GA4, Tag Manager, Google Ads, Business Profile, Merchant Center) still
+A skill whose sources are not connected (today: Tag Manager, Google Ads, Business Profile, Merchant Center; GA4 until `GA4_PROPERTY_ID` is set) still
 runs and still saves: what it could check from the site, code and catalog, its `gaps`, and one finding saying what the
 missing source blocks. It never invents figures. If saving fails, follow the error table in
 `../hutana-marketing-analysis/references/save-run.md`; if it still fails, keep that payload as JSON in the scratchpad,

@@ -32,8 +32,8 @@ other findings instead of redoing the event plan, and never suggest an event tha
 ## Steps
 
 1. **Context.** `marketing_get_context`: connected sources, the latest Search Console snapshot ids and every skill's
-   latest run. Anything not connected goes in `gaps` (GA4, Tag Manager, Google Ads, Business Profile and Merchant
-   Center are not connected today).
+   latest run. Anything not connected goes in `gaps` (GA4 when `sources.ga4` is false; Tag Manager, Google Ads,
+   Business Profile and Merchant Center are not connected today).
 2. **Gather, read-only, one source at a time** (skip what an earlier run of this pass already has):
    - Search Console: `seo_detect_content_decay`, `seo_find_striking_distance`, `seo_find_ctr_anomalies`,
      `seo_detect_query_cannibalization`, `gsc_compare_periods` (28 complete days against the 28 before, and year
@@ -43,12 +43,12 @@ other findings instead of redoing the event plan, and never suggest an event tha
      top issues.
    - Catalog: `catalog_list_categories`, `catalog_list_brands`, `catalog_list_tags`, `catalog_list_collections`,
      `catalog_list_products` (price in toman and stock; never cost or sales).
-   - Google Analytics 4 (property `G-QKEX48M80L`): when the server has GA4 tools (`ga4_*`), read the last 28 complete
+   - Google Analytics 4 (property `G-QKEX48M80L`): through `ga4_run_report`, `ga4_funnel`, `ga4_list_events` and `ga4_realtime` (reuse the pass's `analytics-attribution-cro` run when there is one), read the last 28 complete
      days against the 28 before: sessions, engaged sessions and engagement rate by channel, source/medium and device;
      landing pages with sessions, engagement, add-to-cart, checkout and purchase rate; the funnel `view_item` →
      `add_to_cart` → `begin_checkout` → `purchase` with drop-off per step; revenue, orders and average order value
      (amounts in toman, labelled USD); top products; site search terms; key events. Note GA4's lag (about 24–48
-     hours), thresholding and sampling. When GA4 can't be read (no `ga4_*` tools as of 2026-12-10, no access, or no
+     hours), thresholding and sampling. When GA4 can't be read (`phase_not_enabled`, no access, or no
      data yet because the site sends nothing), say so in `gaps` and still write the `analytics` section from the code
      and the `hutana-analytics-events` run: whether the tag is live, which funnel steps can't be measured, and what
      each missing event blocks.

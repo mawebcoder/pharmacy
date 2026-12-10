@@ -71,6 +71,21 @@ return [
         'timeout_seconds' => 20,
     ],
 
+    /*
+    | Google Analytics 4 (owner, 2026-12-10): read-only reports, the purchase funnel, the events received and the last
+    | 30 minutes for the SEO MCP server's ga4_* tools (hutana-seo-mcp, phase 3), on the property G-QKEX48M80L streams
+    | into. «property_id» is the property's number (Admin → Property details), not the G- measurement id. The service
+    | account is Search Console's unless GA4_CREDENTIALS names another; it is added as a Viewer of the property. Without
+    | a property id and a key the tools answer phase_not_enabled. Amounts are toman, sent labelled USD (no rial in GA4).
+    */
+    'google_analytics' => [
+        'property_id' => env('GA4_PROPERTY_ID'),
+        'credentials' => env('GA4_CREDENTIALS'),
+        'proxy' => env('GA4_PROXY'),
+        'cache_minutes' => (int) env('GA4_CACHE_MINUTES', 60),
+        'timeout_seconds' => 20,
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

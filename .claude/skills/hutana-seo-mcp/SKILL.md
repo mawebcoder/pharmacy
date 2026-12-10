@@ -37,7 +37,13 @@ untagged or deleted through the server. The workflow is the `hutana-tags` skill;
 service account (Restricted user of `sc-domain:hutana.ir`) whose key is in `GSC_CREDENTIALS` on the server, a JWT
 signed with openssl and plain `Http::integration` calls, no Google package; answers cached. Without the key they
 answer `phase_not_enabled`. Contracts in `references/tools.md`; tests in `Tests/Feature/SearchConsoleMcpTest.php`.
-GA4, CrUX/PageSpeed, keyword volume, competitors and backlinks are still not built.
+
+**Google Analytics 4** (user request, 2026-12-10, phase 3): four read-only tools (`ga4_run_report`, `ga4_funnel`,
+`ga4_list_events`, `ga4_realtime`) through `Mcp/Support/GoogleAnalytics` on `GA4_PROPERTY_ID`, signed in as the same
+service account (`Mcp/Support/GoogleServiceAccount`, shared with Search Console) unless `GA4_CREDENTIALS` is set; the
+account must be a Viewer of the property with the Data and Admin APIs enabled. Aggregate dimensions and metrics only.
+Contracts in `references/tools.md`; tests in `Tests/Feature/GoogleAnalyticsMcpTest.php`.
+CrUX/PageSpeed, keyword volume, competitors and backlinks are still not built.
 
 **Marketing records** (user request, 2026-12-09): seven tools save and read the runs of the marketing skills
 (`marketing_get_context`, `marketing_save_analysis`, `marketing_list_analyses`, `marketing_get_analysis`,

@@ -27,8 +27,6 @@ final class SearchConsole
 
     private const string SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 
-    private const string TOKEN_URL = 'https://oauth2.googleapis.com/token';
-
     private const string WEBMASTERS_URL = 'https://www.googleapis.com/webmasters/v3/sites/';
 
     private const string INSPECTION_URL = 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
@@ -242,17 +240,16 @@ final class SearchConsole
      */
     private function accessToken(): string
     {
-        $account = $this->account();
-        $key = 'seo:gsc:token:'.md5($account['client_email']);
+        $account = GoogleServiceAccount::from((string) config('services.search_console.credentials'), 'GSC_CREDENTIALS', 'Search Console is not connected: set GSC_CREDENTIALS to a service account key on the server.');
+        $key = 'seo:gsc:token:'.md5($account->clientEmail);
         $token = Cache::get($key);
 
         if (is_string($token)) {
             return $token;
         }
 
-        $now = time();
-        $assertion = $this->jwt($account, $now);
-        $response = $this->send('oauth.token', fn (PendingRequest $http): Response => $http->asForm()->post(self::TOKEN_URL, [
+        $assertion = $account->assertion(self::SCOPE, time());
+        $response = $this->send('oauth.token', fn (PendingRequest $http): Response => $http->asForm()->post(GoogleServiceAccount::TOKEN_URL, [
             'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
             'assertion' => $assertion,
         ]));
@@ -291,55 +288,5 @@ final class SearchConsole
         }
 
         return $response;
-    }
-
-    /**
-     * The service account from GSC_CREDENTIALS: a path to its JSON key file, or the JSON itself.
-     *
-     * @return array{client_email: string, private_key: string}
-     *
-     * @throws SeoProposalRefused
-     */
-    private function account(): array
-    {
-        $credentials = trim((string) config('services.search_console.credentials'));
-
-        if ($credentials === '') {
-            throw new SeoProposalRefused('phase_not_enabled', 'Search Console is not connected: set GSC_CREDENTIALS to a service account key on the server.');
-        }
-
-        $json = str_starts_with($credentials, '{') ? $credentials : (is_readable($credentials) ? (string) file_get_contents($credentials) : '');
-        $account = json_decode($json, true);
-
-        if (! is_array($account) || ! is_string($account['client_email'] ?? null) || ! is_string($account['private_key'] ?? null)) {
-            throw new SeoProposalRefused('phase_not_enabled', 'GSC_CREDENTIALS is not a readable service account JSON key.');
-        }
-
-        return ['client_email' => $account['client_email'], 'private_key' => $account['private_key']];
-    }
-
-    /**
-     * @param  array{client_email: string, private_key: string}  $account
-     *
-     * @throws SeoProposalRefused
-     */
-    private function jwt(array $account, int $now): string
-    {
-        $encode = fn (string $value): string => rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
-        $input = $encode((string) json_encode(['alg' => 'RS256', 'typ' => 'JWT'])).'.'.$encode((string) json_encode([
-            'iss' => $account['client_email'],
-            'scope' => self::SCOPE,
-            'aud' => self::TOKEN_URL,
-            'iat' => $now,
-            'exp' => $now + 3600,
-        ]));
-
-        $privateKey = openssl_pkey_get_private($account['private_key']);
-
-        if ($privateKey === false || ! openssl_sign($input, $signature, $privateKey, OPENSSL_ALGO_SHA256)) {
-            throw new SeoProposalRefused('phase_not_enabled', 'The private key in GSC_CREDENTIALS cannot sign.');
-        }
-
-        return $input.'.'.$encode($signature);
     }
 }
