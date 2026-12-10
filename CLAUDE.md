@@ -1,3 +1,10 @@
+# IMPORTANT (highest priority): never change the production server over SSH without the user's permission
+
+- SSH to the production server (`root@185.221.237.81`, or `deploy@` for the SEO MCP server) is for **reading** by default: logs, `supervisorctl status`, config files, disk and memory, `SELECT` queries.
+- **Never update anything on the server directly over SSH without first asking the user and getting a clear yes in chat**, even if it looks small or urgent. That includes editing files or `.env`; `git`, `composer`, `npm` or `artisan` commands that write (migrate, cache, queue, config, tinker writes); restarting or reloading services; writes to MySQL, Redis or Meilisearch; and installing packages.
+- To ask, tell the user what you found, the exact commands you would run and what they change, then wait. One yes covers only that change; ask again for the next one.
+- Code and config changes normally reach production through the repository: commit, push to `dev`, and the user merges to `main`, which deploys through CI/CD.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
