@@ -24,7 +24,6 @@ enum MarketingSkill: string implements HasLabel
     case SearchSeoStrategist = 'search-seo-strategist';
     case AnalyticsAttributionCro = 'analytics-attribution-cro';
     case PaidAcquisitionGrowth = 'paid-acquisition-growth';
-    case MerchantCenterShopping = 'merchant-center-shopping';
     case LocalReputationGbp = 'local-reputation-gbp';
     case ProfitUnitEconomics = 'profit-unit-economics';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
@@ -42,7 +41,6 @@ enum MarketingSkill: string implements HasLabel
             self::SearchSeoStrategist => 'راهبرد سئو',
             self::AnalyticsAttributionCro => 'آنالیتیکس و نرخ تبدیل',
             self::PaidAcquisitionGrowth => 'تبلیغات کلیکی و رشد',
-            self::MerchantCenterShopping => 'مرچنت سنتر و شاپینگ',
             self::LocalReputationGbp => 'سئوی محلی و اعتبار',
             self::ProfitUnitEconomics => 'سود و اقتصاد واحد',
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
@@ -62,7 +60,6 @@ enum MarketingSkill: string implements HasLabel
             self::SearchSeoStrategist => Heroicon::OutlinedMagnifyingGlass,
             self::AnalyticsAttributionCro => Heroicon::OutlinedFunnel,
             self::PaidAcquisitionGrowth => Heroicon::OutlinedMegaphone,
-            self::MerchantCenterShopping => Heroicon::OutlinedShoppingBag,
             self::LocalReputationGbp => Heroicon::OutlinedMapPin,
             self::ProfitUnitEconomics => Heroicon::OutlinedBanknotes,
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
@@ -84,7 +81,6 @@ enum MarketingSkill: string implements HasLabel
             self::GoogleTrends => AdminNavigation::MARKETING_TRENDS,
             self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
             self::PaidAcquisitionGrowth => AdminNavigation::MARKETING_ADS,
-            self::MerchantCenterShopping => AdminNavigation::MARKETING_MERCHANT,
             self::LocalReputationGbp => AdminNavigation::MARKETING_BUSINESS_PROFILE,
             self::AppDbDataGatherer, self::SearchSeoStrategist, self::ProfitUnitEconomics, self::ProductUxCodebaseGrowth, self::LandingPages => AdminNavigation::MARKETING_SITE,
         };

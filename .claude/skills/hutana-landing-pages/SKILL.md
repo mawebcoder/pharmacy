@@ -123,7 +123,7 @@ Don't wait if they asked for the result straight away.
 ### 6. Save the run (every run)
 Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_analysis` with `skill: hutana-landing-pages`, `idempotency_key: hutana-landing-pages-<UTC timestamp>`,
-  `run_key` only inside a `hutana-marketing-pipeline` pass (there it runs as step 11, after `product-ux-codebase-growth`,
+  `run_key` only inside a `hutana-marketing-pipeline` pass (there it runs as step 10, after `product-ux-codebase-growth`,
   and reads the pass's earlier runs instead of refetching), scope `landing_pages`, `search`, `content`, `conversion`, `catalog`,
   `competitors` as covered, every source with its window, every missing source in `gaps`.
 - Sections: one for optimizations (findings by page), one for new pages, one for technical blockers.

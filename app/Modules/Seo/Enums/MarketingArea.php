@@ -39,7 +39,7 @@ enum MarketingArea: string implements HasLabel
             self::Analytics => 'آنالیتیکس و ردیابی',
             self::Conversion => 'نرخ تبدیل و قیف خرید',
             self::Paid => 'تبلیغات کلیکی',
-            self::Feed => 'فید محصولات و مرچنت',
+            self::Feed => 'فید محصولات',
             self::Local => 'محلی و اعتبار',
             self::Catalog => 'کاتالوگ و موجودی',
             self::Margin => 'سود و اقتصاد واحد',

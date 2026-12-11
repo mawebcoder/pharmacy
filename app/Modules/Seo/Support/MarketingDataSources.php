@@ -278,10 +278,12 @@ final class MarketingDataSources
                     self::field('کلمهٔ اصلی صفحه', 'main_keyword', 'run dataset', 'یک کلمهٔ اصلی و چند کلمهٔ کمکی برای هر صفحه.'),
                     self::field('مشکلات فنی', 'issue codes', 'seo_run_automated_seo_scan', 'عنوان، توضیح، canonical، schema و لینک‌های خراب.'),
                     self::field('شکاف برچسب', 'tag_gaps', 'catalog_list_tags + Search Console', 'نیاز یا ترکیبی که جستجو دارد ولی برچسب ندارد.'),
+                    self::field('schema محصول', 'Product · offers, brand, gtin13', 'seo_audit_catalog_commerce_and_schema', 'قیمت، موجودی، برند و شناسهٔ محصول که گوگل در نتایج نشان می‌دهد.'),
                 ],
                 [
                     'بازنویسی' => 'پیشنهادهای عنوان و توضیح را در فرم همان صفحه در پنل اعمال کنید.',
                     'برچسب' => 'شکاف‌های برچسب را با /hutana-tags پیشنهاد و پس از تأیید بسازید.',
+                    'schema' => 'محصولات بدون GTIN، برند یا تصویر را در فرم محصول کامل کنید.',
                 ],
             ],
             MarketingSkill::AnalyticsAttributionCro => [
@@ -319,15 +321,6 @@ final class MarketingDataSources
                     self::field('عبارت‌های جستجو', 'search_term_view', 'Google Ads API', 'آنچه مردم نوشتند و تبلیغ نشان داده شد.'),
                 ],
                 ['بودجه' => 'هر کانالی که هزینهٔ هر سفارشش از «حد سودآور» در «سود و اقتصاد واحد» بیشتر است، کم یا متوقف شود.'],
-            ],
-            MarketingSkill::MerchantCenterShopping => [
-                'Merchant API / Content API (هنوز وصل نیست؛ ایران کشور هدف Shopping نیست)، و کاتالوگ سایت (catalog_list_products) برای مقایسهٔ قیمت و موجودی.',
-                [
-                    self::field('وضعیت محصول', 'destinationStatuses (approved, disapproved, pending)', 'Merchant API · productstatuses', 'تأیید یا رد هر محصول.'),
-                    self::field('دلیل رد', 'itemLevelIssues', 'Merchant API · productstatuses', 'مشکل هر محصول در فید.'),
-                    self::field('شناسه، قیمت، موجودی', 'gtin, price, availability', 'Merchant API · products', 'باید با سایت یکی باشد.'),
-                ],
-                ['فید' => 'اختلاف قیمت یا موجودی فید با سایت را در فرم محصول درست کنید.'],
             ],
             MarketingSkill::LocalReputationGbp => [
                 'Business Profile Performance API و Reviews (هنوز وصل نیست؛ ثبت و تأیید کسب‌وکار ایرانی در گوگل معمولاً ممکن نیست)، و نام، نشانی و تلفن در فوتر، صفحهٔ تماس و schema سایت.',

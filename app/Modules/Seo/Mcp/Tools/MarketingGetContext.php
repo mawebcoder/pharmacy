@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('marketing_get_context')]
-#[Description('Read-only. Where the marketing panel («بازاریابی») stands before an analysis: which data sources the server can read (Search Console and GA4 yes or no; Tag Manager, Google Ads, Business Profile and Merchant Center are not connected), the latest saved Search Console snapshot for each period length (its id goes into marketing_save_analysis as search_console_snapshot_id), how many analyses are saved and suggestions per status, the latest run of every marketing skill and its page, the areas and statuses the save tools accept, and the panel pages.')]
+#[Description('Read-only. Where the marketing panel («بازاریابی») stands before an analysis: which data sources the server can read (Search Console and GA4 yes or no; Tag Manager, Google Ads and Business Profile are not connected), the latest saved Search Console snapshot for each period length (its id goes into marketing_save_analysis as search_console_snapshot_id), how many analyses are saved and suggestions per status, the latest run of every marketing skill and its page, the areas and statuses the save tools accept, and the panel pages.')]
 #[IsReadOnly]
 final class MarketingGetContext extends SeoTool
 {
@@ -56,7 +56,6 @@ final class MarketingGetContext extends SeoTool
                 'tag_manager' => false,
                 'google_ads' => false,
                 'business_profile' => false,
-                'merchant_center' => false,
             ],
             'search_console_snapshots' => $snapshots,
             'analyses_count' => MarketingAnalysis::query()->count(),

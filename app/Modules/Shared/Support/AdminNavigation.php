@@ -49,8 +49,6 @@ final class AdminNavigation
 
     public const string MARKETING_ADS = 'گوگل ادز';
 
-    public const string MARKETING_MERCHANT = 'مرچنت سنتر';
-
     public const string MARKETING_BUSINESS_PROFILE = 'گوگل بیزینس پروفایل';
 
     public const string MARKETING_SITE = 'سئو، سایت و سود';
@@ -93,9 +91,8 @@ final class AdminNavigation
             $header(self::MARKETING_TAG_MANAGER, 'بازاریابی', Heroicon::OutlinedPuzzlePiece, 4),
             $header(self::MARKETING_TRENDS, 'بازاریابی', Heroicon::OutlinedArrowTrendingUp, 5),
             $header(self::MARKETING_ADS, 'بازاریابی', Heroicon::OutlinedMegaphone, 6),
-            $header(self::MARKETING_MERCHANT, 'بازاریابی', Heroicon::OutlinedShoppingCart, 7),
-            $header(self::MARKETING_BUSINESS_PROFILE, 'بازاریابی', Heroicon::OutlinedMapPin, 8),
-            $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 9),
+            $header(self::MARKETING_BUSINESS_PROFILE, 'بازاریابی', Heroicon::OutlinedMapPin, 7),
+            $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 8),
             $header(self::SYSTEM_STORE, 'سیستم', Heroicon::OutlinedBuildingStorefront, 1),
             $header(self::SYSTEM_ACCESS, 'سیستم', Heroicon::OutlinedUserGroup, 2),
             $header(self::SYSTEM_LOGS, 'سیستم', Heroicon::OutlinedClipboardDocumentCheck, 3),
