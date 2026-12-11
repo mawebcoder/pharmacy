@@ -25,7 +25,7 @@ Every run of this skill ends by saving it on the server, so its page in the admi
 
 1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs).
 2. After the checks above, `marketing_save_analysis` with `skill: local-reputation-gbp`, `idempotency_key:
-   local-reputation-gbp-<UTC timestamp>`, `run_key` when a `hutana-marketing-pipeline` pass gave you one, the areas (local, technical), every
+   local-reputation-gbp-<UTC timestamp>`, no `run_key` (this skill is not part of the `hutana-marketing-pipeline` pass for now), the areas (local, technical), every
    source read with its window and `captured_at`, every unavailable source in `gaps`, the findings by section (observed
    or assumption), and these datasets when the data exists: `headline` (stat: rating, reviews, unanswered, calls, direction requests), `nap_check` (table: field, Business Profile, website footer, contact page, schema, match), `review_themes` (bar: theme, mentions), `local_terms` (table). If Business Profile is not connected, save the website side (NAP, `LocalBusiness`/`Pharmacy` schema) and say so in `gaps`.
 3. Suggestions: yes: listing fixes, NAP and schema fixes, review replies to draft, local posts. When it makes them, `marketing_save_suggestions` with the `analysis_id` from step 2; they stay
