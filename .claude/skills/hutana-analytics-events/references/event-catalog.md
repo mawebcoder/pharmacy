@@ -47,7 +47,7 @@ need it in the suggestion.
 
 | Parameter | Hutana value |
 |---|---|
-| `item_id` | the SKU code (`ProductVariant::getSku()`), the same id Merchant Center will use |
+| `item_id` | the SKU code (`ProductVariant::getSku()`), the same id as the Product schema `sku` |
 | `item_name` | the product's Persian name |
 | `item_brand` | the brand's Persian name |
 | `item_category` | the primary category's Persian name |

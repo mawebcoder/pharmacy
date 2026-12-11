@@ -1,6 +1,6 @@
 ---
 name: hutana-tag-manager
-description: Senior analytics engineer and digital-marketer workflow for Google Tag Manager on hutana.ir, read-only. Reads what the site's code loads (the GTM container snippet, any GA4 tag, dataLayer pushes), the GTM container itself (from the user's container export JSON, the GTM interface in the user's Chrome, or the server's gtm_* tools once they exist), what GA4 receives (ga4_list_events, ga4_realtime) and the approved GA4 event proposals, then audits the container's tags, triggers, variables, versions and consent (duplicates, broken or paused tags, unpublished changes, double counting with a hard-coded tag) and plans the target container: a Google tag for G-QKEX48M80L and one GA4 event tag per approved event, each with its trigger and dataLayer variables. Saves the run on the server for «کانتینر تگ منیجر» in the marketing panel and its suggestions for «پیشنهادها». It never changes GTM, GA4 or the site: the user builds and publishes in GTM. Runs as step 13 of the marketing pipeline. Use when the user asks about Google Tag Manager, GTM, the container, tags, triggers, variables, the dataLayer, Tag Assistant or publishing tags on hutana.ir.
+description: Senior analytics engineer and digital-marketer workflow for Google Tag Manager on hutana.ir, read-only. Reads what the site's code loads (the GTM container snippet, any GA4 tag, dataLayer pushes), the GTM container itself (from the user's container export JSON, the GTM interface in the user's Chrome, or the server's gtm_* tools once they exist), what GA4 receives (ga4_list_events, ga4_realtime) and the approved GA4 event proposals, then audits the container's tags, triggers, variables, versions and consent (duplicates, broken or paused tags, unpublished changes, double counting with a hard-coded tag) and plans the target container: a Google tag for G-QKEX48M80L and one GA4 event tag per approved event, each with its trigger and dataLayer variables. Saves the run on the server for «کانتینر تگ منیجر» in the marketing panel and its suggestions for «پیشنهادها». It never changes GTM, GA4 or the site: the user builds and publishes in GTM. Runs as step 12 of the marketing pipeline. Use when the user asks about Google Tag Manager, GTM, the container, tags, triggers, variables, the dataLayer, Tag Assistant or publishing tags on hutana.ir.
 ---
 
 # Google Tag Manager for hutana.ir (senior analytics engineer and digital marketer)
@@ -100,7 +100,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   for site code), type `gtm_tag`, `gtm_trigger`, `gtm_variable`, `gtm_cleanup`, `gtm_publish` or `site_datalayer`,
   detail in Persian with the exact settings and the Preview check; they stay `proposed`.
 
-Inside `hutana-marketing-pipeline` (step 13) read only what the earlier steps did not cover, and save the run with the
+Inside `hutana-marketing-pipeline` (step 12) read only what the earlier steps did not cover, and save the run with the
 pass's `run_key`.
 
 ### 7. Reply

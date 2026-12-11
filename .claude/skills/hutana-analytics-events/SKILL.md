@@ -1,6 +1,6 @@
 ---
 name: hutana-analytics-events
-description: Senior SEO engineer and digital-marketer workflow for the Google Analytics 4 events of hutana.ir (property G-QKEX48M80L). Reads what the site already tracks, the codebase (every feature a shopper can use), the catalog and business scope, Search Console, the earlier marketing runs and GA4 when connected, then (1) suggests the events Hutana should send, each with its trigger, parameters, the business question it answers and its priority, (2) after the user's yes saves the run («رویدادهای آنالیتیکس» in the marketing panel) and stages the events as proposals with their status history («پیشنهاد رویدادها»), and (3) only for proposals the user or an admin approved, implements them in the application on the dev branch with tests. Runs as step 12 of the marketing pipeline (suggest and save only there). Use when the user asks which GA4 or Google Analytics events to track, to plan, review, stage, approve or implement tracking events, e-commerce or funnel tracking, key events or conversions on hutana.ir.
+description: Senior SEO engineer and digital-marketer workflow for the Google Analytics 4 events of hutana.ir (property G-QKEX48M80L). Reads what the site already tracks, the codebase (every feature a shopper can use), the catalog and business scope, Search Console, the earlier marketing runs and GA4 when connected, then (1) suggests the events Hutana should send, each with its trigger, parameters, the business question it answers and its priority, (2) after the user's yes saves the run («رویدادهای آنالیتیکس» in the marketing panel) and stages the events as proposals with their status history («پیشنهاد رویدادها»), and (3) only for proposals the user or an admin approved, implements them in the application on the dev branch with tests. Runs as step 11 of the marketing pipeline (suggest and save only there). Use when the user asks which GA4 or Google Analytics events to track, to plan, review, stage, approve or implement tracking events, e-commerce or funnel tracking, key events or conversions on hutana.ir.
 ---
 
 # GA4 events for hutana.ir (senior SEO engineer and digital marketer)
@@ -116,7 +116,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 - Reply with the proposal ids and both page links, and say they are `proposed`: the user approves them here, or an
   admin with «Approve:AnalyticsEventProposal» approves them in «پیشنهاد رویدادها».
 
-Inside `hutana-marketing-pipeline` (step 12) there is no one to ask: suggest, save the run with the pass's `run_key`
+Inside `hutana-marketing-pipeline` (step 11) there is no one to ask: suggest, save the run with the pass's `run_key`
 and stop. Stage only if the user asked for it when starting the pass.
 
 ### 5. Approve

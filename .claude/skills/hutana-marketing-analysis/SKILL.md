@@ -1,6 +1,6 @@
 ---
 name: hutana-marketing-analysis
-description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, Google Analytics (traffic, funnel, revenue) and tracking (the GA4 events of hutana-analytics-events and the Google Tag Manager container of hutana-tag-manager), demand and seasons from Google Trends (hutana-google-trends), paid, feed and local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager, Ads, Business Profile and Merchant Center when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
+description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, Google Analytics (traffic, funnel, revenue) and tracking (the GA4 events of hutana-analytics-events and the Google Tag Manager container of hutana-tag-manager), demand and seasons from Google Trends (hutana-google-trends), paid and local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager, Ads and Business Profile when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
 ---
 
 # Deep marketing & SEO analysis, stored on the server
@@ -41,8 +41,8 @@ in `gaps` and don't fetch Trends here.
 ## Steps
 
 1. **Context.** `marketing_get_context`: connected sources, the latest Search Console snapshot ids and every skill's
-   latest run. Anything not connected goes in `gaps` (GA4 when `sources.ga4` is false; Tag Manager, Google Ads,
-   Business Profile and Merchant Center are not connected today).
+   latest run. Anything not connected goes in `gaps` (GA4 when `sources.ga4` is false; Tag Manager, Google Ads
+   and Business Profile are not connected today).
 2. **Gather, read-only, one source at a time** (skip what an earlier run of this pass already has):
    - Search Console: `seo_detect_content_decay`, `seo_find_striking_distance`, `seo_find_ctr_anomalies`,
      `seo_detect_query_cannibalization`, `gsc_compare_periods` (28 complete days against the 28 before, and year
@@ -85,7 +85,7 @@ in `gaps` and don't fetch Trends here.
 | `content` | Catalog topics, brands, ingredients and concerns without a landing page (a tag page `/t/{slug}` is one: read `../hutana-tags/references/where-tags-show.md`), tag pages without an intro or SEO title and description, concerns and ingredients with products for sale but no tag; adjacent-site keyword and format angles; the **main keyword per priority page** (one each), its supporting keywords, and queries that need their own page. |
 | `analytics` | Google Analytics: traffic by channel, engagement, landing-page conversion, the funnel and its drop-offs, revenue and AOV, site search, key events, and GA4 against Search Console and the orders in the database (expect GA4 below the database: blocked scripts, Iran). Tracking health: whether the GTM container and the Google tag are live (from `hutana-tag-manager`), double counting, the events that fire (from the code and `hutana-analytics-events`), the ones proposed or approved but not live in GTM, and what cannot be measured yet. |
 | `conversion` | Funnel friction visible in the code and data: product, cart, checkout, trust and stock clarity. |
-| `paid`, `feed`, `local` | Only from connected sources; otherwise one finding each saying it is not connected and what it blocks. |
+| `paid`, `local` | Only from connected sources; otherwise one finding each saying it is not connected and what it blocks. |
 | `catalog`, `margin` | Products in stock, out of stock and without images or descriptions; price bands; basket size and repeat purchases if the user asked for business figures. No cost data → say margins are assumptions. |
 | `competitors` | Direct competitors' positioning and page formats; adjacent sites' angles to borrow. |
 | `demand` | Google Trends (from `hutana-google-trends`): the seasonal calendar for the next 3 months with go-live dates and whether Hutana has the collection, banner or page ready; rising queries with products for sale and no owner page; wording that differs from the pages; brands gaining or losing interest against their products for sale; regions. Trends is relative (0–100), never search volume. |
