@@ -165,14 +165,19 @@ it('asks Google again for realtime every time', function (): void {
     connectGoogleAnalytics();
     Http::fake([
         'oauth2.googleapis.com/token' => Http::response(['access_token' => GA4_TOKEN, 'expires_in' => 3599]),
-        'analyticsdata.googleapis.com/v1beta/properties/512345678:runRealtimeReport' => Http::response(ga4Answer(['eventName'], ['eventCount' => 'TYPE_INTEGER', 'activeUsers' => 'TYPE_INTEGER'], [[['add_to_cart'], ['3', '2']]])),
+        'analyticsdata.googleapis.com/v1beta/properties/512345678:runRealtimeReport' => fn (Request $request) => Http::response($request['dimensions'] === []
+            ? ga4Answer([], ['activeUsers' => 'TYPE_INTEGER'], [[[], ['5']]], ['5'])
+            : ga4Answer(['eventName'], ['eventCount' => 'TYPE_INTEGER'], [[['add_to_cart'], ['3']]])),
     ]);
 
-    HutanaSeoServer::tool(Ga4Realtime::class, ['minutes' => 10])->assertOk()->assertSee(['"eventName":"add_to_cart"', '"eventCount":3']);
+    HutanaSeoServer::tool(Ga4Realtime::class, ['minutes' => 10])->assertOk()->assertSee(['"active_users":5', '"eventName":"add_to_cart"', '"eventCount":3']);
     HutanaSeoServer::tool(Ga4Realtime::class, ['minutes' => 10])->assertOk();
     HutanaSeoServer::tool(MarketingGetContext::class)->assertOk()->assertSee('"ga4":true');
 
-    Http::assertSentCount(3);
+    // The token once, then per call the events by name and the active users without a dimension (never cached).
+    Http::assertSentCount(5);
+    Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), ':runRealtimeReport')
+        && $request['dimensions'] !== [] && in_array(['name' => 'activeUsers'], $request['metrics'], true));
 });
 
 it('says what to fix when Google refuses the account', function (): void {

@@ -22,7 +22,7 @@ dataset below would have shown. Amounts are toman labelled USD; save them as `mo
 | 13 | `ga4_run_report` dimensions `searchTerm`, metrics `eventCount`, filter `eventName` EXACT `view_search_results`, limit 50 | `ga4_site_search` | table | term, searches |
 | 14 | `ga4_run_report` dimensions `pagePath`, metrics `screenPageViews, engagementRate`, filter `pagePath` BEGINS_WITH `/t/`, limit 50 | `ga4_tag_pages` | table | path, views, engagement_rate |
 | 15 | `ga4_list_events` | `ga4_events` | table | event, events, users, key_event (yes/no) |
-| 16 | `ga4_realtime` | `ga4_realtime` | table | event, events, active_users (a snapshot; say its time in the note) |
+| 16 | `ga4_realtime` | `ga4_realtime` | table | event, events (a snapshot; put its time and the answer's `active_users` in the note) |
 
 Then compare, as findings (not datasets):
 - GA4 sessions from Organic Search against Search Console clicks for the same days (`gsc_query_performance`); a large
