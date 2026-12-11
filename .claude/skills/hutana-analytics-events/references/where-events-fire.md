@@ -27,6 +27,15 @@ the base tag (`tracking_tag`). Check again with `grep -rn "gtag\|analytics" reso
 | `share` | `Catalog/resources/views/components/share-button.blade.php` | |
 | `app_install` | `resources/js/components/install-app.js` | when the prompt's choice is accepted |
 
+## Through Google Tag Manager (owner, 2026-12-11)
+
+Hutana loads GA4 through GTM, not a hard-coded gtag: the base tag step builds the GTM container snippet
+(`GOOGLE_TAG_MANAGER_ID`, storefront only, never `/admin`) instead of `gtag/js`, and the JS listener pushes each event
+to `window.dataLayer` in the GA4 shape (`dataLayer.push({ ecommerce: null })`, then
+`dataLayer.push({ event, ecommerce: { currency, value, items, … } })`). The tags, triggers and variables that send
+them to GA4 are built by the user in GTM, following `../../hutana-tag-manager/references/gtm-plan.md`. Where the steps
+below say gtag, use the dataLayer push.
+
 ## Implementation pattern
 
 Follow it so every event goes through one path and stays testable.

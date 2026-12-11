@@ -379,6 +379,23 @@ final class MarketingDataSources
                 ],
                 ['ترتیب' => 'اول تگ GA4 و رویدادهای خرید و سبد؛ بقیه بعد. فهرست کامل در «پیشنهاد رویدادها».'],
             ],
+            MarketingSkill::TagManager => [
+                'کد سایت (کد کانتینر GTM و dataLayer.push در قالب‌ها و جاوااسکریپت)؛ خود کانتینر از فایل خروجی آن (GTM → Admin → Export container، JSON) یا رابط GTM در Chrome شما، فقط خواندنی؛ ابزارهای gtm_* روی سرور MCP هنوز ساخته نشده‌اند (Tag Manager API v2). به‌علاوهٔ ga4_list_events و ga4_realtime ('.self::GA4_API.') و analytics_list_event_proposals.',
+                [
+                    self::field('شناسهٔ کانتینر', 'GTM-XXXXXXX (publicId)', 'GTM · containerVersion.container', 'کانتینری که سایت بار می‌کند.'),
+                    self::field('تگ', 'tag[].name, type, firingTriggerId, paused', 'GTM container export', 'چه چیزی کجا فرستاده می‌شود؛ نوع gaawe = رویداد GA4، googtag = Google tag.'),
+                    self::field('تریگر', 'trigger[].name, type (customEvent, init), customEventFilter', 'GTM container export', 'کی تگ اجرا شود؛ customEvent باید دقیقاً همان نام رویداد dataLayer باشد.'),
+                    self::field('متغیر', 'variable[].name, type (v = Data Layer Variable), parameter dataLayerVersion/name', 'GTM container export', 'داده‌ای که از dataLayer برداشته می‌شود، مثل ecommerce.value.'),
+                    self::field('نسخهٔ زنده', 'containerVersion.containerVersionId, fingerprint', 'GTM container export', 'نسخهٔ منتشرشده و تاریخش.'),
+                    self::field('رویداد dataLayer', 'dataLayer.push({ event, ecommerce })', 'codebase', 'رویدادی که سایت به GTM می‌دهد.'),
+                    self::field('دریافت در GA4', 'eventName, eventCount', 'GA4 · runReport / runRealtimeReport', 'آیا رویداد واقعاً به GA4 رسیده.'),
+                ],
+                [
+                    'ساختن' => 'جدول «برنامهٔ کانتینر» را مرحله به مرحله در GTM بسازید و هر مرحله را در Preview بررسی کنید.',
+                    'شمارش دوباره' => 'اگر هم کد gtag در سایت هست و هم Google tag در GTM، یکی را بردارید؛ وگرنه همهٔ بازدیدها دو بار شمرده می‌شوند.',
+                    'پوشش' => 'جدول «پوشش» برای هر رویداد تأییدشده نشان می‌دهد کدام حلقه (سایت، تریگر، تگ، GA4) کم است.',
+                ],
+            ],
             MarketingSkill::MarketingAnalysis => [
                 'اجراهای مهارت‌های دیگر همین دور (marketing_get_analysis) و هر ابزاری که هنوز خوانده نشده: سرچ کنسول، GA4، ممیزی‌ها، کاتالوگ، پایگاه داده و وب.',
                 [
