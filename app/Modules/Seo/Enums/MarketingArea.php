@@ -27,6 +27,7 @@ enum MarketingArea: string implements HasLabel
     case Catalog = 'catalog';
     case Margin = 'margin';
     case Competitors = 'competitors';
+    case Demand = 'demand';
 
     public function label(): string
     {
@@ -43,6 +44,7 @@ enum MarketingArea: string implements HasLabel
             self::Catalog => 'کاتالوگ و موجودی',
             self::Margin => 'سود و اقتصاد واحد',
             self::Competitors => 'رقیبان و سایت‌های هم‌جوار',
+            self::Demand => 'تقاضا، روند و فصل',
         };
     }
 }

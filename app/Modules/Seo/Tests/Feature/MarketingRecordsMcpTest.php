@@ -11,6 +11,7 @@ use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
 use App\Modules\Seo\Filament\Pages\MarketingAnalyticsEventsPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
+use App\Modules\Seo\Filament\Pages\MarketingGoogleTrendsPage;
 use App\Modules\Seo\Filament\Pages\MarketingLandingPagesPage;
 use App\Modules\Seo\Filament\Pages\MarketingProfitUnitEconomicsPage;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
@@ -213,6 +214,25 @@ describe('panel', function (): void {
         livewire(MarketingLandingPagesPage::class)->assertOk()->assertSee(['صفحات فرود', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingAnalyticsEventsPage::class)->assertOk()->assertSee(['رویدادهای آنالیتیکس', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         $this->get('/admin/marketing/analyses')->assertOk()->assertSee('اجرای قدیمی');
+    });
+
+    it('shows a Google Trends run in the demand area on «روندهای گوگل»', function (): void {
+        livewire(MarketingGoogleTrendsPage::class)->assertOk()->assertSee(['روندهای گوگل', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+
+        HutanaSeoServer::tool(MarketingSaveAnalysis::class, marketingRun([
+            'skill' => 'hutana-google-trends',
+            'idempotency_key' => 'hutana-google-trends-2026-12-11',
+            'title' => 'روندهای گوگل، ۵ سال',
+            'scope' => ['demand'],
+            'sources' => [['tool' => 'google_trends_chrome', 'window_start' => '2021-12-11', 'window_end' => '2026-12-11', 'captured_at' => '2026-12-11T08:00:00Z', 'note' => 'geo IR, relative 0–100']],
+            'sections' => [[
+                'area' => 'demand',
+                'title' => 'تقویم فصلی',
+                'findings' => [['id' => 'demand-1', 'severity' => 'high', 'title' => 'اوج ضد آفتاب در خرداد', 'detail' => 'افزایش از اواخر فروردین.', 'basis' => 'observed']],
+            ]],
+        ]))->assertOk()->assertSee('"skill":"hutana-google-trends"');
+
+        livewire(MarketingGoogleTrendsPage::class)->assertOk()->assertSee(['روندهای گوگل، ۵ سال', 'اوج ضد آفتاب در خرداد', 'تقاضا، روند و فصل']);
     });
 
     it('lets only admins with Approve:MarketingSuggestion change a status, and keeps other admins out of the pages', function (): void {

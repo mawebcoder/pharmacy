@@ -1,6 +1,6 @@
 ---
 name: hutana-marketing-analysis
-description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, Google Analytics (traffic, funnel, revenue) and tracking (the GA4 events of hutana-analytics-events), paid, feed and local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager, Ads, Business Profile and Merchant Center when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
+description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, Google Analytics (traffic, funnel, revenue) and tracking (the GA4 events of hutana-analytics-events), demand and seasons from Google Trends (hutana-google-trends), paid, feed and local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager, Ads, Business Profile and Merchant Center when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
 ---
 
 # Deep marketing & SEO analysis, stored on the server
@@ -28,6 +28,11 @@ and new pages): summarize and rank them instead of redoing that work, and keep o
 The `analytics` section builds on the `hutana-analytics-events` run of the pass (what fires today, what GA4 shows, the
 missing events) and on `analytics_list_event_proposals` (what is proposed, approved and live): rank its gaps among the
 other findings instead of redoing the event plan, and never suggest an event that is already proposed or live.
+The `demand` section builds on the `hutana-google-trends` run of the pass (seasonal calendar, wording, rising queries,
+brands, regions): rank its moves among the other findings, check its go-live dates against today and the collections
+that exist, and make the `search`, `content` and `landing_pages` suggestions use its winning wording. With no Trends
+run in the pass, read the latest one (`marketing_get_context` → `skills`) if it is under 90 days old; otherwise say so
+in `gaps` and don't fetch Trends here.
 
 ## Steps
 
@@ -79,6 +84,7 @@ other findings instead of redoing the event plan, and never suggest an event tha
 | `paid`, `feed`, `local` | Only from connected sources; otherwise one finding each saying it is not connected and what it blocks. |
 | `catalog`, `margin` | Products in stock, out of stock and without images or descriptions; price bands; basket size and repeat purchases if the user asked for business figures. No cost data → say margins are assumptions. |
 | `competitors` | Direct competitors' positioning and page formats; adjacent sites' angles to borrow. |
+| `demand` | Google Trends (from `hutana-google-trends`): the seasonal calendar for the next 3 months with go-live dates and whether Hutana has the collection, banner or page ready; rising queries with products for sale and no owner page; wording that differs from the pages; brands gaining or losing interest against their products for sale; regions. Trends is relative (0–100), never search volume. |
 
 ## Datasets (what the page draws)
 
@@ -95,6 +101,7 @@ Save at least these when the data exists (`references/save-run.md` has the forma
 - `ga4_channels` (bar): channel, sessions, engaged sessions, purchases (when GA4 was read).
 - `ga4_funnel` (bar): step, users, drop-off percent (when GA4 was read).
 - `tracking_coverage` (table): funnel step, event, status (live, approved, proposed, missing), what it blocks.
+- `demand_calendar` (table): product type, peak months, go-live date, Hutana collection or page, status (ready, missing) (when a Trends run exists).
 
 ## Suggestions
 
@@ -102,5 +109,5 @@ Save 10–40 suggestions, each tied to findings (`finding_refs`). Priority 1 = h
 critical risk; 3 = nice to have. For rewrites put the current text in `before` and the new text in `after` (titles
 10–51 characters with the main phrase first and no «هوتانا»; descriptions 70–155 characters). One `main_keyword` per
 `target_path`. Health topics: cosmetic and usage wording only. New tags and products to tag are suggestions that name `hutana-tags`
-as the way to apply them, and GA4 events are not suggestions here: name `hutana-analytics-events` as the way to add them. They stay `proposed`: never change their status
+as the way to apply them, seasonal moves carry their go-live date in `detail`, and GA4 events are not suggestions here: name `hutana-analytics-events` as the way to add them. They stay `proposed`: never change their status
 without the user's yes in chat.
