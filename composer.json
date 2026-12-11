@@ -114,7 +114,10 @@
     },
     "config": {
         "audit": {
-            "abandoned": "report"
+            "abandoned": "report",
+            "ignore": {
+                "PKSA-88pq-9bwm-q4nh": "laravel/mcp GHSA-m25c-38v7-94p8 (owner, 2026-12-10): SSRF in the MCP client's OAuth discovery; no fixed version yet. Hutana only runs a local stdio server (Mcp::local hutana-seo), never the client or OAuth. Remove once laravel/mcp ships a fix and is updated."
+            }
         },
         "optimize-autoloader": true,
         "preferred-install": "dist",
