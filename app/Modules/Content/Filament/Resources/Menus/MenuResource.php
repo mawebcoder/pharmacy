@@ -9,6 +9,7 @@ use App\Modules\Content\Filament\Resources\Menus\Pages\EditMenu;
 use App\Modules\Content\Filament\Resources\Menus\Pages\ListMenus;
 use App\Modules\Content\Filament\Resources\Menus\RelationManagers\MenuItemsRelationManager;
 use App\Modules\Content\Models\Menu;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -32,6 +33,8 @@ final class MenuResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3;
 
     protected static string|UnitEnum|null $navigationGroup = 'محتوا';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CONTENT_PAGES;
 
     protected static ?int $navigationSort = 4;
 

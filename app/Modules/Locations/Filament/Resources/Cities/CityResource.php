@@ -7,6 +7,7 @@ namespace App\Modules\Locations\Filament\Resources\Cities;
 use App\Modules\Locations\Filament\Resources\Cities\Pages\ListCities;
 use App\Modules\Locations\Filament\Resources\Cities\Tables\CitiesTable;
 use App\Modules\Locations\Models\City;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -23,6 +24,8 @@ final class CityResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
     protected static string|UnitEnum|null $navigationGroup = 'ارسال';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SHIPPING_SETUP;
 
     protected static ?int $navigationSort = 1;
 

@@ -11,9 +11,10 @@ use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * The «راهنما» button of every page in the marketing panel («بازاریابی»; owner, 2026-12-10): a side panel that says what
- * the page is for, how it gets its data, how to read each part and the words it uses, in plain Persian.
+ * the page is for, which server, Google API or tool its data comes from, each figure's technical name there, how to
+ * use the data, how to read each part and the words it uses, in plain Persian.
  *
- * @phpstan-type PageGuide array{intro: string, sections: array<string, array<string, string>>, terms: array<string, string>}
+ * @phpstan-type PageGuide array{intro: string, source?: array<string, string>, fields?: list<array{label: string, name: string, origin: string, meaning: string}>, usage?: array<string, string>, sections: array<string, array<string, string>>, terms: array<string, string>}
  */
 trait HasPageGuide
 {

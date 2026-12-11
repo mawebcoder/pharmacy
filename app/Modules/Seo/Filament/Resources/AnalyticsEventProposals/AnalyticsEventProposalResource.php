@@ -13,6 +13,7 @@ use App\Modules\Seo\Filament\Resources\AnalyticsEventProposals\Pages\ManageAnaly
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\AnalyticsEventProposal;
 use App\Modules\Seo\Models\MarketingAnalysis;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -43,7 +44,9 @@ final class AnalyticsEventProposalResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = SearchConsolePage::NAVIGATION_GROUP;
 
-    protected static ?int $navigationSort = 12;
+    protected static ?string $navigationParentItem = AdminNavigation::MARKETING_ANALYTICS;
+
+    protected static ?int $navigationSort = 40;
 
     protected static ?string $slug = 'marketing/analytics-events';
 

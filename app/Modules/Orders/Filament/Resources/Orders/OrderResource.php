@@ -14,6 +14,7 @@ use App\Modules\Orders\Filament\Resources\Orders\Schemas\PanelOrderForm;
 use App\Modules\Orders\Filament\Resources\Orders\Tables\OrdersTable;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Payments\Filament\RelationManagers\OrderPaymentsRelationManager;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -35,6 +36,8 @@ final class OrderResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
     protected static string|UnitEnum|null $navigationGroup = 'فروش';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SALES_ORDERS;
 
     protected static ?int $navigationSort = 0;
 

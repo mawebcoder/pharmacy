@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Identity\Database\Seeders\RolesSeeder;
+use App\Modules\Identity\Enums\AdminRole;
+use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Shared\Support\AdminNavigation;
+use Filament\Facades\Filament;
+use Filament\Navigation\NavigationItem;
+
+/*
+| The admin sidebar's sub-groups (owner, 2026-12-10): inside each group, pages sit under headers (AdminNavigation) that
+| have no page of their own; a header shows only while the admin can open one of its pages.
+*/
+
+/**
+ * Each header of the sidebar the signed-in admin sees, with the labels of its pages.
+ *
+ * @return array<string, list<string>>
+ */
+function sidebarHeaders(): array
+{
+    $headers = [];
+
+    foreach (Filament::getPanel('admin')->getNavigation() as $group) {
+        foreach ($group->getItems() as $item) {
+            $children = collect($item->getChildItems());
+
+            if ($children->isNotEmpty()) {
+                $headers[(string) $item->getLabel()] = $children->map(fn (NavigationItem $child): string => (string) $child->getLabel())->values()->all();
+            }
+        }
+    }
+
+    return $headers;
+}
+
+beforeEach(function (): void {
+    Filament::setCurrentPanel('admin');
+    $this->seed(RolesSeeder::class);
+});
+
+it('shows a super admin every page under its header, marketing grouped by Google tool', function (): void {
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
+
+    $headers = sidebarHeaders();
+
+    expect($headers)->toHaveKeys(array_map(fn (NavigationItem $header): string => (string) $header->getLabel(), AdminNavigation::headers()))
+        ->and($headers[AdminNavigation::MARKETING_SEARCH_CONSOLE])->toBe(['نمای کلی', 'کلمات کلیدی', 'صفحات و فرصت‌ها', 'ایندکس و نقشهٔ سایت', 'بخش‌بندی'])
+        ->and($headers[AdminNavigation::MARKETING_ANALYTICS])->toBe(['آنالیتیکس و نرخ تبدیل', 'رویدادهای آنالیتیکس', 'پیشنهاد رویدادها'])
+        ->and($headers[AdminNavigation::MARKETING_TRENDS])->toBe(['روندهای گوگل'])
+        ->and($headers[AdminNavigation::CATALOG_TAXONOMY])->toBe(['دسته‌بندی‌ها', 'زیردسته‌ها', 'برندها'])
+        ->and($headers[AdminNavigation::SYSTEM_ACCESS])->toContain('مدیران', 'نقش‌ها');
+});
+
+it('hides a header when the admin can open none of its pages', function (): void {
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::ContentEditor)->create(), 'admin');
+
+    $headers = sidebarHeaders();
+
+    expect($headers)->toHaveKeys([AdminNavigation::CATALOG_PRODUCTS, AdminNavigation::CONTENT_HOME])
+        ->not->toHaveKeys([AdminNavigation::MARKETING_SEARCH_CONSOLE, AdminNavigation::MARKETING_ANALYTICS, AdminNavigation::SYSTEM_ACCESS, AdminNavigation::SYSTEM_LOGS]);
+});

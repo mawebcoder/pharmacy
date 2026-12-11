@@ -13,6 +13,7 @@ use App\Modules\Content\Filament\Resources\Banners\Pages\ListBanners;
 use App\Modules\Content\Models\Banner;
 use App\Modules\Content\Queries\PageLinks;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -42,6 +43,8 @@ final class BannerResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
     protected static string|UnitEnum|null $navigationGroup = 'محتوا';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CONTENT_HOME;
 
     protected static ?int $navigationSort = 2;
 

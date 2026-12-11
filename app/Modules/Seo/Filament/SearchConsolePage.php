@@ -10,9 +10,11 @@ use App\Modules\Seo\Enums\SearchConsoleSnapshotStatus;
 use App\Modules\Seo\Filament\Concerns\HasPageGuide;
 use App\Modules\Seo\Filament\Widgets\SearchConsoleChart;
 use App\Modules\Seo\Models\SearchConsoleSnapshot;
+use App\Modules\Seo\Support\MarketingDataSources;
 use App\Modules\Seo\Support\SearchConsoleFindings;
 use App\Modules\Seo\Support\SearchConsoleFormat;
 use App\Modules\Seo\Support\SearchConsoleGuide;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
@@ -56,6 +58,8 @@ abstract class SearchConsolePage extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = self::NAVIGATION_GROUP;
 
+    protected static ?string $navigationParentItem = AdminNavigation::MARKETING_SEARCH_CONSOLE;
+
     #[Url]
     public int $days = 28;
 
@@ -82,6 +86,13 @@ abstract class SearchConsolePage extends Page implements HasTable
     abstract protected function guide(): array;
 
     /**
+     * Which Search Console page this is, for where its data comes from (MarketingDataSources).
+     *
+     * @return 'overview'|'queries'|'pages'|'indexing'|'segments'
+     */
+    abstract protected function dataSourceKey(): string;
+
+    /**
      * The «داده خام» rows of the snapshot, each a flat array.
      *
      * @return list<array<string, mixed>>
@@ -103,7 +114,7 @@ abstract class SearchConsolePage extends Page implements HasTable
     /**
      * The page's guide with the two tabs every Search Console page has.
      *
-     * @return array{intro: string, sections: array<string, array<string, string>>, terms: array<string, string>}
+     * @return array{intro: string, source?: array<string, string>, fields?: list<array{label: string, name: string, origin: string, meaning: string}>, usage?: array<string, string>, sections: array<string, array<string, string>>, terms: array<string, string>}
      */
     protected function pageGuide(): array
     {
@@ -111,6 +122,7 @@ abstract class SearchConsolePage extends Page implements HasTable
 
         return [
             'intro' => $guide['intro'],
+            ...MarketingDataSources::searchConsole($this->dataSourceKey()),
             'sections' => [
                 'نمودارها' => $guide['charts'],
                 'دو زبانهٔ پایین صفحه' => [

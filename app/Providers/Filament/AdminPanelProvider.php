@@ -7,6 +7,7 @@ namespace App\Providers\Filament;
 use App\Modules\Identity\Filament\Auth\EditAdminProfile;
 use App\Modules\Identity\Http\Middleware\LogOutIdleAdmins;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\Modules;
 use App\Modules\Shared\Support\SiteIcon;
 use App\Modules\Shared\Support\Toman;
@@ -159,11 +160,14 @@ class AdminPanelProvider extends PanelProvider
             ])
             // Sidebar groups in roadmap B6 order; a group appears once it has a page.
             ->navigationGroups(['کاتالوگ', 'قیمت‌گذاری', 'فروش', 'پرداخت‌ها', 'ارسال', 'محتوا', 'بازاریابی', 'مشتریان', 'تنظیمات', 'سیستم'])
+            // Each group's sub-groups (AdminNavigation): headers without a page of their own, each showing its pages.
             ->navigationItems([
+                ...AdminNavigation::headers(),
                 NavigationItem::make('صف‌ها (Horizon)')
                     ->url('/horizon', shouldOpenInNewTab: true)
                     ->icon(Heroicon::OutlinedQueueList)
                     ->group('سیستم')
+                    ->sort(91)
                     ->visible(function (): bool {
                         $admin = Filament::auth()->user();
 

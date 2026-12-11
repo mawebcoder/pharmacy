@@ -15,6 +15,7 @@ use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRel
 use App\Modules\Catalog\Filament\Resources\Products\Schemas\ProductForm;
 use App\Modules\Catalog\Filament\Resources\Products\Tables\ProductsTable;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\RestoreAction;
@@ -38,6 +39,8 @@ final class ProductResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
     protected static string|UnitEnum|null $navigationGroup = 'کاتالوگ';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CATALOG_PRODUCTS;
 
     protected static ?int $navigationSort = 1;
 

@@ -12,6 +12,7 @@ use App\Modules\Catalog\Filament\Resources\Brands\Pages\ListBrands;
 use App\Modules\Catalog\Filament\Resources\Brands\Schemas\BrandForm;
 use App\Modules\Catalog\Filament\Resources\Brands\Tables\BrandsTable;
 use App\Modules\Catalog\Models\Brand;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Resource;
@@ -33,6 +34,8 @@ final class BrandResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
 
     protected static string|UnitEnum|null $navigationGroup = 'کاتالوگ';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CATALOG_TAXONOMY;
 
     protected static ?int $navigationSort = 3;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Shipping\Filament\Resources\ShippingFallbackRates;
 
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shipping\Actions\SaveShippingFallbackRate;
 use App\Modules\Shipping\Data\ShippingFallbackRateData;
@@ -31,6 +32,8 @@ final class ShippingFallbackRateResource extends Resource
     protected static ?string $model = ShippingFallbackRate::class;
 
     protected static string|UnitEnum|null $navigationGroup = 'ارسال';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SHIPPING_SETUP;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
 

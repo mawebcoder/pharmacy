@@ -13,6 +13,7 @@ use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketin
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -41,6 +42,8 @@ final class MarketingSuggestionResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLightBulb;
 
     protected static string|UnitEnum|null $navigationGroup = SearchConsolePage::NAVIGATION_GROUP;
+
+    protected static ?string $navigationParentItem = AdminNavigation::MARKETING_REPORTS;
 
     protected static ?int $navigationSort = 11;
 

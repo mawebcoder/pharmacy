@@ -11,6 +11,7 @@ use App\Modules\Catalog\Filament\Resources\Subcategories\RelationManagers\Subcat
 use App\Modules\Catalog\Filament\Resources\Subcategories\Schemas\SubcategoryForm;
 use App\Modules\Catalog\Filament\Resources\Subcategories\Tables\SubcategoriesTable;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -30,6 +31,8 @@ final class SubcategoryResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquare3Stack3d;
 
     protected static string|UnitEnum|null $navigationGroup = 'کاتالوگ';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CATALOG_TAXONOMY;
 
     protected static ?int $navigationSort = 2;
 

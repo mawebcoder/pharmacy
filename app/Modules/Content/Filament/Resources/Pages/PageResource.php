@@ -10,6 +10,7 @@ use App\Modules\Content\Filament\Resources\Pages\Pages\ListPages;
 use App\Modules\Content\Http\Requests\SavePageRequest;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Support\PageContent;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianSlug;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -45,6 +46,8 @@ final class PageResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static string|UnitEnum|null $navigationGroup = 'محتوا';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CONTENT_PAGES;
 
     protected static ?int $navigationSort = 3;
 

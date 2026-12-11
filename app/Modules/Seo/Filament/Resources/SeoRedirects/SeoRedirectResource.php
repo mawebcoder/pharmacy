@@ -12,6 +12,7 @@ use App\Modules\Seo\Exceptions\RedirectRefused;
 use App\Modules\Seo\Filament\Resources\SeoRedirects\Pages\ManageSeoRedirects;
 use App\Modules\Seo\Http\Requests\SaveSeoRedirectRequest;
 use App\Modules\Seo\Models\SeoRedirect;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\CreateAction;
@@ -39,6 +40,8 @@ final class SeoRedirectResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnLeft;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_SEO;
 
     protected static ?int $navigationSort = 3;
 

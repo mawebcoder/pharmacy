@@ -8,6 +8,7 @@ use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Filament\Resources\MarketingAnalyses\Pages\ListMarketingAnalyses;
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\MarketingAnalysis;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -29,6 +30,8 @@ final class MarketingAnalysisResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentMagnifyingGlass;
 
     protected static string|UnitEnum|null $navigationGroup = SearchConsolePage::NAVIGATION_GROUP;
+
+    protected static ?string $navigationParentItem = AdminNavigation::MARKETING_REPORTS;
 
     protected static ?int $navigationSort = 10;
 

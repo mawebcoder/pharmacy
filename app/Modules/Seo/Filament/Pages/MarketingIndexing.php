@@ -50,6 +50,11 @@ final class MarketingIndexing extends SearchConsolePage
         ];
     }
 
+    protected function dataSourceKey(): string
+    {
+        return 'indexing';
+    }
+
     protected function guide(): array
     {
         return SearchConsoleGuide::indexing();

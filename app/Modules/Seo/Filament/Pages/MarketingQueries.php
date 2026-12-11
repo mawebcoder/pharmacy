@@ -38,6 +38,11 @@ final class MarketingQueries extends SearchConsolePage
         ];
     }
 
+    protected function dataSourceKey(): string
+    {
+        return 'queries';
+    }
+
     protected function guide(): array
     {
         return SearchConsoleGuide::queries();

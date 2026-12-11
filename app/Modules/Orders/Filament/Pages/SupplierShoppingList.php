@@ -9,6 +9,7 @@ use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderPurchase;
 use App\Modules\Orders\Models\OrderPurchaseItem;
 use App\Modules\Orders\Support\SupplierListSpreadsheet;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use BackedEnum;
@@ -41,6 +42,8 @@ final class SupplierShoppingList extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
 
     protected static string|UnitEnum|null $navigationGroup = 'فروش';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SALES_PURCHASING;
 
     protected static ?int $navigationSort = 2;
 

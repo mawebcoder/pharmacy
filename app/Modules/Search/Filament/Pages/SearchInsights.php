@@ -7,6 +7,7 @@ namespace App\Modules\Search\Filament\Pages;
 use App\Modules\Catalog\Queries\SearchVocabulary;
 use App\Modules\Search\Actions\SaveSearchSynonym;
 use App\Modules\Search\Models\SearchLog;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
@@ -38,6 +39,8 @@ final class SearchInsights extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static string|UnitEnum|null $navigationGroup = 'محتوا';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CONTENT_SEARCH;
 
     protected static ?int $navigationSort = 21;
 

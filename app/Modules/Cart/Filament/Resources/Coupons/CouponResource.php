@@ -12,6 +12,7 @@ use App\Modules\Cart\Filament\Resources\Coupons\Pages\ListCoupons;
 use App\Modules\Cart\Filament\Resources\Coupons\RelationManagers\CouponUsagesRelationManager;
 use App\Modules\Cart\Models\Coupon;
 use App\Modules\Cart\Models\CouponUsage;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
@@ -43,6 +44,8 @@ final class CouponResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
 
     protected static string|UnitEnum|null $navigationGroup = 'فروش';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SALES_PROMOTIONS;
 
     protected static ?int $navigationSort = 5;
 

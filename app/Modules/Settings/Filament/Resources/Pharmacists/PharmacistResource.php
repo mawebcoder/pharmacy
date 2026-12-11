@@ -11,6 +11,7 @@ use App\Modules\Settings\Data\PharmacistData;
 use App\Modules\Settings\Filament\Resources\Pharmacists\Pages\ManagePharmacists;
 use App\Modules\Settings\Http\Requests\SavePharmacistRequest;
 use App\Modules\Settings\Models\Pharmacist;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -37,6 +38,8 @@ final class PharmacistResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_STORE;
 
     protected static ?int $navigationSort = 3;
 

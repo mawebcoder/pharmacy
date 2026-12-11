@@ -6,6 +6,7 @@ namespace App\Modules\Seo\Enums;
 
 use App\Modules\Shared\Contracts\HasLabel;
 use App\Modules\Shared\Enums\LabelledEnum;
+use App\Modules\Shared\Support\AdminNavigation;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -66,6 +67,22 @@ enum MarketingSkill: string implements HasLabel
             self::LandingPages => Heroicon::OutlinedWindow,
             self::AnalyticsEvents => Heroicon::OutlinedCursorArrowRays,
             self::MarketingAnalysis => Heroicon::OutlinedDocumentChartBar,
+        };
+    }
+
+    /**
+     * The header its page sits under in the marketing sidebar: the Google tool it reads, or the reports and the site.
+     */
+    public function navigationParent(): string
+    {
+        return match ($this) {
+            self::GoogleStackDataGatherer, self::MarketingAnalysis => AdminNavigation::MARKETING_REPORTS,
+            self::AnalyticsAttributionCro, self::AnalyticsEvents => AdminNavigation::MARKETING_ANALYTICS,
+            self::GoogleTrends => AdminNavigation::MARKETING_TRENDS,
+            self::PaidAcquisitionGrowth => AdminNavigation::MARKETING_ADS,
+            self::MerchantCenterShopping => AdminNavigation::MARKETING_MERCHANT,
+            self::LocalReputationGbp => AdminNavigation::MARKETING_BUSINESS_PROFILE,
+            self::AppDbDataGatherer, self::SearchSeoStrategist, self::ProfitUnitEconomics, self::ProductUxCodebaseGrowth, self::LandingPages => AdminNavigation::MARKETING_SITE,
         };
     }
 

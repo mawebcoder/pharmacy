@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\System\Filament\Resources\IntegrationLogs;
 
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\System\Filament\Resources\IntegrationLogs\Pages\ListIntegrationLogs;
 use App\Modules\System\Filament\Resources\IntegrationLogs\Pages\ViewIntegrationLog;
 use App\Modules\System\Filament\Resources\IntegrationLogs\Schemas\IntegrationLogInfolist;
@@ -26,6 +27,8 @@ final class IntegrationLogResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_LOGS;
 
     protected static ?int $navigationSort = 4;
 

@@ -19,6 +19,7 @@ use App\Modules\Content\Filament\Resources\HomeWidgets\Pages\ManageHomeWidgets;
 use App\Modules\Content\Models\HomeWidget;
 use App\Modules\Content\Queries\HomeWidgetItems;
 use App\Modules\Content\Queries\PlaceBanners;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\CreateAction;
@@ -56,6 +57,8 @@ final class HomeWidgetResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
 
     protected static string|UnitEnum|null $navigationGroup = 'محتوا';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CONTENT_HOME;
 
     protected static ?int $navigationSort = 1;
 

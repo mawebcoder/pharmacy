@@ -11,6 +11,7 @@ use App\Modules\Orders\Filament\Resources\Returns\Schemas\OrderReturnForm;
 use App\Modules\Orders\Filament\Resources\Returns\Schemas\OrderReturnInfolist;
 use App\Modules\Orders\Filament\Resources\Returns\Tables\OrderReturnsTable;
 use App\Modules\Orders\Models\OrderReturn;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -33,6 +34,8 @@ final class OrderReturnResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnLeft;
 
     protected static string|UnitEnum|null $navigationGroup = 'فروش';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SALES_ORDERS;
 
     protected static ?int $navigationSort = 2;
 

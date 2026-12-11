@@ -10,6 +10,7 @@ use App\Modules\Orders\Filament\Resources\Purchases\RelationManagers\PurchaseIte
 use App\Modules\Orders\Filament\Resources\Purchases\Schemas\OrderPurchaseInfolist;
 use App\Modules\Orders\Filament\Resources\Purchases\Tables\OrderPurchasesTable;
 use App\Modules\Orders\Models\OrderPurchase;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -32,6 +33,8 @@ final class OrderPurchaseResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
     protected static string|UnitEnum|null $navigationGroup = 'فروش';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SALES_PURCHASING;
 
     protected static ?int $navigationSort = 1;
 

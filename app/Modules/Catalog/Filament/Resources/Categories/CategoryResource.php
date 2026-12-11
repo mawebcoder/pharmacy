@@ -16,6 +16,7 @@ use App\Modules\Catalog\Filament\Resources\Categories\RelationManagers\Subcatego
 use App\Modules\Catalog\Filament\Resources\Categories\Schemas\CategoryForm;
 use App\Modules\Catalog\Filament\Resources\Categories\Tables\CategoriesTable;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\RestoreAction;
@@ -39,6 +40,8 @@ final class CategoryResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static string|UnitEnum|null $navigationGroup = 'کاتالوگ';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CATALOG_TAXONOMY;
 
     protected static ?int $navigationSort = 2;
 
