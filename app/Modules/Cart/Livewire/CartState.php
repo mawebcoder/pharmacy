@@ -11,7 +11,11 @@ use App\Modules\Cart\Data\CartOwnerData;
 use App\Modules\Cart\Exceptions\CartRefused;
 use App\Modules\Cart\Models\Cart;
 use App\Modules\Cart\Queries\CurrentCart;
+use App\Modules\Catalog\Data\PurchasableVariantData;
+use App\Modules\Catalog\Queries\PurchasableVariants;
+use App\Modules\Catalog\Support\AnalyticsItems;
 use App\Modules\Settings\Queries\StoreSettings;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -21,11 +25,13 @@ use TallStackUi\Traits\Interactions;
  * Behind every add-to-cart button (roadmap S21), once per page: seeds the Alpine «cart» store (quantity and limit per
  * SKU, item count, total) and handles the `cart-add` / `cart-set` / `cart-clear` browser events, then sends `cart-updated`
  * with the new state. No toast on a change (the stepper and header count show it; owner, 2026-11-14), except the free-shipping
- * progress when it is close; refusals (out of stock, limit, prescription) are shown as warnings.
+ * progress when it is close; refusals (out of stock, limit, prescription) are shown as warnings. Each accepted change
+ * sends GA4 add_to_cart or remove_from_cart with the SKU and the quantity added or removed (owner, 2026-12-11).
  */
 final class CartState extends Component
 {
     use Interactions;
+    use SendsAnalyticsEvents;
 
     /**
      * Progress (percent of the free-shipping amount) from which an add shows the free-shipping toast.
@@ -54,13 +60,17 @@ final class CartState extends Component
         }
 
         $previousSubtotal = $this->state['total'];
+        $previousQuantity = $this->state['items'][$variantId] ?? 0;
         $this->publish($carts, $quantity);
+        $this->sendQuantityChange($variantId, $quantity - $previousQuantity);
         $this->nudgeTowardsFreeShipping($carts, $previousSubtotal);
     }
 
     #[On('cart-set')]
     public function set(int $variantId, int $quantity, SetCartQuantity $setQuantity, CurrentCart $carts): void
     {
+        $previousQuantity = $this->state['items'][$variantId] ?? 0;
+
         try {
             $quantity = $setQuantity(CartOwnerData::current(), $variantId, $quantity);
         } catch (CartRefused $refused) {
@@ -70,6 +80,7 @@ final class CartState extends Component
         }
 
         $this->publish($carts, $quantity);
+        $this->sendQuantityChange($variantId, ($this->state['items'][$variantId] ?? 0) - $previousQuantity);
     }
 
     /**
@@ -84,13 +95,34 @@ final class CartState extends Component
             return;
         }
 
+        $items = $carts->summaryOf($cart)->analyticsItems();
         $emptyCart($cart->getId());
         $this->publish($carts, 0);
+
+        if ($items !== []) {
+            $this->sendAnalyticsEvent('remove_from_cart', ['currency' => AnalyticsItems::CURRENCY, 'value' => AnalyticsItems::value($items), 'items' => $items]);
+        }
     }
 
     public function render(StoreSettings $settings): View
     {
         return view('cart::livewire.cart-state', ['removalDelaySeconds' => $settings->removalDelaySeconds()]);
+    }
+
+    /**
+     * GA4 add_to_cart for a positive change of a SKU's quantity, remove_from_cart for a negative one; nothing when it
+     * did not change (a refusal).
+     */
+    private function sendQuantityChange(int $variantId, int $change): void
+    {
+        $variant = $change === 0 ? null : app(PurchasableVariants::class)->one($variantId);
+
+        if (! $variant instanceof PurchasableVariantData) {
+            return;
+        }
+
+        $item = AnalyticsItems::fromVariant($variant, abs($change));
+        $this->sendAnalyticsEvent($change > 0 ? 'add_to_cart' : 'remove_from_cart', ['currency' => AnalyticsItems::CURRENCY, 'value' => AnalyticsItems::value([$item]), 'items' => [$item]]);
     }
 
     /**

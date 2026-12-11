@@ -9,7 +9,9 @@ use App\Modules\Seo\Actions\ChangeMarketingSuggestionStatus;
 use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
+use App\Modules\Seo\Filament\Pages\MarketingAiVisibilityPage;
 use App\Modules\Seo\Filament\Pages\MarketingAnalyticsEventsPage;
+use App\Modules\Seo\Filament\Pages\MarketingEcommerceSeoPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleTrendsPage;
 use App\Modules\Seo\Filament\Pages\MarketingLandingPagesPage;
@@ -213,6 +215,8 @@ describe('panel', function (): void {
         livewire(MarketingGoogleStackDataGathererPage::class, ['analysis' => $earlier->getId()])->assertSee($earlier->getSummary());
         livewire(MarketingProfitUnitEconomicsPage::class)->assertOk()->assertSee('هنوز اجرایی از این مهارت ذخیره نشده است');
         livewire(MarketingLandingPagesPage::class)->assertOk()->assertSee(['صفحات فرود', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingAiVisibilityPage::class)->assertOk()->assertSee(['دیده‌شدن در هوش مصنوعی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingEcommerceSeoPage::class)->assertOk()->assertSee(['سئوی فروشگاهی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingAnalyticsEventsPage::class)->assertOk()->assertSee(['رویدادهای آنالیتیکس', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingTagManagerPage::class)->assertOk()->assertSee(['کانتینر تگ منیجر', 'هنوز اجرایی از این مهارت ذخیره نشده است'])
             ->mountAction('guide')->assertMountedActionModalSee(['Export container', 'firingTriggerId', 'Submit → Publish']);

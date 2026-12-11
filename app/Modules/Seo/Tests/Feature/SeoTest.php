@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Catalog\Queries\CategoryTree;
 use App\Modules\Media\Actions\AttachImage;
 use App\Modules\Media\Models\Media;
 use App\Modules\Seo\Actions\SaveRedirect;
@@ -178,6 +179,20 @@ describe('head tags', function (): void {
 });
 
 describe('sitemap and robots', function (): void {
+    it('maps the store for AI agents in /llms.txt, only brands and categories with products for sale', function (): void {
+        $category = Category::factory()->create([Category::COLUMN_NAME_FA => 'مراقبت پوست', Category::COLUMN_SLUG => 'skin-care']);
+        $brand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'شیلاندر', Brand::COLUMN_SLUG => 'shilander']);
+        Brand::factory()->create([Brand::COLUMN_NAME_FA => 'برند خالی', Brand::COLUMN_SLUG => 'empty-brand']);
+        sellableProduct('urea-cream')->forceFill([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId(), Product::COLUMN_BRAND_ID => $brand->getId()])->save();
+        CategoryTree::forget();
+
+        $this->get('/llms.txt')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertSee(['# هوتانا (Hutana)', '## برندها', '[شیلاندر', route('brands.show', $brand), '## Optional', route('seo.sitemap')], false)
+            ->assertDontSee('برند خالی');
+    });
+
     it('lists the sections and the product files in the sitemap index', function (): void {
         $this->get('/sitemap.xml')
             ->assertOk()

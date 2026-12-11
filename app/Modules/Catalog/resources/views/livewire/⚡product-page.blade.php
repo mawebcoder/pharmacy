@@ -1,11 +1,13 @@
 <?php
 
+use App\Modules\Catalog\Support\AnalyticsItems;
 use App\Modules\Catalog\Support\ProductSeo;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Settings\Queries\Pharmacists;
 use App\Modules\Settings\Queries\StoreSettings;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -22,6 +24,8 @@ use Livewire\Component;
  */
 new class extends Component
 {
+    use SendsAnalyticsEvents;
+
     public Product $product;
 
     public int $variantId = 0;
@@ -34,6 +38,7 @@ new class extends Component
             ->where(Product::COLUMN_SLUG, $slug)
             ->firstOrFail();
         $this->variantId = $this->product->getDefaultVariant()?->getId() ?? 0;
+        $this->sendViewItem();
     }
 
     /**
@@ -46,6 +51,17 @@ new class extends Component
         }
 
         unset($this->selectedVariant);
+        $this->sendViewItem();
+    }
+
+    /**
+     * GA4 view_item (owner, 2026-12-11): the product with the picked SKU, on opening and on picking another SKU.
+     */
+    private function sendViewItem(): void
+    {
+        $item = AnalyticsItems::fromProduct($this->product, $this->selectedVariant);
+
+        $this->sendAnalyticsEvent('view_item', ['currency' => AnalyticsItems::CURRENCY, 'value' => AnalyticsItems::value([$item]), 'items' => [$item]]);
     }
 
     #[Computed]
@@ -335,7 +351,7 @@ new class extends Component
                         </li>
                     </ul>
                 @endif
-                <x-ui.pharmacist-chat wire:key="chat-{{ $variant?->getId() }}" :text="$chatMessage" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-card border border-primary-700 px-4 text-sm font-bold text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700" />
+                <x-ui.pharmacist-chat wire:key="chat-{{ $variant?->getId() }}" :text="$chatMessage" :item-id="$variant?->getSku()" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-card border border-primary-700 px-4 text-sm font-bold text-primary-700 hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700" />
             </div>
         </div>
     </div>

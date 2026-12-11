@@ -135,7 +135,7 @@ final class AdminDataChecks
         $issues = [];
 
         foreach ($missing as $owner => $ids) {
-            $issues[] = SeoIssue::make('media_alt_missing', count($ids)." {$owner} images have no Persian alt text (alt_fa); suggest alt text for these media ids.", ['media_ids' => array_slice($ids, 0, self::MAX_MEDIA_IDS)]);
+            $issues[] = SeoIssue::make('media_alt_missing', count($ids)." {$owner} images have no Persian alt text (alt_fa); propose image_alt for these media ids (seo_stage_metadata_update, entity_type media).", ['media_ids' => array_slice($ids, 0, self::MAX_MEDIA_IDS)]);
         }
 
         return $issues;

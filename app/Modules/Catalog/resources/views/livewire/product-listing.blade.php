@@ -109,7 +109,7 @@
                     @foreach ($products as $product)
                         <li wire:key="listing-product-{{ $product->getId() }}">
                             {{-- The first row is above the fold, so its photos load at once (GTmetrix: lazy LCP image). --}}
-                            <x-catalog::product-card :product="$product" :href="$this->productHref($product)" :priority="$loop->index < 4" />
+                            <x-catalog::product-card :product="$product" :href="$this->productHref($product)" :priority="$loop->index < 4" :list-id="$this->analyticsListId()" :list-index="$loop->index" />
                         </li>
                     @endforeach
                 </ul>

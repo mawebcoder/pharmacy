@@ -79,4 +79,9 @@ final class MarketingRecordRefused extends RuntimeException
     {
         return new self('invalid_dataset', "Dataset «{$key}»: {$problem}.", 'Charts (bar, line, pie) need a text or date first column and number columns after it; stat rows need label and value columns; row keys must be column keys.');
     }
+
+    public static function gtmChangeRefused(string $why): self
+    {
+        return new self('gtm_change_refused', $why, 'Fix the change and stage the set again with a new idempotency_key; nothing was staged.');
+    }
 }

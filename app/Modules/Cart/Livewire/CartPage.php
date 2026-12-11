@@ -10,6 +10,8 @@ use App\Modules\Cart\Data\CartOwnerData;
 use App\Modules\Cart\Models\Cart;
 use App\Modules\Cart\Queries\CurrentCart;
 use App\Modules\Catalog\Queries\CategoryTree;
+use App\Modules\Catalog\Support\AnalyticsItems;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -17,16 +19,28 @@ use Livewire\Component;
 /**
  * «سبد خرید» (roadmap B9.6, D13.3, S21). Every visit reads current prices and stock: a changed price is shown on its
  * line once («قیمت از … به … تغییر کرد») and then taken as seen; a line that can no longer be sold is greyed, left out
- * of the total, and blocks «ادامه خرید» until «به‌روزرسانی سبد» removes it (owner, 2026-11-14).
+ * of the total, and blocks «ادامه خرید» until «به‌روزرسانی سبد» removes it (owner, 2026-11-14). Opening it with
+ * something to buy sends GA4 view_cart (owner, 2026-12-11).
  */
 final class CartPage extends Component
 {
+    use SendsAnalyticsEvents;
+
     /**
      * Price changes to show on this visit: variant id => price before (rial). Kept while the page is open.
      *
      * @var array<int, int>
      */
     public array $priceChanges = [];
+
+    public function mount(CurrentCart $carts): void
+    {
+        $items = $carts->summary(CartOwnerData::current())->analyticsItems();
+
+        if ($items !== []) {
+            $this->sendAnalyticsEvent('view_cart', ['currency' => AnalyticsItems::CURRENCY, 'value' => AnalyticsItems::value($items), 'items' => $items]);
+        }
+    }
 
     #[On('cart-updated')]
     public function refresh(): void

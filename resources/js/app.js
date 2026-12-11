@@ -1,3 +1,4 @@
+import { listenForAnalytics } from './components/analytics';
 import cartRemoval from './components/cart-removal';
 import confirmDialog from './components/confirm-dialog';
 import copyText from './components/copy-text';
@@ -82,6 +83,7 @@ document.addEventListener('alpine:init', () => {
 });
 
 listenForInstall();
+listenForAnalytics();
 swipeToasts();
 imagePlaceholders();
 touchPrefetch();

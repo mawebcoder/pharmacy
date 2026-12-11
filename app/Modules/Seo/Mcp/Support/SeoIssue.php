@@ -104,7 +104,7 @@ final class SeoIssue
         'name_en_missing' => self::MEDIUM,
     ];
 
-    /** Who fixes it: an admin with the text the agent suggests in its report (proposal), an admin in the panel, a developer in code, or the owner's decision. */
+    /** Who fixes it: the agent by proposal, an admin in the panel, a developer in code, or the owner's decision. */
     public const string FIX_PROPOSAL = 'proposal';
 
     public const string FIX_ADMIN = 'admin';

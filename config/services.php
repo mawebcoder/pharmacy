@@ -78,6 +78,25 @@ return [
     | account is Search Console's unless GA4_CREDENTIALS names another; it is added as a Viewer of the property. Without
     | a property id and a key the tools answer phase_not_enabled. Amounts are toman, sent labelled USD (no rial in GA4).
     */
+    /*
+    | Google Tag Manager (owner, 2026-12-11): the storefront loads the container (GTM-MSTTDHZP) and pushes each approved
+    | GA4 event to its dataLayer (resources/js/components/analytics.js); GA4 (G-QKEX48M80L) is loaded by the container's
+    | Google tag, never by a hard-coded gtag. Empty: no snippet, no events. Amounts are toman, sent labelled USD.
+    */
+    'google_tag_manager' => [
+        'container_id' => env('GOOGLE_TAG_MANAGER_ID'),
+        // The SEO MCP server's gtm_* tools (Tag Manager API v2): the ids in the container's GTM address
+        // (accounts/<account>/containers/<container>/workspaces/<workspace>), and the service account, Search Console's
+        // unless GTM_CREDENTIALS names another. It needs Publish on the container. Without the ids the tools answer
+        // phase_not_enabled; nothing is created or published without the user's confirmation.
+        'account_id' => env('GTM_ACCOUNT_ID'),
+        'api_container_id' => env('GTM_CONTAINER_ID'),
+        'workspace_id' => env('GTM_WORKSPACE_ID'),
+        'credentials' => env('GTM_CREDENTIALS'),
+        'proxy' => env('GTM_PROXY'),
+        'timeout_seconds' => 20,
+    ],
+
     'google_analytics' => [
         'property_id' => env('GA4_PROPERTY_ID'),
         'credentials' => env('GA4_CREDENTIALS'),

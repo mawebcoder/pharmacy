@@ -210,6 +210,32 @@ final class MarketingDataSources
     }
 
     /**
+     * @return DataSource
+     */
+    public static function gtmChanges(): array
+    {
+        return [
+            'source' => [
+                'سرور' => 'سرور اصلی هوتانا، جدول gtm_change_proposals و تاریخچهٔ وضعیت در gtm_change_proposal_events.',
+                'چه کسی می‌نویسد' => 'مهارت /hutana-tag-manager با ابزار gtm_stage_changes پس از «بله»ی شما؛ وضعیت با gtm_update_change_status یا دکمه‌های همین صفحه.',
+                'مقصد' => 'Tag Manager API v2 (tagmanager.googleapis.com)، کانتینر GTM-MSTTDHZP، با حساب سرویس سرچ کنسول که روی کانتینر دسترسی Publish دارد. ساختن با gtm_apply_changes و انتشار با gtm_publish، هر کدام فقط با تأیید شما؛ هر تماس در «گزارش سرویس‌های بیرونی» ثبت می‌شود.',
+            ],
+            'fields' => [
+                self::field('نوع', 'kind', 'gtm_change_proposals', 'built_in_variable، variable، trigger یا tag؛ به همین ترتیب ساخته می‌شوند.'),
+                self::field('نام', 'name', 'GTM entity name', 'مثل GA4 - Event - ecommerce یا CE - add_to_cart.'),
+                self::field('تنظیمات', 'resource (type, parameter, customEventFilter)', 'Tag Manager API v2', 'googtag = Google tag، gaawe = رویداد GA4، customEvent = تریگر رویداد سفارشی، v = متغیر dataLayer.'),
+                self::field('تریگر تگ', 'firing_triggers → firingTriggerId', 'Tag Manager API v2', 'نام تریگرها؛ هنگام ساختن به شناسهٔ GTM تبدیل می‌شوند (Initialization - All Pages = 2147479573).'),
+                self::field('شناسه در GTM', 'gtm_id (tagId, triggerId, variableId)', 'Tag Manager API v2', 'شناسه‌ای که GTM پس از ساختن برگرداند.'),
+                self::field('نسخهٔ منتشرشده', 'containerVersionId', 'workspaces.create_version + versions.publish', 'نسخه‌ای که با انتشار زنده شد.'),
+            ],
+            'usage' => [
+                'ترتیب' => 'همهٔ تغییرهای یک اجرا را با هم تأیید و اعمال کنید تا تگ‌ها تریگرهایشان را پیدا کنند؛ بعد Preview و در آخر انتشار.',
+                'بازگشت' => 'اگر نسخه‌ای مشکل داشت، در GTM → Versions نسخهٔ قبلی را دوباره منتشر کنید.',
+            ],
+        ];
+    }
+
+    /**
      * @return Field
      */
     private static function field(string $label, string $name, string $origin, string $meaning): array
@@ -226,7 +252,7 @@ final class MarketingDataSources
     {
         return match ($skill) {
             MarketingSkill::GoogleStackDataGatherer => [
-                'ابزارهای gsc_query_performance، gsc_compare_periods، gsc_inspect_url، gsc_list_sitemaps ('.self::GSC_API.') و ga4_run_report، ga4_list_events، ga4_realtime ('.self::GA4_API.'). Tag Manager، Google Ads، Business Profile و Merchant Center هنوز وصل نیستند.',
+                'ابزارهای gsc_query_performance، gsc_compare_periods، gsc_inspect_url، gsc_list_sitemaps ('.self::GSC_API.') و ga4_run_report، ga4_list_events، ga4_realtime ('.self::GA4_API.'). Tag Manager و Business Profile هنوز وصل نیستند.',
                 [
                     self::field('کلیک، نمایش، CTR، جایگاه', 'clicks, impressions, ctr, position', 'Search Console API · searchAnalytics.query', 'عملکرد در نتایج گوگل.'),
                     self::field('وضعیت ایندکس', 'coverageState, verdict, googleCanonical', 'Search Console API · urlInspection', 'آیا صفحه در گوگل ثبت است.'),
@@ -270,6 +296,36 @@ final class MarketingDataSources
                     'واژه' => 'املای پرجستجوتر را در عنوان و متن بیاورید و املای دیگر را مترادف جستجو کنید (/hutana-search-synonyms).',
                 ],
             ],
+            MarketingSkill::AiVisibility => [
+                'پرسیدن از ChatGPT، Perplexity، Gemini و جستجوی گوگل در Chrome شما (فقط پرسیدن) و جستجوی وب؛ گزارش دسترسی nginx سرور اصلی (/var/log/nginx/access.log، فقط خواندن از راه SSH) برای بازدید ربات‌ها؛ /llms.txt و /robots.txt؛ ممیزی داده‌های ساختاریافته (seo_audit_catalog_commerce_and_schema) و سرچ کنسول ('.self::GSC_API.') برای پرسش‌ها.',
+                [
+                    self::field('اشاره به هوتانا', 'mentioned', 'پاسخ هر ابزار', 'آیا پاسخ نام هوتانا را آورده.'),
+                    self::field('لینک به هوتانا', 'linked URL, source position', 'منبع‌های پاسخ', 'کدام صفحهٔ هوتانا به‌عنوان منبع آمده و چندم.'),
+                    self::field('رقیبان', 'competitors', 'پاسخ هر ابزار', 'فروشگاه‌هایی که به جای هوتانا پیشنهاد شدند.'),
+                    self::field('بازدید ربات‌ها', 'OAI-SearchBot, GPTBot, PerplexityBot, ClaudeBot, bingbot', 'nginx access.log (user agent)', 'ربات‌های جستجو و آموزش هوش مصنوعی و صفحه‌هایی که خواندند.'),
+                    self::field('نقشهٔ فروشگاه', '/llms.txt', 'سایت', 'فهرست دسته‌ها، برندها، برچسب‌ها و صفحه‌ها برای عامل‌های هوش مصنوعی.'),
+                    self::field('دادهٔ محصول و سازمان', 'Product, Organization (schema.org)', 'JSON-LD صفحه‌ها', 'آنچه پاسخ‌ها از قیمت، موجودی و معرفی هوتانا نقل می‌کنند.'),
+                ],
+                [
+                    'نمونه است نه رتبه' => 'پاسخ‌ها با حساب، زمان و جمله‌بندی فرق می‌کنند؛ روند را در اجراهای پیاپی مقایسه کنید، نه یک پاسخ را.',
+                    'اولویت' => 'اول پرسش‌هایی که رقیب نام برده شده و هوتانا نه، بعد اطلاعات اشتباه دربارهٔ هوتانا، بعد صفحه‌هایی که ربات‌ها نمی‌خوانند.',
+                ],
+            ],
+            MarketingSkill::EcommerceSeo => [
+                'ممیزی‌های سرور MCP (seo_audit_catalog_commerce_and_schema، seo_run_automated_seo_scan، seo_audit_canonicals_and_indexability، seo_audit_robots_and_crawl، seo_audit_core_web_vitals_and_images)، کاتالوگ (catalog_list_products، seo_get_entity_snapshot)، سرچ کنسول ('.self::GSC_API.') و دادهٔ کالاهای GA4 ('.self::GA4_API.')، و کد فهرست‌ها (ProductListing).',
+                [
+                    self::field('دادهٔ محصول', 'Product: name, image, brand, sku, gtin, offers.price, offers.priceCurrency, offers.availability', 'schema.org JSON-LD · seo_audit_catalog_commerce_and_schema', 'آنچه گوگل برای نمایش قیمت و موجودی می‌خواند.'),
+                    self::field('ارسال و مرجوعی', 'shippingDetails, hasMerchantReturnPolicy', 'schema.org Offer', 'شرایط ارسال و بازگشت در نتایج گوگل.'),
+                    self::field('مسیر صفحه', 'BreadcrumbList', 'schema.org JSON-LD', 'دسته و زیردستهٔ محصول در نتایج.'),
+                    self::field('نشانی اصلی', 'canonical, meta robots', 'seo_audit_canonicals_and_indexability', 'فیلتر و مرتب‌سازی نباید صفحهٔ جدا در گوگل بسازد.'),
+                    self::field('عملکرد صفحه‌ها', 'clicks, impressions, ctr, position (page)', 'Search Console API · searchAnalytics.query', 'جستجوی صفحه‌های محصول و فهرست‌ها.'),
+                    self::field('دیده و خریده‌شدن کالا', 'itemsViewed, itemsPurchased, cartToViewRate', 'GA4 Data API · runReport', 'محصول‌هایی که دیده می‌شوند ولی فروش نمی‌روند.'),
+                ],
+                [
+                    'اولویت' => 'اول محصول‌ها و فهرست‌های پرنمایش در سرچ کنسول، بعد پوشش دادهٔ محصول، بعد فهرست‌های بی‌متن.',
+                    'اعمال' => 'متن‌ها با /hutana-seo-optimize (ثبت، تأیید شما، اعمال)؛ داده‌ها در فرم محصول؛ کد با برنامه‌نویس.',
+                ],
+            ],
             MarketingSkill::SearchSeoStrategist => [
                 'ابزارهای سرچ کنسول (seo_find_striking_distance، seo_find_ctr_anomalies، seo_detect_content_decay، seo_detect_query_cannibalization، gsc_*؛ '.self::GSC_API.')، ممیزی‌های سایت (seo_run_automated_seo_scan و seo_audit_*)، کاتالوگ (catalog_list_*) و جستجوی وب.',
                 [
@@ -310,17 +366,6 @@ final class MarketingDataSources
                     'کانال' => 'کانالی با جلسهٔ زیاد و نرخ تبدیل کم را با صفحهٔ ورودش بررسی کنید.',
                     'محصول' => 'محصولی که زیاد دیده و کم خریده می‌شود: قیمت، عکس، موجودی و توضیح را بررسی کنید.',
                 ],
-            ],
-            MarketingSkill::PaidAcquisitionGrowth => [
-                'Google Ads API (هنوز وصل نیست؛ تبلیغات گوگل برای کسب‌وکارهای ایران در دسترس نیست). تا وصل نشود، مهارت از سود و سبد در پایگاه داده حد هزینهٔ سودآور را حساب می‌کند.',
-                [
-                    self::field('هزینه', 'metrics.cost_micros', 'Google Ads API', 'هزینهٔ کلیک‌ها (میکرو واحد پول).'),
-                    self::field('تبدیل', 'metrics.conversions', 'Google Ads API', 'تبدیل‌های ثبت‌شده.'),
-                    self::field('هزینهٔ هر تبدیل', 'CPA = cost ÷ conversions', 'Google Ads API', 'چقدر برای هر سفارش خرج شده.'),
-                    self::field('بازگشت هزینه', 'ROAS = conversions_value ÷ cost', 'Google Ads API', 'درآمد به ازای هر واحد هزینه.'),
-                    self::field('عبارت‌های جستجو', 'search_term_view', 'Google Ads API', 'آنچه مردم نوشتند و تبلیغ نشان داده شد.'),
-                ],
-                ['بودجه' => 'هر کانالی که هزینهٔ هر سفارشش از «حد سودآور» در «سود و اقتصاد واحد» بیشتر است، کم یا متوقف شود.'],
             ],
             MarketingSkill::LocalReputationGbp => [
                 'Business Profile Performance API و Reviews (هنوز وصل نیست؛ ثبت و تأیید کسب‌وکار ایرانی در گوگل معمولاً ممکن نیست)، و نام، نشانی و تلفن در فوتر، صفحهٔ تماس و schema سایت.',

@@ -1,6 +1,6 @@
 ---
 name: hutana-marketing-pipeline
-description: Runs every hutana.ir marketing skill in order, one after another, as one pass: google-stack-data-gatherer, app-db-data-gatherer, hutana-google-trends, then the tracking skills in order (hutana-analytics-events, hutana-tag-manager, analytics-attribution-cro), search-seo-strategist, hutana-ecommerce-seo, paid-acquisition-growth, profit-unit-economics, product-ux-codebase-growth, hutana-landing-pages, then hutana-marketing-analysis to bring them together. Each skill saves its own run on the server under one shared run key, so every page of the marketing panel («بازاریابی») is refreshed and «تحلیل‌ها» shows the pass together. Read-only on every live system. Use when the user asks to run all the marketing skills, a full marketing pass, refresh all marketing pages, or the whole pipeline.
+description: Runs every hutana.ir marketing skill in order, one after another, as one pass: google-stack-data-gatherer, app-db-data-gatherer, hutana-google-trends, then the tracking skills in order (hutana-analytics-events, hutana-tag-manager, analytics-attribution-cro), search-seo-strategist, hutana-ecommerce-seo, hutana-ai-visibility, profit-unit-economics, product-ux-codebase-growth, hutana-landing-pages, then hutana-marketing-analysis to bring them together. Each skill saves its own run on the server under one shared run key, so every page of the marketing panel («بازاریابی») is refreshed and «تحلیل‌ها» shows the pass together. Read-only on every live system. Use when the user asks to run all the marketing skills, a full marketing pass, refresh all marketing pages, or the whole pipeline.
 ---
 
 # Full marketing pass
@@ -11,7 +11,7 @@ server so all the skill pages in the admin's marketing panel («بازاریاب
 **Read-only on every live system.** The only writes are the marketing records the skills save
 (`marketing_save_analysis`, `marketing_save_suggestions`); they never change the site. Never stage or apply tags or
 synonyms, never stage GA4 events unless the user asked for it when starting the pass, never change a suggestion's or
-an event proposal's status, never change the code, and never touch Google, ads, feeds or the database during the pass.
+an event proposal's status, never change the code, and never touch Google, feeds or the database during the pass.
 
 ## Before starting
 
@@ -29,12 +29,12 @@ Run each skill by reading its `SKILL.md` and following it fully, including its "
 this pass's `run_key`. Finish one skill (saved, `analysis_id` in hand) before starting the next.
 
 Phases, in order: **data** (1–3), **tracking** (4–6: what to send, how GTM sends it, then what GA4 received),
-**search and channels** (7–9), **business and product** (10–12), **synthesis** (13). Each skill reads only runs that
+**search and AI** (7–9), **business and product** (10–12), **synthesis** (13). Each skill reads only runs that
 came before it in this pass.
 
 | # | Skill | Why here |
 |---|---|---|
-| 1 | `google-stack-data-gatherer` | Raw Google data first: Search Console and GA4 now; Tag Manager, Ads and Business Profile once connected. |
+| 1 | `google-stack-data-gatherer` | Raw Google data first: Search Console and GA4 now; Tag Manager and Business Profile once connected. |
 | 2 | `app-db-data-gatherer` | Ground truth from the code and database, so later skills cite real routes, counts, tracking hooks and figures. |
 | 3 | `hutana-google-trends` | Demand around the catalog from Google Trends: seasons, wording, rising queries, brands and regions in Iran, so every later skill plans with when and how people search. Reads Trends in the user's Chrome if it is connected and uses any CSV exports the user gave; the rest goes in `gaps`. |
 | 4 | `hutana-analytics-events` | Tracking, first what to send: the GA4 events live in the code and in GA4 (from 1 and 2), the approved and proposed events, and the missing funnel and feature events. Suggest and save the run only (its step 4 pipeline note). |
@@ -42,11 +42,11 @@ came before it in this pass.
 | 6 | `analytics-attribution-cro` | Tracking, then what arrived: runs every GA4 tool and fills its page with the GA4 data, reading the tracking gaps of 4 and 5 so missing events are not mistaken for missing shoppers; funnel, channels and conversion. |
 | 7 | `search-seo-strategist` | SEO and keyword strategy from 1–3 (wording and rising queries from 3) and landing-page conversion from 6, plus Product schema and rich-result readiness against the catalog from 2. |
 | 8 | `hutana-ecommerce-seo` | Store pages from the strategy of 7: product pages, Product structured data, listings, filters and pagination, out-of-stock and discontinued products. |
-| 9 | `paid-acquisition-growth` | Paid efficiency against the funnel from 6. |
+| 9 | `hutana-ai-visibility` | Whether AI assistants (ChatGPT, Perplexity, Gemini, Google's AI answers) mention and link Hutana for the queries of 7 and the store pages of 8, AI crawler visits, and what agents can read (`/llms.txt`, schema). Asks in Chrome only if it is connected. |
 | 10 | `profit-unit-economics` | Puts margins and repeat value on everything above and says what to cut. |
 | 11 | `product-ux-codebase-growth` | Turns the technical, tracking and UX findings into change specs in the code. |
-| 12 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8 and the margins in 10. |
-| 13 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–12 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking and demand sections, and the prioritized suggestions. |
+| 12 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8, the AI answers in 9 and the margins in 10. |
+| 13 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–12 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking, demand and AI visibility sections, and the prioritized suggestions. |
 
 `local-reputation-gbp` is left out of the pass for now (Business Profile is not connected and Hutana sells online);
 run it on its own only when the user asks for it.
@@ -57,7 +57,7 @@ Reuse, don't refetch: a later skill reads the earlier runs of this pass with `ma
 
 ## When a skill cannot do its job
 
-A skill whose sources are not connected (today: Google Trends when Chrome is not connected and no CSVs were given, the GTM container when no export or Chrome is available, Google Ads, Business Profile; GA4 until `GA4_PROPERTY_ID` is set) still
+A skill whose sources are not connected (today: Google Trends when Chrome is not connected and no CSVs were given, the GTM container when no export or Chrome is available, Business Profile; GA4 until `GA4_PROPERTY_ID` is set) still
 runs and still saves: what it could check from the site, code and catalog, its `gaps`, and one finding saying what the
 missing source blocks. It never invents figures. If saving fails, follow the error table in
 `../hutana-marketing-analysis/references/save-run.md`; if it still fails, keep that payload as JSON in the scratchpad,

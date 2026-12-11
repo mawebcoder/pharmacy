@@ -1,6 +1,6 @@
 ---
 name: hutana-seo-mcp
-description: Build, extend or review Hutana's internal SEO MCP server, which lets Claude audit the whole site's SEO and read Google Search Console (read-only), read the catalog for collection reports, and stage and apply tags and search synonyms only after the user confirms in chat (or an admin approves in Filament). SEO fields and collections are read-only since 2026-12-08. Use for any work on the SEO MCP tools or the tag and synonym proposal flows.
+description: Build, extend or review Hutana's internal SEO MCP server, which lets Claude audit the whole site's SEO and read Google Search Console (read-only), read the catalog for collection reports, and stage and apply SEO fields, tags and search synonyms (and GA4 event and GTM changes) only after the user confirms in chat (or an admin approves in Filament). Collections are read-only. Use for any work on the SEO MCP tools or the tag and synonym proposal flows.
 ---
 
 # Hutana SEO MCP server
@@ -8,17 +8,15 @@ description: Build, extend or review Hutana's internal SEO MCP server, which let
 **Status:** built (`app/Modules/Seo/Mcp`, `HutanaSeoServer`, tests in `app/Modules/Seo/Tests/Feature/SeoMcpTest.php`).
 Start it with `php artisan mcp:start hutana-seo`.
 
-**Read-only for SEO and collections (user decision, 2026-12-08).** The server audits the whole site, reads the
-catalog and Search Console, and the `hutana-seo-optimize` and `hutana-collections` skills turn that into a PDF
-report of suggestions; an admin makes the changes in the panel. The SEO and collection write path was removed:
-`seo_stage_metadata_update`, `seo_list_proposals`, `seo_apply_proposals`, `seo_revert_change`,
-`catalog_stage_collection_proposals`, `catalog_list_collection_proposals`, `catalog_apply_collection_proposals`, their
-Stage/Apply/Reject Actions, policies and the «پیشنهادهای سئو» and «پیشنهادهای کالکشن» admin pages. The tables
-`seo_proposals`, `seo_change_log` and `collection_proposals` and their models (`SeoProposal`, `SeoChange`,
-`CollectionProposal`) stay as history; nothing writes them. The only tools that change the site are the tag and
-synonym apply tools below. `SeoMcpTest` proves it (tool names and a grep over `Mcp/Tools`). Do not add an SEO or
-collection write tool back without the user asking. Sections below that describe the staging flow for SEO fields or
-collections are history; the code wins.
+**SEO fields: stage → the user's yes → apply (owner, 2026-12-11); collections read-only.** From 2026-12-08 to
+2026-12-11 SEO was report-only; on 2026-12-11 the SEO write path came back for the big optimizer
+(`hutana-seo-optimize`): `seo_stage_metadata_update` (`StageSeoProposals`), `seo_list_proposals`,
+`seo_apply_proposals` (`ApplySeoProposal`, only ids the user confirmed in chat) and `seo_revert_change`, the
+«پیشنهادهای سئو» page (`Approve:SeoProposal`), the allowlist (`SeoFieldAllowlist`; tags take SEO title, meta and intro,
+never a name or slug) and `seo_change_log`. Collections stay read-only (`hutana-collections` writes a PDF report): the
+collection stage and apply tools stay removed. `SeoMcpTest` lists every tool that writes and greps `Mcp/Tools` so only
+the apply tools reach their Apply Actions; tests in `SeoMcpEditingTest`. Never add a collection write tool back without
+the user asking.
 
 The `catalog_*` read tools list categories, brands, tags, collections and products (with lowest current price in
 toman, stock and a `popular` sort without figures; never cost, commission or sales numbers).
@@ -43,6 +41,10 @@ answer `phase_not_enabled`. Contracts in `references/tools.md`; tests in `Tests/
 service account (`Mcp/Support/GoogleServiceAccount`, shared with Search Console) unless `GA4_CREDENTIALS` is set; the
 account must be a Viewer of the property with the Data and Admin APIs enabled. Aggregate dimensions and metrics only.
 Contracts in `references/tools.md`; tests in `Tests/Feature/GoogleAnalyticsMcpTest.php`.
+**Google Tag Manager** (user request, 2026-12-11, phase 3): `gtm_get_container` reads the workspace; the skill
+`hutana-tag-manager` stages changes (`gtm_stage_changes`, `GtmChangeProposal`), and only after the user's yes creates
+them in the workspace (`gtm_apply_changes`, `ApplyGtmChanges`) and, after a separate yes, publishes it (`gtm_publish`,
+`PublishGtmWorkspace`). Contracts in `references/tools.md`; tests in `Tests/Feature/GtmChangesTest.php`.
 CrUX/PageSpeed, keyword volume, competitors and backlinks are still not built.
 
 **Marketing records** (user request, 2026-12-09): seven tools save and read the runs of the marketing skills

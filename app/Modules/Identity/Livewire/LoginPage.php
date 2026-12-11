@@ -13,6 +13,7 @@ use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\OtpCode;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Livewire\Concerns\ChecksRecaptcha;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use App\Modules\Shared\Rules\IranianMobile;
 use App\Modules\Shared\Support\IranMobile;
@@ -32,6 +33,7 @@ use Livewire\Component;
 final class LoginPage extends Component
 {
     use ChecksRecaptcha;
+    use SendsAnalyticsEvents;
     use ThrottlesForms;
 
     public const string STEP_MOBILE = 'mobile';
@@ -209,6 +211,8 @@ final class LoginPage extends Component
 
         session()->forget(self::SESSION_PENDING);
         session()->regenerate();
+        // GA4 (owner, 2026-12-11): sign_up for a customer without a name yet (new), login otherwise; never the mobile.
+        $this->sendAnalyticsEvent($customer->getFirstName() === null ? 'sign_up' : 'login', ['method' => 'sms']);
 
         if ($customer->getFirstName() === null) {
             $this->step = self::STEP_NAME;

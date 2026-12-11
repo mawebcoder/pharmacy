@@ -6,6 +6,8 @@ namespace App\Modules\Seo\Mcp\Support;
 
 use App\Modules\Seo\Models\AnalyticsEventProposal;
 use App\Modules\Seo\Models\AnalyticsEventProposalChange;
+use App\Modules\Seo\Models\GtmChangeProposal;
+use App\Modules\Seo\Models\GtmChangeProposalChange;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
 use App\Modules\Seo\Models\MarketingSuggestionEvent;
@@ -21,6 +23,8 @@ final class MarketingFacts
     public const string SUGGESTIONS_PATH = '/admin/marketing/suggestions';
 
     public const string ANALYTICS_EVENTS_PATH = '/admin/marketing/analytics-events';
+
+    public const string GTM_CHANGES_PATH = '/admin/marketing/gtm-changes';
 
     /**
      * @return array<string, mixed>
@@ -135,6 +139,43 @@ final class MarketingFacts
      * @return array<string, mixed>
      */
     public static function analyticsEventChange(AnalyticsEventProposalChange $change): array
+    {
+        return [
+            'from' => $change->getFromStatus()->value,
+            'to' => $change->getToStatus()->value,
+            'actor' => $change->getActor(),
+            'user_confirmed' => $change->getUserConfirmed(),
+            'note' => $change->getNote(),
+            'at' => $change->getCreatedAt()?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function gtmChange(GtmChangeProposal $proposal): array
+    {
+        return [
+            'proposal_id' => $proposal->getId(),
+            'analysis_id' => $proposal->getMarketingAnalysisId(),
+            'kind' => $proposal->getKind()->value,
+            'name' => $proposal->getName(),
+            'resource' => $proposal->getResource(),
+            'firing_triggers' => $proposal->getFiringTriggers(),
+            'reason' => $proposal->getReason(),
+            'preview_check' => $proposal->getPreviewCheck(),
+            'status' => $proposal->getStatus()->value,
+            'gtm_id' => $proposal->getGtmId(),
+            'status_note' => $proposal->getStatusNote(),
+            'status_changed_at' => $proposal->getStatusChangedAt()?->toIso8601String(),
+            'url' => url(self::GTM_CHANGES_PATH),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function gtmChangeEvent(GtmChangeProposalChange $change): array
     {
         return [
             'from' => $change->getFromStatus()->value,

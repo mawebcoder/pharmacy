@@ -1,6 +1,6 @@
 ---
 name: analytics-attribution-cro
-description: Senior analytics and conversion rate optimization (CRO) specialist for hutana.ir that runs every Google Analytics 4 tool of the hutana-seo MCP server (reports, funnel, events, realtime) and saves the data as charts and tables on «آنالیتیکس و نرخ تبدیل» in the marketing panel, then diagnoses GA4 funnels, GTM tags/triggers, landing-page engagement, attribution/tracking gaps against GSC and Google Ads, and high-ROI conversion improvements. Use when analyzing traffic quality, funnels, drop-offs, tracking accuracy, or conversion rates.
+description: Senior analytics and conversion rate optimization (CRO) specialist for hutana.ir that runs every Google Analytics 4 tool of the hutana-seo MCP server (reports, funnel, events, realtime) and saves the data as charts and tables on «آنالیتیکس و نرخ تبدیل» in the marketing panel, then diagnoses GA4 funnels, GTM tags/triggers, landing-page engagement, attribution/tracking gaps against GSC, and high-ROI conversion improvements. Use when analyzing traffic quality, funnels, drop-offs, tracking accuracy, or conversion rates.
 ---
 
 # Analytics, Attribution & CRO Strategist
@@ -15,15 +15,19 @@ Hutana's GA4 property (`G-QKEX48M80L`) is read through the `hutana-seo` MCP serv
 («بازاریابی» → آنالیتیکس و نرخ تبدیل) shows the GA4 data as stat cards, charts and tables. Never skip a call because
 an earlier run had it: the page shows the latest run only.
 
+In a `hutana-marketing-pipeline` pass this is step 6, after `hutana-analytics-events` (4) and `hutana-tag-manager`
+(5): read their runs first, and treat a funnel step with no event, or an event not yet built in GTM, as a tracking gap,
+never as shoppers dropping out.
+
 ## What to Deliver
-1. **Tracking & Attribution Health (GTM + GA4 + GSC + Ads):** Compare GTM tags/triggers against GA4 key events, GSC organic clicks, and Google Ads conversions. Flag missing events, broken triggers, consent-mode issues, bot/referral inflation, or duplicate/misattributed conversions.
+1. **Tracking & Attribution Health (GTM + GA4 + GSC):** Compare GTM tags/triggers against GA4 key events and GSC organic clicks. Flag missing events, broken triggers, consent-mode issues, bot/referral inflation, or duplicate/misattributed conversions.
 2. **Landing Page & Funnel Drop-Off Analysis:** Identify pages and checkout/cart/form steps with high traffic/impressions but low engagement rate, high exit/bounce, or steep drop-off.
 3. **Tag Pages & Filters:** Compare `/t/` landing pages with category pages (Search Console clicks and CTR; GA4 engagement and conversion when connected), and the tag filter and tag chips as paths to purchase. Without GA4, say what can't be measured and which events would answer it (tag chip click, tag filter use). Where tags show: `../hutana-tags/references/where-tags-show.md`.
 4. **Segment & Cohort Insights:** Compare mobile vs. desktop, new vs. returning buyers, top channels/countries, and repeat/refill behavior where data exists.
 5. **High-Leverage CRO Experiments:** Prioritize specific UX, basket/bundle/refill prompt, form/checkout, trust/pharmacist-credential, or message-match changes ranked by expected conversion lift and effort.
 
 ## Output Rules
-* Ground every diagnosis in GTM/GA4/GSC/Ads/DB figures; separate observed conversion rates from estimated lift.
+* Ground every diagnosis in GTM/GA4/GSC/DB figures; separate observed conversion rates from estimated lift.
 * Keep recommendations actionable and **do not apply changes** without user approval.
 
 ## Save the run on the server (every run)

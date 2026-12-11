@@ -1,7 +1,12 @@
 # Where Hutana's events fire, and how to implement them
 
-As of 2026-12-10 the site sends **nothing** to GA4: no tag, no events. The first approved suggestion to implement is
-the base tag (`tracking_tag`). Check again with `grep -rn "gtag\|analytics" resources app/Modules` before trusting this.
+Built 2026-12-11 (proposals 1–17, approved): the GTM container snippet (`GOOGLE_TAG_MANAGER_ID`, GTM-MSTTDHZP) in
+`resources/views/layouts/app.blade.php`; the browser bridge `resources/js/components/analytics.js` (the `analytics`
+event → `dataLayer`); the Livewire trait `App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents`; the item
+builders `App\Modules\Catalog\Support\AnalyticsItems`, `CartSummaryData::analyticsItems()`,
+`CheckoutQuoteData::analyticsParams()` and `App\Modules\Orders\Support\PurchaseAnalytics`; tests in
+`tests/Feature/GoogleTagManagerEventsTest.php`. Live once `GOOGLE_TAG_MANAGER_ID` is set on production and the GTM tags
+are published. Check with `grep -rn "sendAnalyticsEvent\|analytics'" app resources` before adding an event.
 
 ## Where each event fires
 

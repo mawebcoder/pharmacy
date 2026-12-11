@@ -15,8 +15,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * One SEO field change proposed by the SEO MCP agent (hutana-seo-mcp phase 1): the record, the field, its value when
- * proposed and the new value. Kept as history: SEO work is read-only since 2026-12-08 (the agent suggests changes in
- * a PDF report and an admin edits the panel), so nothing stages or applies proposals any more.
+ * proposed and the new value. It goes live when the user confirms it in chat (seo_apply_proposals) or an admin
+ * approves it in «پیشنهادهای سئو» (both run ApplySeoProposal); an admin can also reject it (RejectSeoProposal).
  */
 final class SeoProposal extends Model
 {

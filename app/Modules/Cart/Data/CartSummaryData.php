@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Cart\Data;
 
+use App\Modules\Catalog\Support\AnalyticsItems;
+
 /**
  * The cart as shown on /cart and in the mini-cart (roadmap B9.6, S21). Amounts in rial; only lines that can be bought
  * count. The free-shipping threshold comes from «تنظیمات فروشگاه» (0 means no offer). Checkout (S23) adds the coupon
@@ -113,5 +115,18 @@ final readonly class CartSummaryData
         }
 
         return $quantities;
+    }
+
+    /**
+     * The lines that can be bought, as GA4 items (toman), for view_cart, begin_checkout and the checkout steps.
+     *
+     * @return list<array<string, string|int>>
+     */
+    public function analyticsItems(): array
+    {
+        return array_values(array_map(
+            fn (CartLineData $line): array => AnalyticsItems::fromVariant($line->variant, $line->quantity),
+            array_filter($this->lines, fn (CartLineData $line): bool => $line->isAvailable()),
+        ));
     }
 }

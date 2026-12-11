@@ -7,7 +7,9 @@ namespace App\Modules\Catalog\Livewire;
 use App\Modules\Catalog\Actions\ToggleStockAlert;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Queries\CustomerStockAlerts;
+use App\Modules\Catalog\Support\AnalyticsItems;
 use App\Modules\Catalog\Support\PendingStockAlert;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -21,6 +23,7 @@ use TallStackUi\Traits\Interactions;
 final class StockAlertToggle extends Component
 {
     use Interactions;
+    use SendsAnalyticsEvents;
 
     public const string WAITING_NOTE = 'وقتی موجود شد یا تخفیف خورد، با پیامک خبرتان می‌کنیم.';
 
@@ -58,6 +61,10 @@ final class StockAlertToggle extends Component
 
         $waiting = $toggleStockAlert((int) $customerId, $productId);
         $this->dispatch('stock-alert-updated', productId: $productId, waiting: $waiting);
+
+        if ($waiting && ($item = $this->analyticsItem($productId)) !== null) {
+            $this->sendAnalyticsEvent('stock_alert', ['items' => [$item]]);
+        }
         $waiting
             ? $this->toast()->success('خبرتان می‌کنیم', self::WAITING_NOTE)->send()
             : $this->toast()->info('دیگر برای این کالا خبرتان نمی‌کنیم')->send();
@@ -75,6 +82,18 @@ final class StockAlertToggle extends Component
         PendingStockAlert::remember($productId);
         session()->put('url.intended', url()->previous());
         $this->redirectRoute('login', navigate: true);
+    }
+
+    /**
+     * The product as one GA4 item (its default SKU), or null when it is gone.
+     *
+     * @return array<string, string|int>|null
+     */
+    private function analyticsItem(int $productId): ?array
+    {
+        $product = Product::query()->active()->with(['brand', 'variants'])->find($productId);
+
+        return $product instanceof Product ? AnalyticsItems::fromProduct($product) : null;
     }
 
     public function render(): View

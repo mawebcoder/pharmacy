@@ -9,6 +9,7 @@ use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Mcp\Support\GoogleAnalytics;
+use App\Modules\Seo\Mcp\Support\GoogleTagManager;
 use App\Modules\Seo\Mcp\Support\MarketingFacts;
 use App\Modules\Seo\Mcp\Support\SeoTool;
 use App\Modules\Seo\Models\MarketingAnalysis;
@@ -22,7 +23,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('marketing_get_context')]
-#[Description('Read-only. Where the marketing panel («بازاریابی») stands before an analysis: which data sources the server can read (Search Console and GA4 yes or no; Tag Manager, Google Ads and Business Profile are not connected), the latest saved Search Console snapshot for each period length (its id goes into marketing_save_analysis as search_console_snapshot_id), how many analyses are saved and suggestions per status, the latest run of every marketing skill and its page, the areas and statuses the save tools accept, and the panel pages.')]
+#[Description('Read-only. Where the marketing panel («بازاریابی») stands before an analysis: which data sources the server can read (Search Console, GA4 and Tag Manager yes or no; Business Profile is not connected), the latest saved Search Console snapshot for each period length (its id goes into marketing_save_analysis as search_console_snapshot_id), how many analyses are saved and suggestions per status, the latest run of every marketing skill and its page, the areas and statuses the save tools accept, and the panel pages.')]
 #[IsReadOnly]
 final class MarketingGetContext extends SeoTool
 {
@@ -53,8 +54,7 @@ final class MarketingGetContext extends SeoTool
                 'site_audits' => true,
                 'catalog' => true,
                 'ga4' => GoogleAnalytics::isConfigured(),
-                'tag_manager' => false,
-                'google_ads' => false,
+                'tag_manager' => GoogleTagManager::isConfigured(),
                 'business_profile' => false,
             ],
             'search_console_snapshots' => $snapshots,

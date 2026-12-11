@@ -7,6 +7,7 @@ namespace App\Modules\Checkout\Data;
 use App\Modules\Cart\Data\AppliedCouponData;
 use App\Modules\Cart\Data\CartSummaryData;
 use App\Modules\Identity\Data\AddressSnapshotData;
+use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Data\PackedParcel;
 use App\Modules\Shipping\Data\ShippingOptionData;
 
@@ -49,6 +50,22 @@ final readonly class CheckoutQuoteData
     public function total(): int
     {
         return max(0, $this->cart->subtotal - $this->discount()) + $this->shippingPrice;
+    }
+
+    /**
+     * The GA4 parameters of the checkout events (owner, 2026-12-11): the total in toman labelled USD, the coupon and
+     * the items; add_shipping_info adds shipping_tier and add_payment_info payment_type.
+     *
+     * @return array<string, mixed>
+     */
+    public function analyticsParams(): array
+    {
+        return array_filter([
+            'currency' => 'USD',
+            'value' => Toman::fromRial($this->total()),
+            'coupon' => $this->coupon?->code,
+            'items' => $this->cart->analyticsItems(),
+        ], fn (mixed $value): bool => $value !== null);
     }
 
     /**

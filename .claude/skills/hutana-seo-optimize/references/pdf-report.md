@@ -1,6 +1,6 @@
 # Writing the PDF report
 
-Both read-only skills (`hutana-seo-optimize`, `hutana-collections`) end in a Persian PDF. Write it as one HTML file,
+`hutana-seo-optimize` (when the user wants a report) and the read-only `hutana-collections` end in a Persian PDF. Write it as one HTML file,
 then render it with mPDF, which the project already ships (`mpdf/mpdf` in composer.json) and which shapes Persian
 correctly. No other tool is needed and nothing is downloaded.
 
