@@ -43,6 +43,8 @@ final class AdminNavigation
 
     public const string MARKETING_ANALYTICS = 'گوگل آنالیتیکس';
 
+    public const string MARKETING_TAG_MANAGER = 'گوگل تگ منیجر';
+
     public const string MARKETING_TRENDS = 'گوگل ترندز';
 
     public const string MARKETING_ADS = 'گوگل ادز';
@@ -88,11 +90,12 @@ final class AdminNavigation
             $header(self::MARKETING_REPORTS, 'بازاریابی', Heroicon::OutlinedDocumentChartBar, 1),
             $header(self::MARKETING_SEARCH_CONSOLE, 'بازاریابی', Heroicon::OutlinedMagnifyingGlassCircle, 2),
             $header(self::MARKETING_ANALYTICS, 'بازاریابی', Heroicon::OutlinedChartBar, 3),
-            $header(self::MARKETING_TRENDS, 'بازاریابی', Heroicon::OutlinedArrowTrendingUp, 4),
-            $header(self::MARKETING_ADS, 'بازاریابی', Heroicon::OutlinedMegaphone, 5),
-            $header(self::MARKETING_MERCHANT, 'بازاریابی', Heroicon::OutlinedShoppingCart, 6),
-            $header(self::MARKETING_BUSINESS_PROFILE, 'بازاریابی', Heroicon::OutlinedMapPin, 7),
-            $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 8),
+            $header(self::MARKETING_TAG_MANAGER, 'بازاریابی', Heroicon::OutlinedPuzzlePiece, 4),
+            $header(self::MARKETING_TRENDS, 'بازاریابی', Heroicon::OutlinedArrowTrendingUp, 5),
+            $header(self::MARKETING_ADS, 'بازاریابی', Heroicon::OutlinedMegaphone, 6),
+            $header(self::MARKETING_MERCHANT, 'بازاریابی', Heroicon::OutlinedShoppingCart, 7),
+            $header(self::MARKETING_BUSINESS_PROFILE, 'بازاریابی', Heroicon::OutlinedMapPin, 8),
+            $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 9),
             $header(self::SYSTEM_STORE, 'سیستم', Heroicon::OutlinedBuildingStorefront, 1),
             $header(self::SYSTEM_ACCESS, 'سیستم', Heroicon::OutlinedUserGroup, 2),
             $header(self::SYSTEM_LOGS, 'سیستم', Heroicon::OutlinedClipboardDocumentCheck, 3),

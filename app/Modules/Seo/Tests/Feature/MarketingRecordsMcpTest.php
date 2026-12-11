@@ -14,6 +14,7 @@ use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleTrendsPage;
 use App\Modules\Seo\Filament\Pages\MarketingLandingPagesPage;
 use App\Modules\Seo\Filament\Pages\MarketingProfitUnitEconomicsPage;
+use App\Modules\Seo\Filament\Pages\MarketingTagManagerPage;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
 use App\Modules\Seo\Filament\Widgets\MarketingDatasetChart;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
@@ -213,6 +214,8 @@ describe('panel', function (): void {
         livewire(MarketingProfitUnitEconomicsPage::class)->assertOk()->assertSee('هنوز اجرایی از این مهارت ذخیره نشده است');
         livewire(MarketingLandingPagesPage::class)->assertOk()->assertSee(['صفحات فرود', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingAnalyticsEventsPage::class)->assertOk()->assertSee(['رویدادهای آنالیتیکس', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingTagManagerPage::class)->assertOk()->assertSee(['کانتینر تگ منیجر', 'هنوز اجرایی از این مهارت ذخیره نشده است'])
+            ->mountAction('guide')->assertMountedActionModalSee(['Export container', 'firingTriggerId', 'Submit → Publish']);
         $this->get('/admin/marketing/analyses')->assertOk()->assertSee('اجرای قدیمی');
     });
 

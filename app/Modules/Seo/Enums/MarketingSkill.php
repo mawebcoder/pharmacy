@@ -30,6 +30,7 @@ enum MarketingSkill: string implements HasLabel
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
     case LandingPages = 'hutana-landing-pages';
     case AnalyticsEvents = 'hutana-analytics-events';
+    case TagManager = 'hutana-tag-manager';
     case MarketingAnalysis = 'hutana-marketing-analysis';
 
     public function label(): string
@@ -47,6 +48,7 @@ enum MarketingSkill: string implements HasLabel
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
             self::LandingPages => 'صفحات فرود',
             self::AnalyticsEvents => 'رویدادهای آنالیتیکس',
+            self::TagManager => 'کانتینر تگ منیجر',
             self::MarketingAnalysis => 'تحلیل جامع بازاریابی',
         };
     }
@@ -66,6 +68,7 @@ enum MarketingSkill: string implements HasLabel
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
             self::LandingPages => Heroicon::OutlinedWindow,
             self::AnalyticsEvents => Heroicon::OutlinedCursorArrowRays,
+            self::TagManager => Heroicon::OutlinedPuzzlePiece,
             self::MarketingAnalysis => Heroicon::OutlinedDocumentChartBar,
         };
     }
@@ -79,6 +82,7 @@ enum MarketingSkill: string implements HasLabel
             self::GoogleStackDataGatherer, self::MarketingAnalysis => AdminNavigation::MARKETING_REPORTS,
             self::AnalyticsAttributionCro, self::AnalyticsEvents => AdminNavigation::MARKETING_ANALYTICS,
             self::GoogleTrends => AdminNavigation::MARKETING_TRENDS,
+            self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
             self::PaidAcquisitionGrowth => AdminNavigation::MARKETING_ADS,
             self::MerchantCenterShopping => AdminNavigation::MARKETING_MERCHANT,
             self::LocalReputationGbp => AdminNavigation::MARKETING_BUSINESS_PROFILE,
