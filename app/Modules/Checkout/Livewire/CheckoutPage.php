@@ -15,6 +15,7 @@ use App\Modules\Checkout\Data\PlaceOrderData;
 use App\Modules\Checkout\Exceptions\CheckoutRefused;
 use App\Modules\Checkout\Queries\CheckoutQuote;
 use App\Modules\Identity\Data\AddressSnapshotData;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -24,10 +25,12 @@ use Livewire\Component;
  * Checkout step 2, «بازبینی و پرداخت» (roadmap B9.7, D13.4, S23). Everything is worked out on the fly from the cart
  * now and nothing is written until «پرداخت»: the address (picked, else default; «تغییر» goes back), the estimated
  * shipping price (S34), the items, the coupon (applied codes are only logged), the totals. «پرداخت» runs PlaceOrder,
- * which checks it all again and creates the order; then the customer goes to the gateway.
+ * which checks it all again and creates the order; then the customer goes to the gateway. GA4 (owner, 2026-12-11):
+ * begin_checkout on opening, apply_coupon when a code is accepted, add_payment_info when the order is placed.
  */
 final class CheckoutPage extends Component
 {
+    use SendsAnalyticsEvents;
     use ThrottlesForms;
 
     public const string COUPON_SESSION_KEY = 'checkout.coupon_code';
@@ -52,6 +55,8 @@ final class CheckoutPage extends Component
             $this->redirectRoute('cart', navigate: true);
         } elseif (! $quote->address instanceof AddressSnapshotData) {
             $this->redirectRoute('checkout.address', navigate: true);
+        } else {
+            $this->sendAnalyticsEvent('begin_checkout', $quote->analyticsParams());
         }
     }
 
@@ -88,6 +93,7 @@ final class CheckoutPage extends Component
 
         session()->put(self::COUPON_SESSION_KEY, $applied->code);
         $this->couponInput = '';
+        $this->sendAnalyticsEvent('apply_coupon', ['coupon' => $applied->code]);
     }
 
     public function removeCoupon(): void
@@ -95,10 +101,11 @@ final class CheckoutPage extends Component
         session()->forget(self::COUPON_SESSION_KEY);
     }
 
-    public function pay(PlaceOrder $placeOrder): void
+    public function pay(PlaceOrder $placeOrder, CheckoutQuote $quotes): void
     {
         $this->notice = null;
         $this->validate(['note' => ['nullable', 'string', 'max:500']]);
+        $quote = $quotes->forCustomer($this->customerId(), $this->couponCode());
 
         try {
             $placed = $placeOrder(new PlaceOrderData(
@@ -115,6 +122,10 @@ final class CheckoutPage extends Component
 
         session()->forget(self::COUPON_SESSION_KEY);
         $this->dispatch('cart-updated', items: [], limits: [], count: 0, total: 0);
+
+        if ($quote instanceof CheckoutQuoteData) {
+            $this->sendAnalyticsEvent('add_payment_info', [...$quote->analyticsParams(), 'payment_type' => $placed->paymentUrl === null ? 'none' : 'gateway']);
+        }
 
         if ($placed->paymentUrl !== null) {
             $this->redirect($placed->paymentUrl);

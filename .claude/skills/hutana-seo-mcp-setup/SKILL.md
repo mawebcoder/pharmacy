@@ -132,6 +132,18 @@ reuses Search Console's service account and key; the user does the Google side.
    "disabled" means step 1; `google_analytics_unreachable` means Google refuses the server's address (`GA4_PROXY`).
 6. Fill the panel: run `analytics-attribution-cro` (every GA4 tool, saved on «آنالیتیکس و نرخ تبدیل»).
 
+## 8. Connect Google Tag Manager (optional; it can write, only after confirmation)
+
+The `gtm_*` tools answer `phase_not_enabled`, and `marketing_get_context` says `tag_manager: false`, until this is done.
+1. Google Cloud, the Search Console key's project (654395419290): enable **Tag Manager API**.
+2. GTM → Admin → User Management: add the service account's email to the account (User) and to container
+   `GTM-MSTTDHZP` with **Publish** (Edit if the user will publish in GTM themselves).
+3. In the shared `.env` (ask the user first): `GOOGLE_TAG_MANAGER_ID=GTM-MSTTDHZP` (the site's snippet),
+   `GTM_ACCOUNT_ID=6437039625`, `GTM_CONTAINER_ID=327282608`, `GTM_WORKSPACE_ID=2`; then `php artisan config:cache` as
+   `deploy` and restart Octane.
+4. Verify with `gtm_get_container`. `gtm_failed` with "does not have permission" means step 2; "has not been used in
+   project" means step 1.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

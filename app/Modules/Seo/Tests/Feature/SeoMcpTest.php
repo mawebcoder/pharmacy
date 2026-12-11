@@ -13,22 +13,25 @@ use Illuminate\Support\Facades\Http;
 
 beforeEach(fn () => Http::preventStrayRequests());
 
-it('changes the live site only through tags and synonyms: no tool stages or applies SEO fields, collections or code', function (): void {
+it('changes the live site only through confirmed SEO, tag and synonym proposals, never collections or code', function (): void {
     HutanaSeoServer::tools()->assertRegistered([SeoRunAutomatedSeoScan::class, SeoGetEntitySnapshot::class]);
     $names = collect((new ReflectionClass(HutanaSeoServer::class))->getDefaultProperties()['tools'])->map(fn (string $tool): string => app($tool)->name());
 
     expect($names)->toContain('seo_run_automated_seo_scan', 'gsc_query_performance', 'seo_find_ctr_anomalies')
-        ->not->toContain('seo_stage_metadata_update', 'seo_apply_proposals', 'seo_revert_change', 'catalog_stage_collection_proposals', 'catalog_apply_collection_proposals')
+        ->not->toContain('catalog_stage_collection_proposals', 'catalog_apply_collection_proposals')
         ->and($names->filter(fn (string $name): bool => preg_match('/stage|approve|apply|publish|revert|delete|create/', $name) === 1)->values()->all())
-        // analytics_stage_event_proposals writes proposal rows only; the code change is made on dev, never by the server.
-        ->toBe(['catalog_stage_tag_proposals', 'catalog_apply_tag_proposals', 'search_stage_synonym_proposals', 'search_apply_synonym_proposals', 'analytics_stage_event_proposals']);
+        // SEO fields go live only through seo_apply_proposals (ApplySeoProposal) after the user's yes (owner, 2026-12-11);
+        // seo_revert_change only stages. analytics_stage_event_proposals and gtm_stage_changes write proposal rows only; gtm_apply_changes and gtm_publish
+        // change Google Tag Manager only through ApplyGtmChanges and PublishGtmWorkspace after the user's confirmation.
+        ->toBe(['seo_stage_metadata_update', 'seo_apply_proposals', 'seo_revert_change', 'catalog_stage_tag_proposals', 'catalog_apply_tag_proposals', 'gtm_stage_changes', 'gtm_apply_changes', 'gtm_publish', 'search_stage_synonym_proposals', 'search_apply_synonym_proposals', 'analytics_stage_event_proposals']);
 
-    // In code too: only the two apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
+    // In code too: only the apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
     foreach (glob(app_path('Modules/Seo/Mcp/Tools/*.php')) as $file) {
         $code = (string) file_get_contents($file);
 
         expect(str_contains($code, 'ApplyTagProposal'))->toBe(basename($file) === 'CatalogApplyTagProposals.php')
             ->and(str_contains($code, 'ApplySynonymProposal'))->toBe(basename($file) === 'SearchApplySynonymProposals.php')
+            ->and(str_contains($code, 'ApplySeoProposal'))->toBe(basename($file) === 'SeoApplyProposals.php')
             ->and(preg_match('/->(save|update|delete|forceDelete|forceFill|fill)\(|::(create|insert|update|delete)\(|DB::/', $code))->toBe(0, basename($file));
     }
 });
@@ -53,11 +56,10 @@ it('audits pages inside the app and refuses other hosts', function (): void {
     HutanaSeoServer::tool(SeoAuditOnpageAndLinks::class, ['urls_or_ids' => ['//evil.example/x']])->assertHasErrors(['invalid_path']);
 });
 
-it('scans records and reports missing and duplicate SEO text with the record to read before suggesting new text', function (): void {
+it('scans records and reports missing and duplicate SEO text with the tool that stages the fix', function (): void {
     Category::factory()->count(2)->create([Category::COLUMN_NAME_FA => 'مراقبت پوست']);
 
     HutanaSeoServer::tool(SeoRunAutomatedSeoScan::class, ['entity_types' => [SeoEntityType::Category->value]])
         ->assertOk()
-        ->assertSee(['missing_title', 'duplicate_title', 'seo_get_entity_snapshot'])
-        ->assertDontSee('seo_stage_metadata_update');
+        ->assertSee(['missing_title', 'duplicate_title', 'seo_stage_metadata_update']);
 });

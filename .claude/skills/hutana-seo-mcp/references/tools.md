@@ -112,6 +112,26 @@ Error codes added: `google_analytics_unreachable`, `google_analytics_failed` (Go
 The skill that runs them all and fills the panel: `analytics-attribution-cro` (`references/ga4-pass.md`). Tests in
 `app/Modules/Seo/Tests/Feature/GoogleAnalyticsMcpTest.php`.
 
+## Google Tag Manager tools (phase 3, user request 2026-12-11)
+
+`Mcp/Support/GoogleTagManager` calls the Tag Manager API v2 for `GTM_ACCOUNT_ID` / `GTM_CONTAINER_ID` /
+`GTM_WORKSPACE_ID` (GTM-MSTTDHZP), scopes `tagmanager.edit.containers tagmanager.publish`, as Search Console's
+service account unless `GTM_CREDENTIALS` is set; it must be on the container with Publish. Only `googtag`, `gaawe`,
+`customEvent`, `v` and built-in variables can be created. Proposals live in `gtm_change_proposals` with their history in
+`gtm_change_proposal_events`, shown on «تغییرات تگ منیجر» (`/admin/marketing/gtm-changes`, `Approve:GtmChangeProposal`).
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `gtm_get_container` | no | workspace tags, triggers, variables, built-in variables, live version |
+| `gtm_stage_changes` | proposal rows only (`StageGtmChanges`) | ≤ 40; kind, name, resource, firing_triggers, reason, preview_check; types allowlisted; each tag's triggers must be built in, in the set or applied; names already proposed refused (`gtm_change_refused`) |
+| `gtm_list_changes` | no | by status, kind, run; with history |
+| `gtm_update_change_status` | status and history only | approved (needs `user_confirmed`) or dismissed |
+| `gtm_apply_changes` | **GTM workspace**, `IsDestructive` | only after the user's yes (`user_confirmed`); built-in variables, variables, triggers, tags; keeps `gtm_id`; stops at the first refusal and reports it (`failed`) |
+| `gtm_publish` | **publishes GTM**, `IsDestructive` | separate yes; `create_version` then `publish`; answers the version id |
+
+Error codes added: `gtm_change_refused`, `gtm_failed`, `gtm_unreachable`. Tests in
+`app/Modules/Seo/Tests/Feature/GtmChangesTest.php`.
+
 ## GA4 event proposal tools (user request, 2026-12-10)
 
 | Tool | Writes | Notes |

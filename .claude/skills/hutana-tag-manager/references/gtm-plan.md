@@ -5,7 +5,7 @@
 | Where | What | Who builds it |
 |---|---|---|
 | Site code | The GTM container snippet in `<head>` (and the `<noscript>` iframe after `<body>`) on storefront pages only, when `GOOGLE_TAG_MANAGER_ID` is set; never on `/admin`. `dataLayer.push` of each approved event with the GA4 shape (`event`, `ecommerce` with `items`, `value`, `currency`), clearing `ecommerce` first (`dataLayer.push({ ecommerce: null })`). | `hutana-analytics-events`, from approved proposals, on `dev` |
-| GTM container | The Google tag for `G-QKEX48M80L`, one GA4 event tag per event, Custom Event triggers, Data Layer variables. | The user, in GTM, then **Submit → Publish** |
+| GTM container | The Google tag for `G-QKEX48M80L`, one GA4 event tag per event, Custom Event triggers, Data Layer variables. | `gtm_stage_changes` → the user's yes → `gtm_apply_changes`; Preview; the user's yes → `gtm_publish` (or the user in GTM) |
 | GA4 | Key events (Admin → Key events), custom definitions for custom parameters, data retention. | The user, in GA4 |
 
 No hard-coded gtag next to GTM: GTM's Google tag is the only GA4 loader.
@@ -41,8 +41,8 @@ and say so in the run.
 
 ## Ways to read the container
 
-1. `gtm_*` tools on the `hutana-seo` server (not built as of 2026-12-11; they would use the Tag Manager API v2 with
-   the service account added as a Read user of the container).
+1. `gtm_get_container` on the `hutana-seo` server (Tag Manager API v2, the service account on the container with
+   Publish; `GTM_ACCOUNT_ID` 6437039625, `GTM_CONTAINER_ID` 327282608, `GTM_WORKSPACE_ID` 2).
 2. **Container export** (preferred today): GTM → Admin → Export container → choose the live version → download the
    JSON. Its `containerVersion` holds `tag[]`, `trigger[]`, `variable[]`, `builtInVariable[]`, with `name`, `type`,
    `parameter[]`, `firingTriggerId[]`, `paused`. Map trigger ids to names before reporting.
@@ -65,3 +65,18 @@ fired once with the right parameters, then GA4 **DebugView** or `ga4_realtime`.
 | Custom HTML tags reviewed (what they load, from where) | high |
 | Live version recent; no workspace changes left unpublished for long | medium |
 | Names follow the convention | low |
+
+## Tag Manager API bodies (for gtm_stage_changes)
+
+- Google tag: `{"type": "googtag", "parameter": [{"type": "template", "key": "tagId", "value": "G-QKEX48M80L"}]}`,
+  `firing_triggers: ["Initialization - All Pages"]`.
+- GA4 event tag (e-commerce): `{"type": "gaawe", "parameter": [{"type": "template", "key": "eventName", "value": "{{Event}}"},
+  {"type": "template", "key": "measurementIdOverride", "value": "G-QKEX48M80L"}, {"type": "boolean", "key": "sendEcommerceData",
+  "value": "true"}, {"type": "template", "key": "getEcommerceDataFrom", "value": "dataLayer"}]}`.
+- GA4 event parameters: add `{"type": "list", "key": "eventSettingsTable", "list": [{"type": "map", "map": [{"type":
+  "template", "key": "parameter", "value": "method"}, {"type": "template", "key": "parameterValue", "value": "{{DLV - method}}"}]}]}`.
+- Custom Event trigger: `{"type": "customEvent", "customEventFilter": [{"type": "equals" (or "matchRegex"), "parameter":
+  [{"type": "template", "key": "arg0", "value": "{{_event}}"}, {"type": "template", "key": "arg1", "value": "add_to_cart"}]}]}`.
+- Data Layer variable: `{"type": "v", "parameter": [{"type": "integer", "key": "dataLayerVersion", "value": "2"}, {"type":
+  "boolean", "key": "setDefaultValue", "value": "false"}, {"type": "template", "key": "name", "value": "item_list_id"}]}`.
+- Built-in variable: `{"type": "event"}` (kind `built_in_variable`).

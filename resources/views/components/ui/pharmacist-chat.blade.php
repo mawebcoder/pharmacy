@@ -6,12 +6,14 @@
     without it, the admin's general draft message is used.
     <x-ui.pharmacist-chat text="سلام، درباره «کرم اوره» سؤال دارم" class="…button classes…" />
     label-class="sr-only xl:not-sr-only" keeps the label for screen readers only below a breakpoint (icon button).
+    Opening a chat sends GA4 pharmacist_chat with the messenger, and :item-id (the SKU code) on a product (owner, 2026-12-11).
 --}}
 @props([
     'text' => null,
     'label' => 'سؤال خود را اینجا بپرسید',
     'iconClass' => 'size-5',
     'labelClass' => '',
+    'itemId' => null,
 ])
 
 @use('App\Modules\Settings\Queries\StoreSettings')
@@ -25,6 +27,7 @@
     ]);
     $names = ['whatsapp' => 'واتساپ', 'telegram' => 'تلگرام'];
     $only = count($channels) === 1 ? array_key_first($channels) : null;
+    $tracksChat = filled(config('services.google_tag_manager.container_id'));
 @endphp
 
 @if ($channels !== [])
@@ -61,7 +64,7 @@
                     </p>
                     <div class="mt-5 flex flex-col gap-2 md:flex-row md:flex-wrap">
                         @foreach ($channels as $channel => $url)
-                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" x-on:click="open = false" @class([
+                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" x-on:click="open = false; @if ($tracksChat) $dispatch('analytics', @js(['name' => 'pharmacist_chat', 'params' => array_filter(['method' => $channel, 'item_id' => $itemId])])) @endif" @class([
                                 'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-card px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700',
                                 'bg-primary-700 text-white hover:bg-primary-800' => $loop->first,
                                 'border border-primary-700 text-primary-700 hover:bg-primary-50' => ! $loop->first,

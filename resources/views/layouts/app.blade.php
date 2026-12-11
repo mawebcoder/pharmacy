@@ -2,6 +2,10 @@
 <html lang="fa" dir="rtl">
     <head>
         <meta charset="utf-8">
+        {{-- Google Tag Manager (owner, 2026-12-11): loads GA4 and the event tags; this storefront layout only, never the admin. --}}
+        @if ($tagManagerId = config('services.google_tag_manager.container_id'))
+            <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',@js($tagManagerId));</script>
+        @endif
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         {{-- The browser bar in the brand teal (primary-700; owner, 2026-11-28). Chrome uses it on Android and in the
              installed app (manifest); desktop Chrome tabs keep the browser's own theme. --}}
@@ -45,6 +49,9 @@
     {{-- The install banner and the «نصب اپلیکیشن» of the footer and the menu stay off the way to a purchase (owner, 2026-12-03). --}}
     @php($offersInstall = ! $isCardOnly && ! request()->routeIs('cart', 'checkout.*', 'checkout'))
     <body @class(['min-h-screen bg-surface-50 font-sans text-ink-900 antialiased', 'max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden max-md:overscroll-none' => $isSignIn])>
+        @if ($tagManagerId)
+            <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $tagManagerId }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+        @endif
         <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:shadow-card">
             پرش به محتوای اصلی
         </a>

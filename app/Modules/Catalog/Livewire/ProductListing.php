@@ -10,9 +10,12 @@ use App\Modules\Catalog\Data\ListingResult;
 use App\Modules\Catalog\Enums\ListingSort;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Queries\ProductListing as ProductListingQuery;
+use App\Modules\Catalog\Support\AnalyticsItems;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -22,12 +25,15 @@ use Livewire\Component;
  * The product list of the category, brand, tag and search pages (roadmap B9.3): filters with counts, applied
  * filter chips, sort, and a grid that loads 20 more products as the shopper scrolls near its end, on every screen
  * (owner, 2026-11-27; replaces the numbered pages and «نمایش بیشتر» of S12). Filters live in the URL so lists can be shared.
+ * GA4 (owner, 2026-12-11): view_item_list on opening, filter_list when a filter changes; cards send select_item.
  * <livewire:catalog::product-listing :category-id="$category->getId()" />
  *
  * @property-read ListingResult $result
  */
 final class ProductListing extends Component
 {
+    use SendsAnalyticsEvents;
+
     public const int PER_PAGE = 20;
 
     public const array DISCOUNT_STEPS = [10, 20, 30, 50];
@@ -122,6 +128,24 @@ final class ProductListing extends Component
         $this->listUrl = request()->url();
         $page = max(1, min(self::MAX_CRAWL_PAGES, (int) request()->query('page', '1')));
         $this->shown = $page * self::PER_PAGE;
+        $this->sendListView();
+    }
+
+    /**
+     * GA4's item_list_id of this list (owner, 2026-12-11): which page it is, by id, e.g. category_12, tag_5 or search.
+     */
+    public function analyticsListId(): string
+    {
+        return match (true) {
+            $this->query !== null => 'search',
+            $this->collectionId !== null => 'collection_'.$this->collectionId,
+            $this->tagId !== null => 'tag_'.$this->tagId,
+            $this->brandId !== null => 'brand_'.$this->brandId,
+            $this->subcategoryId !== null => 'subcategory_'.$this->subcategoryId,
+            $this->categoryId !== null => 'category_'.$this->categoryId,
+            $this->flashDeal => 'deals',
+            default => 'all_products',
+        };
     }
 
     /**
@@ -147,6 +171,45 @@ final class ProductListing extends Component
             $this->shown = self::PER_PAGE;
             unset($this->result);
             $this->dispatch('listing-filtered', brands: $this->brands, flashDeal: $this->flashDeal);
+            $this->sendFilterUse(Str::before($property, '.'));
+        }
+    }
+
+    /**
+     * GA4 view_item_list with the first page of products shown.
+     */
+    private function sendListView(): void
+    {
+        $listId = $this->analyticsListId();
+        $items = [];
+
+        foreach (array_slice($this->result->products->items(), 0, self::PER_PAGE) as $index => $product) {
+            $items[] = AnalyticsItems::fromProduct($product, extra: ['item_list_id' => $listId, 'item_list_name' => $listId, 'index' => $index]);
+        }
+
+        if ($items !== []) {
+            $this->sendAnalyticsEvent('view_item_list', ['item_list_id' => $listId, 'item_list_name' => $listId, 'items' => $items]);
+        }
+    }
+
+    /**
+     * GA4 filter_list (a custom event) for a changed filter: its type and the ids or bounds picked, never typed text.
+     */
+    private function sendFilterUse(string $property): void
+    {
+        [$type, $value] = match ($property) {
+            'brands' => ['brand', implode(',', $this->brands)],
+            'tags' => ['tag', implode(',', $this->tags)],
+            'filters' => ['attribute', implode(',', array_keys($this->filters))],
+            'minPrice', 'maxPrice' => ['price', ($this->minPrice ?? '').'-'.($this->maxPrice ?? '')],
+            'inStock' => ['in_stock', $this->inStock ? '1' : '0'],
+            'discount' => ['discount', (string) ($this->discount ?? '')],
+            'flashDeal' => ['flash_deal', $this->flashDeal ? '1' : '0'],
+            default => [null, null],
+        };
+
+        if ($type !== null) {
+            $this->sendAnalyticsEvent('filter_list', ['item_list_id' => $this->analyticsListId(), 'filter_type' => $type, 'filter_value' => $value]);
         }
     }
 

@@ -22,8 +22,9 @@ enum MarketingSkill: string implements HasLabel
     case AppDbDataGatherer = 'app-db-data-gatherer';
     case GoogleTrends = 'hutana-google-trends';
     case SearchSeoStrategist = 'search-seo-strategist';
+    case EcommerceSeo = 'hutana-ecommerce-seo';
+    case AiVisibility = 'hutana-ai-visibility';
     case AnalyticsAttributionCro = 'analytics-attribution-cro';
-    case PaidAcquisitionGrowth = 'paid-acquisition-growth';
     case LocalReputationGbp = 'local-reputation-gbp';
     case ProfitUnitEconomics = 'profit-unit-economics';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
@@ -39,8 +40,9 @@ enum MarketingSkill: string implements HasLabel
             self::AppDbDataGatherer => 'داده‌های سایت و پایگاه داده',
             self::GoogleTrends => 'روندهای گوگل',
             self::SearchSeoStrategist => 'راهبرد سئو',
+            self::EcommerceSeo => 'سئوی فروشگاهی',
+            self::AiVisibility => 'دیده‌شدن در هوش مصنوعی',
             self::AnalyticsAttributionCro => 'آنالیتیکس و نرخ تبدیل',
-            self::PaidAcquisitionGrowth => 'تبلیغات کلیکی و رشد',
             self::LocalReputationGbp => 'سئوی محلی و اعتبار',
             self::ProfitUnitEconomics => 'سود و اقتصاد واحد',
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
@@ -58,8 +60,9 @@ enum MarketingSkill: string implements HasLabel
             self::AppDbDataGatherer => Heroicon::OutlinedCircleStack,
             self::GoogleTrends => Heroicon::OutlinedArrowTrendingUp,
             self::SearchSeoStrategist => Heroicon::OutlinedMagnifyingGlass,
+            self::EcommerceSeo => Heroicon::OutlinedShoppingBag,
+            self::AiVisibility => Heroicon::OutlinedSparkles,
             self::AnalyticsAttributionCro => Heroicon::OutlinedFunnel,
-            self::PaidAcquisitionGrowth => Heroicon::OutlinedMegaphone,
             self::LocalReputationGbp => Heroicon::OutlinedMapPin,
             self::ProfitUnitEconomics => Heroicon::OutlinedBanknotes,
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
@@ -80,9 +83,9 @@ enum MarketingSkill: string implements HasLabel
             self::AnalyticsAttributionCro, self::AnalyticsEvents => AdminNavigation::MARKETING_ANALYTICS,
             self::GoogleTrends => AdminNavigation::MARKETING_TRENDS,
             self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
-            self::PaidAcquisitionGrowth => AdminNavigation::MARKETING_ADS,
+            self::AiVisibility => AdminNavigation::MARKETING_AI,
             self::LocalReputationGbp => AdminNavigation::MARKETING_BUSINESS_PROFILE,
-            self::AppDbDataGatherer, self::SearchSeoStrategist, self::ProfitUnitEconomics, self::ProductUxCodebaseGrowth, self::LandingPages => AdminNavigation::MARKETING_SITE,
+            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::ProductUxCodebaseGrowth, self::LandingPages => AdminNavigation::MARKETING_SITE,
         };
     }
 

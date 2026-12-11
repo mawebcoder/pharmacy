@@ -7,7 +7,9 @@ namespace App\Modules\Catalog\Livewire;
 use App\Modules\Catalog\Actions\ToggleWishlist;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Queries\CustomerWishlist;
+use App\Modules\Catalog\Support\AnalyticsItems;
 use App\Modules\Catalog\Support\PendingWishlist;
+use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -17,11 +19,12 @@ use TallStackUi\Traits\Interactions;
  * Behind every heart button (roadmap S20), once per page: seeds the Alpine «wishlist» store with the customer's saved
  * product ids and handles the `wishlist-toggle` browser event. A guest is asked in a toast whether to sign in to save
  * the product (owner, 2026-11-30: no forced redirect); on «بله» the product is remembered and saved after sign-in
- * (SavePendingWishlistProduct), then they come back to this page.
+ * (SavePendingWishlistProduct), then they come back to this page. A save sends GA4 add_to_wishlist (owner, 2026-12-11).
  */
 final class WishlistToggle extends Component
 {
     use Interactions;
+    use SendsAnalyticsEvents;
 
     /** @var list<int> */
     public array $productIds = [];
@@ -57,6 +60,10 @@ final class WishlistToggle extends Component
 
         $saved = $toggleWishlist((int) $customerId, $productId);
         $this->dispatch('wishlist-updated', productId: $productId, saved: $saved);
+
+        if ($saved && ($item = $this->analyticsItem($productId)) !== null) {
+            $this->sendAnalyticsEvent('add_to_wishlist', ['currency' => AnalyticsItems::CURRENCY, 'value' => AnalyticsItems::value([$item]), 'items' => [$item]]);
+        }
         $saved
             ? $this->toast()->success('به علاقه‌مندی‌ها اضافه شد')->send()
             : $this->toast()->info('از علاقه‌مندی‌ها حذف شد')->send();
@@ -74,6 +81,18 @@ final class WishlistToggle extends Component
         PendingWishlist::remember($productId);
         session()->put('url.intended', url()->previous());
         $this->redirectRoute('login', navigate: true);
+    }
+
+    /**
+     * The product as one GA4 item (its default SKU), or null when it is gone.
+     *
+     * @return array<string, string|int>|null
+     */
+    private function analyticsItem(int $productId): ?array
+    {
+        $product = Product::query()->active()->with(['brand', 'variants'])->find($productId);
+
+        return $product instanceof Product ? AnalyticsItems::fromProduct($product) : null;
     }
 
     public function render(): View

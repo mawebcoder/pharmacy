@@ -9,13 +9,18 @@
     <x-catalog::product-card :product="$product" />  (product with media and active variants loaded: ProductListing::CARD_RELATIONS)
     :href overrides the product link, e.g. to record clicks from search results.
     :priority="true" loads the photo at once (first row of a list, above the fold: the page's largest paint).
+    :list-id and :list-index name the list and the place, for GA4 select_item when the card is clicked (owner, 2026-12-11).
 --}}
-@props(['product', 'href' => null, 'priority' => false])
+@props(['product', 'href' => null, 'priority' => false, 'listId' => null, 'listIndex' => null])
 
+@use('App\Modules\Catalog\Support\AnalyticsItems')
 @use('App\Modules\Catalog\Support\ProductCardData')
 
 @php
     $card = ProductCardData::for($product);
+    $selectItem = filled(config('services.google_tag_manager.container_id')) && $listId !== null
+        ? ['name' => 'select_item', 'params' => ['item_list_id' => $listId, 'item_list_name' => $listId, 'items' => [AnalyticsItems::fromProduct($product, extra: array_filter(['item_list_id' => $listId, 'item_list_name' => $listId, 'index' => $listIndex], fn ($value) => $value !== null))]]]
+        : null;
     $badgeClasses = [
         'near-expiry' => 'bg-warning-500 text-ink-900',
         'new' => 'bg-ink-900 text-card',
@@ -47,7 +52,7 @@
     <div class="flex flex-1 flex-col gap-0.5 p-2.5 md:p-3">
         <p class="h-5 truncate text-xs leading-5 text-ink-500">{{ $product->getBrand()?->getNameFa() }}</p>
         <h3 class="line-clamp-2 h-10 text-sm leading-5 text-ink-900">
-            <a href="{{ $href ?? route('products.show', $product) }}" @unless ($href) wire:navigate.hover @endunless class="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-card after:focus-visible:outline-2 after:focus-visible:outline-primary-700">
+            <a href="{{ $href ?? route('products.show', $product) }}" @unless ($href) wire:navigate.hover @endunless @if ($selectItem) x-data x-on:click="$dispatch('analytics', @js($selectItem))" @endif class="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-card after:focus-visible:outline-2 after:focus-visible:outline-primary-700">
                 {{ $product->getNameFa() }}
             </a>
         </h3>
