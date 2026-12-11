@@ -33,7 +33,9 @@ Every run of this skill ends by saving it on the server, so its page in the admi
 («بازاریابی» → راهبرد سئو, `/admin/marketing/skills/search-seo-strategist`) shows the new data. Follow
 `../hutana-marketing-analysis/references/save-run.md` exactly:
 
-1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs).
+1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs). When a `hutana-google-trends`
+   run exists (in the pass, or under 90 days old), use its winning wording for main keywords and its rising queries as
+   keyword opportunities, and cite it in `sources`.
 2. After the checks above, `marketing_save_analysis` with `skill: search-seo-strategist`, `idempotency_key:
    search-seo-strategist-<UTC timestamp>`, `run_key` when a `hutana-marketing-pipeline` pass gave you one, the areas (search, landing_pages, technical, content, competitors), every
    source read with its window and `captured_at`, every unavailable source in `gaps`, the findings by section (observed

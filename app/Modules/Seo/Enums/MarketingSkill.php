@@ -19,6 +19,7 @@ enum MarketingSkill: string implements HasLabel
 
     case GoogleStackDataGatherer = 'google-stack-data-gatherer';
     case AppDbDataGatherer = 'app-db-data-gatherer';
+    case GoogleTrends = 'hutana-google-trends';
     case SearchSeoStrategist = 'search-seo-strategist';
     case AnalyticsAttributionCro = 'analytics-attribution-cro';
     case PaidAcquisitionGrowth = 'paid-acquisition-growth';
@@ -35,6 +36,7 @@ enum MarketingSkill: string implements HasLabel
         return match ($this) {
             self::GoogleStackDataGatherer => 'داده‌های گوگل',
             self::AppDbDataGatherer => 'داده‌های سایت و پایگاه داده',
+            self::GoogleTrends => 'روندهای گوگل',
             self::SearchSeoStrategist => 'راهبرد سئو',
             self::AnalyticsAttributionCro => 'آنالیتیکس و نرخ تبدیل',
             self::PaidAcquisitionGrowth => 'تبلیغات کلیکی و رشد',
@@ -53,6 +55,7 @@ enum MarketingSkill: string implements HasLabel
         return match ($this) {
             self::GoogleStackDataGatherer => Heroicon::OutlinedCloudArrowDown,
             self::AppDbDataGatherer => Heroicon::OutlinedCircleStack,
+            self::GoogleTrends => Heroicon::OutlinedArrowTrendingUp,
             self::SearchSeoStrategist => Heroicon::OutlinedMagnifyingGlass,
             self::AnalyticsAttributionCro => Heroicon::OutlinedFunnel,
             self::PaidAcquisitionGrowth => Heroicon::OutlinedMegaphone,

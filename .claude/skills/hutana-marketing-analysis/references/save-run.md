@@ -21,7 +21,7 @@ shows the latest and keeps earlier runs under «اجراهای قبلی». These
 | `run_key` | Only inside a `hutana-marketing-pipeline` pass: the pass's key, the same for every skill in it. |
 | `idempotency_key` | `<skill>-<UTC timestamp>`, e.g. `search-seo-strategist-2026-12-09T20-30-00Z`. New for every run; reuse it only to resend the same content after a failed or timed-out call. |
 | `title`, `summary` | Persian. The summary is the executive summary (≤ 5000 characters). |
-| `scope` | Areas covered: `search`, `landing_pages`, `technical`, `content`, `analytics`, `conversion`, `paid`, `feed`, `local`, `catalog`, `margin`, `competitors`. |
+| `scope` | Areas covered: `search`, `landing_pages`, `technical`, `content`, `analytics`, `conversion`, `paid`, `feed`, `local`, `catalog`, `margin`, `competitors`, `demand` (Google Trends: seasons, rising queries, brands, regions). |
 | `period_start`, `period_end` | The data window, `YYYY-MM-DD`. Search Console windows end three days ago or earlier. |
 | `sources` | Every source read: `tool` (MCP tool name, `codebase`, `database`, `web`), `window_start`/`window_end`, `captured_at` (ISO 8601), `reference` (file path, snapshot id, query name), `note` (lag, sampling, thresholds). |
 | `gaps` | Every source the skill wanted but could not read, with the reason (`Not connected.`, `No access.`). Never leave a missing tool out silently. |
