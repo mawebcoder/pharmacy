@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Seo\Mcp\HutanaSeoServer;
 use App\Modules\Seo\Mcp\Support\ServedRelease;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Laravel\Mcp\Server\Contracts\Transport;
 
 /**
@@ -90,5 +91,26 @@ it('answers a request from a superseded release with a reconnect error instead o
     expect($transport->sent)->toHaveCount(1);
     $response = json_decode($transport->sent[0], true);
     expect($response['id'])->toBe(7)
-        ->and($response['error']['message'])->toContain('old111', 'new222', 'reconnect');
+        ->and($response['error']['message'])->toContain('old111', 'new222', 'Reconnect');
+});
+
+it('ends the stdio process after answering from a superseded release, so the client sees the server stop', function (): void {
+    $deploy = deployRoot();
+    pointCurrentAt($deploy['root'], $deploy['new']);
+    $script = $deploy['root'].'/serve.php';
+    $request = json_encode(['jsonrpc' => '2.0', 'id' => 9, 'method' => 'tools/call', 'params' => ['name' => 'seo-list-entities']]);
+    File::put($script, '<?php
+        require '.var_export(base_path('vendor/autoload.php'), true).';
+        $app = require '.var_export(base_path('bootstrap/app.php'), true).';
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        $app->setBasePath('.var_export($deploy['old'], true).');
+        (new App\Modules\Seo\Mcp\HutanaSeoServer(new Laravel\Mcp\Server\Transport\StdioTransport))->handle('.var_export($request, true).');
+        echo "still running";
+    ');
+
+    $result = Process::run([PHP_BINARY, $script]);
+
+    expect($result->exitCode())->toBe(0)
+        ->and($result->output())->toContain('"id":9', 'old111', 'new222')
+        ->not->toContain('still running');
 });

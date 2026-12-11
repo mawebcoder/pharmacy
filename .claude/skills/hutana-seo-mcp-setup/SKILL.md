@@ -79,6 +79,9 @@ cache and log files that break the site. Every tag and synonym proposal is recor
    `search_stage_synonym_proposals`, `search_list_synonym_proposals`, `search_apply_synonym_proposals`). If
    `seo_stage_metadata_update`, `seo_apply_proposals`, a collection stage or apply tool, or any delete tool shows up,
    the server runs an old release: ask the user to reconnect (`/mcp`), and report it if it stays.
+   After a deploy, the first call to a process started from the old release answers "…a deploy replaced… so it has
+   stopped" and the process exits; the server then shows as failed. Reconnect it (`/mcp`, or the app's reconnect for a
+   failed server) and call the tool again.
 3. **Permissions:** read tools may be allowlisted ("always allow"). **Never allowlist the two apply tools**
    (`catalog_apply_tag_proposals`, `search_apply_synonym_proposals`), in `.claude/settings*.json` or by choosing
    "don't ask again". Their permission prompt is the user's click on every live change. If you find one allowlisted,
