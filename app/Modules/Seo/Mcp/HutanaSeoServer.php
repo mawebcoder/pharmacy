@@ -54,6 +54,7 @@ use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
+use Laravel\Mcp\Server\Transport\StdioTransport;
 use Laravel\Mcp\Transport\JsonRpcResponse;
 
 /**
@@ -134,9 +135,10 @@ final class HutanaSeoServer extends Server
     ];
 
     /**
-     * Once a deploy has replaced the release this process runs, every request gets an error that asks for a reconnect
-     * instead of an answer rendered with old code. Reconnecting closes the SSH session, which ends this process, and
-     * starts a fresh one on the live release.
+     * Once a deploy has replaced the release this process runs, a request gets an error instead of an answer rendered
+     * with old code, and the process then exits. Its client sees the server stop (not a live server that refuses every
+     * call), so reconnecting starts a fresh process on the live release. Only the stdio process over SSH exits; other
+     * transports just get the error.
      */
     public function handle(string $rawMessage): void
     {
@@ -151,6 +153,10 @@ final class HutanaSeoServer extends Server
         if (array_key_exists('id', (array) json_decode($rawMessage, true))) {
             $this->transport->send(self::supersededReleaseError($rawMessage, basename(base_path()), basename($liveRelease)));
         }
+
+        if ($this->transport instanceof StdioTransport) {
+            exit(0);
+        }
     }
 
     public static function supersededReleaseError(string $rawMessage, string $servedRelease, string $liveRelease): string
@@ -160,8 +166,8 @@ final class HutanaSeoServer extends Server
         return JsonRpcResponse::error(
             is_array($request) ? ($request['id'] ?? null) : null,
             ErrorCode::INTERNAL_ERROR->value,
-            "This SEO server process still runs release {$servedRelease}, which a deploy replaced with {$liveRelease}. "
-                .'Ask the user to reconnect the server (/mcp), then call the tool again.',
+            "This SEO server process still ran release {$servedRelease}, which a deploy replaced with {$liveRelease}, so it has "
+                .'stopped. Reconnect the server (/mcp, or reconnect it as a failed server), then call the tool again.',
         )->toJson();
     }
 }
