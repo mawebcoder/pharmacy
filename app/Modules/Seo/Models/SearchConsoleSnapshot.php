@@ -244,13 +244,17 @@ final class SearchConsoleSnapshot extends Model
      */
     public static function latestReady(int $days, string $compareTo): ?self
     {
-        return self::query()
+        // The id first, then the row: sorting whole rows drags each snapshot's large JSON into MySQL's sort buffer, which
+        // ran out of memory on production (2026-12-11).
+        $id = self::query()
             ->where(self::COLUMN_DAYS, $days)
             ->where(self::COLUMN_COMPARE_TO, $compareTo)
             ->where(self::COLUMN_STATUS, SearchConsoleSnapshotStatus::Ready)
             ->latest(self::COLUMN_FINISHED_AT)
             ->latest(self::COLUMN_ID)
-            ->first();
+            ->value(self::COLUMN_ID);
+
+        return $id === null ? null : self::query()->whereKey($id)->first();
     }
 
     /**
