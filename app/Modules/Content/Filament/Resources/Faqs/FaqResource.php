@@ -11,6 +11,7 @@ use App\Modules\Content\Enums\FaqGroup;
 use App\Modules\Content\Filament\Resources\Faqs\Pages\ManageFaqs;
 use App\Modules\Content\Http\Requests\SaveFaqRequest;
 use App\Modules\Content\Models\Faq;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -40,6 +41,8 @@ final class FaqResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQuestionMarkCircle;
 
     protected static string|UnitEnum|null $navigationGroup = 'محتوا';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CONTENT_PAGES;
 
     protected static ?int $navigationSort = 5;
 

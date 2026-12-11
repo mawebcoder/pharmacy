@@ -9,6 +9,7 @@ use App\Modules\Seo\Actions\ChangeAnalyticsEventProposalStatus;
 use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
+use App\Modules\Seo\Filament\Pages\MarketingAnalyticsAttributionCroPage;
 use App\Modules\Seo\Filament\Pages\MarketingAnalyticsEventsPage;
 use App\Modules\Seo\Filament\Pages\MarketingOverview;
 use App\Modules\Seo\Filament\Resources\AnalyticsEventProposals\Pages\ManageAnalyticsEventProposals;
@@ -171,12 +172,13 @@ describe('the marketing panel', function (): void {
         $this->get('/admin/marketing/analytics-events')->assertForbidden();
     });
 
-    it('opens a «راهنما» panel on every kind of marketing page', function (string $page, array $texts): void {
+    it('opens a «راهنما» panel on every kind of marketing page, saying where its data comes from, its technical names and their use', function (string $page, array $texts): void {
         livewire($page)->assertOk()->mountAction('guide')->assertMountedActionModalSee($texts);
     })->with([
-        'a Search Console page' => [MarketingOverview::class, ['چهار کارت بالا', 'دو زبانهٔ پایین صفحه', 'میانگین جایگاه']],
-        'a skill page' => [MarketingAnalyticsEventsPage::class, ['/hutana-analytics-events', 'اجراهای قبلی', 'اندازه‌گیری‌شده و برآورد']],
-        'the suggestions' => [ManageMarketingSuggestions::class, ['پیشنهادشده', 'تأیید و کنار گذاشتن']],
-        'the event proposals' => [ManageAnalyticsEventProposals::class, ['۱. پیشنهاد', 'رویداد کلیدی']],
+        'a Search Console page' => [MarketingOverview::class, ['چهار کارت بالا', 'دو زبانهٔ پایین صفحه', 'داده از کجا می‌آید', 'BuildSearchConsoleSnapshot', 'searchAnalytics.query', 'impressions', 'چطور از این داده استفاده کنیم']],
+        'a skill page' => [MarketingAnalyticsEventsPage::class, ['/hutana-analytics-events', 'اجراهای قبلی', 'اندازه‌گیری‌شده و برآورد', 'hutana-seo-prod', 'missing_steps']],
+        'the GA4 skill page' => [MarketingAnalyticsAttributionCroPage::class, ['داده‌ها و نام فنی', 'نرخ تبدیل', 'sessionKeyEventRate', 'runReport', 'purchaseRevenue']],
+        'the suggestions' => [ManageMarketingSuggestions::class, ['پیشنهادشده', 'تأیید و کنار گذاشتن', 'marketing_suggestions', 'before_text / after_text']],
+        'the event proposals' => [ManageAnalyticsEventProposals::class, ['۱. پیشنهاد', 'رویداد کلیدی', 'analytics_stage_event_proposals', 'is_key_event']],
     ]);
 });

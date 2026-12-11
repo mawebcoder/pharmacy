@@ -10,6 +10,7 @@ use App\Modules\Seo\Filament\Widgets\MarketingDatasetChart;
 use App\Modules\Seo\Mcp\Support\MarketingFacts;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Support\MarketingDatasets;
+use App\Modules\Seo\Support\MarketingDataSources;
 use App\Modules\Seo\Support\MarketingGuide;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
@@ -50,6 +51,11 @@ abstract class MarketingSkillPage extends Page
     public static function getNavigationLabel(): string
     {
         return static::skill()->label();
+    }
+
+    public static function getNavigationParentItem(): string
+    {
+        return static::skill()->navigationParent();
     }
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
@@ -113,11 +119,11 @@ abstract class MarketingSkillPage extends Page
     }
 
     /**
-     * @return array{intro: string, sections: array<string, array<string, string>>, terms: array<string, string>}
+     * @return array{intro: string, source?: array<string, string>, fields?: list<array{label: string, name: string, origin: string, meaning: string}>, usage?: array<string, string>, sections: array<string, array<string, string>>, terms: array<string, string>}
      */
     protected function pageGuide(): array
     {
-        return MarketingGuide::skill(static::skill());
+        return [...MarketingGuide::skill(static::skill()), ...MarketingDataSources::skill(static::skill())];
     }
 
     /**

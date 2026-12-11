@@ -12,6 +12,7 @@ use App\Modules\Settings\Exceptions\TrustBadgeRefused;
 use App\Modules\Settings\Filament\Resources\TrustBadges\Pages\ManageTrustBadges;
 use App\Modules\Settings\Http\Requests\SaveTrustBadgeRequest;
 use App\Modules\Settings\Models\TrustBadge;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -41,6 +42,8 @@ final class TrustBadgeResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_STORE;
 
     protected static ?int $navigationSort = 2;
 

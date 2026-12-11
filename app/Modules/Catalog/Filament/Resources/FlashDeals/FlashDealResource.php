@@ -15,6 +15,7 @@ use App\Modules\Catalog\Models\FlashDeal;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Pricing\Queries\CurrentPriceRecords;
 use App\Modules\Pricing\Queries\SupplierOptions;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
@@ -53,6 +54,8 @@ final class FlashDealResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;
 
     protected static string|UnitEnum|null $navigationGroup = 'فروش';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SALES_PROMOTIONS;
 
     protected static ?int $navigationSort = 3;
 

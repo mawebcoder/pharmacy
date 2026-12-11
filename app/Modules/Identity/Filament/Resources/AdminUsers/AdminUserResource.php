@@ -10,6 +10,7 @@ use App\Modules\Identity\Filament\Resources\AdminUsers\Pages\ListAdminUsers;
 use App\Modules\Identity\Filament\Resources\AdminUsers\Schemas\AdminUserForm;
 use App\Modules\Identity\Filament\Resources\AdminUsers\Tables\AdminUsersTable;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -27,6 +28,8 @@ final class AdminUserResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_ACCESS;
 
     protected static ?int $navigationSort = 1;
 

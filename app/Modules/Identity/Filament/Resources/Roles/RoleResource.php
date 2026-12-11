@@ -9,6 +9,7 @@ use App\Modules\Identity\Filament\Resources\Roles\Pages\CreateRole;
 use App\Modules\Identity\Filament\Resources\Roles\Pages\EditRole;
 use App\Modules\Identity\Filament\Resources\Roles\Pages\ListRoles;
 use App\Modules\Identity\Filament\Resources\Roles\Pages\ViewRole;
+use App\Modules\Shared\Support\AdminNavigation;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource as ShieldRoleResource;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -26,6 +27,8 @@ use Spatie\Permission\Models\Role;
  */
 final class RoleResource extends ShieldRoleResource
 {
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_ACCESS;
+
     #[Override]
     public static function table(Table $table): Table
     {

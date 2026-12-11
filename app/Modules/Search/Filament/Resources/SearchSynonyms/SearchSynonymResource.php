@@ -8,6 +8,7 @@ use App\Modules\Search\Actions\DeleteSearchSynonym;
 use App\Modules\Search\Actions\SaveSearchSynonym;
 use App\Modules\Search\Filament\Resources\SearchSynonyms\Pages\ManageSearchSynonyms;
 use App\Modules\Search\Models\SearchSynonym;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -34,6 +35,8 @@ final class SearchSynonymResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
     protected static string|UnitEnum|null $navigationGroup = 'محتوا';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CONTENT_SEARCH;
 
     protected static ?int $navigationSort = 20;
 

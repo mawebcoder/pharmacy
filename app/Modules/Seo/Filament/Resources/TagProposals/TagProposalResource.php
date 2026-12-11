@@ -14,6 +14,7 @@ use App\Modules\Seo\Enums\TagProposalAction;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Filament\Resources\TagProposals\Pages\ManageTagProposals;
 use App\Modules\Seo\Models\TagProposal;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -41,6 +42,8 @@ final class TagProposalResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHashtag;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_SEO;
 
     protected static ?int $navigationSort = 6;
 

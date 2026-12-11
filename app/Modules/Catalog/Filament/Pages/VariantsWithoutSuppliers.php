@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Pricing\Filament\Pages\SkuSuppliers;
 use App\Modules\Pricing\Filament\Support\PricingGuide;
 use App\Modules\Pricing\Queries\SupplierPrices;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -33,6 +34,8 @@ final class VariantsWithoutSuppliers extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
 
     protected static string|UnitEnum|null $navigationGroup = 'قیمت‌گذاری';
+
+    protected static ?string $navigationParentItem = AdminNavigation::PRICING_SUPPLY;
 
     protected static ?int $navigationSort = 2;
 

@@ -43,6 +43,11 @@ final class MarketingSegments extends SearchConsolePage
         ];
     }
 
+    protected function dataSourceKey(): string
+    {
+        return 'segments';
+    }
+
     protected function guide(): array
     {
         return SearchConsoleGuide::segments();

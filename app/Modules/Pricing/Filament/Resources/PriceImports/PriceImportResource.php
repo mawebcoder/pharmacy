@@ -10,6 +10,7 @@ use App\Modules\Pricing\Filament\Resources\PriceImports\Pages\ListPriceImports;
 use App\Modules\Pricing\Filament\Resources\PriceImports\Pages\ViewPriceImport;
 use App\Modules\Pricing\Filament\Resources\PriceImports\RelationManagers\PriceImportRowsRelationManager;
 use App\Modules\Pricing\Models\PriceImport;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -34,6 +35,8 @@ final class PriceImportResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUpTray;
 
     protected static string|UnitEnum|null $navigationGroup = 'قیمت‌گذاری';
+
+    protected static ?string $navigationParentItem = AdminNavigation::PRICING_SUPPLY;
 
     protected static ?int $navigationSort = 3;
 

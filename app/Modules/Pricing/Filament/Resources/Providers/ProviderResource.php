@@ -16,6 +16,7 @@ use App\Modules\Pricing\Filament\Resources\Providers\RelationManagers\ProviderPr
 use App\Modules\Pricing\Http\Requests\StoreProviderRequest;
 use App\Modules\Pricing\Models\PriceImport;
 use App\Modules\Pricing\Models\Provider;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\ImportFiles;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -50,6 +51,8 @@ final class ProviderResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
     protected static string|UnitEnum|null $navigationGroup = 'قیمت‌گذاری';
+
+    protected static ?string $navigationParentItem = AdminNavigation::PRICING_SUPPLY;
 
     protected static ?int $navigationSort = 1;
 

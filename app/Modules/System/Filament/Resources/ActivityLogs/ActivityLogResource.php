@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\System\Filament\Resources\ActivityLogs;
 
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\System\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Modules\System\Filament\Resources\ActivityLogs\Pages\ViewActivityLog;
 use App\Modules\System\Filament\Resources\ActivityLogs\Schemas\ActivityLogInfolist;
@@ -26,6 +27,8 @@ final class ActivityLogResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_LOGS;
 
     protected static ?int $navigationSort = 3;
 

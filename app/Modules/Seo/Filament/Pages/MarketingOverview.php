@@ -40,6 +40,11 @@ final class MarketingOverview extends SearchConsolePage
         ];
     }
 
+    protected function dataSourceKey(): string
+    {
+        return 'overview';
+    }
+
     protected function guide(): array
     {
         return SearchConsoleGuide::overview();

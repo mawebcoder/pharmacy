@@ -13,6 +13,7 @@ use App\Modules\Notifications\Support\SmsManager;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Rules\IranianMobile;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\IranMobile;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -44,6 +45,8 @@ final class SmsSettingsPage extends Page
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftEllipsis;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_STORE;
 
     protected static ?int $navigationSort = 2;
 

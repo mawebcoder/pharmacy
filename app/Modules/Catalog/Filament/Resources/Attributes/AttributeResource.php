@@ -13,6 +13,7 @@ use App\Modules\Catalog\Filament\Resources\Attributes\Pages\ListAttributes;
 use App\Modules\Catalog\Filament\Resources\Attributes\RelationManagers\ValuesRelationManager;
 use App\Modules\Catalog\Http\Requests\StoreAttributeRequest;
 use App\Modules\Catalog\Models\Attribute;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -43,6 +44,8 @@ final class AttributeResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
     protected static string|UnitEnum|null $navigationGroup = 'کاتالوگ';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CATALOG_PRODUCTS;
 
     protected static ?int $navigationSort = 4;
 

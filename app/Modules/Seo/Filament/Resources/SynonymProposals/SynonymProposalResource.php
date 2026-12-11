@@ -12,6 +12,7 @@ use App\Modules\Seo\Enums\SynonymProposalAction;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Filament\Resources\SynonymProposals\Pages\ManageSynonymProposals;
 use App\Modules\Seo\Models\SynonymProposal;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -40,6 +41,8 @@ final class SynonymProposalResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_SEO;
 
     protected static ?int $navigationSort = 6;
 

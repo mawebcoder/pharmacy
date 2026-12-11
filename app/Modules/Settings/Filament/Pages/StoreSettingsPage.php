@@ -13,6 +13,7 @@ use App\Modules\Settings\Enums\SocialPlatform;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Rules\IranianMobile;
 use App\Modules\Shared\Rules\IranianPostalCode;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\IranMobile;
 use App\Modules\Shared\Support\Recaptcha;
 use App\Modules\Shipping\Enums\TipaxReferenceType;
@@ -54,6 +55,8 @@ final class StoreSettingsPage extends Page
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_STORE;
 
     protected static ?int $navigationSort = 1;
 

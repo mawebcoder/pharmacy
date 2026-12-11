@@ -7,6 +7,7 @@ namespace App\Modules\Notifications\Filament\Resources\SmsLogs;
 use App\Modules\Notifications\Filament\Resources\SmsLogs\Pages\ListSmsLogs;
 use App\Modules\Notifications\Filament\Resources\SmsLogs\Tables\SmsLogsTable;
 use App\Modules\Notifications\Models\SmsLog;
+use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -23,6 +24,8 @@ final class SmsLogResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleBottomCenterText;
 
     protected static string|UnitEnum|null $navigationGroup = 'سیستم';
+
+    protected static ?string $navigationParentItem = AdminNavigation::SYSTEM_LOGS;
 
     protected static ?int $navigationSort = 5;
 

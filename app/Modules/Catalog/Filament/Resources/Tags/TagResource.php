@@ -14,6 +14,7 @@ use App\Modules\Catalog\Filament\Resources\Tags\Pages\EditTag;
 use App\Modules\Catalog\Filament\Resources\Tags\Pages\ListTags;
 use App\Modules\Catalog\Http\Requests\StoreTagRequest;
 use App\Modules\Catalog\Models\Tag;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -50,6 +51,8 @@ final class TagResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHashtag;
 
     protected static string|UnitEnum|null $navigationGroup = 'کاتالوگ';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CATALOG_MERCHANDISING;
 
     protected static ?int $navigationSort = 5;
 

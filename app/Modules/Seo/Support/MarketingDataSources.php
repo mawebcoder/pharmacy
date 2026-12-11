@@ -1,0 +1,395 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Seo\Support;
+
+use App\Modules\Seo\Enums\MarketingSkill;
+
+/**
+ * Where each page of the marketing panel («بازاریابی») gets its data (owner, 2026-12-10), for its «راهنما» panel: the
+ * server, the Google API or tool and how it refreshes; each figure with its technical name in that source (GA4's
+ * sessionKeyEventRate for «نرخ تبدیل», the Search Console API's ctr for «CTR»); and how to use the data.
+ *
+ * @phpstan-type Field array{label: string, name: string, origin: string, meaning: string}
+ * @phpstan-type DataSource array{source: array<string, string>, fields: list<Field>, usage: array<string, string>}
+ */
+final class MarketingDataSources
+{
+    private const string MCP_SERVER = 'سرور MCP به نام hutana-seo که روی سرور اصلی هوتانا اجرا می‌شود (در Claude Code با نام hutana-seo-prod، از راه SSH با کاربر deploy). مهارت در Claude Code ابزارهای این سرور را صدا می‌زند و نتیجه را با ابزار marketing_save_analysis در جدول marketing_analyses ذخیره می‌کند؛ این صفحه همان رکورد را نشان می‌دهد و خودش به گوگل وصل نمی‌شود.';
+
+    private const string GSC_API = 'Google Search Console API (searchconsole.googleapis.com و webmasters v3)، ویژگی sc-domain:hutana.ir، با حساب سرویس GSC_CREDENTIALS، فقط خواندنی.';
+
+    private const string GA4_API = 'Google Analytics Data API (analyticsdata.googleapis.com، متدهای runReport و runRealtimeReport) و Admin API (analyticsadmin.googleapis.com، keyEvents)، پراپرتی GA4_PROPERTY_ID (۵۶۹۰۶۶۷۶۹، استریم G-QKEX48M80L)، با همان حساب سرویس سرچ کنسول، فقط خواندنی.';
+
+    /**
+     * The five Search Console pages, which read the panel's own snapshots, not the MCP server.
+     *
+     * @param  'overview'|'queries'|'pages'|'indexing'|'segments'  $page
+     * @return DataSource
+     */
+    public static function searchConsole(string $page): array
+    {
+        $source = [
+            'سرور' => 'خود سرور اصلی هوتانا (همین پنل)، نه سرور MCP و نه مهارت‌ها.',
+            'منبع' => self::GSC_API,
+            'به‌روزرسانی' => 'کار صف BuildSearchConsoleSnapshot هر شب ساعت ۰۰:۰۰ به وقت ایران، یا دکمهٔ «به‌روزرسانی از گوگل». هر بار یک اسنپ‌شات در جدول search_console_snapshots ذخیره می‌شود و صفحه آخرین اسنپ‌شات آماده را برای بازه و مقایسهٔ انتخاب‌شده نشان می‌دهد. ارقام گوگل حدود سه روز بعد قطعی می‌شوند، برای همین بازه سه روز پیش تمام می‌شود.',
+        ];
+        $metrics = [
+            self::field('کلیک', 'clicks', 'searchAnalytics.query', 'تعداد کلیک روی لینک هوتانا در نتایج گوگل.'),
+            self::field('نمایش', 'impressions', 'searchAnalytics.query', 'چند بار لینک هوتانا در نتایج دیده شد.'),
+            self::field('CTR', 'ctr', 'searchAnalytics.query', 'clicks ÷ impressions، عددی بین ۰ و ۱ که درصد نشان داده می‌شود.'),
+            self::field('میانگین جایگاه', 'position', 'searchAnalytics.query', 'میانگین بالاترین رتبهٔ هوتانا در هر نمایش؛ ۱ یعنی اول.'),
+        ];
+
+        return match ($page) {
+            'overview' => [
+                'source' => [...$source, 'ابعاد' => 'بدون بُعد (جمع کل) و بُعد date (روز به روز)، برای این دوره و دورهٔ مقایسه.'],
+                'fields' => [
+                    ...$metrics,
+                    self::field('روز', 'date', 'dimension', 'هر ردیف نمودار روزانه.'),
+                    self::field('دورهٔ مقایسه', 'baseline', 'snapshot: totals.baseline, daily.baseline', 'همان روزها قبل از این دوره، یا همین بازه در سال قبل.'),
+                ],
+                'usage' => [
+                    'روند کلی' => 'هر هفته کارت‌ها را با دورهٔ قبل مقایسه کنید؛ افت کلیک با نمایش ثابت یعنی CTR افتاده (عنوان و توضیح‌ها)، افت نمایش یعنی رتبه یا ایندکس.',
+                    'پیدا کردن روز مشکل' => 'در نمودار روزانه روزی که کلیک ناگهان افتاده را پیدا کنید و با تاریخ انتشار یا تغییر سایت تطبیق دهید.',
+                ],
+            ],
+            'queries' => [
+                'source' => [...$source, 'ابعاد' => 'بُعد query (عبارت جستجو)، و query با page برای اینکه هر عبارت کدام صفحه را آورده.'],
+                'fields' => [
+                    self::field('عبارت جستجو', 'query', 'dimension', 'آنچه مردم در گوگل نوشتند؛ عبارت‌های خیلی کم‌تکرار را گوگل پنهان می‌کند.'),
+                    ...$metrics,
+                    self::field('نزدیک صفحهٔ اول', 'striking', 'snapshot: position 4–20', 'عبارت‌هایی با جایگاه ۴ تا ۲۰ و نمایش کافی.'),
+                    self::field('برند و عمومی', 'brand_split', 'snapshot: query تطبیق‌شده با نام هوتانا و برندها', 'سهم جستجوی نام هوتانا و برندها در برابر جستجوی عمومی محصول یا نیاز.'),
+                    self::field('صفحهٔ هر عبارت', 'page', 'dimension (query + page)', 'کدام نشانی برای آن عبارت آمده.'),
+                ],
+                'usage' => [
+                    'فرصت سریع' => 'عبارت‌های «نزدیک صفحهٔ اول» با نمایش زیاد را بردارید و صفحه‌شان را بهتر کنید (عنوان، متن، لینک داخلی).',
+                    'عنوان بهتر' => 'عبارت‌های پرنمایش با CTR کم را به عنوان و توضیح متا تبدیل کنید.',
+                    'محتوای تازه' => 'عبارت‌هایی که صفحهٔ درستی ندارند یا صفحهٔ اشتباهی برایشان می‌آید، با /hutana-landing-pages بررسی کنید.',
+                ],
+            ],
+            'pages' => [
+                'source' => [...$source, 'ابعاد' => 'بُعد page (نشانی)، با نوع صفحه که از مسیر نشانی حدس زده می‌شود.'],
+                'fields' => [
+                    self::field('صفحه', 'page → path', 'dimension', 'نشانی صفحه، بدون دامنه.'),
+                    self::field('نوع صفحه', 'type', 'SearchConsoleReport::pageType()', 'محصول، دسته، برند، کالکشن، برچسب، صفحهٔ ثابت یا خانه.'),
+                    ...$metrics,
+                    self::field('CTR کم برای جایگاه', 'ctr_anomalies', 'snapshot', 'صفحه‌هایی که CTR شان از انتظار برای جایگاهشان کمتر است، با عنوان و توضیح فعلی.'),
+                    self::field('تغییر کلیک', 'clicks_change', 'snapshot: merge(page)', 'تفاوت کلیک این دوره با دورهٔ مقایسه.'),
+                ],
+                'usage' => [
+                    'صفحه‌های رو به افت' => 'صفحه‌های قرمز «بیشترین افت» را اول بررسی کنید: ایندکس، تغییر عنوان، موجودی.',
+                    'بازنویسی عنوان' => 'برای صفحه‌های «CTR کم» عنوان و توضیح را در فرم همان محصول یا دسته در پنل عوض کنید.',
+                ],
+            ],
+            'indexing' => [
+                'source' => [...$source, 'نقاط API' => 'urlInspection.index.inspect برای صفحه‌های پرکلیک (تا GSC_INSPECTION_LIMIT صفحه هر بار) و sitemaps.list برای نقشه‌های سایت.'],
+                'fields' => [
+                    self::field('وضعیت ایندکس', 'indexStatusResult.coverageState', 'urlInspection', 'مثلاً Submitted and indexed یا Crawled - currently not indexed.'),
+                    self::field('نتیجه', 'indexStatusResult.verdict', 'urlInspection', 'PASS، NEUTRAL یا FAIL.'),
+                    self::field('نشانی اصلی گوگل', 'googleCanonical / userCanonical', 'urlInspection', 'اگر یکی نباشند، گوگل نشانی دیگری را اصلی می‌داند.'),
+                    self::field('آخرین خزش', 'lastCrawlTime', 'urlInspection', 'آخرین باری که ربات گوگل صفحه را خواند.'),
+                    self::field('نقشهٔ سایت', 'path, contents[].submitted, errors, warnings, lastDownloaded', 'sitemaps.list', 'نشانی نقشه، تعداد نشانی‌ها، خطاها و آخرین خوانده‌شدن.'),
+                ],
+                'usage' => [
+                    'صفحهٔ ایندکس‌نشده' => 'صفحه‌ای که ایندکس نیست در گوگل نمی‌آید؛ با «بررسی یک نشانی» دوباره بپرسید و اگر مشکل از canonical یا noindex است، به برنامه‌نویس بدهید.',
+                    'نقشهٔ سایت' => 'خطای نقشه یا تاریخ خواندن قدیمی را در Search Console بررسی کنید.',
+                ],
+            ],
+            'segments' => [
+                'source' => [...$source, 'ابعاد' => 'device، country، searchAppearance، و نوع جستجو (type: web، image، video، discover، news).'],
+                'fields' => [
+                    self::field('دستگاه', 'device', 'dimension', 'MOBILE، DESKTOP یا TABLET.'),
+                    self::field('کشور', 'country', 'dimension', 'کد سه‌حرفی، مثلاً irn برای ایران.'),
+                    self::field('نمایش ویژه', 'searchAppearance', 'dimension', 'نوع نمایش ویژه در نتایج، مثل اطلاعات محصول.'),
+                    self::field('نوع جستجو', 'type', 'searchAnalytics.query', 'وب، تصویر، ویدئو، Discover یا اخبار.'),
+                    ...$metrics,
+                ],
+                'usage' => [
+                    'موبایل' => 'اگر جایگاه موبایل خیلی بدتر از کامپیوتر است، سرعت و چیدمان موبایل را با /product-ux-codebase-growth بررسی کنید.',
+                    'تصویر و Discover' => 'کلیک از جستجوی تصویر یعنی عکس محصول‌ها مهم‌اند؛ متن جایگزین و کیفیت عکس را بهتر کنید.',
+                ],
+            ],
+        };
+    }
+
+    /**
+     * A marketing skill's page: the run the skill saved through the MCP server.
+     *
+     * @return DataSource
+     */
+    public static function skill(MarketingSkill $skill): array
+    {
+        [$sources, $fields, $usage] = self::aboutSkill($skill);
+
+        return [
+            'source' => [
+                'سرور' => self::MCP_SERVER,
+                'منبع‌ها' => $sources,
+                'به‌روزرسانی' => 'فقط وقتی مهارت اجرا شود: در Claude Code بنویسید /'.$skill->value.' (یا همه با /hutana-marketing-pipeline). صفحه آخرین اجرا را نشان می‌دهد؛ اجراهای قبلی در «اجراهای قبلی» می‌مانند.',
+            ],
+            'fields' => $fields,
+            'usage' => $usage,
+        ];
+    }
+
+    /**
+     * @return DataSource
+     */
+    public static function analyses(): array
+    {
+        return [
+            'source' => [
+                'سرور' => 'سرور اصلی هوتانا، جدول marketing_analyses.',
+                'چه کسی می‌نویسد' => 'هر مهارت بازاریابی در پایان اجرا با ابزار marketing_save_analysis سرور MCP به نام hutana-seo؛ پنل فقط نمایش می‌دهد.',
+            ],
+            'fields' => [
+                self::field('مهارت', 'skill', 'marketing_analyses', 'نام پوشهٔ مهارت، مثل analytics-attribution-cro.'),
+                self::field('اجرای کامل', 'run_key', 'marketing_analyses', 'برچسب مشترک اجراهای یک /hutana-marketing-pipeline.'),
+                self::field('یافته', 'findings_count', 'marketing_analyses', 'تعداد یافته‌های اجرا.'),
+                self::field('منبع ناموجود', 'gaps', 'marketing_analyses', 'منبع‌هایی که در آن اجرا وصل نبودند و دلیلش.'),
+                self::field('زمان اجرا', 'created_at', 'marketing_analyses', 'زمان ذخیرهٔ اجرا (UTC ذخیره، به وقت ایران نمایش).'),
+            ],
+            'usage' => [
+                'تاریخچه' => 'برای دیدن اینکه یک عدد در اجراهای پیاپی بهتر شده یا نه، اجرای قدیمی را باز کنید و کنار اجرای تازه بگذارید.',
+                'کامل بودن' => 'اگر «منبع ناموجود» دارد، نتیجهٔ آن بخش‌ها را با احتیاط بخوانید یا منبع را وصل کنید.',
+            ],
+        ];
+    }
+
+    /**
+     * @return DataSource
+     */
+    public static function suggestions(): array
+    {
+        return [
+            'source' => [
+                'سرور' => 'سرور اصلی هوتانا، جدول marketing_suggestions و تاریخچهٔ وضعیت در marketing_suggestion_events.',
+                'چه کسی می‌نویسد' => 'مهارت‌ها با ابزار marketing_save_suggestions؛ تغییر وضعیت با marketing_update_suggestion_status (فقط با «بله»ی شما در گفت‌وگو) یا دکمه‌های همین صفحه.',
+            ],
+            'fields' => [
+                self::field('حوزه', 'area', 'marketing_suggestions', 'search، landing_pages، technical، content، analytics، conversion، … .'),
+                self::field('نوع', 'type', 'marketing_suggestions', 'مثل title_rewrite، internal_links، cro_test.'),
+                self::field('اولویت', 'priority', 'marketing_suggestions', '۱ اول، ۳ آخر.'),
+                self::field('اثر / زحمت', 'impact / effort', 'marketing_suggestions', 'high، medium یا low.'),
+                self::field('صفحه و کلیدواژه', 'target_path, main_keyword', 'marketing_suggestions', 'صفحه‌ای که باید تغییر کند و کلمهٔ اصلی آن.'),
+                self::field('اکنون / پیشنهاد', 'before_text / after_text', 'marketing_suggestions', 'متن فعلی و متن پیشنهادی برای بازنویسی‌ها.'),
+                self::field('وضعیت', 'status', 'marketing_suggestions', 'proposed، approved، applied یا dismissed.'),
+            ],
+            'usage' => [
+                'هفتگی' => 'پیشنهادهای اولویت ۱ با اثر زیاد و زحمت کم را تأیید و همان هفته انجام دهید، بعد «اجراشده» بزنید تا اجرای بعدی نتیجه را بسنجد.',
+            ],
+        ];
+    }
+
+    /**
+     * @return DataSource
+     */
+    public static function analyticsEvents(): array
+    {
+        return [
+            'source' => [
+                'سرور' => 'سرور اصلی هوتانا، جدول analytics_event_proposals و تاریخچهٔ وضعیت در analytics_event_proposal_events.',
+                'چه کسی می‌نویسد' => 'مهارت /hutana-analytics-events با ابزار analytics_stage_event_proposals پس از «بله»ی شما؛ تغییر وضعیت با analytics_update_event_proposal_status یا دکمه‌های همین صفحه.',
+                'مقصد رویدادها' => 'رویداد تأییدشده در کد سایت ساخته می‌شود و به GA4 (استریم G-QKEX48M80L) فرستاده می‌شود؛ رسیدنش با ga4_realtime بررسی می‌شود.',
+            ],
+            'fields' => [
+                self::field('رویداد', 'event_name', 'GA4 recommended events', 'نام رویداد در GA4، مثل view_item، add_to_cart، purchase.'),
+                self::field('مرحله', 'stage', 'analytics_event_proposals', 'setup، discovery، product، cart، checkout، purchase، account، engagement.'),
+                self::field('پارامترها', 'parameters', 'GA4 event parameters', 'مثل currency، value، items، transaction_id؛ مبلغ‌ها تومان با برچسب USD.'),
+                self::field('رویداد کلیدی', 'is_key_event', 'GA4 Admin → Key events', 'آیا در GA4 تبدیل حساب شود (معمولاً فقط purchase).'),
+                self::field('فایل و صفحه', 'source_file, target_path', 'analytics_event_proposals', 'جایی در کد که رویداد از آن فرستاده می‌شود و صفحه‌اش.'),
+            ],
+            'usage' => [
+                'تأیید' => 'رویدادهای مرحلهٔ «خرید» و «سبد» را اول تأیید کنید؛ بدون آن‌ها قیف خرید و درآمد در GA4 خالی می‌ماند.',
+                'پس از انتشار' => 'بعد از انتشار، از Claude بخواهید با ga4_realtime ببیند رویداد می‌رسد، بعد «اجراشده» بزنید.',
+            ],
+        ];
+    }
+
+    /**
+     * @return Field
+     */
+    private static function field(string $label, string $name, string $origin, string $meaning): array
+    {
+        return ['label' => $label, 'name' => $name, 'origin' => $origin, 'meaning' => $meaning];
+    }
+
+    /**
+     * The skill's sources, its figures with their technical names, and how to use them.
+     *
+     * @return array{0: string, 1: list<Field>, 2: array<string, string>}
+     */
+    private static function aboutSkill(MarketingSkill $skill): array
+    {
+        return match ($skill) {
+            MarketingSkill::GoogleStackDataGatherer => [
+                'ابزارهای gsc_query_performance، gsc_compare_periods، gsc_inspect_url، gsc_list_sitemaps ('.self::GSC_API.') و ga4_run_report، ga4_list_events، ga4_realtime ('.self::GA4_API.'). Tag Manager، Google Ads، Business Profile و Merchant Center هنوز وصل نیستند.',
+                [
+                    self::field('کلیک، نمایش، CTR، جایگاه', 'clicks, impressions, ctr, position', 'Search Console API · searchAnalytics.query', 'عملکرد در نتایج گوگل.'),
+                    self::field('وضعیت ایندکس', 'coverageState, verdict, googleCanonical', 'Search Console API · urlInspection', 'آیا صفحه در گوگل ثبت است.'),
+                    self::field('کاربر و جلسه', 'totalUsers, sessions', 'GA4 Data API · runReport', 'تعداد افراد و بازدیدها در سایت.'),
+                    self::field('نرخ تعامل', 'engagementRate', 'GA4 Data API · runReport', 'engagedSessions ÷ sessions؛ جلسه‌ای که بیش از ۱۰ ثانیه، با بیش از یک صفحه یا یک رویداد کلیدی بوده.'),
+                    self::field('خرید و درآمد', 'ecommercePurchases, purchaseRevenue', 'GA4 Data API · runReport', 'تعداد خرید و مبلغ (تومان با برچسب USD).'),
+                    self::field('کانال', 'sessionDefaultChannelGroup', 'GA4 dimension', 'Organic Search، Direct، Referral، Organic Social و … .'),
+                    self::field('رویدادها', 'eventName, eventCount', 'GA4 Data API · runReport', 'رویدادهایی که GA4 دریافت کرده.'),
+                ],
+                [
+                    'تطبیق' => 'کلیک‌های سرچ کنسول را با جلسه‌های Organic Search در GA4 مقایسه کنید؛ فاصلهٔ زیاد یعنی تگ GA4 روی بعضی صفحه‌ها نیست یا بازدیدکننده‌ها گوگل را مسدود دارند.',
+                    'پایه' => 'این صفحه دادهٔ خام است؛ برای تحلیل به «آنالیتیکس و نرخ تبدیل» و «راهبرد سئو» بروید.',
+                ],
+            ],
+            MarketingSkill::AppDbDataGatherer => [
+                'کد سایت (مسیرها، قالب‌ها، گراف graphify) و پایگاه دادهٔ MySQL فقط با SELECT و فقط جمع‌ها: محصول‌ها، موجودی، سفارش‌ها، سبد و خرید دوباره. هیچ اطلاعات شخصی مشتری خوانده نمی‌شود.',
+                [
+                    self::field('محصول فعال و ناموجود', 'products.is_active, product_variants.stock_status', 'MySQL', 'محصول‌های قابل فروش و تمام‌شده.'),
+                    self::field('سفارش تکمیل‌شده', 'orders.status, orders.payment_status = paid', 'MySQL', 'سفارش‌های پرداخت‌شده در بازه.'),
+                    self::field('میانگین سبد', 'AOV = SUM(orders.total) ÷ COUNT(orders)', 'MySQL، تومان', 'میانگین مبلغ هر سفارش.'),
+                    self::field('خرید دوباره', 'repeat rate', 'MySQL', 'سهم مشتری‌هایی که بیش از یک سفارش داشته‌اند.'),
+                    self::field('مسیرها و سئو', 'routes, <x-seo::head>, schema', 'codebase', 'صفحه‌ها، عنوان و توضیح، canonical و داده‌های ساختاریافته.'),
+                    self::field('رویدادهای ردیابی', 'tracking_events', 'codebase', 'رویدادهایی که سایت امروز می‌فرستد و فایلشان.'),
+                ],
+                [
+                    'واقعیت' => 'عددهای فروش اینجا از پایگاه داده‌اند و از GA4 دقیق‌ترند؛ برای حسابداری و مقایسه با GA4 به آن تکیه کنید.',
+                    'آمادگی کاتالوگ' => 'جدول «کمبودهای SKU» را برای کامل کردن عکس، توضیح و شناسهٔ محصول‌ها به تیم محتوا بدهید.',
+                ],
+            ],
+            MarketingSkill::GoogleTrends => [
+                'سایت Google Trends (trends.google.com، ایران، فارسی) در مرورگر Chrome شما، یا خروجی CSV که خودتان دانلود می‌کنید. گوگل برای Trends رابط برنامه‌نویسی عمومی ندارد.',
+                [
+                    self::field('علاقه در زمان', 'Interest over time', 'Google Trends', 'عدد ۰ تا ۱۰۰ نسبت به اوج همان دوره؛ تعداد واقعی جستجو نیست.'),
+                    self::field('عبارت‌های مرتبط برتر', 'Related queries · Top', 'Google Trends', 'پرجستجوترین عبارت‌های کنار عبارت اصلی.'),
+                    self::field('عبارت‌های رو به رشد', 'Related queries · Rising', 'Google Trends', 'بیشترین رشد؛ Breakout یعنی بیش از ۵۰۰۰٪.'),
+                    self::field('استان‌ها', 'Interest by subregion', 'Google Trends', 'علاقهٔ نسبی هر استان.'),
+                    self::field('مقایسه', 'Compare', 'Google Trends', 'دو املا یا دو برند کنار هم.'),
+                ],
+                [
+                    'زمان‌بندی' => 'صفحه‌ها و کالکشن‌های فصلی را چند هفته پیش از اوج در «تقویم فصلی» آماده کنید.',
+                    'واژه' => 'املای پرجستجوتر را در عنوان و متن بیاورید و املای دیگر را مترادف جستجو کنید (/hutana-search-synonyms).',
+                ],
+            ],
+            MarketingSkill::SearchSeoStrategist => [
+                'ابزارهای سرچ کنسول (seo_find_striking_distance، seo_find_ctr_anomalies، seo_detect_content_decay، seo_detect_query_cannibalization، gsc_*؛ '.self::GSC_API.')، ممیزی‌های سایت (seo_run_automated_seo_scan و seo_audit_*)، کاتالوگ (catalog_list_*) و جستجوی وب.',
+                [
+                    self::field('نزدیک صفحهٔ اول', 'position 4–20', 'Search Console API', 'عبارت‌هایی که با کمی کار به بالای نتایج می‌رسند.'),
+                    self::field('نشت CTR', 'ctr vs expected', 'Search Console API', 'صفحه‌هایی که برای جایگاهشان کم کلیک می‌گیرند.'),
+                    self::field('کلمهٔ اصلی صفحه', 'main_keyword', 'run dataset', 'یک کلمهٔ اصلی و چند کلمهٔ کمکی برای هر صفحه.'),
+                    self::field('مشکلات فنی', 'issue codes', 'seo_run_automated_seo_scan', 'عنوان، توضیح، canonical، schema و لینک‌های خراب.'),
+                    self::field('شکاف برچسب', 'tag_gaps', 'catalog_list_tags + Search Console', 'نیاز یا ترکیبی که جستجو دارد ولی برچسب ندارد.'),
+                ],
+                [
+                    'بازنویسی' => 'پیشنهادهای عنوان و توضیح را در فرم همان صفحه در پنل اعمال کنید.',
+                    'برچسب' => 'شکاف‌های برچسب را با /hutana-tags پیشنهاد و پس از تأیید بسازید.',
+                ],
+            ],
+            MarketingSkill::AnalyticsAttributionCro => [
+                'همهٔ ابزارهای گوگل آنالیتیکس سرور MCP: ga4_run_report، ga4_funnel، ga4_list_events و ga4_realtime ('.self::GA4_API.')، به‌علاوهٔ کلیک‌های سرچ کنسول و سفارش‌های پایگاه داده برای تطبیق. مبلغ‌ها تومان‌اند با برچسب USD.',
+                [
+                    self::field('کاربران', 'totalUsers', 'GA4 · runReport', 'افراد یکتا در بازه.'),
+                    self::field('جلسه‌ها', 'sessions', 'GA4 · runReport', 'تعداد بازدیدها.'),
+                    self::field('نرخ تعامل', 'engagementRate', 'GA4 · runReport', 'engagedSessions ÷ sessions.'),
+                    self::field('نرخ تبدیل', 'sessionKeyEventRate', 'GA4 · runReport', 'سهم جلسه‌هایی که یک رویداد کلیدی (مثل purchase) داشتند.'),
+                    self::field('خرید', 'ecommercePurchases', 'GA4 · runReport', 'تعداد رویدادهای purchase.'),
+                    self::field('درآمد', 'purchaseRevenue', 'GA4 · runReport', 'جمع مبلغ خریدها (تومان).'),
+                    self::field('میانگین سفارش', 'averagePurchaseRevenue', 'GA4 · runReport', 'purchaseRevenue ÷ ecommercePurchases.'),
+                    self::field('افزودن به سبد', 'addToCarts', 'GA4 · runReport', 'تعداد رویدادهای add_to_cart.'),
+                    self::field('کانال و منبع', 'sessionDefaultChannelGroup, sessionSourceMedium', 'GA4 dimension', 'کانال گوگل و منبع/رسانه، مثل google / organic.'),
+                    self::field('صفحهٔ ورود', 'landingPage', 'GA4 dimension', 'اولین صفحهٔ هر جلسه.'),
+                    self::field('دستگاه و نوع بازدیدکننده', 'deviceCategory, newVsReturning', 'GA4 dimension', 'mobile، desktop، tablet؛ new یا returning.'),
+                    self::field('محصول', 'itemName, itemBrand, itemsViewed, itemsAddedToCart, itemsPurchased, itemRevenue, cartToViewRate', 'GA4 · runReport', 'دیده‌شدن، افزوده‌شدن، خریده‌شدن و درآمد هر محصول.'),
+                    self::field('جستجوی سایت', 'searchTerm', 'GA4 dimension (view_search_results)', 'آنچه در جعبهٔ جستجوی هوتانا نوشته شد.'),
+                    self::field('قیف خرید', 'view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase', 'ga4_funnel (totalUsers per eventName)', 'کاربران هر مرحله و سهم ادامه‌دهنده‌ها (of_previous).'),
+                    self::field('رویدادها و رویداد کلیدی', 'eventName, eventCount, keyEvents', 'GA4 · runReport + Admin API keyEvents', 'آنچه سایت می‌فرستد و آنچه تبدیل حساب می‌شود.'),
+                ],
+                [
+                    'قیف' => 'بزرگ‌ترین افت قیف (کمترین of_previous) را پیدا کنید و همان مرحله را بهتر کنید؛ مثلاً افت سبد به تسویه یعنی هزینهٔ ارسال یا ورود.',
+                    'کانال' => 'کانالی با جلسهٔ زیاد و نرخ تبدیل کم را با صفحهٔ ورودش بررسی کنید.',
+                    'محصول' => 'محصولی که زیاد دیده و کم خریده می‌شود: قیمت، عکس، موجودی و توضیح را بررسی کنید.',
+                ],
+            ],
+            MarketingSkill::PaidAcquisitionGrowth => [
+                'Google Ads API (هنوز وصل نیست؛ تبلیغات گوگل برای کسب‌وکارهای ایران در دسترس نیست). تا وصل نشود، مهارت از سود و سبد در پایگاه داده حد هزینهٔ سودآور را حساب می‌کند.',
+                [
+                    self::field('هزینه', 'metrics.cost_micros', 'Google Ads API', 'هزینهٔ کلیک‌ها (میکرو واحد پول).'),
+                    self::field('تبدیل', 'metrics.conversions', 'Google Ads API', 'تبدیل‌های ثبت‌شده.'),
+                    self::field('هزینهٔ هر تبدیل', 'CPA = cost ÷ conversions', 'Google Ads API', 'چقدر برای هر سفارش خرج شده.'),
+                    self::field('بازگشت هزینه', 'ROAS = conversions_value ÷ cost', 'Google Ads API', 'درآمد به ازای هر واحد هزینه.'),
+                    self::field('عبارت‌های جستجو', 'search_term_view', 'Google Ads API', 'آنچه مردم نوشتند و تبلیغ نشان داده شد.'),
+                ],
+                ['بودجه' => 'هر کانالی که هزینهٔ هر سفارشش از «حد سودآور» در «سود و اقتصاد واحد» بیشتر است، کم یا متوقف شود.'],
+            ],
+            MarketingSkill::MerchantCenterShopping => [
+                'Merchant API / Content API (هنوز وصل نیست؛ ایران کشور هدف Shopping نیست)، و کاتالوگ سایت (catalog_list_products) برای مقایسهٔ قیمت و موجودی.',
+                [
+                    self::field('وضعیت محصول', 'destinationStatuses (approved, disapproved, pending)', 'Merchant API · productstatuses', 'تأیید یا رد هر محصول.'),
+                    self::field('دلیل رد', 'itemLevelIssues', 'Merchant API · productstatuses', 'مشکل هر محصول در فید.'),
+                    self::field('شناسه، قیمت، موجودی', 'gtin, price, availability', 'Merchant API · products', 'باید با سایت یکی باشد.'),
+                ],
+                ['فید' => 'اختلاف قیمت یا موجودی فید با سایت را در فرم محصول درست کنید.'],
+            ],
+            MarketingSkill::LocalReputationGbp => [
+                'Business Profile Performance API و Reviews (هنوز وصل نیست؛ ثبت و تأیید کسب‌وکار ایرانی در گوگل معمولاً ممکن نیست)، و نام، نشانی و تلفن در فوتر، صفحهٔ تماس و schema سایت.',
+                [
+                    self::field('تماس، مسیر، وب‌سایت', 'CALL_CLICKS, BUSINESS_DIRECTION_REQUESTS, WEBSITE_CLICKS', 'Business Profile Performance API', 'کارهایی که مردم در نقشهٔ گوگل روی کسب‌وکار کردند.'),
+                    self::field('نمایش در نقشه و جستجو', 'BUSINESS_IMPRESSIONS_*', 'Business Profile Performance API', 'چند بار پروفایل دیده شد.'),
+                    self::field('امتیاز و نظرها', 'averageRating, totalReviewCount', 'Business Profile API · reviews', 'میانگین امتیاز و تعداد نظر.'),
+                    self::field('نام، نشانی، تلفن', 'NAP', 'codebase + Business Profile', 'باید همه‌جا یکسان باشد.'),
+                ],
+                ['یکسانی' => 'اگر نشانی یا تلفن در سایت و گوگل فرق دارد، یکسانش کنید؛ به نظرهای بی‌پاسخ جواب دهید.'],
+            ],
+            MarketingSkill::ProfitUnitEconomics => [
+                'پایگاه داده (سفارش‌ها، قیمت فروش و خرید، موجودی؛ فقط جمع‌ها) و اجراهای همین دورِ GA4 و تبلیغات. بدون دادهٔ هزینه، سودها برآورد علامت می‌خورند.',
+                [
+                    self::field('حاشیهٔ سود', 'gross margin = (price − unit_cost) ÷ price', 'MySQL · order_items', 'سهم سود از هر فروش.'),
+                    self::field('سود هر سفارش', 'contribution margin', 'MySQL', 'سود پس از ارسال و تخفیف.'),
+                    self::field('حد هزینهٔ سودآور', 'break-even CPA = AOV × margin', 'محاسبه', 'بیشترین هزینهٔ جذب یک سفارش که هنوز سود دارد.'),
+                    self::field('روزهای موجودی', 'days of cover', 'MySQL', 'موجودی ÷ فروش روزانه.'),
+                ],
+                ['سرمایه‌گذاری' => 'تبلیغ و صفحهٔ اول را به دسته‌های پرسود بدهید و کارهای کم‌سود را کنار بگذارید.'],
+            ],
+            MarketingSkill::ProductUxCodebaseGrowth => [
+                'کد سایت (مسیرها، قالب‌ها، فیلترها، schema) و ممیزی‌های سرور MCP (seo_audit_core_web_vitals_and_images، seo_audit_onpage_and_links، seo_audit_canonicals_and_indexability، seo_audit_catalog_commerce_and_schema).',
+                [
+                    self::field('بهداشت نشانی', 'url_hygiene', 'codebase', 'پارامترها، فیلترها و صفحه‌بندی که خزش را هدر می‌دهند.'),
+                    self::field('رندر و schema', 'Product, BreadcrumbList, Organization', 'seo_audit_catalog_commerce_and_schema', 'داده‌های ساختاریافتهٔ هر نوع صفحه.'),
+                    self::field('سرعت', 'LCP image, width/height, lazy loading', 'seo_audit_core_web_vitals_and_images', 'مشکلات تصویر که سرعت را کم می‌کنند.'),
+                    self::field('اصطکاک خرید', 'ux_friction', 'codebase', 'مرحله‌هایی از مسیر خرید که کار را سخت می‌کنند، با فایلشان.'),
+                ],
+                ['کد' => 'پیشنهادهای تأییدشده را به برنامه‌نویس بدهید یا از Claude Code بخواهید پیاده کند.'],
+            ],
+            MarketingSkill::LandingPages => [
+                'سرچ کنسول (gsc_query_performance، gsc_compare_periods، seo_map_keywords_to_urls، seo_detect_query_cannibalization و …؛ '.self::GSC_API.')، ممیزی‌ها، کاتالوگ (catalog_list_*) و جستجوی وب دربارهٔ رقبا و تقاضا.',
+                [
+                    self::field('صفحهٔ فرود', 'page → path, type', 'Search Console API', 'هر صفحه‌ای که از گوگل بازدید می‌گیرد و نوعش.'),
+                    self::field('کلمهٔ مالک', 'main query', 'Search Console API · query + page', 'عبارتی که این صفحه باید صاحبش باشد.'),
+                    self::field('صفحهٔ اشتباه', 'wrong_owner', 'seo_detect_query_cannibalization', 'وقتی صفحهٔ دیگری برای آن عبارت می‌آید.'),
+                    self::field('صفحهٔ تازه', 'new_pages', 'catalog + Search Console + web', 'صفحه‌ای که باید ساخته شود، با محصول‌هایش.'),
+                ],
+                ['اولویت' => 'اول صفحه‌های موجود را بهتر کنید؛ صفحهٔ تازه فقط برای تقاضایی که صاحبی ندارد.'],
+            ],
+            MarketingSkill::AnalyticsEvents => [
+                'کد سایت (کدام رویداد امروز فرستاده می‌شود)، ga4_list_events و ga4_funnel ('.self::GA4_API.')، و analytics_list_event_proposals برای پیشنهادهای قبلی.',
+                [
+                    self::field('رویدادهای زنده', 'eventName, eventCount', 'GA4 · runReport', 'آنچه GA4 واقعاً دریافت کرده.'),
+                    self::field('مرحلهٔ بی‌رویداد', 'missing_steps', 'ga4_funnel', 'مرحله‌هایی از قیف خرید که سایت هنوز نمی‌فرستد.'),
+                    self::field('رویداد کلیدی', 'keyEvents', 'GA4 Admin API · keyEvents', 'رویدادهایی که تبدیل حساب می‌شوند.'),
+                    self::field('پیشنهادها', 'analytics_event_proposals', 'سرور اصلی', 'رویدادهای پیشنهادشده، تأییدشده و اجراشده.'),
+                ],
+                ['ترتیب' => 'اول تگ GA4 و رویدادهای خرید و سبد؛ بقیه بعد. فهرست کامل در «پیشنهاد رویدادها».'],
+            ],
+            MarketingSkill::MarketingAnalysis => [
+                'اجراهای مهارت‌های دیگر همین دور (marketing_get_analysis) و هر ابزاری که هنوز خوانده نشده: سرچ کنسول، GA4، ممیزی‌ها، کاتالوگ، پایگاه داده و وب.',
+                [
+                    self::field('عملکرد جستجو', 'clicks, impressions, ctr, position', 'Search Console API', 'خلاصهٔ دیده شدن در گوگل.'),
+                    self::field('قیف و کانال‌ها', 'ga4_funnel, sessionDefaultChannelGroup', 'GA4 Data API', 'از کجا می‌آیند و کجا منصرف می‌شوند.'),
+                    self::field('پوشش ردیابی', 'tracking_coverage', 'codebase + GA4 + hutana-analytics-events', 'کدام مرحله رویداد دارد و کدام ندارد.'),
+                    self::field('تقویم تقاضا', 'demand_calendar', 'hutana-google-trends', 'کِی هر موضوع جستجو می‌شود.'),
+                    self::field('کلمهٔ اصلی صفحه‌ها', 'main_keywords', 'run dataset', 'یک کلمهٔ اصلی برای هر صفحهٔ مهم.'),
+                ],
+                ['شروع' => 'از خلاصه و سه کار اول شروع کنید و آن‌ها را در «پیشنهادها» تأیید کنید.'],
+            ],
+        };
+    }
+}

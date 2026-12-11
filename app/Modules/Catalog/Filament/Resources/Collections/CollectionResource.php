@@ -17,6 +17,7 @@ use App\Modules\Catalog\Http\Requests\StoreCollectionRequest;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Media\Filament\Forms\ImageUpload;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
+use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -56,6 +57,8 @@ final class CollectionResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static string|UnitEnum|null $navigationGroup = 'کاتالوگ';
+
+    protected static ?string $navigationParentItem = AdminNavigation::CATALOG_MERCHANDISING;
 
     protected static ?int $navigationSort = 6;
 
