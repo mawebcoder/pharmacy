@@ -1,11 +1,11 @@
 ---
 name: hutana-marketing-pipeline
-description: Runs every hutana.ir marketing skill in order, one after another, as one pass: google-stack-data-gatherer, app-db-data-gatherer, hutana-google-trends, then the tracking skills in order (hutana-analytics-events, hutana-tag-manager, analytics-attribution-cro), search-seo-strategist, hutana-ecommerce-seo, hutana-ai-visibility, profit-unit-economics, product-ux-codebase-growth, hutana-landing-pages, then hutana-marketing-analysis to bring them together. Each skill saves its own run on the server under one shared run key, so every page of the marketing panel («بازاریابی») is refreshed and «تحلیل‌ها» shows the pass together. Read-only on every live system. Use when the user asks to run all the marketing skills, a full marketing pass, refresh all marketing pages, or the whole pipeline.
+description: Runs every hutana.ir marketing skill in order, one after another, as one pass: google-stack-data-gatherer, app-db-data-gatherer, hutana-google-trends, then the tracking skills in order (hutana-analytics-events, hutana-tag-manager, analytics-attribution-cro), search-seo-strategist, hutana-ecommerce-seo, hutana-ai-visibility, profit-unit-economics, hutana-page-speed, product-ux-codebase-growth, hutana-landing-pages, then hutana-marketing-analysis to bring them together. Each skill saves its own run on the server under one shared run key, so every page of the marketing panel («بازاریابی») is refreshed and «تحلیل‌ها» shows the pass together. Read-only on every live system. Use when the user asks to run all the marketing skills, a full marketing pass, refresh all marketing pages, or the whole pipeline.
 ---
 
 # Full marketing pass
 
-Runs the thirteen marketing skills of hutana.ir **in order**, each building on the ones before it, and saves every run on the
+Runs the fourteen marketing skills of hutana.ir **in order**, each building on the ones before it, and saves every run on the
 server so all the skill pages in the admin's marketing panel («بازاریابی») show fresh data.
 
 **Read-only on every live system.** The only writes are the marketing records the skills save
@@ -21,7 +21,7 @@ an event proposal's status, never change the code, and never touch Google, feeds
 2. Make the pass's key: `pipeline-<UTC timestamp>`, e.g. `pipeline-2026-12-10T08-30-00Z`. Every skill of this pass
    sends it as `run_key`.
 3. Tell the user, in one short message, which sources are connected, which are not (from `marketing_get_context`), and
-   that the pass runs thirteen skills in order and saves each.
+   that the pass runs fourteen skills in order and saves each.
 
 ## Order
 
@@ -29,7 +29,7 @@ Run each skill by reading its `SKILL.md` and following it fully, including its "
 this pass's `run_key`. Finish one skill (saved, `analysis_id` in hand) before starting the next.
 
 Phases, in order: **data** (1–3), **tracking** (4–6: what to send, how GTM sends it, then what GA4 received),
-**search and AI** (7–9), **business and product** (10–12), **synthesis** (13). Each skill reads only runs that
+**search and AI** (7–9), **business and product** (10–13), **synthesis** (14). Each skill reads only runs that
 came before it in this pass.
 
 | # | Skill | Why here |
@@ -44,9 +44,10 @@ came before it in this pass.
 | 8 | `hutana-ecommerce-seo` | Store pages from the strategy of 7: product pages, Product structured data, listings, filters and pagination, out-of-stock and discontinued products. |
 | 9 | `hutana-ai-visibility` | Whether AI assistants (ChatGPT, Perplexity, Gemini, Google's AI answers) mention and link Hutana for the queries of 7 and the store pages of 8, AI crawler visits, and what agents can read (`/llms.txt`, schema). Asks in Chrome only if it is connected. |
 | 10 | `profit-unit-economics` | Puts margins and repeat value on everything above and says what to cut. |
-| 11 | `product-ux-codebase-growth` | Turns the technical, tracking and UX findings into change specs in the code. |
-| 12 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8, the AI answers in 9 and the margins in 10. |
-| 13 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–12 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking, demand and AI visibility sections, and the prioritized suggestions. |
+| 11 | `hutana-page-speed` | Real Chrome users' Core Web Vitals (CrUX) for the site and its page types, the weekly trend, and Lighthouse tests of the slow templates, so 12 turns them into code fixes. |
+| 12 | `product-ux-codebase-growth` | Turns the speed findings of 11 and the technical, tracking and UX findings into change specs in the code. |
+| 13 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8, the AI answers in 9 and the margins in 10. |
+| 14 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–13 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking, demand and AI visibility sections, and the prioritized suggestions. |
 
 `local-reputation-gbp` is left out of the pass for now (Business Profile is not connected and Hutana sells online);
 run it on its own only when the user asks for it.
@@ -68,7 +69,7 @@ note it, and go on with the next skill.
 Keep the user's task list to one step per skill. After each skill, one line: the skill, saved or not, `analysis_id`.
 
 At the end, reply with:
-- the executive summary from step 13 (5–8 bullets: biggest findings and the first three moves);
+- the executive summary from step 14 (5–8 bullets: biggest findings and the first three moves);
 - a table: skill, `analysis_id`, findings, suggestions, missing sources, page link;
 - the «پیشنهادها» link and how many suggestions are waiting, the next seasonal go-live dates from step 3, the events step 4 suggested (staged only on request) and the GTM build plan of step 5;
 - anything not saved, with the scratchpad path of its payload.

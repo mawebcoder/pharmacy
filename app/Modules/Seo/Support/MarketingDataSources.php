@@ -387,6 +387,22 @@ final class MarketingDataSources
                 ],
                 ['سرمایه‌گذاری' => 'تبلیغ و صفحهٔ اول را به دسته‌های پرسود بدهید و کارهای کم‌سود را کنار بگذارید.'],
             ],
+            MarketingSkill::PageSpeed => [
+                'Chrome UX Report API (chromeuxreport.googleapis.com: records:queryRecord و records:queryHistoryRecord) برای دادهٔ کاربران واقعی Chrome، و PageSpeed Insights API (pagespeedonline v5: runPagespeed، Lighthouse) برای آزمون آزمایشگاهی، با کلید PAGESPEED_API_KEY؛ فقط صفحه‌های hutana.ir؛ و کد سایت برای پیدا کردن فایل هر علت.',
+                [
+                    self::field('LCP', 'largest_contentful_paint (p75)', 'CrUX API', 'زمان نمایش بزرگ‌ترین بخش صفحه؛ خوب ≤ ۲٫۵ ثانیه.'),
+                    self::field('INP', 'interaction_to_next_paint (p75)', 'CrUX API', 'زمان پاسخ صفحه به لمس یا کلیک؛ خوب ≤ ۲۰۰ میلی‌ثانیه.'),
+                    self::field('CLS', 'cumulative_layout_shift (p75)', 'CrUX API', 'جابه‌جا شدن بخش‌های صفحه هنگام بارگذاری؛ خوب ≤ ۰٫۱.'),
+                    self::field('TTFB و FCP', 'experimental_time_to_first_byte, first_contentful_paint', 'CrUX API', 'زمان پاسخ سرور و اولین نمایش محتوا.'),
+                    self::field('روند هفتگی', 'percentilesTimeseries.p75s, collectionPeriods', 'CrUX History API', 'هر هفته، ۲۸ روز پیش از آن.'),
+                    self::field('امتیاز Lighthouse', 'lighthouseResult.categories.performance.score', 'PageSpeed Insights API', '۰ تا ۱۰۰ در یک بار بارگذاری شبیه‌سازی‌شده.'),
+                    self::field('فرصت‌ها', 'audits[*].details.overallSavingsMs', 'PageSpeed Insights API', 'چیزهایی که صفحه را کند می‌کنند و صرفه‌جویی تخمینی هر کدام.'),
+                ],
+                [
+                    'اولویت' => 'اول نوع صفحه‌هایی که برای کاربران واقعی موبایل «ضعیف» هستند (خانه، محصول، دسته)، بعد بزرگ‌ترین صرفه‌جویی‌های Lighthouse.',
+                    'سنجش' => 'پس از هر تغییر، روند هفتگی را چند هفته دنبال کنید؛ امتیاز Lighthouse بین اجراها نوسان دارد.',
+                ],
+            ],
             MarketingSkill::ProductUxCodebaseGrowth => [
                 'کد سایت (مسیرها، قالب‌ها، فیلترها، schema) و ممیزی‌های سرور MCP (seo_audit_core_web_vitals_and_images، seo_audit_onpage_and_links، seo_audit_canonicals_and_indexability، seo_audit_catalog_commerce_and_schema).',
                 [
