@@ -1,4 +1,5 @@
-{{-- Marketing panel: where the shown Search Console data comes from, a refresh in progress (polls until done), or why the last one failed. --}}
+{{-- Marketing panel: where the shown Search Console data comes from, a refresh in progress (polls until done), or why the last one failed;
+     and the page's action modals, so they never sit inside a hidden tab (SearchConsolePage::content). --}}
 @use('App\Modules\Shared\Support\JalaliDate')
 
 <div style="display: grid; gap: 0.75rem;">
@@ -38,3 +39,5 @@
         </div>
     @endif
 </div>
+
+{{ $actionModals }}

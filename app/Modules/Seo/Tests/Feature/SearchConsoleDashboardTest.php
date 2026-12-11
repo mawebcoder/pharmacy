@@ -191,6 +191,15 @@ describe('the pages', function (): void {
             ->assertDontSee('کرم اوره ۱۰ درصد');
     });
 
+    it('opens «راهنما» above the tabs, not inside the hidden «داده خام» tab', function (): void {
+        SearchConsoleSnapshot::factory()->create();
+
+        $html = livewire(MarketingQueries::class)->mountAction('guide')->assertMountedActionModalSee('راهنمای «کلمات کلیدی»')->html();
+
+        expect(substr_count($html, 'wire:partial="action-modals"'))->toBe(1)
+            ->and(strpos($html, 'wire:partial="action-modals"'))->toBeLessThan(strpos($html, 'fi-sc-tabs'));
+    });
+
     it('downloads the raw rows as CSV', function (): void {
         SearchConsoleSnapshot::factory()->create();
 
