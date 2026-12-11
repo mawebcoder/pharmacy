@@ -97,6 +97,19 @@ return [
         'timeout_seconds' => 20,
     ],
 
+    /*
+    | PageSpeed Insights and the Chrome UX Report (owner, 2026-12-11): real Chrome users' Core Web Vitals (CrUX, with
+    | its weekly history) and Lighthouse lab tests (PageSpeed Insights) for the SEO MCP server's speed_* tools
+    | (hutana-page-speed). One free API key from the Google Cloud project, with both APIs enabled. Only hutana.ir's own
+    | pages are measured. Without the key the tools answer phase_not_enabled.
+    */
+    'pagespeed' => [
+        'api_key' => env('PAGESPEED_API_KEY'),
+        'proxy' => env('PAGESPEED_PROXY'),
+        'cache_minutes' => (int) env('PAGESPEED_CACHE_MINUTES', 360),
+        'timeout_seconds' => 60,
+    ],
+
     'google_analytics' => [
         'property_id' => env('GA4_PROPERTY_ID'),
         'credentials' => env('GA4_CREDENTIALS'),

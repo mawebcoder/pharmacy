@@ -112,6 +112,21 @@ Error codes added: `google_analytics_unreachable`, `google_analytics_failed` (Go
 The skill that runs them all and fills the panel: `analytics-attribution-cro` (`references/ga4-pass.md`). Tests in
 `app/Modules/Seo/Tests/Feature/GoogleAnalyticsMcpTest.php`.
 
+## Page speed tools (phase 3, user request 2026-12-11)
+
+`Mcp/Support/PageSpeed` calls the Chrome UX Report API (`records:queryRecord`, `records:queryHistoryRecord`) and the
+PageSpeed Insights API v5 (`runPagespeed`, Lighthouse performance) with `PAGESPEED_API_KEY`; only hutana.ir's own
+pages (a site path on the app's host; `invalid_path` otherwise). Answers cached `PAGESPEED_CACHE_MINUTES` (default 360).
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `speed_field_data` | no | p75 LCP, INP, CLS, FCP, TTFB with rating and good/poor shares, site (no path) or page, PHONE or DESKTOP; `has_data` false when CrUX has too few visits |
+| `speed_field_history` | no | weekly p75 of each metric over the last months |
+| `speed_lab_test` | no | Lighthouse score, lab LCP, TBT, CLS, FCP, Speed Index, top opportunities with savings, field category |
+
+Error codes added: `pagespeed_failed`, `pagespeed_unreachable`. Skill: `hutana-page-speed`. Tests in
+`app/Modules/Seo/Tests/Feature/PageSpeedMcpTest.php`.
+
 ## Google Tag Manager tools (phase 3, user request 2026-12-11)
 
 `Mcp/Support/GoogleTagManager` calls the Tag Manager API v2 for `GTM_ACCOUNT_ID` / `GTM_CONTAINER_ID` /

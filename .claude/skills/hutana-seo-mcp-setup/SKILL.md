@@ -144,6 +144,16 @@ The `gtm_*` tools answer `phase_not_enabled`, and `marketing_get_context` says `
 4. Verify with `gtm_get_container`. `gtm_failed` with "does not have permission" means step 2; "has not been used in
    project" means step 1.
 
+## 9. Connect page speed (optional, read-only)
+
+The `speed_*` tools answer `phase_not_enabled`, and `marketing_get_context` says `pagespeed: false`, until this is done.
+1. Google Cloud, project 654395419290: enable **PageSpeed Insights API** and **Chrome UX Report API**, then APIs &
+   Services → Credentials → Create credentials → **API key**; restrict it to those two APIs.
+2. In the shared `.env` (ask the user first): `PAGESPEED_API_KEY=<the key>`; then the next deploy (or
+   `php artisan config:cache` as `deploy` and an Octane restart) picks it up.
+3. Verify with `speed_field_data` (no arguments). `pagespeed_failed` with "API key not valid" or "has not been used"
+   means step 1.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

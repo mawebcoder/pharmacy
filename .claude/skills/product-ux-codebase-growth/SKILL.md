@@ -18,6 +18,12 @@ Turn codebase and UX findings into clean, maintainable engineering fixes that im
 * Reference actual files, routes, components, and queries observed during inspection; state assumptions clearly.
 * Present concrete proposed edits and **wait for explicit user approval** before modifying any files or running mutating commands.
 
+## Speed comes from hutana-page-speed
+
+Real users' Core Web Vitals, their weekly trend and the Lighthouse causes per page type are measured by
+`hutana-page-speed` (step 11 of the pipeline, its page «سرعت سایت»). Read its latest run (`marketing_get_analysis`)
+and turn its causes into change specs with the files; never re-measure speed here.
+
 ## Save the run on the server (every run)
 
 Every run of this skill ends by saving it on the server, so its page in the admin's marketing panel

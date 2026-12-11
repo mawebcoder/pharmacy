@@ -45,7 +45,9 @@ Contracts in `references/tools.md`; tests in `Tests/Feature/GoogleAnalyticsMcpTe
 `hutana-tag-manager` stages changes (`gtm_stage_changes`, `GtmChangeProposal`), and only after the user's yes creates
 them in the workspace (`gtm_apply_changes`, `ApplyGtmChanges`) and, after a separate yes, publishes it (`gtm_publish`,
 `PublishGtmWorkspace`). Contracts in `references/tools.md`; tests in `Tests/Feature/GtmChangesTest.php`.
-CrUX/PageSpeed, keyword volume, competitors and backlinks are still not built.
+**Page speed** (user request, 2026-12-11, phase 3): `speed_field_data`, `speed_field_history` and `speed_lab_test`
+through `Mcp/Support/PageSpeed` (CrUX and PageSpeed Insights, `PAGESPEED_API_KEY`), read-only, hutana.ir paths only;
+skill `hutana-page-speed`. Keyword volume, competitors and backlinks are still not built.
 
 **Marketing records** (user request, 2026-12-09): seven tools save and read the runs of the marketing skills
 (`marketing_get_context`, `marketing_save_analysis`, `marketing_list_analyses`, `marketing_get_analysis`,

@@ -212,10 +212,13 @@ abstract class SearchConsolePage extends Page implements HasTable
         $snapshot = $this->snapshot();
 
         return $schema->components([
+            // The page's action modals («راهنما», …) render here, above the tabs: the table would otherwise render them
+            // inside «داده خام», where they open hidden while «تحلیل» is shown and lock the page's scrolling.
             View::make('seo::filament.search-console-status')->viewData(fn (): array => [
                 'snapshot' => $snapshot,
                 'unfinished' => $this->unfinished(),
                 'failure' => $this->lastFailure(),
+                'actionModals' => $this->generateActionModalsHtml(),
             ]),
             // Charts below the status, not above it as header widgets.
             Grid::make(2)
