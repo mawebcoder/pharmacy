@@ -211,11 +211,15 @@ jobs:
       - name: Serve through Nginx and smoke test
         run: |
           docker compose up --detach --wait nginx
-          for path in /up / /products /login /admin/login; do
+          for path in /up / /products /waitlist /admin/login; do
             status=$(curl --silent --output /dev/null --write-out '%{http_code}' "http://localhost:7000${path}")
             echo "${path} -> ${status}"
             [ "${status}" = "200" ] || exit 1
           done
+          # While checkout is closed (CHECKOUT_ENABLED=false) /login leads to /waitlist; open, it answers 200 itself.
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --location "http://localhost:7000/login")
+          echo "/login (followed) -> ${status}"
+          [ "${status}" = "200" ] || exit 1
 
       - name: Package the release
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
