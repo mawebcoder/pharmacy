@@ -12,8 +12,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Read-only Google Analytics 4 for the SEO MCP server (hutana-seo-mcp, phase 3): reports, realtime and key events of
- * the configured property (config services.google_analytics) through the Data and Admin APIs. It signs in as a service
+ * Google Analytics 4 for the SEO MCP server (hutana-seo-mcp, phase 3): reports, realtime and key events of the
+ * configured property (config services.google_analytics) through the Data and Admin APIs, read-only except for one
+ * write: marking events as key events (createKeyEvent, owner 2026-12-12), which needs the account's Editor role. It signs in as a service
  * account (Search Console's unless GA4_CREDENTIALS is set), calls through the logged integration client and caches
  * reports for a while to stay inside Google's quotas; realtime is never cached. Only aggregate dimensions and metrics
  * on the allowlists can be asked for, so no answer holds a visitor's identity. Credentials never appear in an answer;
@@ -51,6 +52,8 @@ final class GoogleAnalytics
     public const string CURRENCY_NOTE = 'Amounts are toman sent labelled USD: GA4 has no rial, so read every "$" as toman.';
 
     private const string SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
+
+    private const string EDIT_SCOPE = 'https://www.googleapis.com/auth/analytics.edit';
 
     private const string DATA_URL = 'https://analyticsdata.googleapis.com/v1beta/properties/';
 
@@ -145,6 +148,24 @@ final class GoogleAnalytics
     }
 
     /**
+     * Marks an event as a key event (a conversion), counted once per event. Answers false when it already was one.
+     *
+     * @throws SeoProposalRefused
+     */
+    public function createKeyEvent(string $eventName): bool
+    {
+        $url = self::ADMIN_URL.$this->propertyId().'/keyEvents';
+        $token = $this->accessToken(self::EDIT_SCOPE);
+        $response = $this->send('keyEvents.create', fn (PendingRequest $http): Response => $http->withToken($token)->post($url, [
+            'eventName' => $eventName,
+            'countingMethod' => 'ONCE_PER_EVENT',
+        ]), allowConflict: true);
+        Cache::forget(self::cacheKey($this->propertyId(), 'keyEvents.list', ['url' => $url]));
+
+        return $response->status() !== 409;
+    }
+
+    /**
      * @param  array<string, mixed>  $answer
      * @return list<array<string, mixed>>
      */
@@ -191,7 +212,7 @@ final class GoogleAnalytics
      */
     private function call(string $operation, callable $send, array $cacheKey): array
     {
-        $key = 'seo:ga4:'.$operation.':'.md5((string) json_encode([$this->propertyId(), $cacheKey]));
+        $key = self::cacheKey($this->propertyId(), $operation, $cacheKey);
         $cached = Cache::get($key);
 
         if (is_array($cached)) {
@@ -205,23 +226,31 @@ final class GoogleAnalytics
     }
 
     /**
+     * @param  array<string, mixed>  $cacheKey
+     */
+    private static function cacheKey(string $propertyId, string $operation, array $cacheKey): string
+    {
+        return 'seo:ga4:'.$operation.':'.md5((string) json_encode([$propertyId, $cacheKey]));
+    }
+
+    /**
      * @throws SeoProposalRefused
      */
-    private function accessToken(): string
+    private function accessToken(string $scope = self::SCOPE): string
     {
         if ($this->propertyId() === '') {
             throw new SeoProposalRefused('phase_not_enabled', 'Google Analytics is not connected: set GA4_PROPERTY_ID to the property number on the server.');
         }
 
         $account = GoogleServiceAccount::from(self::credentials(), self::credentialsSetting(), 'Google Analytics is not connected: set GA4_CREDENTIALS (or GSC_CREDENTIALS) to a service account key on the server.');
-        $key = 'seo:ga4:token:'.md5($account->clientEmail);
+        $key = 'seo:ga4:token:'.md5($account->clientEmail.$scope);
         $token = Cache::get($key);
 
         if (is_string($token)) {
             return $token;
         }
 
-        $assertion = $account->assertion(self::SCOPE, time());
+        $assertion = $account->assertion($scope, time());
         $response = $this->send('oauth.token', fn (PendingRequest $http): Response => $http->asForm()->post(GoogleServiceAccount::TOKEN_URL, [
             'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
             'assertion' => $assertion,
@@ -237,7 +266,7 @@ final class GoogleAnalytics
      *
      * @throws SeoProposalRefused
      */
-    private function send(string $operation, callable $send): Response
+    private function send(string $operation, callable $send, bool $allowConflict = false): Response
     {
         $http = Http::integration('google_analytics', $operation, redact: ['assertion'])
             ->acceptJson()
@@ -255,10 +284,14 @@ final class GoogleAnalytics
             throw new SeoProposalRefused('google_analytics_unreachable', 'Google could not be reached from the server. If Google refuses its address, set GA4_PROXY (or GSC_PROXY).');
         }
 
+        if ($allowConflict && $response->status() === 409) {
+            return $response;
+        }
+
         if ($response->failed()) {
             $message = (string) ($response->json('error.message') ?? $response->json('error_description') ?? 'no message');
 
-            throw new SeoProposalRefused('google_analytics_failed', "Google Analytics answered {$response->status()}: {$message} The service account must be a Viewer of property {$this->propertyId()}, with the Data and Admin APIs enabled in its project.");
+            throw new SeoProposalRefused('google_analytics_failed', "Google Analytics answered {$response->status()}: {$message} The service account must be a Viewer of property {$this->propertyId()} (an Editor to mark key events), with the Data and Admin APIs enabled in its project.");
         }
 
         return $response;

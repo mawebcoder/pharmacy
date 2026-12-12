@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Tag;
+use App\Modules\Seo\Models\ProductCategoryMove;
 use App\Modules\Seo\Models\TagProposal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -138,6 +139,28 @@ final class CatalogFacts
             'status' => $proposal->getStatus()->value,
             'review_note' => $proposal->getReviewNote(),
             'created_at' => $proposal->getCreatedAt()?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function categoryMove(ProductCategoryMove $move): array
+    {
+        $subcategory = $move->getToSubcategory();
+
+        return [
+            'move_id' => $move->getId(),
+            'to_subcategory_id' => $move->getToSubcategoryId(),
+            'to_subcategory' => $subcategory?->getNameFa(),
+            'to_url' => $subcategory?->url(),
+            'product_ids' => $move->getProductIds(),
+            'before_subcategory_ids' => $move->getBeforeSubcategoryIds(),
+            'suggestion_id' => $move->getMarketingSuggestionId(),
+            'rationale' => $move->getRationale(),
+            'status' => $move->getStatus()->value,
+            'review_note' => $move->getReviewNote(),
+            'created_at' => $move->getCreatedAt()?->toIso8601String(),
         ];
     }
 

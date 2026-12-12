@@ -10,8 +10,13 @@ shows the latest and keeps earlier runs under «اجراهای قبلی». These
    of every skill. Do this first.
 2. Gather and analyse (the skill's own checklist). Read-only.
 3. `marketing_save_analysis` with the payload below. Keep the `analysis_id` and `url` it answers with.
-4. Only if the skill makes suggestions: `marketing_save_suggestions` with that `analysis_id`.
-5. Reply in chat with the executive summary, the `analysis_id`, the page `url`, and how many suggestions were saved.
+4. Only if the skill makes suggestions: `marketing_save_suggestions` with that `analysis_id`. Every suggestion has a
+   `fixer`: the skill that carries it out, or `manual` (table in `fix-a-suggestion.md` → «After saving suggestions»).
+5. Ask the user who is responsible for each group of suggestions and, for manual ones, MCP or by hand; then
+   `marketing_assign_suggestions` (`fix-a-suggestion.md` § 3). Inside `hutana-marketing-pipeline` this is asked once,
+   at step 14.
+6. Reply in chat with the executive summary, the `analysis_id`, the page `url`, how many suggestions were saved, and
+   each suggestion's `#id` with its fixer and admin.
 
 ## `marketing_save_analysis` payload
 

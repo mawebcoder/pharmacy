@@ -13,7 +13,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Saves a set of suggestions for one analysis (marketing_save_suggestions), all or nothing, each proposed. Idempotent:
+ * Saves a set of suggestions for one analysis (marketing_save_suggestions), all or nothing, each proposed, with the
+ * skill that carries it out (fixer) and no admin yet (AssignMarketingSuggestions). Idempotent:
  * the same idempotency_key with the same content returns the saved set; with other content it is refused. Every
  * finding_ref must name a finding of the analysis, and no text may hold personal data.
  */
@@ -63,6 +64,7 @@ final readonly class SaveMarketingSuggestions
                     MarketingSuggestion::COLUMN_POSITION => $position,
                     MarketingSuggestion::COLUMN_AREA => $item['area'],
                     MarketingSuggestion::COLUMN_TYPE => $item['type'],
+                    MarketingSuggestion::COLUMN_FIXER => $item['fixer'],
                     MarketingSuggestion::COLUMN_TITLE => $item['title'],
                     MarketingSuggestion::COLUMN_DETAIL => $item['detail'],
                     MarketingSuggestion::COLUMN_PRIORITY => $item['priority'],
@@ -112,7 +114,7 @@ final readonly class SaveMarketingSuggestions
 
     /**
      * @param  array<string, mixed>  $item
-     * @return array{area: string, type: string, title: string, detail: string, priority: int, impact: string, effort: string, target_path: string|null, main_keyword: string|null, finding_refs: list<string>, before: string|null, after: string|null}
+     * @return array{area: string, type: string, fixer: string, title: string, detail: string, priority: int, impact: string, effort: string, target_path: string|null, main_keyword: string|null, finding_refs: list<string>, before: string|null, after: string|null}
      */
     private static function normalized(array $item): array
     {
@@ -121,6 +123,7 @@ final readonly class SaveMarketingSuggestions
         return [
             'area' => (string) $item['area'],
             'type' => trim((string) $item['type']),
+            'fixer' => (string) $item['fixer'],
             'title' => trim((string) $item['title']),
             'detail' => trim((string) $item['detail']),
             'priority' => (int) $item['priority'],

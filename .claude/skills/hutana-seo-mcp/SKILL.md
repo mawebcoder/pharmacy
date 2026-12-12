@@ -61,6 +61,20 @@ change the site. Statuses are bookkeeping, logged in `marketing_suggestion_event
 `../hutana-marketing-analysis/references/save-run.md`; the pass of all skills: `hutana-marketing-pipeline`; tests in
 `app/Modules/Seo/Tests/Feature/MarketingRecordsMcpTest.php`.
 
+**Suggestion fixers and admins** (owner, 2026-12-12): every `MarketingSuggestion` has a `fixer`
+(`MarketingSuggestionFixer`: the skill that applies it, or `manual`) and an `assigned_admin_id`. The panel shows its
+`#id`, «اجرا با» and «مسئول» and can assign (Approve:MarketingSuggestion). Tools: `marketing_get_suggestion` (one by
+id; `for_skill` refuses another fixer's as `wrong_fixer`), `marketing_list_admins` (active admins, name and roles
+only) and `marketing_assign_suggestions` (`AssignMarketingSuggestions`, needs `user_confirmed`; never the status). The
+fixing skills ask «analyse or fix #id» first: `../hutana-marketing-analysis/references/fix-a-suggestion.md`.
+**Product category moves** (owner, 2026-12-12): `catalog_stage_category_moves` (`StageProductCategoryMoves`),
+`catalog_list_category_moves` and `catalog_apply_category_moves` (`ApplyProductCategoryMove`, only after the user's
+yes; sets the main subcategory and its category, rebuilds search; stale if a product moved since), the
+«جابه‌جایی محصول‌ها» page (`Approve:ProductCategoryMove`); table `product_category_moves`; tests in
+`Tests/Feature/ProductCategoryMoveMcpTest.php`.
+**GA4 key events** (owner, 2026-12-12): `ga4_create_key_events` marks events as key events through the Admin API with
+the `analytics.edit` scope, only with `user_confirmed`; the service account needs Editor on the property.
+
 **GA4 event proposals** (user request, 2026-12-10): three tools stage and track the events the
 `hutana-analytics-events` skill proposes (`analytics_stage_event_proposals`, `analytics_list_event_proposals`,
 `analytics_update_event_proposal_status`). Each staged event is an `AnalyticsEventProposal` tied to the skill's run,

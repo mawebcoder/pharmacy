@@ -73,8 +73,11 @@ final class MarketingFacts
         return [
             'suggestion_id' => $suggestion->getId(),
             'analysis_id' => $suggestion->getMarketingAnalysisId(),
+            'suggested_by' => $suggestion->getAnalysis()->getSkill()->value,
             'area' => $suggestion->getArea()->value,
             'type' => $suggestion->getType(),
+            'fixer' => $suggestion->getFixer()?->value,
+            'assigned_admin' => $suggestion->getAssignedAdmin() === null ? null : ['admin_id' => $suggestion->getAssignedAdmin()->getKey(), 'name' => $suggestion->getAssignedAdmin()->getName()],
             'title' => $suggestion->getTitle(),
             'detail' => $suggestion->getDetail(),
             'priority' => $suggestion->getPriority(),

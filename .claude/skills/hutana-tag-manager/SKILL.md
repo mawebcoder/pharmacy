@@ -31,6 +31,14 @@ Read before working:
   privacy rules every tag must keep.
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 
+## Start: analyse or fix a suggestion (owner, 2026-12-12)
+
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tag-manager`. Unless the user's message already
+says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
+follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
+(`for_skill: hutana-tag-manager`), check it still applies, carry it out through this skill's own confirmed steps, and never change
+its status. Inside `hutana-marketing-pipeline`, always analyse.
+
 ## Ground rules
 
 1. **Writes only through the gates.** Read with `gtm_get_container`, `gtm_list_changes`, the code, `ga4_*`,

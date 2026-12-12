@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Seo\Mcp\HutanaSeoServer;
+use App\Modules\Seo\Mcp\Tools\Ga4CreateKeyEvents;
 use App\Modules\Seo\Mcp\Tools\Ga4Funnel;
 use App\Modules\Seo\Mcp\Tools\Ga4ListEvents;
 use App\Modules\Seo\Mcp\Tools\Ga4Realtime;
@@ -188,4 +189,35 @@ it('says what to fix when Google refuses the account', function (): void {
     ]);
 
     HutanaSeoServer::tool(Ga4RunReport::class, ['metrics' => ['sessions']])->assertHasErrors(['google_analytics_failed', 'must be a Viewer of property 512345678']);
+});
+
+it('marks key events only after the user\'s yes, with the edit scope, and says which already were', function (): void {
+    connectGoogleAnalytics();
+    Http::fake([
+        'oauth2.googleapis.com/token' => Http::response(['access_token' => GA4_TOKEN, 'expires_in' => 3599]),
+        'analyticsadmin.googleapis.com/v1beta/properties/512345678/keyEvents' => fn (Request $request) => $request->method() === 'POST'
+            ? ($request['eventName'] === 'purchase' ? Http::response(['error' => ['message' => 'Already exists.']], 409) : Http::response(['eventName' => $request['eventName']]))
+            : Http::response(['keyEvents' => [['eventName' => 'purchase'], ['eventName' => 'sign_up']]]),
+        'analyticsadmin.googleapis.com/v1beta/properties/512345678/keyEvents*' => Http::response(['keyEvents' => [['eventName' => 'purchase'], ['eventName' => 'sign_up']]]),
+    ]);
+
+    HutanaSeoServer::tool(Ga4CreateKeyEvents::class, ['event_names' => ['sign_up']])->assertHasErrors(['user confirmed']);
+    Http::assertNothingSent();
+
+    HutanaSeoServer::tool(Ga4CreateKeyEvents::class, ['event_names' => ['sign_up', 'purchase'], 'user_confirmed' => true])->assertOk()
+        ->assertSee(['"event_name":"sign_up","status":"created"', '"event_name":"purchase","status":"already"', '"key_events":["purchase","sign_up"]']);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST' && str_contains($request->url(), '/keyEvents') && $request['countingMethod'] === 'ONCE_PER_EVENT');
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'oauth2.googleapis.com/token')
+        && str_contains((string) base64_decode(strtr(explode('.', (string) $request['assertion'])[1], '-_', '+/')), 'analytics.edit'));
+});
+
+it('tells the user to grant Editor when Google refuses to mark a key event', function (): void {
+    connectGoogleAnalytics();
+    Http::fake([
+        'oauth2.googleapis.com/token' => Http::response(['access_token' => GA4_TOKEN, 'expires_in' => 3599]),
+        'analyticsadmin.googleapis.com/*' => Http::response(['error' => ['message' => 'The caller does not have permission']], 403),
+    ]);
+
+    HutanaSeoServer::tool(Ga4CreateKeyEvents::class, ['event_names' => ['purchase'], 'user_confirmed' => true])->assertHasErrors(['google_analytics_failed', 'an Editor to mark key events']);
 });

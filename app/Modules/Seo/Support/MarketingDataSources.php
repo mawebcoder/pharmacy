@@ -171,6 +171,9 @@ final class MarketingDataSources
             ],
             'fields' => [
                 self::field('مهارت', 'skill', 'marketing_analyses', 'نام دقیق مهارتی که پیشنهاد را داده (از اجرای marketing_analysis_id)، مثل hutana-landing-pages.'),
+                self::field('شماره', 'id', 'marketing_suggestions', 'شمارهٔ پیشنهاد که به مهارت اجراکننده داده می‌شود.'),
+                self::field('اجرا با', 'fixer', 'marketing_suggestions', 'hutana-seo-optimize، hutana-tags، hutana-search-synonyms، hutana-analytics-events، hutana-tag-manager، product-ux-codebase-growth یا manual.'),
+                self::field('مسئول', 'assigned_admin_id', 'marketing_suggestions → admin_users', 'مدیری که پیگیر پیشنهاد است؛ با marketing_assign_suggestions یا «تعیین مسئول».'),
                 self::field('حوزه', 'area', 'marketing_suggestions', 'search، landing_pages، technical، content، analytics، conversion، … .'),
                 self::field('نوع', 'type', 'marketing_suggestions', 'مثل title_rewrite، internal_links، cro_test.'),
                 self::field('اولویت', 'priority', 'marketing_suggestions', '۱ اول، ۳ آخر.'),

@@ -30,6 +30,14 @@ The server can't rename, re-slug, reorder, delete or un-feature a tag, remove a 
 intro or SEO fields. For those, tell the user exactly what to change in the admin (`/admin` → برچسب‌ها, or the product's form).
 If a tool fails to connect, say so and stop. Never fall back to SQL writes.
 
+## Start: analyse or fix a suggestion (owner, 2026-12-12)
+
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tags`. Unless the user's message already
+says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
+follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
+(`for_skill: hutana-tags`), check it still applies, carry it out through this skill's own confirmed steps, and never change
+its status. Inside `hutana-marketing-pipeline`, always analyse.
+
 ## Ground rules
 
 1. **Confirm before anything goes live.** Suggest, let the user modify, get the user's yes, stage, show the staged

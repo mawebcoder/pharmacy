@@ -10,7 +10,7 @@ server so all the skill pages in the admin's marketing panel («بازاریاب
 
 **Read-only on every live system.** The only writes are the marketing records the skills save
 (`marketing_save_analysis`, `marketing_save_suggestions`); they never change the site. Never stage or apply tags or
-synonyms, never stage GA4 events unless the user asked for it when starting the pass, never change a suggestion's or
+synonyms, never stage GA4 events unless the user asked for it when starting the pass, never fix a suggestion (fixing skills always analyse here), never change a suggestion's or
 an event proposal's status, never change the code, and never touch Google, feeds or the database during the pass.
 
 ## Before starting
@@ -47,7 +47,7 @@ came before it in this pass.
 | 11 | `hutana-page-speed` | Real Chrome users' Core Web Vitals (CrUX) for the site and its page types, the weekly trend, and Lighthouse tests of the slow templates, so 12 turns them into code fixes. |
 | 12 | `product-ux-codebase-growth` | Turns the speed findings of 11 and the technical, tracking and UX findings into change specs in the code. |
 | 13 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8, the AI answers in 9 and the margins in 10. |
-| 14 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–13 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking, demand and AI visibility sections, and the prioritized suggestions. |
+| 14 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–13 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking, demand and AI visibility sections, and the prioritized suggestions. Then asks once who is responsible for every suggestion of the pass, grouped by fixer, and MCP or by hand for manual ones (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 3). |
 
 Reuse, don't refetch: a later skill reads the earlier runs of this pass with `marketing_get_analysis` (their ids are in
 `marketing_get_context` → `skills`) and cites them in `sources` (`tool: marketing_get_analysis`,
@@ -74,7 +74,7 @@ Keep the user's task list to one step per skill. After each skill, one line: the
 At the end, reply with:
 - the executive summary from step 14 (5–8 bullets: biggest findings and the first three moves);
 - a table: skill, `analysis_id`, findings, suggestions, missing sources, page link;
-- the «پیشنهادها» link and how many suggestions are waiting, the next seasonal go-live dates from step 3, the events step 4 suggested (staged only on request) and the GTM build plan of step 5;
+- the «پیشنهادها» link, how many suggestions are waiting, and per fixing skill the `#id`s to give it, the next seasonal go-live dates from step 3, the events step 4 suggested (staged only on request) and the GTM build plan of step 5;
 - anything not saved, with the scratchpad path of its payload.
 
 Never say a run was saved unless its tool call answered with an `analysis_id`.

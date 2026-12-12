@@ -115,6 +115,9 @@ Save at least these when the data exists (`references/save-run.md` has the forma
 Save 10–40 suggestions, each tied to findings (`finding_refs`). Priority 1 = high impact and low or medium effort, or a
 critical risk; 3 = nice to have. For rewrites put the current text in `before` and the new text in `after` (titles
 10–51 characters with the main phrase first and no «هوتانا»; descriptions 70–155 characters). One `main_keyword` per
-`target_path`. Health topics: cosmetic and usage wording only. New tags and products to tag are suggestions that name `hutana-tags`
-as the way to apply them, seasonal moves carry their go-live date in `detail`, and GA4 events are not suggestions here: name `hutana-analytics-events` as the way to add them. They stay `proposed`: never change their status
-without the user's yes in chat.
+`target_path`. Health topics: cosmetic and usage wording only. Every suggestion has a `fixer` (the skill that applies
+it, or `manual`; table in `references/fix-a-suggestion.md`): new tags → `hutana-tags`, text and category moves →
+`hutana-seo-optimize`, code → `product-ux-codebase-growth`. Seasonal moves carry their go-live date in `detail`, and GA4
+events are not suggestions here: name `hutana-analytics-events` as the way to add them. They stay `proposed`: never
+change their status without the user's yes in chat. After saving, ask the user who is responsible for each group
+(`references/fix-a-suggestion.md` § 3); inside the pipeline do it for every suggestion of the pass.
