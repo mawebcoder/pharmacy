@@ -18,7 +18,7 @@
                 <x-heroicon-s-exclamation-triangle class="size-9 text-warning-500" />
             </span>
             <h1 class="mt-4 text-xl font-bold text-ink-900">پرداخت انجام نشد</h1>
-            <p class="mt-2 text-sm leading-7 text-ink-500">{{ $failureReason ?? 'پرداخت تکمیل نشد.' }} سفارش تا {{ JalaliDate::display($order->getExpiresAt(), 'H:i') }} برای شما نگه داشته می‌شود.</p>
+            <p class="mt-2 text-sm leading-7 text-ink-500">{{ $gatewayReached ? ($failureReason ?? 'پرداخت تکمیل نشد.') : 'اتصال به درگاه پرداخت برقرار نشد؛ مبلغی از حساب شما کم نشده است.' }} سفارش تا {{ JalaliDate::display($order->getExpiresAt(), 'H:i') }} برای شما نگه داشته می‌شود.</p>
         @else
             <span class="mx-auto grid size-16 place-items-center rounded-full bg-surface-50 text-ink-500 ring-1 ring-line-200">
                 <x-heroicon-s-clock class="size-9" />

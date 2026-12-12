@@ -14,7 +14,7 @@ use App\Modules\Payments\Exceptions\GatewayUnavailable;
 /**
  * «پرداخت» on a pending order (roadmap S23, owner 2026-11-14): the order's open payment link is reused, or a new one
  * is opened when the last attempt failed. The order keeps the prices, coupon and address it was created with.
- * Returns where to send the customer.
+ * Returns where to send the customer. A gateway that cannot be reached is reported before the customer is told.
  */
 final readonly class PayOrder
 {
@@ -53,7 +53,9 @@ final readonly class PayOrder
                     expiresAt: $order->getDifferenceDueUntil() ?? now(),
                     kind: PaymentKind::Difference,
                 ));
-            } catch (GatewayUnavailable) {
+            } catch (GatewayUnavailable $unavailable) {
+                report($unavailable);
+
                 throw OrderRefused::paymentUnavailable();
             }
         }
@@ -70,7 +72,9 @@ final readonly class PayOrder
                 mobile: (string) ($order->getCustomerSnapshot()['mobile'] ?? ''),
                 expiresAt: $order->getExpiresAt() ?? now(),
             ));
-        } catch (GatewayUnavailable) {
+        } catch (GatewayUnavailable $unavailable) {
+            report($unavailable);
+
             throw OrderRefused::paymentUnavailable();
         }
     }
