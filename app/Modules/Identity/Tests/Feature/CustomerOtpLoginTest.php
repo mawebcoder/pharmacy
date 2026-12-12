@@ -56,6 +56,20 @@ it('normalises Iranian mobile numbers however they are typed', function (string 
     'too short' => ['0912345678', null],
 ]);
 
+it('leads sign-in to the waiting list and sends no code while checkout is closed before launch', function (): void {
+    config(['payments.checkout_enabled' => false]);
+
+    livewire(LoginPage::class)->assertRedirect(route('waitlist'));
+
+    config(['payments.checkout_enabled' => true]);
+    $page = livewire(LoginPage::class)->set('mobile', '09123456789');
+    config(['payments.checkout_enabled' => false]);
+    $page->call('sendCode')->assertRedirect(route('waitlist'));
+
+    expect(OtpCode::query()->count())->toBe(0);
+    Queue::assertNotPushed(SendSmsJob::class);
+});
+
 it('queues the code on the sms queue and stores only its hash', function (): void {
     $code = requestOtp('۰۹۱۲۳۴۵۶۷۸۹');
 

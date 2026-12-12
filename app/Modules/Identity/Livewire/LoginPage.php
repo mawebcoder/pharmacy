@@ -29,6 +29,7 @@ use Livewire\Component;
  * an optional name. Afterwards the customer returns to the page they came from, or the home page. A reload during the
  * code step stays on it while the code is valid (SESSION_PENDING). Sending and resending the code pass reCAPTCHA first
  * (owner, 2026-11-30), since each sends a paid SMS. Every step shares one bucket of 10 submits a minute (ThrottlesForms).
+ * Before launch, while checkout is closed, it shows the waiting list instead (owner, 2026-12-12).
  */
 final class LoginPage extends Component
 {
@@ -72,6 +73,10 @@ final class LoginPage extends Component
 
     public function mount(): void
     {
+        if ($this->closedBeforeLaunch()) {
+            return;
+        }
+
         $previous = url()->previous();
 
         if (! session()->has('url.intended') && Str::startsWith($previous, url('/')) && ! Str::startsWith($previous, route('login'))) {
@@ -103,6 +108,10 @@ final class LoginPage extends Component
 
     public function sendCode(SendOtp $sendOtp): void
     {
+        if ($this->closedBeforeLaunch()) {
+            return;
+        }
+
         $this->resetErrorBag();
 
         if (! $this->passesFormThrottle('login', 'mobile')) {
@@ -139,6 +148,10 @@ final class LoginPage extends Component
 
     public function resend(SendOtp $sendOtp): void
     {
+        if ($this->closedBeforeLaunch()) {
+            return;
+        }
+
         $this->resetErrorBag();
 
         if (! $this->passesFormThrottle('login', 'code')) {
@@ -246,6 +259,21 @@ final class LoginPage extends Component
     public function finish(): void
     {
         $this->redirectIntended(default: route('home'));
+    }
+
+    /**
+     * Before launch, while checkout is closed (payments.checkout_enabled, owner 2026-12-12), sign-in leads to the
+     * waiting list and sends no SMS code.
+     */
+    private function closedBeforeLaunch(): bool
+    {
+        if (config('payments.checkout_enabled')) {
+            return false;
+        }
+
+        $this->redirectRoute('waitlist', navigate: true);
+
+        return true;
     }
 
     public function render(): View
