@@ -18,7 +18,7 @@ use Throwable;
  * POST {base_url}{send_pattern_path} (config/sms.php, .env) with username, the API key as «password», the variables joined by «;»
  * as «text», the recipient and the pattern's bodyId. A return value longer than 15 digits is the message id;
  * anything else is a MelipayamakError. Connection failures and 5xx answers are tried again (config «retries»). The call is written to the integration log with the API key (and, for
- * secret templates such as the sign-in code, the text) hidden. GetCredit gives the panel's credit for the daily check.
+ * secret templates such as the sign-in code, the text) hidden. GetCredit2 gives the panel's credit in rial.
  */
 final readonly class MelipayamakSmsSender implements SmsSender
 {
@@ -27,7 +27,7 @@ final readonly class MelipayamakSmsSender implements SmsSender
         private string $apiKey,
         private string $baseUrl,
         private string $sendPatternPath,
-        private string $creditPath,
+        private string $creditRialPath,
         private int $connectTimeoutSeconds,
         private int $timeoutSeconds,
         private int $retries,
@@ -83,8 +83,9 @@ final readonly class MelipayamakSmsSender implements SmsSender
     }
 
     /**
-     * GetCredit (POST {base_url}{credit_path} with username and the API key as «password»): its «Value» is the panel's
-     * credit. **[CONFIRM]** that it is in rial with a live account.
+     * GetCredit2 (POST {base_url}{credit_rial_path} with username and the API key as «password»): its «Value» is the
+     * panel's credit in rial, as the panel shows it. GetCredit is not used: its «Value» counts SMS (134.006 against
+     * 392,597 rial in the panel, 2026-12-12).
      */
     public function credit(): ?int
     {
@@ -94,7 +95,7 @@ final readonly class MelipayamakSmsSender implements SmsSender
                 ->acceptJson()
                 ->connectTimeout($this->connectTimeoutSeconds)
                 ->timeout($this->timeoutSeconds)
-                ->post(rtrim($this->baseUrl, '/').'/'.ltrim($this->creditPath, '/'), [
+                ->post(rtrim($this->baseUrl, '/').'/'.ltrim($this->creditRialPath, '/'), [
                     'username' => $this->username,
                     'password' => $this->apiKey,
                 ])

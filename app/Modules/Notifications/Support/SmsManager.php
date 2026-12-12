@@ -53,7 +53,7 @@ final class SmsManager
                 apiKey: $apiKey,
                 baseUrl: (string) $this->setting($provider, 'base_url'),
                 sendPatternPath: (string) $this->setting($provider, 'send_pattern_path'),
-                creditPath: (string) $this->setting($provider, 'credit_path'),
+                creditRialPath: (string) $this->setting($provider, 'credit_rial_path'),
                 connectTimeoutSeconds: (int) $this->setting($provider, 'connect_timeout_seconds'),
                 timeoutSeconds: (int) $this->setting($provider, 'timeout_seconds'),
                 retries: (int) $this->setting($provider, 'retries'),

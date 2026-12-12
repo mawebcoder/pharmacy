@@ -31,8 +31,9 @@ return [
             'base_url' => env('MELIPAYAMAK_BASE_URL', 'https://rest.payamak-panel.com'),
             // SendByBaseNumber (pattern SMS on the shared service line).
             'send_pattern_path' => env('MELIPAYAMAK_SEND_PATTERN_PATH', '/api/SendSMS/BaseServiceNumber'),
-            // GetCredit (the panel's remaining credit, for the daily check).
-            'credit_path' => env('MELIPAYAMAK_CREDIT_PATH', '/api/SendSMS/GetCredit'),
+            // GetCredit2 (the panel's remaining credit in rial, as the panel shows it, for the dashboard and the daily
+            // check). GetCredit is not used: it counts SMS, not rial.
+            'credit_rial_path' => env('MELIPAYAMAK_CREDIT_RIAL_PATH', '/api/SendSMS/GetCredit2'),
             // Seconds to open the connection, then for the whole request. A failed connection or a 5xx answer is
             // tried again «retries» times in all, «retry_sleep_ms» apart; SendSmsJob then retries with its backoff.
             'connect_timeout_seconds' => (int) env('MELIPAYAMAK_CONNECT_TIMEOUT_SECONDS', 3),

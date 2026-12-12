@@ -17,7 +17,7 @@ use Kavenegar\Models\AccountInfoResult;
 | send is refused for lack of credit, or when the daily check finds the credit below «sms.low_credit_below».
 */
 
-const MELIPAYAMAK_CREDIT_URL = 'https://rest.payamak-panel.com/api/SendSMS/GetCredit';
+const MELIPAYAMAK_CREDIT_URL = 'https://rest.payamak-panel.com/api/SendSMS/GetCredit2';
 
 beforeEach(function (): void {
     config([
@@ -86,6 +86,7 @@ it('does not alert when the credit is enough, the provider does not answer, or S
     match ($case) {
         'enough' => Http::fake([MELIPAYAMAK_CREDIT_URL => Http::response(['Value' => '5000000', 'RetStatus' => 1])]),
         'no answer' => Http::fake([MELIPAYAMAK_CREDIT_URL => Http::response('', 500)]),
+        'refused' => Http::fake([MELIPAYAMAK_CREDIT_URL => Http::response(['Value' => '', 'RetStatus' => 0, 'StrRetStatus' => 'UserNameAndPasswordFailed'])]),
         'pretend' => tap(Http::fake(), fn () => config(['sms.pretend' => true])),
     };
 
@@ -96,7 +97,7 @@ it('does not alert when the credit is enough, the provider does not answer, or S
     if ($case === 'pretend') {
         Http::assertNothingSent();
     }
-})->with(['enough', 'no answer', 'pretend']);
+})->with(['enough', 'no answer', 'refused', 'pretend']);
 
 it('reads Kavenegar\'s remaining credit from its account info', function (): void {
     config(['sms.provider' => 'kavenegar', 'sms.providers.kavenegar.api_key' => 'test-key']);
