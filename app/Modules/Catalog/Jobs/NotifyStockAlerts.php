@@ -17,14 +17,20 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * «خبرم کن» (owner, 2026-12-02): texts the customers waiting for a product, while «پیامک «خبرم کن»» is on in the store
- * settings; the same message stays in their «اعلان‌ها», linked to the product. Back in stock ends each wait; a discount
- * is texted once per wait (the customer keeps waiting for stock when the product is still out). With the SMS off the
- * waits are kept, so turning it on later still reaches them.
+ * «خبرم کن» (owner, 2026-12-02): tells the customers waiting for a product, while «پیامک «خبرم کن»» is on in the store
+ * settings, in their «اعلان‌ها», linked to the product. Back in stock is also texted and ends each wait; a discount is
+ * advertising, which the site never texts (owner, 2026-12-12), so it is only in «اعلان‌ها», once per wait (the customer
+ * keeps waiting for stock when the product is still out). With the switch off the waits are kept, so turning it on later
+ * still reaches them.
  */
 final class NotifyStockAlerts implements ShouldQueue
 {
     use Queueable;
+
+    /**
+     * The kind of the «اعلان‌ها» message for a discount (it has no SMS template).
+     */
+    public const string DISCOUNT_NOTICE = 'stock_discount';
 
     public function __construct(
         public int $productId,
@@ -60,14 +66,21 @@ final class NotifyStockAlerts implements ShouldQueue
                         continue;
                     }
 
-                    $message = $this->backInStock
-                        ? new SmsMessageData($contact['mobile'], SmsTemplate::StockBackInStock, [$contact['name'] ?? 'مشتری', $product->getNameFa()])
-                        : new SmsMessageData($contact['mobile'], SmsTemplate::StockDiscount, [$contact['name'] ?? 'مشتری', $product->getNameFa(), (string) $this->discountPercent]);
+                    $name = $contact['name'] ?? 'مشتری';
+                    $url = route('products.show', $product);
+
+                    if (! $this->backInStock) {
+                        $notifications[$customerId] = new CustomerMessage(self::DISCOUNT_NOTICE, 'کالا تخفیف خورد', "{$name} عزیز، «{$product->getNameFa()}» که منتظرش هستید {$this->discountPercent}٪ تخفیف خورد.", $url);
+
+                        continue;
+                    }
+
+                    $message = new SmsMessageData($contact['mobile'], SmsTemplate::StockBackInStock, [$name, $product->getNameFa()]);
                     SendSmsJob::dispatch($message);
                     $content = $message->template->customerMessage($message->args);
 
                     if ($content !== null) {
-                        $notifications[$customerId] = new CustomerMessage($message->template->value, $content['title'], $content['body'], route('products.show', $product));
+                        $notifications[$customerId] = new CustomerMessage($message->template->value, $content['title'], $content['body'], $url);
                     }
                 }
 

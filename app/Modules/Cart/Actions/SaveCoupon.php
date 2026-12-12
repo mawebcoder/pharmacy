@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Cart\Actions;
 
 use App\Modules\Cart\Data\CouponData;
-use App\Modules\Cart\Jobs\SendCouponOfferSms;
+use App\Modules\Cart\Jobs\NotifyCouponCustomers;
 use App\Modules\Cart\Models\Coupon;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Creates or updates a coupon, its include lists (roadmap D3.4, S22) and the customers it is assigned to; with
- * «ارسال پیامک به مشتری‌های اختصاص‌یافته» on, those not texted yet are texted after the save (SendCouponOfferSms).
+ * «اطلاع به مشتری‌های اختصاص‌یافته» on, those not told yet are told in «اعلان‌ها» after the save (NotifyCouponCustomers).
  */
 final class SaveCoupon
 {
@@ -42,12 +42,12 @@ final class SaveCoupon
                 DB::table($table)->insert(array_map(fn (int $id): array => ['coupon_id' => $coupon->getId(), $column => $id], $ids));
             }
 
-            // Assigned customers keep when they were texted, so saving again never texts them twice.
+            // Assigned customers keep when they were told, so saving again never tells them twice.
             DB::table(Coupon::CUSTOMERS_TABLE)->where('coupon_id', $coupon->getId())->whereNotIn('customer_id', $data->customerIds)->delete();
             DB::table(Coupon::CUSTOMERS_TABLE)->insertOrIgnore(array_map(fn (int $id): array => ['coupon_id' => $coupon->getId(), 'customer_id' => $id], $data->customerIds));
 
-            if ($data->textAssignedCustomers && $data->customerIds !== []) {
-                SendCouponOfferSms::dispatch($coupon->getId())->afterCommit();
+            if ($data->notifyAssignedCustomers && $data->customerIds !== []) {
+                NotifyCouponCustomers::dispatch($coupon->getId())->afterCommit();
             }
 
             return $coupon;

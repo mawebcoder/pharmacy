@@ -48,7 +48,7 @@ final class SaveCouponRequest extends FormRequest
             'product_ids.*' => ['integer', 'exists:products,id'],
             'customer_ids' => ['array'],
             'customer_ids.*' => ['integer', 'exists:customers,id'],
-            'text_assigned_customers' => ['boolean'],
+            'notify_assigned_customers' => ['boolean'],
         ];
     }
 

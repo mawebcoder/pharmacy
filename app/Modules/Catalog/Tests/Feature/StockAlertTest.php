@@ -83,15 +83,15 @@ it('texts the waiting customer once the product is back in stock, and ends the w
         ->and($this->customer->notifications()->count())->toBe(1);
 });
 
-it('texts a discount once while the customer keeps waiting for stock', function (): void {
+it('tells a discount once in «اعلان‌ها», without an SMS, while the customer keeps waiting for stock', function (): void {
     waitFor($this->customer, $this->product);
 
     $this->variant->setSalePrice(800_000)->save();
     $this->variant->setSalePrice(700_000)->save();
 
-    Queue::assertPushed(SendSmsJob::class, 1);
-    Queue::assertPushed(SendSmsJob::class, fn (SendSmsJob $job): bool => $job->message->template === SmsTemplate::StockDiscount && $job->message->args[2] === '20');
-    expect(StockAlert::query()->sole()->getDiscountNotifiedAt())->not->toBeNull();
+    Queue::assertNotPushed(SendSmsJob::class);
+    expect($this->customer->notifications()->sole()->data['body'])->toContain('20٪')
+        ->and(StockAlert::query()->sole()->getDiscountNotifiedAt())->not->toBeNull();
 });
 
 it('keeps the waits but texts nobody while «پیامک «خبرم کن»» is off', function (): void {
