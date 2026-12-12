@@ -20,8 +20,8 @@ declare(strict_types=1);
 return [
     // Before launch (owner, 2026-12-12): false closes the storefront checkout (/checkout/address, /checkout and placing
     // an order); the cart offers the waiting list instead. Orders staff place in the panel and their payment links
-    // still work.
-    'checkout_enabled' => (bool) env('CHECKOUT_ENABLED', true),
+    // still work. Closed unless CHECKOUT_ENABLED=true is set (owner, 2026-12-12).
+    'checkout_enabled' => (bool) env('CHECKOUT_ENABLED', false),
 
     'gateway' => env('PAYMENT_GATEWAY', 'fake'),
 
