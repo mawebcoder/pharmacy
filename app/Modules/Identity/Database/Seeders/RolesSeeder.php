@@ -44,6 +44,8 @@ final class RolesSeeder extends Seeder
             'ViewAny:OrderReturn', 'View:OrderReturn', 'Create:OrderReturn', 'Update:OrderReturn',
             // S29 Content: read the contact messages and mark them answered.
             'ViewAny:ContactMessage', 'View:ContactMessage', 'Update:ContactMessage',
+            // The waiting list before launch (owner, 2026-12-12): read only.
+            'ViewAny:WaitlistEntry', 'View:WaitlistEntry',
         ],
         'content_editor' => [
             // S07 Catalog: create and edit brands (deleting is left to super admins).
@@ -69,6 +71,7 @@ final class RolesSeeder extends Seeder
             'ViewAny:Faq', 'View:Faq', 'Create:Faq', 'Update:Faq', 'Delete:Faq',
             'ViewAny:Menu', 'View:Menu', 'Update:Menu',
             'ViewAny:ContactMessage', 'View:ContactMessage', 'Update:ContactMessage',
+            'ViewAny:WaitlistEntry', 'View:WaitlistEntry',
         ],
     ];
 

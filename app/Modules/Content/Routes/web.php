@@ -15,6 +15,9 @@ Route::livewire('/pages/{slug}', 'content::static-page')->name('pages.show');
 Route::livewire('/faq', 'content::faq-page')->name('faq');
 Route::livewire('/contact', 'content::contact-page')->name('contact');
 
+// The waiting list while checkout is closed before launch (owner, 2026-12-12).
+Route::livewire('/waitlist', 'content::waitlist-page')->name('waitlist');
+
 // The installable app (owner, 2026-12-02): the service worker, and the page it shows when there is no connection.
 Route::get('/sw.js', ServiceWorkerController::class)->name('service-worker');
 Route::view('/offline', 'content::offline')->name('offline');

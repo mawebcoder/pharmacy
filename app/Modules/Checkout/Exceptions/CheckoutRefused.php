@@ -85,4 +85,9 @@ final class CheckoutRefused extends BaseException
     {
         return new self('سفارش شما در حال ثبت است؛ چند لحظه صبر کنید.', 'checkout_busy');
     }
+
+    public static function closed(): self
+    {
+        return new self('فروش آنلاین هوتانا به‌زودی شروع می‌شود؛ فعلاً سفارشی ثبت نمی‌شود.', 'checkout_closed');
+    }
 }

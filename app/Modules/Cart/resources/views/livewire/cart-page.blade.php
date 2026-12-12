@@ -181,6 +181,10 @@
                         <div class="flex justify-between"><dt class="text-ink-500">هزینه ارسال</dt><dd class="text-ink-500">در مرحله بعد</dd></div>
                         <div class="flex justify-between border-t border-line-200 pt-2 text-base"><dt class="font-bold text-ink-900">جمع سبد</dt><dd class="font-bold text-ink-900">@toman($summary->subtotal)</dd></div>
                     </dl>
+                    @unless ($checkoutOpen)
+                        {{-- Before launch (payments.checkout_enabled): the waiting list instead of «ادامه خرید». --}}
+                        <livewire:content::waitlist-form source="cart" />
+                    @else
                     <div class="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 border-t border-line-200 bg-card p-3 md:static md:border-0 md:p-0">
                         {{-- Phones: the total beside the button (owner, 2026-11-15); from tablets the card above shows it. --}}
                         <div class="flex items-center gap-4">
@@ -201,10 +205,13 @@
                             <p class="mt-2 text-center text-xs text-danger-600">ابتدا سبد را به‌روزرسانی کنید.</p>
                         @endif
                     </div>
+                    @endunless
                 </div>
             </aside>
         </div>
-        {{-- Room for the phone's fixed «ادامه خرید» bar. --}}
-        <div class="h-20 md:hidden" aria-hidden="true"></div>
+        @if ($checkoutOpen)
+            {{-- Room for the phone's fixed «ادامه خرید» bar. --}}
+            <div class="h-20 md:hidden" aria-hidden="true"></div>
+        @endif
     @endif
 </div>

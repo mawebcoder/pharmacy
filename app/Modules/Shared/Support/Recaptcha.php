@@ -27,6 +27,8 @@ final class Recaptcha
 
     public const string ACTION_TRACK_ORDER = 'track_order';
 
+    public const string ACTION_WAITLIST = 'waitlist';
+
     public function __construct(private StoreSettings $settings) {}
 
     /**
