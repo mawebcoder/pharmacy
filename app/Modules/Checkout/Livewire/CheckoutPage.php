@@ -51,7 +51,8 @@ final class CheckoutPage extends Component
     {
         $quote = $quotes->forCustomer($this->customerId(), null);
 
-        if (! $quote instanceof CheckoutQuoteData || $quote->cart->isEmpty()) {
+        // Before launch the cart shows the waiting list instead (payments.checkout_enabled).
+        if (! config('payments.checkout_enabled') || ! $quote instanceof CheckoutQuoteData || $quote->cart->isEmpty()) {
             $this->redirectRoute('cart', navigate: true);
         } elseif (! $quote->address instanceof AddressSnapshotData) {
             $this->redirectRoute('checkout.address', navigate: true);

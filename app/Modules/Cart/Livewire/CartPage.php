@@ -20,7 +20,8 @@ use Livewire\Component;
  * «سبد خرید» (roadmap B9.6, D13.3, S21). Every visit reads current prices and stock: a changed price is shown on its
  * line once («قیمت از … به … تغییر کرد») and then taken as seen; a line that can no longer be sold is greyed, left out
  * of the total, and blocks «ادامه خرید» until «به‌روزرسانی سبد» removes it (owner, 2026-11-14). Opening it with
- * something to buy sends GA4 view_cart (owner, 2026-12-11).
+ * something to buy sends GA4 view_cart (owner, 2026-12-11). Before launch, while checkout is closed
+ * (payments.checkout_enabled), the waiting-list form takes the place of «ادامه خرید» (owner, 2026-12-12).
  */
 final class CartPage extends Component
 {
@@ -59,7 +60,7 @@ final class CartPage extends Component
     {
         $summary = $carts->summary(CartOwnerData::current());
 
-        if ($summary->isEmpty() || $summary->hasUnavailable()) {
+        if (! config('payments.checkout_enabled') || $summary->isEmpty() || $summary->hasUnavailable()) {
             return;
         }
 
@@ -93,6 +94,7 @@ final class CartPage extends Component
         return view('cart::livewire.cart-page', [
             'summary' => $summary,
             'popularCategories' => array_slice($categories->roots(), 0, 6),
+            'checkoutOpen' => (bool) config('payments.checkout_enabled'),
         ])->title('سبد خرید');
     }
 }

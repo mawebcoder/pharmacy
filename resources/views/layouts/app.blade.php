@@ -71,7 +71,11 @@
         @php($isProductList = request()->routeIs('products.index', 'category.show', 'subcategory.show', 'brands.show', 'tags.show', 'collections.show', 'deals') || (request()->routeIs('search') && filled(request()->query('q'))))
         @php($compactTitle = $isProductList ? \Illuminate\Support\Str::before((string) ($title ?? ''), ' | ') : null)
         <div @class(['max-md:hidden' => $compactTitle !== null || $isCardOnly])>
-            <x-layout.announcement />
+            @if (config('payments.checkout_enabled'))
+                <x-layout.announcement />
+            @else
+                <x-layout.launch-banner />
+            @endif
         </div>
         <x-layout.header :compact-title="$compactTitle" :hidden-on-phones="$isCardOnly" />
 

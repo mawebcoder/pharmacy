@@ -6,6 +6,7 @@ use App\Modules\Cart\Actions\AddToCart;
 use App\Modules\Cart\Actions\SettleOrderCoupon;
 use App\Modules\Cart\Data\CartOwnerData;
 use App\Modules\Cart\Enums\CouponUsageStatus;
+use App\Modules\Cart\Livewire\CartPage;
 use App\Modules\Cart\Models\Cart;
 use App\Modules\Cart\Models\CartItem;
 use App\Modules\Cart\Models\Coupon;
@@ -659,6 +660,24 @@ describe('paying', function (): void {
 
         livewire(OrderList::class)->call('pay', $placed->orderId)->assertNoRedirect();
         expect(Payment::query()->count())->toBe(1);
+    });
+
+    it('closes checkout before launch: the cart offers the waiting list and no order is created', function (): void {
+        config(['payments.checkout_enabled' => false]);
+        $this->actingAs($this->customer, 'customer');
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+
+        livewire(CartPage::class)
+            ->assertSee('فروش آنلاین هوتانا به‌زودی شروع می‌شود')
+            ->assertDontSee('ادامه خرید')
+            ->call('proceed')
+            ->assertNoRedirect();
+        livewire(AddressStep::class)->assertRedirect(route('cart'));
+        livewire(CheckoutPage::class)->assertRedirect(route('cart'));
+
+        expect(fn () => placeOrder($this->customer, 1_500_000))->toThrow(CheckoutRefused::class)
+            ->and(Order::query()->count())->toBe(0);
     });
 
     it('reports an unavailable gateway and leaves the order payable from the result page', function (): void {

@@ -36,7 +36,8 @@ use Illuminate\Support\Facades\DB;
  * (CreateOrder) with its items, each with its share of the coupon discount; flash deal units counted; the coupon
  * reserved; the cart emptied. The payment link is opened after the commit; when the gateway cannot be reached
  * the failure is reported (owner, 2026-12-12: both early orders expired without anyone knowing why) and the order
- * stays payable from the result page and «سفارش‌ها» until it expires.
+ * stays payable from the result page and «سفارش‌ها» until it expires. While checkout is closed before launch
+ * (payments.checkout_enabled) nothing is created.
  */
 final readonly class PlaceOrder
 {
@@ -56,6 +57,10 @@ final readonly class PlaceOrder
     #[\NoDiscard]
     public function __invoke(PlaceOrderData $data): PlacedOrderData
     {
+        if (! config('payments.checkout_enabled')) {
+            throw CheckoutRefused::closed();
+        }
+
         $lock = Cache::lock('checkout:'.$data->customerId, 20);
 
         if (! $lock->get()) {
