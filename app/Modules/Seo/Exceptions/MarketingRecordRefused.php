@@ -62,6 +62,16 @@ final class MarketingRecordRefused extends RuntimeException
         return new self('confirmation_required', "Setting {$to} needs user_confirmed: true.", 'Show the user the suggestions and ask; send user_confirmed: true only after their yes in chat. Nothing was changed.');
     }
 
+    public static function adminInactive(int $id): self
+    {
+        return new self('admin_inactive', "Admin {$id} is not active.", 'Pick an active admin from marketing_list_admins.');
+    }
+
+    public static function notYourSuggestion(int $id, string $fixer, string $skill): self
+    {
+        return new self('wrong_fixer', "Suggestion {$id} is for {$fixer}, not {$skill}.", "Tell the user to give it to {$fixer}, or ask them whether to reassign it (marketing_assign_suggestions with fixer).");
+    }
+
     public static function notAuthorized(string $permission = 'Approve:MarketingSuggestion'): self
     {
         return new self('not_authorized', "This admin may not review these proposals ({$permission}).", 'Ask a super admin.');

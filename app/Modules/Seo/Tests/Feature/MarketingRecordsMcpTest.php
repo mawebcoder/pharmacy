@@ -7,6 +7,7 @@ use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Actions\ChangeMarketingSuggestionStatus;
 use App\Modules\Seo\Enums\MarketingSkill;
+use App\Modules\Seo\Enums\MarketingSuggestionFixer;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
 use App\Modules\Seo\Filament\Pages\MarketingAiVisibilityPage;
@@ -21,8 +22,11 @@ use App\Modules\Seo\Filament\Pages\MarketingTagManagerPage;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
 use App\Modules\Seo\Filament\Widgets\MarketingDatasetChart;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
+use App\Modules\Seo\Mcp\Tools\MarketingAssignSuggestions;
 use App\Modules\Seo\Mcp\Tools\MarketingGetAnalysis;
 use App\Modules\Seo\Mcp\Tools\MarketingGetContext;
+use App\Modules\Seo\Mcp\Tools\MarketingGetSuggestion;
+use App\Modules\Seo\Mcp\Tools\MarketingListAdmins;
 use App\Modules\Seo\Mcp\Tools\MarketingListSuggestions;
 use App\Modules\Seo\Mcp\Tools\MarketingSaveAnalysis;
 use App\Modules\Seo\Mcp\Tools\MarketingSaveSuggestions;
@@ -94,6 +98,7 @@ function marketingSuggestionSet(int $analysisId, array $overrides = []): array
         'items' => [[
             'area' => 'search',
             'type' => 'title_rewrite',
+            'fixer' => 'hutana-seo-optimize',
             'title' => 'عنوان صفحهٔ دسته‌ها را روشن‌تر کنید',
             'detail' => 'عبارت اصلی را اول عنوان بیاورید.',
             'priority' => 1,
@@ -194,6 +199,54 @@ describe('suggestions', function (): void {
 
         expect(fn () => $event->forceFill([MarketingSuggestionEvent::COLUMN_NOTE => 'دیگر'])->save())->toThrow(LogicException::class)
             ->and(fn () => $event->delete())->toThrow(LogicException::class);
+    });
+});
+
+describe('fixing and assigning', function (): void {
+    it('needs a fixer for every suggestion and hands a suggestion only to the skill that fixes it', function (): void {
+        $run = MarketingAnalysis::factory()->create();
+        $items = marketingSuggestionSet($run->getId())['items'];
+        unset($items[0]['fixer']);
+
+        HutanaSeoServer::tool(MarketingSaveSuggestions::class, [...marketingSuggestionSet($run->getId()), 'items' => $items])->assertHasErrors(['fixer']);
+        HutanaSeoServer::tool(MarketingSaveSuggestions::class, marketingSuggestionSet($run->getId(), ['fixer' => 'hutana-tags']))->assertOk()->assertSee('"fixer":"hutana-tags"');
+        $suggestion = MarketingSuggestion::query()->sole();
+
+        HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $suggestion->getId(), 'for_skill' => 'hutana-tags'])->assertOk()
+            ->assertSee(['"suggestion_id":'.$suggestion->getId(), '"suggested_by":"google-stack-data-gatherer"', '"assigned_admin":null']);
+        HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $suggestion->getId(), 'for_skill' => 'hutana-seo-optimize'])->assertHasErrors(['wrong_fixer']);
+        HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $suggestion->getId() + 1])->assertHasErrors(['not_found']);
+    });
+
+    it('assigns an active admin, and another fixer, only after the user chose them in chat', function (): void {
+        $suggestion = MarketingSuggestion::factory()->create([MarketingSuggestion::COLUMN_FIXER => MarketingSuggestionFixer::Manual]);
+        $admin = AdminUser::factory()->create([AdminUser::COLUMN_NAME => 'مریم', AdminUser::COLUMN_IS_ACTIVE => true]);
+        $inactive = AdminUser::factory()->inactive()->create();
+
+        HutanaSeoServer::tool(MarketingListAdmins::class, [])->assertOk()->assertSee(['"name":"مریم"'])->assertDontSee([$admin->getEmail(), '"admin_id":'.$inactive->getKey().',']);
+        HutanaSeoServer::tool(MarketingAssignSuggestions::class, ['suggestion_ids' => [$suggestion->getId()], 'admin_id' => $admin->getKey()])->assertHasErrors(['confirmation_required']);
+        HutanaSeoServer::tool(MarketingAssignSuggestions::class, ['suggestion_ids' => [$suggestion->getId()], 'admin_id' => $inactive->getKey(), 'user_confirmed' => true])->assertHasErrors(['admin_inactive']);
+        expect($suggestion->fresh()->getAssignedAdminId())->toBeNull();
+
+        HutanaSeoServer::tool(MarketingAssignSuggestions::class, ['suggestion_ids' => [$suggestion->getId()], 'admin_id' => $admin->getKey(), 'fixer' => 'hutana-seo-optimize', 'user_confirmed' => true])
+            ->assertOk()->assertSee(['"name":"مریم"', '"fixer":"hutana-seo-optimize"', '"status":"proposed"']);
+        HutanaSeoServer::tool(MarketingListSuggestions::class, ['assigned_admin_id' => $admin->getKey(), 'fixer' => 'hutana-seo-optimize'])->assertOk()->assertSee('"suggestion_id":'.$suggestion->getId());
+    });
+
+    it('shows each suggestion\'s #id, fixer and admin on «پیشنهادها» and lets a reviewer assign it', function (): void {
+        Filament::setCurrentPanel('admin');
+        $this->seed(RolesSeeder::class);
+        $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
+        $suggestion = MarketingSuggestion::factory()->create([MarketingSuggestion::COLUMN_FIXER => MarketingSuggestionFixer::Tags]);
+        $admin = AdminUser::factory()->create([AdminUser::COLUMN_NAME => 'علی', AdminUser::COLUMN_IS_ACTIVE => true]);
+
+        livewire(ManageMarketingSuggestions::class)
+            ->assertSee(['#'.$suggestion->getId(), 'hutana-tags', 'بدون مسئول'])
+            ->callTableAction('assign', $suggestion, ['admin' => $admin->getKey(), 'fixer' => 'manual'])
+            ->assertHasNoTableActionErrors()
+            ->assertSee(['علی', 'دستی (مدیر مسئول)']);
+
+        expect($suggestion->fresh())->getAssignedAdminId()->toBe($admin->getKey())->getFixer()->toBe(MarketingSuggestionFixer::Manual);
     });
 });
 

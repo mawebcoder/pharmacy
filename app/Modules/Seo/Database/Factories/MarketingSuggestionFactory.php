@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Seo\Database\Factories;
 
 use App\Modules\Seo\Enums\MarketingArea;
+use App\Modules\Seo\Enums\MarketingSuggestionFixer;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
@@ -32,6 +33,7 @@ final class MarketingSuggestionFactory extends Factory
             MarketingSuggestion::COLUMN_POSITION => 0,
             MarketingSuggestion::COLUMN_AREA => MarketingArea::Search,
             MarketingSuggestion::COLUMN_TYPE => 'title_rewrite',
+            MarketingSuggestion::COLUMN_FIXER => MarketingSuggestionFixer::SeoOptimize,
             MarketingSuggestion::COLUMN_TITLE => 'عنوان صفحهٔ اصلی را روشن‌تر کنید',
             MarketingSuggestion::COLUMN_DETAIL => 'عبارت اصلی را اول عنوان بیاورید.',
             MarketingSuggestion::COLUMN_PRIORITY => 1,

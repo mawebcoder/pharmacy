@@ -28,6 +28,14 @@ Read before working:
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 - `../analytics-attribution-cro/SKILL.md`: the questions the analytics run asks of GA4; the events must let it answer them.
 
+## Start: analyse or fix a suggestion (owner, 2026-12-12)
+
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-analytics-events`. Unless the user's message already
+says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
+follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
+(`for_skill: hutana-analytics-events`), check it still applies, carry it out through this skill's own confirmed steps, and never change
+its status. Inside `hutana-marketing-pipeline`, always analyse.
+
 ## Ground rules
 
 1. **Three gates, no skipping.** Never stage without the user's yes to the suggested list. Never write code for an
@@ -138,7 +146,10 @@ history shows who approved them and when.
 5. Show the diff summary and ask before committing; commit and push only to `dev`, with the project's commit style.
 6. Once the user says it is live on production, check with `ga4_realtime` that each event arrives (or the user saw it in GA4 DebugView), then,
    `analytics_update_event_proposal_status` with `status: applied` and `user_confirmed: true` for exactly those ids.
-   Marking `purchase` (and `begin_checkout` if wanted) as a key event is the user's step in GA4 (Admin → Events).
+   Key events (owner, 2026-12-12): show the user the event names to mark (`purchase`, and `begin_checkout` if
+   wanted); only after their yes, `ga4_create_key_events` with `user_confirmed: true`. A 403 means the service account
+   is not an Editor of the property: ask the user to grant it in GA4 Admin → Property access management, or to mark
+   them by hand (Admin → Events).
 
 ### 7. Reply
 In chat: what was suggested, staged, approved or implemented this run, the `analysis_id`, the page link, the

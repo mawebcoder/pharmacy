@@ -6,6 +6,7 @@ namespace App\Modules\Seo\Mcp\Tools;
 
 use App\Modules\Seo\Actions\SaveMarketingSuggestions;
 use App\Modules\Seo\Enums\MarketingArea;
+use App\Modules\Seo\Enums\MarketingSuggestionFixer;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
 use App\Modules\Seo\Mcp\Support\MarketingFacts;
 use App\Modules\Seo\Mcp\Support\SeoTool;
@@ -20,7 +21,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[Name('marketing_save_suggestions')]
-#[Description('Saves suggestions (1–50) for a saved analysis on the server for the «پیشنهادها» page, all or nothing, each with status proposed. It changes nothing on the site: an admin makes the change in the panel. Each: area, type (e.g. title_rewrite, landing_page, internal_links, schema_fix, cro_test, feed_fix, budget_cut), title, detail, priority 1 (first) to 3, impact and effort (high, medium, low), target_path (a site path), main_keyword (one per page), finding_refs (finding ids of the analysis it comes from; unknown ids are refused), and before and after text for rewrites. idempotency_key works as in marketing_save_analysis. No personal data. Health topics: no treatment, cure or guaranteed-result claims.')]
+#[Description('Saves suggestions (1–50) for a saved analysis on the server for the «پیشنهادها» page, all or nothing, each with status proposed. It changes nothing on the site. Each: area, type (e.g. title_rewrite, landing_page, internal_links, schema_fix, cro_test, feed_fix, budget_cut), title, detail, priority 1 (first) to 3, impact and effort (high, medium, low), target_path (a site path), main_keyword (one per page), fixer (the skill that applies it: hutana-seo-optimize, hutana-tags, hutana-search-synonyms, hutana-analytics-events, hutana-tag-manager, product-ux-codebase-growth, or manual), finding_refs (finding ids of the analysis it comes from; unknown ids are refused), and before and after text for rewrites. idempotency_key works as in marketing_save_analysis. No personal data. Health topics: no treatment, cure or guaranteed-result claims. They arrive with no admin: then ask the user who gets each group and call marketing_assign_suggestions.')]
 #[IsIdempotent]
 final class MarketingSaveSuggestions extends SeoTool
 {
@@ -32,6 +33,7 @@ final class MarketingSaveSuggestions extends SeoTool
             'items' => ['required', 'array', 'min:1'],
             'items.*.area' => ['required', 'string', Rule::enum(MarketingArea::class)],
             'items.*.type' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9_]+$/'],
+            'items.*.fixer' => ['required', 'string', Rule::enum(MarketingSuggestionFixer::class)],
             'items.*.title' => ['required', 'string', 'max:200'],
             'items.*.detail' => ['required', 'string', 'max:5000'],
             'items.*.priority' => ['required', 'integer', 'between:1,3'],
@@ -69,6 +71,8 @@ final class MarketingSaveSuggestions extends SeoTool
             'items' => $schema->array()->max(SaveMarketingSuggestions::MAX_ITEMS)->items($schema->object([
                 'area' => $schema->string()->enum(array_column(MarketingArea::cases(), 'value'))->required(),
                 'type' => $schema->string()->description('lowercase_with_underscores, e.g. title_rewrite.')->required(),
+                'fixer' => $schema->string()->enum(array_column(MarketingSuggestionFixer::cases(), 'value'))
+                    ->description('The skill that carries it out when the user gives it this suggestion\'s id; manual when no skill can and an admin does it by hand.')->required(),
                 'title' => $schema->string()->description('In Persian, what to do.')->required(),
                 'detail' => $schema->string()->description('In Persian: why, the evidence, how to do it, how to check it worked.')->required(),
                 'priority' => $schema->integer()->description('1 first, 3 last.')->required(),

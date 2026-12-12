@@ -1,8 +1,14 @@
-{{-- «پیشنهادها» details: the skill that suggested it (exact name), the suggestion in full, its before and after text, the findings it comes from and its status history. --}}
+{{-- «پیشنهادها» details: its #id, the skill that fixes it and the admin responsible, the skill that suggested it (exact name), the suggestion in full, its before and after text, the findings it comes from and its status history. --}}
 @use('App\Modules\Shared\Support\JalaliDate')
 @use('App\Modules\Shared\Support\PersianDigits')
 
 <div style="display: grid; gap: 1rem; font-size: 0.875rem; line-height: 1.9;">
+    <dl style="display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem;">
+        <dt style="font-weight: 600;">شماره</dt><dd dir="ltr" style="text-align: end;">#{{ $suggestion->getId() }}</dd>
+        <dt style="font-weight: 600;">اجرا با</dt><dd dir="ltr" style="text-align: end;">{{ $suggestion->getFixer()?->label() ?? 'تعیین نشده' }}</dd>
+        <dt style="font-weight: 600;">مسئول</dt><dd>{{ $suggestion->getAssignedAdmin()?->getName() ?? 'بدون مسئول' }}</dd>
+    </dl>
+
     <p style="font-size: 0.8125rem; opacity: 0.75;">پیشنهاد مهارت <span dir="ltr" style="font-weight: 600;">{{ $suggestion->getAnalysis()->getSkill()->value }}</span> («{{ $suggestion->getAnalysis()->getSkill()->label() }}»)، اجرای {{ JalaliDate::display($suggestion->getAnalysis()->getCreatedAt()) }}</p>
 
     <p style="white-space: pre-line;">{{ $suggestion->getDetail() }}</p>

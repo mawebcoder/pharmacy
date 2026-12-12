@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo\Models;
 
+use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Database\Factories\MarketingSuggestionFactory;
 use App\Modules\Seo\Enums\MarketingArea;
+use App\Modules\Seo\Enums\MarketingSuggestionFixer;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,8 +18,9 @@ use Illuminate\Support\Carbon;
 /**
  * A marketing suggestion the agent saved for an analysis (marketing_save_suggestions), shown on «پیشنهادها»: what to
  * do, where (a site path), the main keyword, priority, impact and effort, the findings it comes from, and an optional
- * before and after text. Its status is bookkeeping only (ChangeMarketingSuggestionStatus, logged in
- * MarketingSuggestionEvent); an admin makes the change itself in the panel.
+ * before and after text, the skill that carries it out (fixer) and the admin responsible (owner, 2026-12-12). Its
+ * status is bookkeeping only (ChangeMarketingSuggestionStatus, logged in MarketingSuggestionEvent); the fixing skill or
+ * the admin makes the change itself.
  */
 final class MarketingSuggestion extends Model
 {
@@ -37,6 +40,10 @@ final class MarketingSuggestion extends Model
     public const string COLUMN_AREA = 'area';
 
     public const string COLUMN_TYPE = 'type';
+
+    public const string COLUMN_FIXER = 'fixer';
+
+    public const string COLUMN_ASSIGNED_ADMIN_ID = 'assigned_admin_id';
 
     public const string COLUMN_TITLE = 'title';
 
@@ -105,6 +112,44 @@ final class MarketingSuggestion extends Model
     public function getType(): string
     {
         return (string) $this->getAttribute(self::COLUMN_TYPE);
+    }
+
+    /**
+     * Null for suggestions saved before fixers existed.
+     */
+    public function getFixer(): ?MarketingSuggestionFixer
+    {
+        return $this->getAttribute(self::COLUMN_FIXER);
+    }
+
+    public function setFixer(MarketingSuggestionFixer $fixer): static
+    {
+        return $this->setAttribute(self::COLUMN_FIXER, $fixer);
+    }
+
+    public function getAssignedAdminId(): ?int
+    {
+        $value = $this->getAttribute(self::COLUMN_ASSIGNED_ADMIN_ID);
+
+        return $value === null ? null : (int) $value;
+    }
+
+    public function setAssignedAdminId(?int $adminId): static
+    {
+        return $this->setAttribute(self::COLUMN_ASSIGNED_ADMIN_ID, $adminId);
+    }
+
+    /**
+     * @return BelongsTo<AdminUser, $this>
+     */
+    public function assignedAdmin(): BelongsTo
+    {
+        return $this->belongsTo(AdminUser::class, self::COLUMN_ASSIGNED_ADMIN_ID);
+    }
+
+    public function getAssignedAdmin(): ?AdminUser
+    {
+        return $this->getRelationValue('assignedAdmin');
     }
 
     public function getTitle(): string
@@ -231,6 +276,8 @@ final class MarketingSuggestion extends Model
             self::COLUMN_MARKETING_ANALYSIS_ID => 'integer',
             self::COLUMN_POSITION => 'integer',
             self::COLUMN_AREA => MarketingArea::class,
+            self::COLUMN_FIXER => MarketingSuggestionFixer::class,
+            self::COLUMN_ASSIGNED_ADMIN_ID => 'integer',
             self::COLUMN_PRIORITY => 'integer',
             self::COLUMN_FINDING_REFS => 'array',
             self::COLUMN_STATUS => MarketingSuggestionStatus::class,

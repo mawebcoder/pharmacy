@@ -36,6 +36,14 @@ Read before working:
 
 If a reference disagrees with what the tools return, the tools win; say so in the report.
 
+## Start: analyse or fix a suggestion (owner, 2026-12-12)
+
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-seo-optimize`. Unless the user's message already
+says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
+follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
+(`for_skill: hutana-seo-optimize`), check it still applies, carry it out through this skill's own confirmed steps, and never change
+its status. Inside `hutana-marketing-pipeline`, always analyse.
+
 ## Honest expectations (say this when the user asks for "#1 on Google")
 
 Nobody can guarantee a ranking. Rankings depend on Google, competitors, links and site speed as well as content.
@@ -116,6 +124,15 @@ If a `gsc_*` tool answers `phase_not_enabled`, say Search Console isn't connecte
   (OAI-SearchBot, PerplexityBot, ClaudeBot) unless the owner decided so; the site is in Bing Webmaster Tools with its
   sitemap (ChatGPT and Copilot search lean on Bing) and IndexNow for changed URLs. The opening sentences are staged;
   the rest is reported. Reuse the latest `hutana-ai-visibility` run: its answer gaps say which pages and questions to fix first.
+
+### 2b. Product category moves (owner, 2026-12-12)
+When the page that should own a query is empty or thin because its products sit in other subcategories (e.g. the
+sunscreens spread over «مراقبت از پوست» while «ضد آفتاب» has none), move them so one page owns the query:
+`catalog_list_categories` and `catalog_list_products` → show the user each product by name with its current and new
+subcategory and the page URL → only after their yes, `catalog_stage_category_moves` (pass `suggestion_id` when fixing
+a suggestion) → show the staged `move_id`s → only after their yes to exactly those ids, `catalog_apply_category_moves`
+(an admin can also approve in «جابه‌جایی محصول‌ها»). Then check the page renders the products. If two near-identical
+categories compete («ضد آفتاب» and «ضدآفتاب‌ها»), say which should stay; merging or deleting a category is the admin's.
 
 ### 3. Draft the suggestions
 Pick the records in this order, and stop at what the report can hold well (about 40 records with text suggestions;
