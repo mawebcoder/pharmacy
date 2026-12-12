@@ -19,8 +19,8 @@ report-only from 2026-12-08):
 4. **Verify and measure**: re-read the rendered page, then measure in Search Console 2–4 weeks later.
 
 What the server cannot write (templates, schema code, robots, `/llms.txt`, redirects, speed, data errors, product
-names) goes to a developer or an admin, with the file or the panel page named. **Out of scope:** local SEO (Google
-Business Profile) and off-page SEO (backlinks, PR).
+names) goes to a developer or an admin, with the file or the panel page named. **Out of scope:** local SEO and
+off-page SEO (backlinks, PR).
 
 Read before working:
 - `references/google-guidelines.md`: what Google rewards and penalizes (Search Essentials, spam policies, helpful

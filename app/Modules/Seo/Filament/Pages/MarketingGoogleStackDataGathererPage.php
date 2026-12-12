@@ -8,7 +8,7 @@ use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Filament\MarketingSkillPage;
 
 /**
- * The latest run of the google-stack-data-gatherer skill: Search Console today; GA4, Tag Manager, Ads and Business Profile once connected.
+ * The latest run of the google-stack-data-gatherer skill: Search Console, GA4 and Tag Manager.
  */
 final class MarketingGoogleStackDataGathererPage extends MarketingSkillPage
 {

@@ -47,8 +47,6 @@ final class AdminNavigation
 
     public const string MARKETING_TRENDS = 'گوگل ترندز';
 
-    public const string MARKETING_BUSINESS_PROFILE = 'گوگل بیزینس پروفایل';
-
     public const string MARKETING_AI = 'جستجوی هوش مصنوعی';
 
     public const string MARKETING_SITE = 'سئو، سایت و سود';
@@ -90,7 +88,6 @@ final class AdminNavigation
             $header(self::MARKETING_ANALYTICS, 'بازاریابی', Heroicon::OutlinedChartBar, 3),
             $header(self::MARKETING_TAG_MANAGER, 'بازاریابی', Heroicon::OutlinedPuzzlePiece, 4),
             $header(self::MARKETING_TRENDS, 'بازاریابی', Heroicon::OutlinedArrowTrendingUp, 5),
-            $header(self::MARKETING_BUSINESS_PROFILE, 'بازاریابی', Heroicon::OutlinedMapPin, 6),
             $header(self::MARKETING_AI, 'بازاریابی', Heroicon::OutlinedSparkles, 7),
             $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 8),
             $header(self::SYSTEM_STORE, 'سیستم', Heroicon::OutlinedBuildingStorefront, 1),

@@ -1,6 +1,6 @@
 ---
 name: hutana-marketing-analysis
-description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, Google Analytics (traffic, funnel, revenue) and tracking (the GA4 events of hutana-analytics-events and the Google Tag Manager container of hutana-tag-manager), demand and seasons from Google Trends (hutana-google-trends), local signals, catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4, Tag Manager and Business Profile when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
+description: Senior digital marketer and senior SEO engineer deep analysis of hutana.ir across search performance and intent, landing pages and cannibalization, technical crawl/rendering/schema health, Google Analytics (traffic, funnel, revenue) and tracking (the GA4 events of hutana-analytics-events and the Google Tag Manager container of hutana-tag-manager), demand and seasons from Google Trends (hutana-google-trends), catalog/margin/repeat context, adjacent non-competing sites and the main keyword per page, using current data from Search Console, the site audits, the codebase, the database and the web (GA4 and Tag Manager when connected). Read-only on every live system; it stores the report on the server through the hutana-seo MCP analysis tools for the «تحلیل جامع بازاریابی» page and «تحلیل‌ها», saves its prioritized suggestions for «پیشنهادها», and replies with an executive summary and the stored record id. Use when the user asks for a marketing analysis, SEO analysis, growth audit, marketing report, or to analyse and store findings on the server.
 ---
 
 # Deep marketing & SEO analysis, stored on the server
@@ -44,8 +44,8 @@ in `gaps` and don't fetch Trends here.
 ## Steps
 
 1. **Context.** `marketing_get_context`: connected sources, the latest Search Console snapshot ids and every skill's
-   latest run. Anything not connected goes in `gaps` (GA4 when `sources.ga4` is false; Business Profile is not
-   connected today; Tag Manager when `sources.tag_manager` is false).
+   latest run. Anything not connected goes in `gaps` (GA4 when `sources.ga4` is false; Tag Manager when
+   `sources.tag_manager` is false).
 2. **Gather, read-only, one source at a time** (skip what an earlier run of this pass already has):
    - Search Console: `seo_detect_content_decay`, `seo_find_striking_distance`, `seo_find_ctr_anomalies`,
      `seo_detect_query_cannibalization`, `gsc_compare_periods` (28 complete days against the 28 before, and year

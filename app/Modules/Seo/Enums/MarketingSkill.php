@@ -25,7 +25,6 @@ enum MarketingSkill: string implements HasLabel
     case EcommerceSeo = 'hutana-ecommerce-seo';
     case AiVisibility = 'hutana-ai-visibility';
     case AnalyticsAttributionCro = 'analytics-attribution-cro';
-    case LocalReputationGbp = 'local-reputation-gbp';
     case ProfitUnitEconomics = 'profit-unit-economics';
     case PageSpeed = 'hutana-page-speed';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
@@ -44,7 +43,6 @@ enum MarketingSkill: string implements HasLabel
             self::EcommerceSeo => 'سئوی فروشگاهی',
             self::AiVisibility => 'دیده‌شدن در هوش مصنوعی',
             self::AnalyticsAttributionCro => 'آنالیتیکس و نرخ تبدیل',
-            self::LocalReputationGbp => 'سئوی محلی و اعتبار',
             self::ProfitUnitEconomics => 'سود و اقتصاد واحد',
             self::PageSpeed => 'سرعت سایت',
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
@@ -65,7 +63,6 @@ enum MarketingSkill: string implements HasLabel
             self::EcommerceSeo => Heroicon::OutlinedShoppingBag,
             self::AiVisibility => Heroicon::OutlinedSparkles,
             self::AnalyticsAttributionCro => Heroicon::OutlinedFunnel,
-            self::LocalReputationGbp => Heroicon::OutlinedMapPin,
             self::ProfitUnitEconomics => Heroicon::OutlinedBanknotes,
             self::PageSpeed => Heroicon::OutlinedBolt,
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
@@ -87,7 +84,6 @@ enum MarketingSkill: string implements HasLabel
             self::GoogleTrends => AdminNavigation::MARKETING_TRENDS,
             self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
             self::AiVisibility => AdminNavigation::MARKETING_AI,
-            self::LocalReputationGbp => AdminNavigation::MARKETING_BUSINESS_PROFILE,
             self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::LandingPages => AdminNavigation::MARKETING_SITE,
         };
     }
