@@ -244,6 +244,21 @@ describe('panel', function (): void {
         livewire(MarketingGoogleTrendsPage::class)->assertOk()->assertSee(['روندهای گوگل، ۵ سال', 'اوج ضد آفتاب در خرداد', 'تقاضا، روند و فصل']);
     });
 
+    it('names on each suggestion the exact skill that suggested it, filters by it, and names every skill in the guide', function (): void {
+        $landing = MarketingSuggestion::factory()->for(MarketingAnalysis::factory()->forSkill(MarketingSkill::LandingPages), 'analysis')->create();
+        $speed = MarketingSuggestion::factory()->for(MarketingAnalysis::factory()->forSkill(MarketingSkill::PageSpeed), 'analysis')->create();
+
+        livewire(ManageMarketingSuggestions::class)
+            ->assertSee(['hutana-landing-pages', 'hutana-page-speed'])
+            ->filterTable('skill', 'hutana-page-speed')
+            ->assertCanSeeTableRecords([$speed])
+            ->assertCanNotSeeTableRecords([$landing])
+            ->mountAction('guide')
+            ->assertMountedActionModalSee([...array_column(MarketingSkill::cases(), 'value'), 'hutana-seo-optimize', 'hutana-tags']);
+
+        livewire(ManageMarketingSuggestions::class)->mountTableAction('details', $landing)->assertMountedActionModalSee(['hutana-landing-pages', 'صفحات فرود']);
+    });
+
     it('lets only admins with Approve:MarketingSuggestion change a status, and keeps other admins out of the pages', function (): void {
         $suggestion = MarketingSuggestion::factory()->create();
 

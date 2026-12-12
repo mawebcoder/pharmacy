@@ -11,7 +11,8 @@ use Filament\Navigation\NavigationItem;
 
 /*
 | The admin sidebar's sub-groups (owner, 2026-12-10): inside each group, pages sit under headers (AdminNavigation) that
-| have no page of their own; a header shows only while the admin can open one of its pages.
+| have no page of their own; a header shows only while the admin can open one of its pages, and opens and closes its
+| pages, collapsed unless it holds the page being viewed (owner, 2026-12-12).
 */
 
 /**
@@ -63,4 +64,14 @@ it('hides a header when the admin can open none of its pages', function (): void
 
     expect($headers)->toHaveKeys([AdminNavigation::CATALOG_PRODUCTS, AdminNavigation::CONTENT_HOME])
         ->not->toHaveKeys([AdminNavigation::MARKETING_SEARCH_CONSOLE, AdminNavigation::MARKETING_ANALYTICS, AdminNavigation::SYSTEM_ACCESS, AdminNavigation::SYSTEM_LOGS]);
+});
+
+it('draws every header collapsed except the one holding the page being viewed', function (): void {
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
+
+    $html = $this->get('/admin/marketing/suggestions')->assertOk()->getContent();
+
+    expect(substr_count($html, 'x-data="{ isOpen: true }"'))->toBe(1)
+        ->and(substr_count($html, 'x-data="{ isOpen: false }"'))->toBe(count(AdminNavigation::headers()) - 1)
+        ->and($html)->toContain('x-on:click.prevent="isOpen = ! isOpen"');
 });
