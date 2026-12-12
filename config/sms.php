@@ -51,8 +51,6 @@ return [
                 'order_payment_link' => env('MELIPAYAMAK_PATTERN_ORDER_PAYMENT_LINK'),
                 'refund_paid' => env('MELIPAYAMAK_PATTERN_REFUND_PAID'),
                 'stock_back_in_stock' => env('MELIPAYAMAK_PATTERN_STOCK_BACK_IN_STOCK'),
-                'stock_discount' => env('MELIPAYAMAK_PATTERN_STOCK_DISCOUNT'),
-                'coupon_offer' => env('MELIPAYAMAK_PATTERN_COUPON_OFFER'),
             ],
         ],
 
@@ -75,8 +73,6 @@ return [
                 'order_payment_link' => env('KAVENEGAR_TEMPLATE_ORDER_PAYMENT_LINK'),
                 'refund_paid' => env('KAVENEGAR_TEMPLATE_REFUND_PAID'),
                 'stock_back_in_stock' => env('KAVENEGAR_TEMPLATE_STOCK_BACK_IN_STOCK'),
-                'stock_discount' => env('KAVENEGAR_TEMPLATE_STOCK_DISCOUNT'),
-                'coupon_offer' => env('KAVENEGAR_TEMPLATE_COUPON_OFFER'),
             ],
         ],
     ],

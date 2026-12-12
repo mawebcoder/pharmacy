@@ -32,10 +32,6 @@ enum SmsTemplate: string implements HasLabel
     case RefundPaid = 'refund_paid';
     // «خبرم کن»: the product is back in stock: [customer name, product name] (owner, 2026-12-02).
     case StockBackInStock = 'stock_back_in_stock';
-    // «خبرم کن»: the product the customer waits for got a discount: [customer name, product name, percent] (owner, 2026-12-02).
-    case StockDiscount = 'stock_discount';
-    // A coupon assigned to the customer: [customer name, code, what it takes off] (owner, 2026-12-02).
-    case CouponOffer = 'coupon_offer';
 
     public function label(): string
     {
@@ -49,8 +45,6 @@ enum SmsTemplate: string implements HasLabel
             self::OrderPaymentLink => 'لینک پرداخت سفارش',
             self::RefundPaid => 'بازگشت وجه',
             self::StockBackInStock => 'موجود شدن کالا (خبرم کن)',
-            self::StockDiscount => 'تخفیف کالا (خبرم کن)',
-            self::CouponOffer => 'کد تخفیف اختصاصی',
         };
     }
 
@@ -74,8 +68,6 @@ enum SmsTemplate: string implements HasLabel
             self::OrderPaymentLink => ['title' => 'پرداخت سفارش', 'body' => "سفارش {$number} در انتظار پرداخت است؛ از صفحه سفارش، «پرداخت» را بزنید."],
             self::RefundPaid => ['title' => 'بازگشت وجه', 'body' => "{$third} بابت سفارش {$number} به حساب شما بازگردانده شد."],
             self::StockBackInStock => ['title' => 'کالا موجود شد', 'body' => "{$name} عزیز، «{$number}» که منتظرش بودید موجود شد."],
-            self::StockDiscount => ['title' => 'کالا تخفیف خورد', 'body' => "{$name} عزیز، «{$number}» که منتظرش هستید {$third}٪ تخفیف خورد."],
-            self::CouponOffer => ['title' => 'کد تخفیف برای شما', 'body' => "{$name} عزیز، کد تخفیف {$number} ({$third}) برای شما فعال است؛ در صفحه پرداخت آن را می‌بینید."],
         };
     }
 
@@ -87,7 +79,7 @@ enum SmsTemplate: string implements HasLabel
         return match ($this) {
             self::Otp => true,
             self::OrderPaid, self::OrderOnTheWay, self::OrderCancelled, self::OrderReturn, self::ReturnRequested, self::OrderPaymentLink, self::RefundPaid,
-            self::StockBackInStock, self::StockDiscount, self::CouponOffer => false,
+            self::StockBackInStock => false,
         };
     }
 
@@ -99,7 +91,7 @@ enum SmsTemplate: string implements HasLabel
         return match ($this) {
             self::Otp => 60,
             self::OrderPaid, self::OrderOnTheWay, self::OrderCancelled, self::OrderReturn, self::ReturnRequested, self::OrderPaymentLink, self::RefundPaid,
-            self::StockBackInStock, self::StockDiscount, self::CouponOffer => 3600,
+            self::StockBackInStock => 3600,
         };
     }
 }

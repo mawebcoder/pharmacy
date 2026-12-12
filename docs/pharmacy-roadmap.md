@@ -1744,7 +1744,10 @@ SOAP alternative: `http://api.payamak-panel.com/post/Send.asmx?wsdl`, method `Se
 | `payment_failed` | پرداخت سفارش {0} ناموفق بود. می‌توانید دوباره تلاش کنید. | order number |
 | `stock_available` | {0} دوباره موجود شد. | product name (short) |
 
-Rules: no links inside variables (error −10); keep variables short; brand name inside the fixed pattern text.
+Rules: no links inside variables (error −10); keep variables short; brand name inside the fixed pattern text; Melli Payamak's shared service line approves only service text (its rules, owner 2026-12-12): every pattern closes its sentence with a verb and ends with the site address `hutana.ir` (in `otp` the last line `@hutana.ir #{0}`, which must stay last for WebOTP); no `لغو11` in service patterns. It refuses advertising text, payment-link and payment messages, and sites selling medical equipment or medicines without a licence; eNamad and a payment gateway are required. So:
+- The site sends no advertising SMS at all (owner, 2026-12-12): only the service templates in `SmsTemplate` exist. A product's discount («خبرم کن») and a coupon assigned to a customer are told only in «اعلان‌ها».
+- `order_payment_link` is not approved on Melli Payamak; send it through Kavenegar if its template is approved there, otherwise the customer sees it in «اعلان‌ها» and on the order page.
+- `stock_back_in_stock` is worded as the answer to the customer's own request («کالایی که درخواست داده بودید موجود شد»).
 
 **Configuration**
 ```dotenv

@@ -9,9 +9,6 @@ use App\Modules\Cart\Enums\CouponType;
 use App\Modules\Cart\Models\Coupon;
 use App\Modules\Identity\Actions\NotifyCustomer;
 use App\Modules\Identity\Queries\CustomerContact;
-use App\Modules\Notifications\Data\SmsMessageData;
-use App\Modules\Notifications\Enums\SmsTemplate;
-use App\Modules\Notifications\Jobs\SendSmsJob;
 use App\Modules\Notifications\Messages\CustomerMessage;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
@@ -20,13 +17,19 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * «ارسال پیامک به مشتری‌های اختصاص‌یافته» on the coupon form (owner, 2026-12-02): texts each customer the coupon is
- * assigned to, once, while it is valid for them (active, dates, first order, total and own limits); the message also
- * stays in their «اعلان‌ها». Customers already texted, or for whom it is not valid now, are skipped.
+ * «اطلاع به مشتری‌های اختصاص‌یافته» on the coupon form (owner, 2026-12-02): tells each customer the coupon is assigned
+ * to, once, while it is valid for them (active, dates, first order, total and own limits), in their «اعلان‌ها». It is
+ * advertising, which the site never texts (owner, 2026-12-12). Customers already told, or for whom it is not valid now,
+ * are skipped.
  */
-final class SendCouponOfferSms implements ShouldQueue
+final class NotifyCouponCustomers implements ShouldQueue
 {
     use Queueable;
+
+    /**
+     * The kind of the «اعلان‌ها» message.
+     */
+    public const string NOTICE = 'coupon_offer';
 
     public function __construct(public int $couponId) {}
 
@@ -48,7 +51,7 @@ final class SendCouponOfferSms implements ShouldQueue
         // The rules and the contacts in a few queries for everyone, never one per customer.
         $valid = $validate->customersFor($coupon, array_values($customerIds));
         $contactOf = $contacts->forMany($valid);
-        $texted = [];
+        $told = [];
         $notifications = [];
 
         foreach ($valid as $customerId) {
@@ -58,19 +61,13 @@ final class SendCouponOfferSms implements ShouldQueue
                 continue;
             }
 
-            $message = new SmsMessageData($contact['mobile'], SmsTemplate::CouponOffer, [$contact['name'] ?? 'مشتری', $coupon->getCode(), self::offer($coupon)]);
-            SendSmsJob::dispatch($message);
-            $content = $message->template->customerMessage($message->args);
-
-            if ($content !== null) {
-                $notifications[$customerId] = new CustomerMessage($message->template->value, $content['title'], $content['body'], route('cart'));
-            }
-
-            $texted[] = $customerId;
+            $name = $contact['name'] ?? 'مشتری';
+            $notifications[$customerId] = new CustomerMessage(self::NOTICE, 'کد تخفیف برای شما', "{$name} عزیز، کد تخفیف {$coupon->getCode()} (".self::offer($coupon).') برای شما فعال است؛ در صفحه پرداخت آن را می‌بینید.', route('cart'));
+            $told[] = $customerId;
         }
 
         $notify->many($notifications);
-        DB::table(Coupon::CUSTOMERS_TABLE)->where('coupon_id', $coupon->getId())->whereIn('customer_id', $texted)->update(['notified_at' => now()]);
+        DB::table(Coupon::CUSTOMERS_TABLE)->where('coupon_id', $coupon->getId())->whereIn('customer_id', $told)->update(['notified_at' => now()]);
     }
 
     /**
