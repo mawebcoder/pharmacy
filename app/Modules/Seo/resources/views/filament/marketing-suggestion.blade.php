@@ -1,8 +1,10 @@
-{{-- «پیشنهادها» details: the suggestion in full, its before and after text, the findings it comes from and its status history. --}}
+{{-- «پیشنهادها» details: the skill that suggested it (exact name), the suggestion in full, its before and after text, the findings it comes from and its status history. --}}
 @use('App\Modules\Shared\Support\JalaliDate')
 @use('App\Modules\Shared\Support\PersianDigits')
 
 <div style="display: grid; gap: 1rem; font-size: 0.875rem; line-height: 1.9;">
+    <p style="font-size: 0.8125rem; opacity: 0.75;">پیشنهاد مهارت <span dir="ltr" style="font-weight: 600;">{{ $suggestion->getAnalysis()->getSkill()->value }}</span> («{{ $suggestion->getAnalysis()->getSkill()->label() }}»)، اجرای {{ JalaliDate::display($suggestion->getAnalysis()->getCreatedAt()) }}</p>
+
     <p style="white-space: pre-line;">{{ $suggestion->getDetail() }}</p>
 
     @if ($suggestion->getTargetPath() !== null || $suggestion->getMainKeyword() !== null)

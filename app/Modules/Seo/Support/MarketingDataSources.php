@@ -167,9 +167,10 @@ final class MarketingDataSources
         return [
             'source' => [
                 'سرور' => 'سرور اصلی هوتانا، جدول marketing_suggestions و تاریخچهٔ وضعیت در marketing_suggestion_events.',
-                'چه کسی می‌نویسد' => 'مهارت‌ها با ابزار marketing_save_suggestions؛ تغییر وضعیت با marketing_update_suggestion_status (فقط با «بله»ی شما در گفت‌وگو) یا دکمه‌های همین صفحه.',
+                'چه کسی می‌نویسد' => 'مهارت‌های بازاریابی (نام هر کدام در ستون «مهارت») با ابزار marketing_save_suggestions؛ تغییر وضعیت با marketing_update_suggestion_status (فقط با «بله»ی شما در گفت‌وگو) یا دکمه‌های همین صفحه.',
             ],
             'fields' => [
+                self::field('مهارت', 'skill', 'marketing_analyses', 'نام دقیق مهارتی که پیشنهاد را داده (از اجرای marketing_analysis_id)، مثل hutana-landing-pages.'),
                 self::field('حوزه', 'area', 'marketing_suggestions', 'search، landing_pages، technical، content، analytics، conversion، … .'),
                 self::field('نوع', 'type', 'marketing_suggestions', 'مثل title_rewrite، internal_links، cro_test.'),
                 self::field('اولویت', 'priority', 'marketing_suggestions', '۱ اول، ۳ آخر.'),

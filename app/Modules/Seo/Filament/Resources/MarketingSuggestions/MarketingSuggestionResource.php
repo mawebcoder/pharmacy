@@ -7,6 +7,7 @@ namespace App\Modules\Seo\Filament\Resources\MarketingSuggestions;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Actions\ChangeMarketingSuggestionStatus;
 use App\Modules\Seo\Enums\MarketingArea;
+use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
@@ -26,12 +27,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use UnitEnum;
 
 /**
- * «پیشنهادها» in the marketing panel: what the marketing skills suggest, highest priority first, each linked to the
- * run and findings it comes from. Statuses are bookkeeping: an admin with Approve:MarketingSuggestion approves or
+ * «پیشنهادها» in the marketing panel: what the marketing skills suggest, highest priority first, each showing the exact
+ * name of the skill that suggested it and linked to the run and findings it comes from. Statuses are bookkeeping: an admin with Approve:MarketingSuggestion approves or
  * dismisses a suggestion, makes the change itself in the panel, then marks it applied (ChangeMarketingSuggestionStatus,
  * logged). Nothing here changes the site.
  */
@@ -89,9 +91,9 @@ final class MarketingSuggestionResource extends Resource
                     ->formatStateUsing(fn (MarketingSuggestionStatus $state): string => $state->label())
                     ->color(fn (MarketingSuggestionStatus $state): string => $state->color())
                     ->description(fn (MarketingSuggestion $record): ?string => $record->getStatusNote()),
-                TextColumn::make(MarketingSuggestion::COLUMN_MARKETING_ANALYSIS_ID)->label('از اجرای')
-                    ->formatStateUsing(fn (MarketingSuggestion $record): string => $record->getAnalysis()->getSkill()->label())
-                    ->description(fn (MarketingSuggestion $record): string => JalaliDate::display($record->getAnalysis()->getCreatedAt()))
+                TextColumn::make(MarketingSuggestion::COLUMN_MARKETING_ANALYSIS_ID)->label('مهارت')
+                    ->formatStateUsing(fn (MarketingSuggestion $record): string => $record->getAnalysis()->getSkill()->value)
+                    ->description(fn (MarketingSuggestion $record): string => $record->getAnalysis()->getSkill()->label().' — '.JalaliDate::display($record->getAnalysis()->getCreatedAt()))
                     ->url(fn (MarketingSuggestion $record): string => url('/admin/'.$record->getAnalysis()->getSkill()->slug()).'?analysis='.$record->getMarketingAnalysisId())
                     ->toggleable(),
             ])
@@ -99,9 +101,13 @@ final class MarketingSuggestionResource extends Resource
                 SelectFilter::make(MarketingSuggestion::COLUMN_STATUS)->label('وضعیت')->options(MarketingSuggestionStatus::options()),
                 SelectFilter::make(MarketingSuggestion::COLUMN_AREA)->label('حوزه')->options(MarketingArea::options()),
                 SelectFilter::make(MarketingSuggestion::COLUMN_PRIORITY)->label('اولویت')->options([1 => '۱', 2 => '۲', 3 => '۳']),
+                SelectFilter::make('skill')->label('مهارت')
+                    ->options(array_combine(array_column(MarketingSkill::cases(), 'value'), array_column(MarketingSkill::cases(), 'value')))
+                    ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null) ? $query
+                        : $query->whereHas('analysis', fn (Builder $analysis): Builder => $analysis->where(MarketingAnalysis::COLUMN_SKILL, $data['value']))),
                 SelectFilter::make('analysis')->label('اجرا')->attribute(MarketingSuggestion::COLUMN_MARKETING_ANALYSIS_ID)
                     ->options(fn (): array => MarketingAnalysis::query()->latest(MarketingAnalysis::COLUMN_ID)->limit(50)->get()
-                        ->mapWithKeys(fn (MarketingAnalysis $analysis): array => [$analysis->getId() => $analysis->getSkill()->label().' — '.JalaliDate::display($analysis->getCreatedAt())])->all()),
+                        ->mapWithKeys(fn (MarketingAnalysis $analysis): array => [$analysis->getId() => $analysis->getSkill()->value.' — '.JalaliDate::display($analysis->getCreatedAt())])->all()),
             ])
             ->recordActions([
                 Action::make('details')
