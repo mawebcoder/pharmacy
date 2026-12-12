@@ -92,6 +92,16 @@ final class SmsManager
         return $this->settings->smsLowCreditBelow() ?? (int) config('sms.low_credit_below');
     }
 
+    /**
+     * Where the provider's panel is charged, or null when it is not set up (config/sms.php «charge_url»).
+     */
+    public function chargeUrl(?SmsProvider $provider = null): ?string
+    {
+        $url = (string) $this->setting($this->provider($provider), 'charge_url');
+
+        return $url === '' ? null : $url;
+    }
+
     private function setting(SmsProvider $provider, string $key): mixed
     {
         return config('sms.providers.'.$provider->value.'.'.$key);
