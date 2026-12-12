@@ -118,7 +118,7 @@
                     <h2 class="mb-3 text-sm font-bold text-ink-900">نمادهای اعتماد</h2>
                     <ul class="flex flex-wrap items-center gap-3">
                         @foreach ($badges as $badge)
-                            <li class="grid size-24 place-items-center overflow-hidden rounded-card border border-line-200 bg-white p-1 [&_img]:max-h-full [&_img]:max-w-full" title="{{ $badge['title'] }}">
+                            <li class="grid size-24 place-items-center overflow-hidden rounded-card border border-line-200 bg-white p-1 [&>a]:grid [&>a]:size-full [&>a]:place-items-center [&_img]:max-h-full [&_img]:max-w-full" title="{{ $badge['title'] }}">
                                 @if ($badge['html'] !== null)
                                     {!! $badge['html'] !!}
                                 @elseif ($badge['url'] !== null)
