@@ -8,7 +8,7 @@ description: Queries all connected Google marketing and telemetry tools (Search 
 Collect clean, auditable snapshots from every connected Google tool **one by one**.
 
 ## Rules
-* **One-by-One Reporting:** Run and report each tool check sequentially. If a tool, MCP server, or account is not available in the current environment, state `Not available` and move to the next check.
+* **One-by-One Reporting:** Run and report each tool check sequentially. If a tool, MCP server, or account is not available in the current environment, stop and ask the user to handle it (`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»); mark it `Not available` only after they say to go on without it.
 * **Read-Only Only:** Never call write, mutate, create, update, delete, publish, or submit endpoints during data gathering.
 * **Respect Data Lag & Quotas:** Exclude the most recent ~3 days in GSC performance comparisons, note GA4 reporting lag/thresholding/sampling if present, and stay within URL Inspection rate limits.
 

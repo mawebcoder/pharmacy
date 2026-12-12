@@ -36,7 +36,7 @@ came before it in this pass.
 |---|---|---|
 | 1 | `google-stack-data-gatherer` | Raw Google data first: Search Console, GA4 and Tag Manager. |
 | 2 | `app-db-data-gatherer` | Ground truth from the code and database, so later skills cite real routes, counts, tracking hooks and figures. |
-| 3 | `hutana-google-trends` | Demand around the catalog from Google Trends: seasons, wording, rising queries, brands and regions in Iran, so every later skill plans with when and how people search. Reads Trends in the user's Chrome if it is connected and uses any CSV exports the user gave; the rest goes in `gaps`. |
+| 3 | `hutana-google-trends` | Demand around the catalog from Google Trends: seasons, wording, rising queries, brands and regions in Iran, so every later skill plans with when and how people search. Reads Trends in the user's Chrome if it is connected; otherwise the pass **stops here and asks the user to download the CSV exports** (the sets, links and folder from the skill), waits for them, and goes on with what they gave or skip. |
 | 4 | `hutana-analytics-events` | Tracking, first what to send: the GA4 events live in the code and in GA4 (from 1 and 2), the approved and proposed events, and the missing funnel and feature events. Suggest and save the run only (its step 4 pipeline note). |
 | 5 | `hutana-tag-manager` | Tracking, then how it is sent: what the site loads and the GTM container against the events of 4, and the container to build. Read and plan only; nothing is staged, applied or published in a pass. |
 | 6 | `analytics-attribution-cro` | Tracking, then what arrived: runs every GA4 tool and fills its page with the GA4 data, reading the tracking gaps of 4 and 5 so missing events are not mistaken for missing shoppers; funnel, channels and conversion. |
@@ -55,9 +55,15 @@ Reuse, don't refetch: a later skill reads the earlier runs of this pass with `ma
 
 ## When a skill cannot do its job
 
-A skill whose sources are not connected (today: Google Trends when Chrome is not connected and no CSVs were given, the GTM container when no export or Chrome is available; GA4 until `GA4_PROPERTY_ID` is set) still
-runs and still saves: what it could check from the site, code and catalog, its `gaps`, and one finding saying what the
-missing source blocks. It never invents figures. If saving fails, follow the error table in
+**Ask the user to handle every source an agent cannot read** (owner, 2026-12-12), also inside the pass: follow
+«Sources the agent cannot read» in `../hutana-marketing-analysis/references/save-run.md`. The pass stops at that skill,
+says exactly what is missing and what the user can do (connect Claude in Chrome, download the Google Trends CSVs,
+enable an API on a Google Cloud key, export the GTM container, paste an AI assistant's answers, allow reading the
+production logs…), waits for their answer, then goes on. Nothing is put in `gaps` without asking.
+
+Only when the user says to skip it does the skill go on without that source: it still saves what it could check from
+the site, code and catalog, its `gaps` (reason `User skipped: …`), and one finding saying what the missing source
+blocks. It never invents figures. If saving fails, follow the error table in
 `../hutana-marketing-analysis/references/save-run.md`; if it still fails, keep that payload as JSON in the scratchpad,
 note it, and go on with the next skill.
 

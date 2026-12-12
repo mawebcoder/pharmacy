@@ -8,7 +8,7 @@ description: Inspects the application codebase and database in read-only mode to
 Gather ground-truth technical and business data from the codebase and database **one check at a time**.
 
 ## Rules
-* **One-by-One Reporting:** Run and report each codebase and database check sequentially. Mark unavailable files, schemas, or DB tools as `Not available` and continue.
+* **One-by-One Reporting:** Run and report each codebase and database check sequentially. When a file, schema or DB tool can't be read, ask the user to handle it (`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»); mark it `Not available` only after they say to go on without it.
 * **Safe Read-Only Queries Only:** Never run `INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `TRUNCATE`, or unapproved migrations. Enforce row limits (`LIMIT`), select only needed columns, and **never** expose passwords, API keys, tokens, or personal user PII (names, emails, phones, addresses, prescriptions/health records, payment details).
 * **Deterministic Math:** Compute counts, totals, margins, and conversion rates via SQL/scripts rather than mental estimation.
 

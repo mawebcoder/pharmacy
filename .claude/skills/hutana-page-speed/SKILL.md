@@ -36,6 +36,10 @@ Read before working:
 ### 1. Context
 `marketing_get_context` (`pagespeed` must be true; if not, say `PAGESPEED_API_KEY` is missing, see
 `hutana-seo-mcp-setup`, and stop); this pass's `app-db-data-gatherer` and `hutana-ecommerce-seo` runs.
+If a speed tool answers `pagespeed_failed` with `403 Permission denied`, the key's Google Cloud project lacks the
+APIs: ask the user to enable «PageSpeed Insights API» and «Chrome UX Report API» there, and wait
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). Only if they say to go on
+without it, run the lab tests with a local Lighthouse when one is installed and put the field data in `gaps`.
 
 ### 2. Field data (real users)
 - The whole site: `speed_field_data` with no path, `PHONE` then `DESKTOP`.

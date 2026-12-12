@@ -61,7 +61,7 @@ keywords and pages), and cite them in `sources`. If the server doesn't answer, s
   Nowruz gifts and hair dye, spring and summer sunscreen, back-to-school, Black Friday).
 - Group the seeds into **comparison sets of at most 5** that belong together (one product type and its synonyms; 3–5
   brands of one category; product types of one season). Show the user the seed list and sets in one short message
-  before collecting; inside the pipeline, don't wait.
+  before collecting; inside the pipeline, don't wait for edits to the seeds (the CSV request in step 3 still waits).
 
 ### 3. Collect from Google Trends (`references/reading-trends.md`)
 For every set, with Iran (`geo=IR`), the past 5 years and Web search; and for the main product types also the past 12
@@ -74,8 +74,11 @@ months and Google Shopping:
 - **Comparisons:** which spelling or synonym wins («ضد آفتاب» / «کرم ضد آفتاب» / «سان اسکرین»), which brand leads.
 
 Go in this order: **Chrome** (Claude in Chrome tools, loaded in one ToolSearch call), then **CSV exports** for the sets
-Chrome couldn't read, then **Not available** in `gaps`. Record for every set where its data came from
-(`chrome`, `csv`, or not available) and the date read.
+Chrome couldn't read, then **Not available** in `gaps`. For the CSV step, **stop and ask the user to download the
+exports and wait for them** (owner, 2026-12-12), also inside the pipeline: the links, files and folder are in
+`references/reading-trends.md` → «CSV fallback». Never reuse an earlier run's exports unless the user picks that, and
+never skip Trends without asking. Record for every set where its data came from (`chrome`, `csv`, or not available)
+and the date read.
 
 ### 4. Analyse
 - **Seasonal calendar:** for each product type, its peak months, the week the rise starts and a go-live date about

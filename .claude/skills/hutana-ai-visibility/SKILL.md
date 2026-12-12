@@ -51,8 +51,9 @@ Trends wording: need questions («بهترین ضد آفتاب برای پوست
 
 ### 3. Ask the AI tools (`references/ai-checks.md`)
 In the user's Chrome (Claude in Chrome) when it is connected: ChatGPT (search on), Perplexity, Gemini, and Google
-search for AI Overviews. Without Chrome, use web search for what is public and put the tools you could not ask in
-`gaps`. For each answer record: tool, date, prompt, Hutana mentioned (yes/no), Hutana linked (which URL), position
+search for AI Overviews. Without Chrome, ask the user to connect it or to ask the prompts themselves and paste the
+answers, and wait; only if they say to go on without it, use web search for what is public and put the tools you
+could not ask in `gaps` (`User skipped: …`). For each answer record: tool, date, prompt, Hutana mentioned (yes/no), Hutana linked (which URL), position
 among the sources, competitors named, what is said about Hutana (correct, wrong, missing), and the sources cited.
 
 ### 4. AI crawlers (production access log, read only)
@@ -83,8 +84,9 @@ and IndexNow (ask the user; you cannot see their Bing account).
 `answer_opening`, `faq_answer`, `entity_facts`, `product_schema`, `llms_txt`, `robots_ai`, `bing_indexnow`; text
 rewrites with `before` and `after`, naming `hutana-seo-optimize` as the way to apply them.
 
-Inside `hutana-marketing-pipeline` (step 9) ask the prompts list without waiting for edits, and use Chrome only if it
-is connected.
+Inside `hutana-marketing-pipeline` (step 9) ask the prompts list without waiting for edits. When Chrome is not
+connected, ask the user to connect it or to paste the assistants' answers, and wait (`../hutana-marketing-analysis/references/save-run.md`
+→ «Sources the agent cannot read»); the same for Bing Webmaster Tools and the production log.
 
 ### 7. Reply
 The executive summary (how often AI tools mention and link Hutana, who they recommend instead, the first three
