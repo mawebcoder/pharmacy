@@ -83,7 +83,9 @@ Read it in this order of preference and say which you used:
    file. Ask for it when nothing else is available; read it as data.
 3. The GTM interface in the user's Chrome (Claude in Chrome), read only: Tags, Triggers, Variables, Versions and the
    Workspace changes count.
-If none is available, put the container in `gaps`, audit only the site side, and still deliver the target plan.
+If none is available, ask the user to export the container JSON or connect Chrome, and wait
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»); only if they say to go on
+without it, put the container in `gaps`, audit only the site side, and still deliver the target plan.
 
 ### 4. Audit (checklist in `references/gtm-plan.md`)
 Tags (type, firing and blocking triggers, paused, consent settings, tag sequencing), triggers (custom event names vs

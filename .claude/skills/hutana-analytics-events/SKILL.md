@@ -116,8 +116,9 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 - Reply with the proposal ids and both page links, and say they are `proposed`: the user approves them here, or an
   admin with «Approve:AnalyticsEventProposal» approves them in «پیشنهاد رویدادها».
 
-Inside `hutana-marketing-pipeline` (step 4) there is no one to ask: suggest, save the run with the pass's `run_key`
-and stop. Stage only if the user asked for it when starting the pass.
+Inside `hutana-marketing-pipeline` (step 4) don't wait for a yes to the event list: suggest, save the run with the
+pass's `run_key` and stop. Stage only if the user asked for it when starting the pass. A source you cannot read (GA4,
+GTM) is still asked about, as in `../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read».
 
 ### 5. Approve
 When the user says yes to specific ids in chat, `analytics_update_event_proposal_status` with `status: approved`,
