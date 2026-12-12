@@ -34,6 +34,8 @@ return [
             // GetCredit2 (the panel's remaining credit in rial, as the panel shows it, for the dashboard and the daily
             // check). GetCredit is not used: it counts SMS, not rial.
             'credit_rial_path' => env('MELIPAYAMAK_CREDIT_RIAL_PATH', '/api/SendSMS/GetCredit2'),
+            // The panel's «خرید اعتبار» page, linked from «اعتبار پیامک» and the low-credit alert.
+            'charge_url' => env('MELIPAYAMAK_CHARGE_URL', 'https://login.melipayamak.com/?module=BuyCredit'),
             // Seconds to open the connection, then for the whole request. A failed connection or a 5xx answer is
             // tried again «retries» times in all, «retry_sleep_ms» apart; SendSmsJob then retries with its backoff.
             'connect_timeout_seconds' => (int) env('MELIPAYAMAK_CONNECT_TIMEOUT_SECONDS', 3),

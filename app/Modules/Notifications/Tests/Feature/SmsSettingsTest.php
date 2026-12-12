@@ -86,11 +86,14 @@ it('sends a test sign-in code with the .env settings', function (): void {
     Http::assertSent(fn ($request): bool => $request['to'] === '09123456789' && $request['bodyId'] === '111111' && $request['password'] === 'env-key');
 });
 
-it('shows the SMS panel\'s rial credit in toman on the dashboard, red below the threshold', function (): void {
+it('shows the SMS panel\'s rial credit in toman on the dashboard, red below the threshold, linked to the charge page', function (): void {
     actingAsSuperAdmin();
     Http::fake(['*/GetCredit2' => Http::response(['Value' => '392597', 'RetStatus' => 1, 'StrRetStatus' => 'Ok'])]);
 
-    livewire(SmsCreditWidget::class)->assertSee('۳۹٬۲۶۰ تومان')->assertSee('پنل را شارژ کنید');
+    livewire(SmsCreditWidget::class)
+        ->assertSee('۳۹٬۲۶۰ تومان')
+        ->assertSee('پنل را شارژ کنید')
+        ->assertSeeHtml('href="https://login.melipayamak.com/?module=BuyCredit"');
 });
 
 it('says when SMS are pretended or the provider does not answer', function (): void {

@@ -70,7 +70,7 @@ it('does not alert for other refusals', function (): void {
         ->and(adminAlertTitles())->toBe([]);
 });
 
-it('alerts when the daily check finds the credit below the threshold, with what is left', function (): void {
+it('alerts when the daily check finds the credit below the threshold, with what is left and the charge link', function (): void {
     Http::fake([MELIPAYAMAK_CREDIT_URL => Http::response(['Value' => '450000.75', 'RetStatus' => 1, 'StrRetStatus' => 'Ok'])]);
 
     dispatch_sync(new CheckSmsCredit);
@@ -79,7 +79,12 @@ it('alerts when the daily check finds the credit below the threshold, with what 
         && $request['username'] === 'pharmacy-user'
         && $request['password'] === 'test-api-key-123');
     expect(adminAlertTitles())->toBe(['اعتبار پنل پیامک کم است'])
-        ->and(DatabaseNotification::query()->sole()->data['body'])->toContain('۴۵٬۰۰۰ تومان');
+        ->and(DatabaseNotification::query()->sole()->data['body'])->toContain('۴۵٬۰۰۰ تومان')
+        ->and(DatabaseNotification::query()->sole()->data['actions'][0])->toMatchArray([
+            'label' => 'شارژ پنل',
+            'url' => 'https://login.melipayamak.com/?module=BuyCredit',
+            'shouldOpenUrlInNewTab' => true,
+        ]);
 });
 
 it('does not alert when the credit is enough, the provider does not answer, or SMS are pretended', function (string $case): void {
@@ -117,5 +122,6 @@ it('reads Kavenegar\'s remaining credit from its account info', function (): voi
     dispatch_sync(new CheckSmsCredit);
 
     expect(adminAlertTitles())->toBe(['اعتبار پنل پیامک کم است'])
-        ->and(DatabaseNotification::query()->sole()->data['body'])->toContain('کاوه‌نگار');
+        ->and(DatabaseNotification::query()->sole()->data['body'])->toContain('کاوه‌نگار')
+        ->and(DatabaseNotification::query()->sole()->data['actions'])->toBe([]);
 });
