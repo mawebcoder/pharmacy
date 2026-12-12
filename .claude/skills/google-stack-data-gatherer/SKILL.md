@@ -1,6 +1,6 @@
 ---
 name: google-stack-data-gatherer
-description: Queries all connected Google marketing and telemetry tools (Search Console, GA4, Google Tag Manager, and Google Business Profile) one by one in read-only mode, accounting for data lag, quotas, and cross-tool discrepancies. Use whenever gathering Google data for an audit or growth plan.
+description: Queries all connected Google marketing and telemetry tools (Search Console, GA4 and Google Tag Manager) one by one in read-only mode, accounting for data lag, quotas, and cross-tool discrepancies. Use whenever gathering Google data for an audit or growth plan.
 ---
 
 # Google Stack Data Gatherer (Read-Only)
@@ -10,7 +10,7 @@ Collect clean, auditable snapshots from every connected Google tool **one by one
 ## Rules
 * **One-by-One Reporting:** Run and report each tool check sequentially. If a tool, MCP server, or account is not available in the current environment, state `Not available` and move to the next check.
 * **Read-Only Only:** Never call write, mutate, create, update, delete, publish, or submit endpoints during data gathering.
-* **Respect Data Lag & Quotas:** Exclude the most recent ~3 days in GSC and GBP performance comparisons, note GA4 reporting lag/thresholding/sampling if present, and stay within URL Inspection rate limits.
+* **Respect Data Lag & Quotas:** Exclude the most recent ~3 days in GSC performance comparisons, note GA4 reporting lag/thresholding/sampling if present, and stay within URL Inspection rate limits.
 
 ## Sequential Tool Checklist
 1. **GSC — Properties:** List verified properties, identify the primary canonical property, and flag duplicate/split URL-prefix or protocol properties.
@@ -25,8 +25,6 @@ Collect clean, auditable snapshots from every connected Google tool **one by one
 10. **GTM — Accounts, Containers & Workspaces:** List GTM accounts, containers (Web, Server-side, app), active workspaces, and last published container version/date.
 11. **GTM — Tags, Triggers, Variables & Consent:** Audit active/paused tags (GA4 config/events, third-party pixels), firing triggers, custom variables, and Consent Mode / tag-firing conflicts (flagging duplicate tags, unattached triggers, or deprecated tags).
 12. **GA4 + GTM + GSC Reconciliation:** Cross-check GTM conversion tags against GA4 key events and GSC organic clicks to spot missing conversions, double-firing tags, or broken attribution.
-13. **Google Business Profile (GBP) — Locations & Listing Health:** List accounts/locations, primary & secondary categories, business hours, website/phone/address attributes, verification status, and NAP consistency against the website.
-14. **GBP — Reviews, Posts & Local Performance:** Inspect average rating, review count, unanswered reviews, recurring review sentiment/keywords, recent local posts, and Search/Maps impressions, calls, direction requests, website clicks, and local discovery search terms.
 
 ## Save the run on the server (every run)
 

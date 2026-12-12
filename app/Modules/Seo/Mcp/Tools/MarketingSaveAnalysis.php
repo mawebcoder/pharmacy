@@ -117,7 +117,7 @@ final class MarketingSaveAnalysis extends SeoTool
                 'note' => $schema->string()->description('Lag, sampling or limits of this source.'),
             ]))->required(),
             'gaps' => $schema->array()->max(30)->items($schema->object([
-                'source' => $schema->string()->description('e.g. ga4, tag_manager, business_profile.')->required(),
+                'source' => $schema->string()->description('e.g. ga4, tag_manager, pagespeed.')->required(),
                 'reason' => $schema->string()->description('Why it was not read, e.g. Not connected.')->required(),
             ])),
             'sections' => $schema->array()->max(20)->items($schema->object([

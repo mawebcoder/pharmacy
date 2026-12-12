@@ -34,7 +34,7 @@ came before it in this pass.
 
 | # | Skill | Why here |
 |---|---|---|
-| 1 | `google-stack-data-gatherer` | Raw Google data first: Search Console and GA4 now; Tag Manager and Business Profile once connected. |
+| 1 | `google-stack-data-gatherer` | Raw Google data first: Search Console, GA4 and Tag Manager. |
 | 2 | `app-db-data-gatherer` | Ground truth from the code and database, so later skills cite real routes, counts, tracking hooks and figures. |
 | 3 | `hutana-google-trends` | Demand around the catalog from Google Trends: seasons, wording, rising queries, brands and regions in Iran, so every later skill plans with when and how people search. Reads Trends in the user's Chrome if it is connected and uses any CSV exports the user gave; the rest goes in `gaps`. |
 | 4 | `hutana-analytics-events` | Tracking, first what to send: the GA4 events live in the code and in GA4 (from 1 and 2), the approved and proposed events, and the missing funnel and feature events. Suggest and save the run only (its step 4 pipeline note). |
@@ -49,16 +49,13 @@ came before it in this pass.
 | 13 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8, the AI answers in 9 and the margins in 10. |
 | 14 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–13 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking, demand and AI visibility sections, and the prioritized suggestions. |
 
-`local-reputation-gbp` is left out of the pass for now (Business Profile is not connected and Hutana sells online);
-run it on its own only when the user asks for it.
-
 Reuse, don't refetch: a later skill reads the earlier runs of this pass with `marketing_get_analysis` (their ids are in
 `marketing_get_context` → `skills`) and cites them in `sources` (`tool: marketing_get_analysis`,
 `reference: analysis <id>`). Fetch again only what an earlier run did not cover.
 
 ## When a skill cannot do its job
 
-A skill whose sources are not connected (today: Google Trends when Chrome is not connected and no CSVs were given, the GTM container when no export or Chrome is available, Business Profile; GA4 until `GA4_PROPERTY_ID` is set) still
+A skill whose sources are not connected (today: Google Trends when Chrome is not connected and no CSVs were given, the GTM container when no export or Chrome is available; GA4 until `GA4_PROPERTY_ID` is set) still
 runs and still saves: what it could check from the site, code and catalog, its `gaps`, and one finding saying what the
 missing source blocks. It never invents figures. If saving fails, follow the error table in
 `../hutana-marketing-analysis/references/save-run.md`; if it still fails, keep that payload as JSON in the scratchpad,

@@ -252,7 +252,7 @@ final class MarketingDataSources
     {
         return match ($skill) {
             MarketingSkill::GoogleStackDataGatherer => [
-                'ابزارهای gsc_query_performance، gsc_compare_periods، gsc_inspect_url، gsc_list_sitemaps ('.self::GSC_API.') و ga4_run_report، ga4_list_events، ga4_realtime ('.self::GA4_API.'). Tag Manager و Business Profile هنوز وصل نیستند.',
+                'ابزارهای gsc_query_performance، gsc_compare_periods، gsc_inspect_url، gsc_list_sitemaps ('.self::GSC_API.') و ga4_run_report، ga4_list_events، ga4_realtime ('.self::GA4_API.') و gtm_get_container (Tag Manager API v2).',
                 [
                     self::field('کلیک، نمایش، CTR، جایگاه', 'clicks, impressions, ctr, position', 'Search Console API · searchAnalytics.query', 'عملکرد در نتایج گوگل.'),
                     self::field('وضعیت ایندکس', 'coverageState, verdict, googleCanonical', 'Search Console API · urlInspection', 'آیا صفحه در گوگل ثبت است.'),
@@ -366,16 +366,6 @@ final class MarketingDataSources
                     'کانال' => 'کانالی با جلسهٔ زیاد و نرخ تبدیل کم را با صفحهٔ ورودش بررسی کنید.',
                     'محصول' => 'محصولی که زیاد دیده و کم خریده می‌شود: قیمت، عکس، موجودی و توضیح را بررسی کنید.',
                 ],
-            ],
-            MarketingSkill::LocalReputationGbp => [
-                'Business Profile Performance API و Reviews (هنوز وصل نیست؛ ثبت و تأیید کسب‌وکار ایرانی در گوگل معمولاً ممکن نیست)، و نام، نشانی و تلفن در فوتر، صفحهٔ تماس و schema سایت.',
-                [
-                    self::field('تماس، مسیر، وب‌سایت', 'CALL_CLICKS, BUSINESS_DIRECTION_REQUESTS, WEBSITE_CLICKS', 'Business Profile Performance API', 'کارهایی که مردم در نقشهٔ گوگل روی کسب‌وکار کردند.'),
-                    self::field('نمایش در نقشه و جستجو', 'BUSINESS_IMPRESSIONS_*', 'Business Profile Performance API', 'چند بار پروفایل دیده شد.'),
-                    self::field('امتیاز و نظرها', 'averageRating, totalReviewCount', 'Business Profile API · reviews', 'میانگین امتیاز و تعداد نظر.'),
-                    self::field('نام، نشانی، تلفن', 'NAP', 'codebase + Business Profile', 'باید همه‌جا یکسان باشد.'),
-                ],
-                ['یکسانی' => 'اگر نشانی یا تلفن در سایت و گوگل فرق دارد، یکسانش کنید؛ به نظرهای بی‌پاسخ جواب دهید.'],
             ],
             MarketingSkill::ProfitUnitEconomics => [
                 'پایگاه داده (سفارش‌ها، قیمت فروش و خرید، موجودی؛ فقط جمع‌ها) و اجراهای همین دورِ GA4 و تبلیغات. بدون دادهٔ هزینه، سودها برآورد علامت می‌خورند.',
