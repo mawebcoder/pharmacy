@@ -72,7 +72,7 @@ allowed).
    | Source | What the user does |
    |---|---|
    | Claude in Chrome (Trends, AI assistants, GTM interface) | Connect the extension, or say to use the fallback |
-   | Google Trends | Download the CSV exports (`../hutana-google-trends/references/reading-trends.md` → «CSV fallback») |
+   | Google Trends | Nothing while a browser can read it: the skill uses the built-in browser, then Claude in Chrome, without asking. Only when both are blocked: download the CSV exports (`../hutana-google-trends/references/reading-trends.md` → «CSV fallback») |
    | PageSpeed Insights / Chrome UX Report (`403`) | Enable both APIs on the `PAGESPEED_API_KEY` project in Google Cloud |
    | GA4, Search Console, Tag Manager (`phase_not_enabled`, `403`) | Add the key or grant the service account access |
    | GTM container (no API) | Export the container JSON from GTM → Admin → Export Container |

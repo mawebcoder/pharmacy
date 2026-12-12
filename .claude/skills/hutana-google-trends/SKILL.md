@@ -1,6 +1,6 @@
 ---
 name: hutana-google-trends
-description: Senior digital-marketer and SEO workflow that reads Google Trends for hutana.ir's market (Iran, Persian searches), read-only. Picks seed terms from the catalog (categories, subcategories, brands, tags, collections) and Search Console, then collects from Google Trends, in the user's Chrome first and from the user's CSV exports when Google blocks it, each term's 5-year interest in Iran (seasonality), its top and rising related queries, its interest by province, and comparisons of spelling variants and brands. Analyses demand timing, wording, new trends and regions against what Hutana sells and the pages it has, saves the run on the server for «روندهای گوگل» in the marketing panel and its suggestions for «پیشنهادها». It never changes the site. Runs as step 3 of the marketing pipeline. Use when the user asks about Google Trends, search trends, seasonality, rising or related keywords, what people search for and when, brand interest or regional demand on hutana.ir.
+description: Senior digital-marketer and SEO workflow that reads Google Trends for hutana.ir's market (Iran, Persian searches), read-only. Picks seed terms from the catalog (categories, subcategories, brands, tags, collections) and Search Console, then collects from Google Trends, in the app's built-in browser first (without asking), then Claude in Chrome, and from the user's CSV exports only when no browser can read it, each term's 5-year interest in Iran (seasonality), its top and rising related queries, its interest by province, and comparisons of spelling variants and brands. Analyses demand timing, wording, new trends and regions against what Hutana sells and the pages it has, saves the run on the server for «روندهای گوگل» in the marketing panel and its suggestions for «پیشنهادها». It never changes the site. Runs as step 3 of the marketing pipeline. Use when the user asks about Google Trends, search trends, seasonality, rising or related keywords, what people search for and when, brand interest or regional demand on hutana.ir.
 ---
 
 # Google Trends for hutana.ir (senior digital marketer and SEO)
@@ -27,8 +27,9 @@ Read before working:
    and `marketing_*` read tools, the codebase and the web. The only writes are `marketing_save_analysis` and
    `marketing_save_suggestions`.
 2. **Never get around Google's limits.** No scripts, direct calls to Trends' internal API, proxies, other accounts or
-   CAPTCHA solving. Read Trends as a person would: in the user's Chrome (Claude in Chrome), a few terms at a time, with
-   pauses. When Google answers 429 or shows a CAPTCHA, stop reading Trends and move to the CSV fallback.
+   CAPTCHA solving. Read Trends as a person would: in the built-in browser (Claude in Chrome when it can't), a few terms at
+   a time, with pauses. When Google answers 429 or shows a CAPTCHA, stop in that browser and try the next one; the CSV
+   fallback comes only when no browser is left.
 3. **Trends is relative, not volume.** Interest is 0–100 within one chart (100 = the peak of that chart). Never present it
    as searches per month, never compare numbers across charts that were not drawn together, and say "not enough data"
    when Trends does. Search Console gives the real clicks and impressions; cite both where you can.
@@ -73,11 +74,12 @@ months and Google Shopping:
 - **Interest by subregion:** the provinces with the most interest.
 - **Comparisons:** which spelling or synonym wins («ضد آفتاب» / «کرم ضد آفتاب» / «سان اسکرین»), which brand leads.
 
-Go in this order: **Chrome** (Claude in Chrome tools, loaded in one ToolSearch call), then **CSV exports** for the sets
-Chrome couldn't read, then **Not available** in `gaps`. For the CSV step, **stop and ask the user to download the
-exports and wait for them** (owner, 2026-12-12), also inside the pipeline: the links, files and folder are in
+Go in this order (owner, 2026-12-12): the **built-in browser** (`mcp__Claude_Browser__*`), always and without asking
+the user; **Claude in Chrome** only when the built-in browser is missing or blocked; **CSV exports** only for the sets
+no browser could read; then **Not available** in `gaps`. For the CSV step, **stop and ask the user to download the
+exports and wait for them**, also inside the pipeline: the links, files and folder are in
 `references/reading-trends.md` → «CSV fallback». Never reuse an earlier run's exports unless the user picks that, and
-never skip Trends without asking. Record for every set where its data came from (`chrome`, `csv`, or not available)
+never skip Trends without asking. Record for every set where its data came from (`builtin_browser`, `chrome`, `csv`, or not available)
 and the date read.
 
 ### 4. Analyse
@@ -106,7 +108,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_analysis` with `skill: hutana-google-trends`, `idempotency_key: hutana-google-trends-<UTC timestamp>`,
   `run_key` only inside a `hutana-marketing-pipeline` pass (there it runs as step 3, after `app-db-data-gatherer`),
   scope `demand` plus `search`, `content`, `catalog` as covered, `period_start`/`period_end` the 5-year window.
-- `sources`: one per comparison set with `tool: google_trends_chrome` or `google_trends_csv`, the window,
+- `sources`: one per comparison set with `tool: google_trends_builtin_browser`, `google_trends_chrome` or `google_trends_csv`, the window,
   `captured_at`, `reference` (the Trends URL or CSV file name) and `note` (geo, category, search type, "relative 0–100").
   Search Console, catalog and earlier runs as usual. Every set not read goes in `gaps` with the reason (`429 from Google.`,
   `Chrome not connected.`, `No CSV given.`).
@@ -128,5 +130,5 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 ### 7. Reply
 In chat: the executive summary (5–8 bullets: what peaks next and when to start, the biggest rising queries, the wording
 to change), the seasonal calendar for the next 3 months as a table, the `analysis_id`, the page link, how many
-suggestions were saved, and which sets came from Chrome, from CSVs or were not available. If the server is not
+suggestions were saved, and which sets came from the built-in browser, Chrome, CSVs or were not available. If the server is not
 reachable, keep the payload as JSON in the scratchpad and give its path; never claim it was saved.

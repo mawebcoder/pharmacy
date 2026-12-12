@@ -1,8 +1,14 @@
 # Reading Google Trends
 
 Google Trends has no open API for Hutana (the official Trends API is a limited alpha), and Google answers automated
-reading with HTTP 429. On 2026-12-10 the in-app browser pane got 429 on the charts of its first explore page, so this
-skill reads Trends in the **user's own Chrome** first and falls back to **CSV exports** the user downloads.
+reading with HTTP 429. So this skill reads Trends as a person would, in a browser, in this order (owner, 2026-12-12):
+
+1. **The built-in browser** (`mcp__Claude_Browser__*`, the app's browser pane), always first and without asking the
+   user. On 2026-12-12 it read all 9 sets of a pass (interest over time and related queries) with no 429.
+2. **Claude in Chrome**, only when the built-in browser is not in the session or Google blocked it, and Chrome is
+   connected.
+3. **CSV exports** the user downloads, only when both browsers are unavailable or blocked. Never ask for CSVs while a
+   browser can still read Trends.
 
 ## Settings
 
@@ -20,27 +26,36 @@ Example: `https://trends.google.com/trends/explore?date=today%205-y&geo=IR&q=<te
 Google is replacing "Classic Explore" with a new Explore page; if the classic page is gone or redirects, use the new one
 with the same settings. The widgets and the CSV files are the same.
 
-## In Chrome (Claude in Chrome)
+## In a browser (built-in browser first, then Claude in Chrome)
 
-1. Load the tools in one ToolSearch call (see the chrome-browser skill) and work in a new tab of the user's Chrome.
-   If Chrome is not connected, go to the CSV fallback and ask the user for the exports (also inside the pipeline).
+1. **Built-in browser:** read the built-in-browser skill, then `preview_start` with
+   `https://trends.google.com/trends/?geo=IR&hl=en` (one tab for the whole run) and `navigate` that tab to each set.
+   Don't ask the user first; this is the default, also inside the pipeline. Only when it is not in the session or stays
+   blocked (step 5) move to **Claude in Chrome** (tools loaded in one ToolSearch call, see the chrome-browser skill,
+   a new tab of the user's Chrome), and only when that is not connected or blocked too, to the CSV fallback.
 2. Open `https://trends.google.com/trends/?geo=IR&hl=en` first, so the session has Google's cookies, then open each
-   comparison set's explore URL. Decline non-essential cookies if a banner asks.
-3. Wait about 5 seconds for the widgets, then read with `get_page_text`. Read:
+   comparison set's explore URL. Leave the cookie banner alone or decline non-essential cookies.
+3. Wait about 8 seconds, then scroll down about 10 ticks and wait about 5 more: the per-term widgets load only when
+   scrolled into view. Then read with `get_page_text`, or, to read only the widgets below the chart, with
+   `javascript_tool`: `document.body.innerText` from «Compared breakdown by subregion» on (it reads, never clicks).
+   The interest-over-time table (week, one column per term) is in the page text. Read:
    - **Interest over time**: the chart. If the values are not in the page text, read the peak and low months from a
      screenshot (`zoom` on the chart) and say they were read from the chart.
-   - **Interest by subregion**: provinces with their 0–100 values (switch the widget to "Subregion").
-   - **Related topics** and **Related queries**: switch each between "Rising" and "Top", and page through with the
-     widget's arrows (5 rows a page, up to 25).
+   - **Interest by subregion**: provinces with their 0–100 values (switch the widget to "Subregion"). The map is not
+     in the page text; switch the widget to its list view, or read it from a `zoom` screenshot and say so.
+   - **Related topics** and **Related queries**: the page text shows the first 5 Rising rows per term; switch to "Top"
+     and page through with the widget's arrows (5 rows a page, up to 25) when you need more.
 4. Pace yourself: one explore page at a time, about 10 seconds between pages, at most about 30 pages a run.
 5. **Blocked:** a 429 page, "Oops! Something went wrong", empty widgets after a reload, or a CAPTCHA. Wait about a
-   minute and reload **once**. If it is still blocked, stop reading Trends in this run (never solve the CAPTCHA, never
-   switch accounts or networks) and list the remaining sets for the CSV fallback.
+   minute and reload **once**. If it is still blocked, stop reading Trends in that browser (never solve the CAPTCHA,
+   never switch accounts or networks): try the next browser of the order above, and only when none is left, list the
+   remaining sets for the CSV fallback.
 
-## CSV fallback (ask the user, always)
+## CSV fallback (only when no browser can read Trends)
 
-When Chrome is not connected or Google blocked it, **stop and ask the user to download the exports** (owner,
-2026-12-12), also inside `hutana-marketing-pipeline`. Never reuse exports from an earlier run without asking, and never
+When neither the built-in browser nor Claude in Chrome can read Trends (not in the session, not connected, or blocked
+by Google), **stop and ask the user to download the exports** (owner, 2026-12-12), also inside
+`hutana-marketing-pipeline`. Never reuse exports from an earlier run without asking, and never
 skip Trends silently.
 
 1. In one message, list every set still missing: its name, its terms, the explore link with the settings filled in
