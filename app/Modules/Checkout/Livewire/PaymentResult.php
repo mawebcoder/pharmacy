@@ -15,7 +15,8 @@ use TallStackUi\Traits\Interactions;
 
 /**
  * Where the customer lands after the gateway (roadmap B9.8, S23): paid (order number with copy, payment reference,
- * «پیگیری سفارش»), not paid yet (the reason and «تلاش دوباره» until the order expires) or expired («سفارش دوباره»).
+ * «پیگیری سفارش»), not paid yet (the reason, or that the gateway could not be reached, and «تلاش دوباره» until the
+ * order expires) or expired («سفارش دوباره»).
  * Only the order's owner sees it. A paid order sends GA4 purchase once (owner, 2026-12-11): the ids already sent are
  * kept in the session, so a reload or a second visit sends nothing.
  */
@@ -48,6 +49,7 @@ final class PaymentResult extends Component
         return view('checkout::livewire.payment-result', [
             'order' => $order,
             'failureReason' => $payments->lastFailureReason($order->getId()),
+            'gatewayReached' => $payments->hasAttempt($order->getId()),
             'reference' => $payments->paidReference($order->getId()),
         ])->title('نتیجه پرداخت');
     }

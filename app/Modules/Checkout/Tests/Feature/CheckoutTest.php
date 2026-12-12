@@ -36,6 +36,7 @@ use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderStatusLog;
 use App\Modules\Payments\Actions\HandlePaymentCallback;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
+use App\Modules\Payments\Exceptions\GatewayUnavailable;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Pricing\Enums\CommissionSource;
 use App\Modules\Pricing\Enums\PriceChangeReason;
@@ -53,6 +54,7 @@ use App\Modules\Shipping\Models\VariantBoxCapacity;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 
 use function Pest\Livewire\livewire;
@@ -659,8 +661,10 @@ describe('paying', function (): void {
         expect(Payment::query()->count())->toBe(1);
     });
 
-    it('leaves the order payable later when the gateway is unavailable', function (): void {
+    it('reports an unavailable gateway and leaves the order payable from the result page', function (): void {
+        Exceptions::fake();
         config(['payments.fake_enabled' => false]);
+        $this->actingAs($this->customer, 'customer');
         fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
         homeAddress($this->customer);
 
@@ -669,6 +673,36 @@ describe('paying', function (): void {
         expect($placed->paymentUrl)->toBeNull()
             ->and(Order::query()->findOrFail($placed->orderId)->canBePaid())->toBeTrue()
             ->and(Payment::query()->count())->toBe(0);
+        Exceptions::assertReported(GatewayUnavailable::class);
+        livewire(PaymentResult::class, ['order' => $placed->orderId])
+            ->assertSee('اتصال به درگاه پرداخت برقرار نشد')
+            ->assertDontSee('پرداخت تکمیل نشد')
+            ->assertSee('تلاش دوباره');
+    });
+
+    it('reports an unavailable gateway when the customer tries to pay again', function (): void {
+        $this->actingAs($this->customer, 'customer');
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+        config(['payments.fake_enabled' => false]);
+        $placed = placeOrder($this->customer, 1_500_000);
+        Exceptions::fake();
+
+        livewire(PaymentResult::class, ['order' => $placed->orderId])->call('pay', $placed->orderId)->assertNoRedirect();
+
+        Exceptions::assertReported(GatewayUnavailable::class);
+    });
+
+    it('says why the payment failed once the customer reached the gateway', function (): void {
+        $this->actingAs($this->customer, 'customer');
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+        $placed = placeOrder($this->customer, 1_500_000);
+        Payment::query()->sole()->setStatus(PaymentAttemptStatus::Failed)->setFailureReason('پرداخت لغو شد یا ناموفق بود.')->save();
+
+        livewire(PaymentResult::class, ['order' => $placed->orderId])
+            ->assertSee('پرداخت لغو شد یا ناموفق بود.')
+            ->assertDontSee('اتصال به درگاه پرداخت برقرار نشد');
     });
 });
 

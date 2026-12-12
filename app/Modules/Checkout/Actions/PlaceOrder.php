@@ -35,7 +35,8 @@ use Illuminate\Support\Facades\DB;
  * created and the page reloads with the reason). Then, in one transaction: the order saved by the Orders module
  * (CreateOrder) with its items, each with its share of the coupon discount; flash deal units counted; the coupon
  * reserved; the cart emptied. The payment link is opened after the commit; when the gateway cannot be reached
- * the order stays payable from «سفارش‌ها» until it expires.
+ * the failure is reported (owner, 2026-12-12: both early orders expired without anyone knowing why) and the order
+ * stays payable from the result page and «سفارش‌ها» until it expires.
  */
 final readonly class PlaceOrder
 {
@@ -75,7 +76,8 @@ final readonly class PlaceOrder
                 mobile: (string) ($this->contacts->for($data->customerId)['mobile'] ?? ''),
                 expiresAt: $order->expiresAt,
             ));
-        } catch (GatewayUnavailable) {
+        } catch (GatewayUnavailable $unavailable) {
+            report($unavailable);
             $paymentUrl = null;
         }
 

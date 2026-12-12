@@ -20,6 +20,14 @@ final readonly class OrderPayments
         return $last instanceof Payment && $last->getStatus() === PaymentAttemptStatus::Failed ? $last->getFailureReason() : null;
     }
 
+    /**
+     * Whether a payment link was ever opened for the order; none means the gateway could not be reached.
+     */
+    public function hasAttempt(int $orderId): bool
+    {
+        return Payment::query()->where(Payment::COLUMN_ORDER_ID, $orderId)->where(Payment::COLUMN_KIND, '!=', PaymentKind::Refund)->exists();
+    }
+
     public function paidReference(int $orderId): ?string
     {
         return Payment::query()
