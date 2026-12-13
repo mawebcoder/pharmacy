@@ -24,6 +24,12 @@ return [
     'imports_disk' => env('IMPORTS_DISK', 'local'),
 
     /*
+    | «فضای ذخیره‌سازی» in the admin panel's «محتوا» (owner, 2026-12-13): the image disk's size and object count, measured
+    | hourly, and the ArvanCloud panel page of the bucket the card opens when set. App\Modules\Media\Queries\ObjectStorageUsage.
+    */
+    'object_storage_panel_url' => env('ARVAN_STORAGE_PANEL_URL'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
