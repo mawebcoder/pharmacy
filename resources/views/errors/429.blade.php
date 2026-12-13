@@ -10,7 +10,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-        <meta name="theme-color" content="#0f766e">
+        <meta name="theme-color" content="#0b6b63">
         <meta name="robots" content="noindex">
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.ico') }}" sizes="48x48">
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.svg') }}" type="image/svg+xml">

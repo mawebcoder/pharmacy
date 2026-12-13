@@ -18,7 +18,7 @@ use InvalidArgumentException;
  */
 final readonly class SearchConsoleCharts
 {
-    public const string TEAL = '#0F766E';
+    public const string TEAL = '#0B6B63';
 
     public const string AMBER = '#F59E0B';
 
@@ -29,7 +29,7 @@ final readonly class SearchConsoleCharts
     public const string GREEN = '#16A34A';
 
     /** Colours for slices and categories, in order. */
-    public const array PALETTE = ['#0F766E', '#F59E0B', '#2563EB', '#DB2777', '#7C3AED', '#16A34A', '#EA580C', '#64748B'];
+    public const array PALETTE = ['#0B6B63', '#F59E0B', '#2563EB', '#DB2777', '#7C3AED', '#16A34A', '#EA580C', '#64748B'];
 
     /** Words that make a search a brand search: the store itself, plus every brand name (added at run time). */
     public const array STORE_TERMS = ['هوتانا', 'hutana'];

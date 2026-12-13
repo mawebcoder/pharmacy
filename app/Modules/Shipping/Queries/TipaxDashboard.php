@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Cache;
  * collect and the orders that do not match between Tipax and the site. Tipax is asked at most every ten minutes, and
  * again at once with «به‌روزرسانی از تیپاکس». Each part stands alone: a call that fails leaves its part null.
  *
- * @phpstan-type Parcel array{id: int, order_id: int, order_number: string, kind: string, trace_code: string, tracking_codes: list<string>, stage: string|null, status: string|null, is_stuck: bool, registered_at: string|null}
+ * @phpstan-type Parcel array{id: int, order_id: int, order_number: string, order_tracking_code: string|null, kind: string, trace_code: string, tracking_codes: list<string>, stage: string|null, status: string|null, is_stuck: bool, registered_at: string|null}
  * @phpstan-type Document array{id: int, date: string|null, description: string, debt: int, credit: int}
  * @phpstan-type Ticket array{id: int, date: string|null, subject: string, department: string|null, priority: string|null, status: string|null}
  * @phpstan-type Mismatch array{trace_code: string, order_id: int|null, side: string, tipax_status: string|null}
@@ -216,6 +216,7 @@ final readonly class TipaxDashboard
                 'id' => (int) $shipment->getKey(),
                 'order_id' => $order->getId(),
                 'order_number' => (string) $order->getNumber(),
+                'order_tracking_code' => $order->getTrackingCode(),
                 'kind' => $shipment->getKind()->value,
                 'trace_code' => (string) $shipment->getTraceCode(),
                 'tracking_codes' => $shipment->getTrackingCodes(),

@@ -17,13 +17,15 @@
 @source not '../../vendor/tallstackui/tallstackui/src/Components/Form/{Autocomplete,Checkbox,Color,Currency,Date,InputSelect,Password,Pin,Radio,Range,Tag,Time,Upload}*';
 
 /*
-| Design system (roadmap B3; owner, 2026-11-14). Templates use only these token names, never raw hex values, so a colour
-| changes in one place. Light theme only (owner, 2026-11-28: dark mode removed).
+| Design system (roadmap B3; owner, 2026-11-14; palette «Clinical Mint», owner, 2026-12-13). Templates use only these
+| token names, never raw hex values, so a colour changes in one place. Light theme only (owner, 2026-11-28: dark mode
+| removed).
 |
 | Colour roles
 |   primary-*   brand teal. 700 = buttons, links, focus rings, selected states; 800 = hover; 50 = tinted background.
 |               The whole scale exists because TallStackUI uses every shade.
-|   accent-*    discount badges and sale prices only.
+|   accent-*    discount badges and sale prices only. 500 (peach) is a fill and takes ink-900 text, never white (white on
+|               it fails contrast); 600 (deep orange) is for accent text, hover, and fills with white text.
 |   ink-900     main text and headings · ink-500 secondary text, helper text, placeholders.
 |   surface-50  page background · card = cards, panels, inputs, menus · media = the white well behind product photos
 |               (white, because product photos are shot on white).
@@ -59,30 +61,30 @@
     --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-primary-50: #e6f6f3;
-    --color-primary-100: #ccfbf1;
-    --color-primary-200: #99f6e4;
-    --color-primary-300: #5eead4;
-    --color-primary-400: #2dd4bf;
-    --color-primary-500: #14b8a6;
-    --color-primary-600: #0d9488;
-    --color-primary-700: #0f766e;
-    --color-primary-800: #115e59;
-    --color-primary-900: #134e4a;
-    --color-primary-950: #042f2e;
+    --color-primary-50: #eef8f6;
+    --color-primary-100: #ddf2ec;
+    --color-primary-200: #aee1d6;
+    --color-primary-300: #7dccbd;
+    --color-primary-400: #45b3a1;
+    --color-primary-500: #1a9886;
+    --color-primary-600: #0e7f71;
+    --color-primary-700: #0b6b63;
+    --color-primary-800: #0c5550;
+    --color-primary-900: #0d4542;
+    --color-primary-950: #062826;
 
-    --color-accent-500: #f97362;
-    --color-accent-600: #e85d4c;
+    --color-accent-500: #ff7a59;
+    --color-accent-600: #c2410c;
 
-    --color-ink-900: #1e293b;
-    --color-ink-500: #64748b;
+    --color-ink-900: #10242b;
+    --color-ink-500: #5b6b70;
 
-    --color-surface-50: #f8fafc;
+    --color-surface-50: #f5f8f7;
     --color-card: #ffffff;
     --color-media: #ffffff;
 
-    --color-line-200: #d0d7de;
-    --color-line-300: #afb8c1;
+    --color-line-200: #cdd8d5;
+    --color-line-300: #aabab6;
 
     --color-success-600: #16a34a;
     --color-warning-500: #f59e0b;

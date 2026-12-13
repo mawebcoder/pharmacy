@@ -118,7 +118,7 @@ it('shows admins the parcel\'s state beside its tracking code on the order page,
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::Operator)->create(), 'admin');
 
     livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
-        ->assertSee('وضعیت مرسوله')
+        ->assertSee('وضعیت در تیپاکس')
         ->assertSee('در حال توزیع')
         ->assertSee('آخرین استعلام')
         ->assertSee('نمایندگی اصفهان مرکزی')

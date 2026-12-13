@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Shipping\Filament\Widgets;
 
 use App\Modules\Orders\Filament\Resources\Orders\OrderResource;
-use App\Modules\Orders\Models\Order;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shipping\Data\ParcelStatusData;
@@ -96,7 +95,7 @@ final class TipaxParcelsWidget extends TableWidget
                     ->label('استعلام')
                     ->icon(Heroicon::OutlinedMapPin)
                     ->visible(fn (array $record): bool => $record['kind'] === TipaxShipmentKind::Outbound->value)
-                    ->action(fn (array $record) => $this->inquire((int) $record['order_id'])),
+                    ->action(fn (array $record) => $this->inquire((int) $record['order_id'], (string) ($record['order_tracking_code'] ?? ''))),
                 Action::make('priceDetail')
                     ->label('جزئیات هزینه')
                     ->icon(Heroicon::OutlinedReceiptPercent)
@@ -161,10 +160,8 @@ final class TipaxParcelsWidget extends TableWidget
         return $details;
     }
 
-    private function inquire(int $orderId): void
+    private function inquire(int $orderId, string $code): void
     {
-        $code = (string) Order::query()->whereKey($orderId)->value(Order::COLUMN_TRACKING_CODE);
-
         if ($code === '') {
             Notification::make()->warning()->title('این سفارش کد رهگیری ندارد.')->send();
 

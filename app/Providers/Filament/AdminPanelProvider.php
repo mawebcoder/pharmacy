@@ -76,16 +76,22 @@ class AdminPanelProvider extends PanelProvider
     {
         $display = fn (string $format): \Closure => fn (mixed $state): ?string => blank($state) ? null : JalaliDate::display(Carbon::parse($state), $format);
 
-        foreach ([TextColumn::class, TextEntry::class] as $component) {
-            $component::macro('jalaliDate', function (?string $format = null) use ($display): static {
-                /** @var TextColumn|TextEntry $this */ // @phpstan-ignore varTag.nativeType
-                return $this->formatStateUsing($display($format ?? JalaliDate::DATE));
-            });
-            $component::macro('jalaliDateTime', function (?string $format = null) use ($display): static {
-                /** @var TextColumn|TextEntry $this */ // @phpstan-ignore varTag.nativeType
-                return $this->formatStateUsing($display($format ?? JalaliDate::DATE_TIME));
-            });
-        }
+        TextColumn::macro('jalaliDate', function (?string $format = null) use ($display): TextColumn {
+            /** @var TextColumn $this */ // @phpstan-ignore varTag.nativeType
+            return $this->formatStateUsing($display($format ?? JalaliDate::DATE));
+        });
+        TextColumn::macro('jalaliDateTime', function (?string $format = null) use ($display): TextColumn {
+            /** @var TextColumn $this */ // @phpstan-ignore varTag.nativeType
+            return $this->formatStateUsing($display($format ?? JalaliDate::DATE_TIME));
+        });
+        TextEntry::macro('jalaliDate', function (?string $format = null) use ($display): TextEntry {
+            /** @var TextEntry $this */ // @phpstan-ignore varTag.nativeType
+            return $this->formatStateUsing($display($format ?? JalaliDate::DATE));
+        });
+        TextEntry::macro('jalaliDateTime', function (?string $format = null) use ($display): TextEntry {
+            /** @var TextEntry $this */ // @phpstan-ignore varTag.nativeType
+            return $this->formatStateUsing($display($format ?? JalaliDate::DATE_TIME));
+        });
     }
 
     /**
@@ -167,7 +173,7 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset(ltrim(SiteIcon::url('favicon.svg'), '/')))
             ->font('Vazirmatn')
             ->colors([
-                'primary' => Color::hex('#0F766E'),
+                'primary' => Color::hex('#0B6B63'),
                 'danger' => Color::Red,
                 'warning' => Color::hex('#F59E0B'),
                 'success' => Color::hex('#16A34A'),
