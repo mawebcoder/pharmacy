@@ -36,6 +36,9 @@
 | Shape and depth
 |   radius-card 12 px for cards, inputs and buttons; rounded-full for chips, badges and icon buttons; rounded-md for
 |   thumbnails. shadow-card on raised elements only (menus, popovers, sticky bars); cards rely on their border.
+|   Soft Clinical (owner, 2026-12-13): `glass` (frosted) only on what floats over the page: the sticky header, the
+|   bottom navigation and the floating sort and filter pill; product cards stay solid. `clay` (soft, puffy) on category
+|   cards, `clay-icon` on the icon of empty states. Nowhere near checkout or prices.
 |
 | Type: Vazirmatn; 12 / 14 / 16 / 18 / 20 / 24 px (text-xs … text-2xl) with line-height 1.7 for Persian body text
 |   (headings leading-9 / leading-10). Emphasis with weight (medium, bold), never italics.
@@ -273,6 +276,55 @@
     &::-webkit-scrollbar {
         display: none;
     }
+}
+
+/*
+| Frosted glass for bars that float over the page (Soft Clinical). The blur sits on ::before, because a backdrop-filter
+| on the bar itself would trap its position: fixed children (the full-screen search inside the header). The element
+| must be positioned (sticky, fixed or relative) and form a stacking context (a z-index, or `isolate`). Browsers
+| without backdrop-filter get the solid card.
+*/
+@utility glass {
+    background-color: rgb(255 255 255 / 0.72);
+    border-color: rgb(255 255 255 / 0.6);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        -webkit-backdrop-filter: blur(16px) saturate(150%);
+        backdrop-filter: blur(16px) saturate(150%);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background-color: var(--color-card);
+    }
+}
+
+/* Soft, puffy clay surface (Soft Clinical): a teal-tinted drop shadow with a light top edge and a shaded bottom edge. */
+@utility clay {
+    border-radius: 1.25rem;
+    background-color: var(--color-card);
+    box-shadow:
+        0 10px 22px -10px rgb(11 107 99 / 0.28),
+        inset 4px 4px 10px rgb(255 255 255 / 0.9),
+        inset -4px -5px 10px rgb(11 107 99 / 0.08);
+}
+
+/* A clay blob behind an empty state's icon. */
+@utility clay-icon {
+    display: grid;
+    place-items: center;
+    border-radius: 1.25rem;
+    background-color: var(--color-primary-100);
+    color: var(--color-primary-700);
+    box-shadow:
+        0 10px 18px -8px rgb(11 107 99 / 0.35),
+        inset 4px 4px 8px rgb(255 255 255 / 0.65),
+        inset -4px -5px 8px rgb(11 107 99 / 0.14);
 }
 
 /* Static page bodies and long catalog descriptions from the admin's rich editor (roadmap S29): readable Persian

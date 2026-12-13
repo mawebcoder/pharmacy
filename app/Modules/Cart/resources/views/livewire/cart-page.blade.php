@@ -40,7 +40,7 @@
     @if ($summary->isEmpty())
         {{-- The emptied cart ends the «حذف همه» blur. --}}
         <div class="rounded-card border border-line-200 bg-card px-6 py-12 text-center" x-data x-init="$store.cartRemoval.stopClearing()">
-            <span class="mx-auto grid size-14 place-items-center rounded-full bg-primary-50 text-primary-700">
+            <span class="clay-icon mx-auto size-16">
                 <x-heroicon-s-shopping-bag class="size-7" />
             </span>
             <p class="mt-4 font-bold text-ink-900">سبد خرید شما خالی است</p>
