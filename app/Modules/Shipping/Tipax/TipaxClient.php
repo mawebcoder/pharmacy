@@ -302,7 +302,10 @@ final readonly class TipaxClient
      */
     public function readyForPickup(int $customerId): array
     {
-        $response = $this->send('ready_for_pickup', fn (PendingRequest $request): Response => $request->withToken($this->token())->post($this->url($this->paths['ready_for_pickup']), $customerId));
+        $response = $this->send('ready_for_pickup', fn (PendingRequest $request): Response => $request->withToken($this->token())
+            // The body is the bare customer id as JSON (`123`), not an object.
+            ->withBody((string) $customerId, 'application/json')
+            ->post($this->url($this->paths['ready_for_pickup'])));
         $body = $response->json();
 
         if (is_array($body) && ($body['isSuccess'] ?? true) === false) {
