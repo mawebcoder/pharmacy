@@ -25,6 +25,8 @@ use Livewire\Component;
  * The product list of the category, brand, tag and search pages (roadmap B9.3): filters with counts, applied
  * filter chips, sort, and a grid that loads 20 more products as the shopper scrolls near its end, on every screen
  * (owner, 2026-11-27; replaces the numbered pages and «نمایش بیشتر» of S12). Filters live in the URL so lists can be shared.
+ * Page numbers alongside the scroll (owner, 2026-12-13): ?page=N opens the list at its Nth 20, a «صفحه N» divider starts
+ * each 20, the address bar's ?page= follows the 20 on screen, and numbered page links close the list.
  * GA4 (owner, 2026-12-11): view_item_list on opening, filter_list when a filter changes; cards send select_item.
  * <livewire:catalog::product-listing :category-id="$category->getId()" />
  *
@@ -110,24 +112,33 @@ final class ProductListing extends Component
     #[Url(except: '')]
     public string $sort = '';
 
-    /** How many products are shown: PER_PAGE more each time the shopper scrolls near the end. */
+    /** How many products are loaded from the list's start: PER_PAGE more each time the shopper scrolls near the end. */
     public int $shown = self::PER_PAGE;
 
-    /** The list's address without query, for the crawlable «صفحه بعد» link (roadmap S38). */
+    /** The page the list opened at (?page=N); «نمایش کالاهای قبلی» brings the earlier pages back one at a time. */
+    public int $firstPage = 1;
+
+    /** The list's address without query, for the crawlable page links (roadmap S38). */
     #[Locked]
     public string $listUrl = '';
 
-    /** Pages a ?page=N address may open at once (N × PER_PAGE products). */
+    /** The deepest page a ?page=N address opens (it loads N × PER_PAGE products to show the last PER_PAGE). */
     public const int MAX_CRAWL_PAGES = 50;
 
     /**
-     * ?page=N opens the list with its first N pages (search engines follow «صفحه بعد»; shoppers scroll instead).
+     * ?page=N opens the list at its Nth page, so each page shows its own 20 (search engines follow the page links;
+     * shoppers scroll on). A page past the list's end is not found.
      */
     public function mount(): void
     {
         $this->listUrl = request()->url();
-        $page = max(1, min(self::MAX_CRAWL_PAGES, (int) request()->query('page', '1')));
-        $this->shown = $page * self::PER_PAGE;
+        $this->firstPage = max(1, min(self::MAX_CRAWL_PAGES, (int) request()->query('page', '1')));
+        $this->shown = $this->firstPage * self::PER_PAGE;
+
+        if ($this->firstPage > 1 && $this->firstPage > $this->lastPage()) {
+            abort(404);
+        }
+
         $this->sendListView();
     }
 
@@ -149,15 +160,74 @@ final class ProductListing extends Component
     }
 
     /**
-     * The next page's address for search engines, only for the unfiltered list (filtered ones are not indexed).
+     * A page's address for search engines and shoppers, only on the unfiltered list (filtered ones are not indexed).
      */
+    public function pageUrl(int $page): ?string
+    {
+        if (! $this->hasPageLinks() || $page < 1 || $page > min($this->lastPage(), self::MAX_CRAWL_PAGES)) {
+            return null;
+        }
+
+        return $page === 1 ? $this->listUrl : $this->listUrl.'?page='.$page;
+    }
+
     public function nextPageUrl(): ?string
     {
-        $nextPage = intdiv($this->shown, self::PER_PAGE) + 1;
+        return $this->pageUrl($this->lastLoadedPage() + 1);
+    }
 
-        return $this->appliedFilters() === [] && $this->query === null && $this->sort === '' && $nextPage <= self::MAX_CRAWL_PAGES && $this->listUrl !== ''
-            ? $this->listUrl.'?page='.$nextPage
-            : null;
+    public function hasPageLinks(): bool
+    {
+        return $this->listUrl !== '' && $this->query === null && $this->sort === '' && $this->appliedFilters() === [];
+    }
+
+    /** How many pages of PER_PAGE the whole list has. */
+    public function lastPage(): int
+    {
+        return max(1, (int) ceil($this->result->products->total() / self::PER_PAGE));
+    }
+
+    public function lastLoadedPage(): int
+    {
+        return intdiv($this->shown, self::PER_PAGE);
+    }
+
+    /**
+     * The products on screen, by page number: from the page the list opened at to the last one loaded.
+     *
+     * @return array<int, list<Product>>
+     */
+    public function productPages(): array
+    {
+        $offset = ($this->firstPage - 1) * self::PER_PAGE;
+        $pages = [];
+
+        foreach (array_chunk(array_slice($this->result->products->items(), $offset), self::PER_PAGE) as $index => $products) {
+            $pages[$this->firstPage + $index] = $products;
+        }
+
+        return $pages;
+    }
+
+    /**
+     * The numbered page links below the list: the first, the last, and two either side of the page it opened at.
+     *
+     * @return list<int|null> page numbers, null for a gap («…»)
+     */
+    public function pageLinks(): array
+    {
+        $last = min($this->lastPage(), self::MAX_CRAWL_PAGES);
+        $links = [];
+
+        foreach (range(1, $last) as $page) {
+            if ($page === 1 || $page === $last || abs($page - $this->firstPage) <= 2) {
+                $links[] = $page;
+            } elseif (end($links) !== null) {
+                $links[] = null;
+            }
+        }
+
+        return $links;
     }
 
     /**
@@ -167,8 +237,9 @@ final class ProductListing extends Component
      */
     public function updated(string $property): void
     {
-        if ($property !== 'shown') {
+        if (! in_array($property, ['shown', 'firstPage'], true)) {
             $this->shown = self::PER_PAGE;
+            $this->firstPage = 1;
             unset($this->result);
             $this->dispatch('listing-filtered', brands: $this->brands, flashDeal: $this->flashDeal);
             $this->sendFilterUse(Str::before($property, '.'));
@@ -176,15 +247,16 @@ final class ProductListing extends Component
     }
 
     /**
-     * GA4 view_item_list with the first page of products shown.
+     * GA4 view_item_list with the page of products the list opened at.
      */
     private function sendListView(): void
     {
         $listId = $this->analyticsListId();
+        $offset = ($this->firstPage - 1) * self::PER_PAGE;
         $items = [];
 
-        foreach (array_slice($this->result->products->items(), 0, self::PER_PAGE) as $index => $product) {
-            $items[] = AnalyticsItems::fromProduct($product, extra: ['item_list_id' => $listId, 'item_list_name' => $listId, 'index' => $index]);
+        foreach ($this->productPages()[$this->firstPage] ?? [] as $index => $product) {
+            $items[] = AnalyticsItems::fromProduct($product, extra: ['item_list_id' => $listId, 'item_list_name' => $listId, 'index' => $offset + $index]);
         }
 
         if ($items !== []) {
@@ -221,6 +293,11 @@ final class ProductListing extends Component
 
         $this->shown += self::PER_PAGE;
         unset($this->result);
+    }
+
+    public function loadPrevious(): void
+    {
+        $this->firstPage = max(1, $this->firstPage - 1);
     }
 
     public function removeBrand(int $brandId): void

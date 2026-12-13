@@ -49,6 +49,11 @@ final readonly class SiteScan
                 continue;
             }
 
+            // A list of one page has no ?page=2: it is rightly not found (owner, 2026-12-13).
+            if ($page->status === 404 && str_contains($path, 'page=')) {
+                continue;
+            }
+
             $issues = [...$issues, ...SeoPageChecks::check($page)];
 
             // Tracking links and further pages of a list point their canonical elsewhere or may share the first page's title.
