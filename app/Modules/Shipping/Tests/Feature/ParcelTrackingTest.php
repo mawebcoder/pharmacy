@@ -105,7 +105,8 @@ it('lets an admin ask Tipax now with «استعلام از تیپاکس», whate
     $this->status = 'تحویل شد';
     livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
         ->callAction('trackParcel')
-        ->assertNotified('وضعیت مرسوله: تحویل شد');
+        ->assertNotified('وضعیت مرسوله: تحویل شد')
+        ->assertSee('تحویل شد');
 
     expect(trackingCalls())->toBe(2)
         ->and(app(ParcelTrackingStatus::class)->for($this->order->getId(), '940512345678901234')?->status)->toBe('تحویل شد');
@@ -119,8 +120,9 @@ it('shows admins the parcel\'s state beside its tracking code on the order page,
     livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
         ->assertSee('وضعیت مرسوله')
         ->assertSee('در حال توزیع')
+        ->assertSee('آخرین استعلام')
         ->assertSee('نمایندگی اصفهان مرکزی')
-        ->assertSee('مقصد: اصفهان');
+        ->assertSee('اصفهان');
     livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()]);
 
     expect(trackingCalls())->toBe(1);

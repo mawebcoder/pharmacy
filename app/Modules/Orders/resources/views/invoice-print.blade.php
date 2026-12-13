@@ -37,7 +37,7 @@
             </td>
             <td style="width: 33%; text-align: center;">
                 <div>شماره فاکتور: <b dir="ltr">{{ $order->getNumber() }}</b></div>
-                <div>تاریخ: {{ JalaliDate::display($order->getOrderDate(), 'Y/m/d') }}</div>
+                <div>تاریخ: {{ JalaliDate::display($order->getOrderDate()) }}</div>
             </td>
             <td style="width: 33%; text-align: left;">
                 @if ($order->getTrackingCode())
