@@ -107,7 +107,7 @@
                 {{-- Empty result, like the empty cart (owner, 2026-11-15): one clear way on — the same list without filters,
                      or the shop when nothing was filtered. --}}
                 <div class="rounded-card border border-line-200 bg-card px-6 py-12 text-center" wire:loading.class="xl:hidden" wire:target.except="loadMore">
-                    <span class="mx-auto grid size-14 place-items-center rounded-full bg-primary-50 text-primary-700">
+                    <span class="clay-icon mx-auto size-16">
                         <x-heroicon-s-magnifying-glass class="size-7" />
                     </span>
                     <p class="mt-4 font-bold text-ink-900">کالایی با این مشخصات پیدا نشد</p>
@@ -212,7 +212,7 @@
          2026-12-13). --}}
     <div class="h-16 xl:hidden" aria-hidden="true"></div>
     <div class="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-30 flex justify-center px-4 md:bottom-6 xl:hidden">
-        <div class="listing-tools-beat pointer-events-auto flex items-center gap-1 rounded-full border border-line-200 bg-card/95 p-1 shadow-[0_12px_32px_-6px_rgb(15_118_110/0.5),0_4px_14px_rgb(3_7_18/0.18)] backdrop-blur">
+        <div class="listing-tools-beat glass pointer-events-auto relative isolate flex items-center gap-1 rounded-full border p-1 shadow-[0_12px_32px_-6px_rgb(11_107_99/0.5),0_4px_14px_rgb(3_7_18/0.18)]">
             <button type="button" x-on:click="$tsui.open.modal('listing-sort')" aria-label="مرتب‌سازی: {{ $currentSort->label() }}" class="relative grid size-12 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
                 <x-heroicon-o-bars-arrow-down class="size-6" />
                 @if ($this->sort !== '')

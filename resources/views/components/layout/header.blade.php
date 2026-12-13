@@ -11,7 +11,7 @@
 {{-- Publishes the header's current height as --header-height for sticky bars below it (e.g. the brand letter bar).
      While the full-screen search is open (phones, tablets) the header, which holds it, rises above the bottom nav. --}}
 <header
-    @class(['sticky top-0 z-40 border-b border-line-200 bg-card max-xl:[html[data-search-open]_&]:z-[70]', 'max-md:hidden' => $hiddenOnPhones])
+    @class(['glass sticky top-0 z-40 border-b border-line-200/70 max-xl:[html[data-search-open]_&]:z-[70]', 'max-md:hidden' => $hiddenOnPhones])
     x-data
     x-init="
         const publishHeight = () => document.documentElement.style.setProperty('--header-height', $el.offsetHeight + 'px');
