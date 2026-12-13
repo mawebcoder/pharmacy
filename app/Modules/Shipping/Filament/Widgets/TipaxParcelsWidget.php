@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace App\Modules\Shipping\Filament\Widgets;
 
 use App\Modules\Orders\Filament\Resources\Orders\OrderResource;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Shared\Support\JalaliDate;
+use App\Modules\Shared\Support\PersianDigits;
+use App\Modules\Shipping\Data\ParcelStatusData;
 use App\Modules\Shipping\Enums\TipaxParcelStage;
 use App\Modules\Shipping\Enums\TipaxShipmentKind;
 use App\Modules\Shipping\Exceptions\TipaxRequestFailed;
+use App\Modules\Shipping\Queries\ParcelTrackingStatus;
 use App\Modules\Shipping\Queries\TipaxDashboard;
 use App\Modules\Shipping\ShippingServiceProvider;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -20,13 +25,14 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 
 /**
- * «مرسوله‌های تیپاکس در راه» on the admin dashboard, for staff who see orders: each box still out with its order
- * number, Tipax tracking codes, where Tipax says it is and whether it is stuck; super admins can open what each
- * parcel cost at Tipax («جزئیات هزینه»).
+ * «مرسوله‌های تیپاکس در راه» on «تیپاکس» in «ارسال» (TipaxPage), for staff who see orders: each box still out with its order
+ * number, Tipax tracking codes, where Tipax says it is and whether it is stuck, and the last answer of «استعلام» for
+ * a box to the customer in its own column («نتیجه استعلام», as on the order page; owner 2026-12-13); super admins can
+ * open what each parcel cost at Tipax («جزئیات هزینه»).
  */
 final class TipaxParcelsWidget extends TableWidget
 {
-    protected static ?int $sort = 3;
+    protected static bool $isDiscovered = false;
 
     /** @var int|string|array<string, int|null> */
     protected int|string|array $columnSpan = 'full';
@@ -74,11 +80,23 @@ final class TipaxParcelsWidget extends TableWidget
                     ->label('آخرین وضعیت در تیپاکس')
                     ->placeholder('—')
                     ->wrap(),
+                TextColumn::make('inquiry')
+                    ->label('نتیجه استعلام')
+                    ->html()
+                    ->state(fn (array $record): ?string => $record['inquiry'])
+                    ->placeholder('هنوز استعلام نشده')
+                    ->wrap(),
                 TextColumn::make('registered_at')
                     ->label('ثبت در تیپاکس')
                     ->formatStateUsing(fn (?string $state): string => $state === null ? '—' : JalaliDate::display(Carbon::parse($state), 'j F، H:i')),
             ])
             ->recordActions([
+                // Tipax's BriefTracking for the order's code now, kept for the order pages too (owner, 2026-12-13).
+                Action::make('inquire')
+                    ->label('استعلام')
+                    ->icon(Heroicon::OutlinedMapPin)
+                    ->visible(fn (array $record): bool => $record['kind'] === TipaxShipmentKind::Outbound->value)
+                    ->action(fn (array $record) => $this->inquire((int) $record['order_id'])),
                 Action::make('priceDetail')
                     ->label('جزئیات هزینه')
                     ->icon(Heroicon::OutlinedReceiptPercent)
@@ -106,13 +124,17 @@ final class TipaxParcelsWidget extends TableWidget
     {
         $records = [];
         $search = trim((string) $search);
+        $parcels = app(TipaxDashboard::class)->parcels()['parcels'];
+        $answers = app(ParcelTrackingStatus::class)->savedForOrders(array_values(array_unique(array_column($parcels, 'order_id'))));
 
-        foreach (app(TipaxDashboard::class)->parcels()['parcels'] as $parcel) {
+        foreach ($parcels as $parcel) {
             if ($search !== '' && ! str_contains($parcel['order_number'].' '.implode(' ', $parcel['tracking_codes']), $search)) {
                 continue;
             }
 
-            $records[$parcel['id']] = $parcel;
+            $answer = $answers[$parcel['order_id']] ?? null;
+            $isThisParcel = $answer !== null && $parcel['kind'] === TipaxShipmentKind::Outbound->value && in_array($answer['tracking_code'], $parcel['tracking_codes'], true);
+            $records[$parcel['id']] = [...$parcel, 'inquiry' => $isThisParcel ? $this->inquiryHtml($answer['parcel']) : null];
         }
 
         return $records;
@@ -137,6 +159,41 @@ final class TipaxParcelsWidget extends TableWidget
         }
 
         return $details;
+    }
+
+    private function inquire(int $orderId): void
+    {
+        $code = (string) Order::query()->whereKey($orderId)->value(Order::COLUMN_TRACKING_CODE);
+
+        if ($code === '') {
+            Notification::make()->warning()->title('این سفارش کد رهگیری ندارد.')->send();
+
+            return;
+        }
+
+        try {
+            $parcel = app(ParcelTrackingStatus::class)->checkNow($orderId, $code);
+        } catch (TipaxRequestFailed $failed) {
+            Notification::make()->danger()->title('تیپاکس پاسخ نداد.')->body($failed->getMessage())->send();
+
+            return;
+        }
+
+        $this->flushCachedTableRecords();
+        Notification::make()->success()->title('وضعیت مرسوله: '.($parcel->status ?? 'نامشخص'))->send();
+    }
+
+    private function inquiryHtml(ParcelStatusData $parcel): string
+    {
+        $details = array_filter([
+            $parcel->destinationCity === null ? null : 'مقصد: '.e($parcel->destinationCity),
+            $parcel->branch === null ? null : 'نمایندگی: '.e($parcel->branch),
+            $parcel->deliveredAt === null ? null : 'تحویل: <bdi dir="ltr">'.e(PersianDigits::toPersian($parcel->deliveredAt)).'</bdi>',
+        ]);
+
+        return '<div class="font-medium">'.e($parcel->status ?? 'نامشخص').'</div>'
+            .($details === [] ? '' : '<div class="text-xs text-gray-500">'.implode(' · ', $details).'</div>')
+            .($parcel->syncedAt === null ? '' : '<div class="text-xs text-gray-500">'.e(JalaliDate::display($parcel->syncedAt, 'j F، H:i')).'</div>');
     }
 
     private function description(): string

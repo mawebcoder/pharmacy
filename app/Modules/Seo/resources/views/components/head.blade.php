@@ -12,8 +12,11 @@
 
 @php
     $siteName = (string) config('app.display_name');
+    // A list's ?page=N gets its own title and description (owner, 2026-12-13): «… - صفحه ۲».
+    $pageSuffix = SeoDefaults::pageSuffix(request());
+    $title = filled($title) ? $title.$pageSuffix : $title;
     $fullTitle = filled($title) ? $title.' | '.$siteName : $siteName;
-    $metaDescription = $seo?->description ?? (filled($description) ? $description : SeoDefaults::DESCRIPTION);
+    $metaDescription = ($seo?->description ?? (filled($description) ? $description : SeoDefaults::DESCRIPTION)).$pageSuffix;
     $canonical = SeoDefaults::canonical(request());
     $noindex = SeoDefaults::isNoindex(request(), $seo);
     $shareTitle = filled($title) ? $title : $siteName;

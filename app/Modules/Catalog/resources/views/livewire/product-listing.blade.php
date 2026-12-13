@@ -8,12 +8,32 @@
 @endphp
 
 {{-- After a filter change the page glides up to the top of the list, just below the sticky header; only up, never
-     down, and at once for visitors who asked for less motion. --}}
+     down, and at once for visitors who asked for less motion. The address bar's ?page= follows the page whose divider
+     last passed the middle of the screen (owner, 2026-12-13), keeping the filters and Livewire's history state. --}}
 <section
     aria-labelledby="listing-title"
     class="space-y-2 md:space-y-4"
-    x-data
+    x-data="{
+        setPage(page) {
+            const url = new URL(window.location.href);
+            page > 1 ? url.searchParams.set('page', page) : url.searchParams.delete('page');
+            if (url.href !== window.location.href) {
+                history.replaceState(history.state, '', url);
+            }
+        },
+        syncPage() {
+            const grid = $el.querySelector('[data-first-page]');
+            if (! grid) return;
+            let page = Number(grid.dataset.firstPage);
+            for (const divider of grid.querySelectorAll('[data-listing-page]')) {
+                if (divider.getBoundingClientRect().top < window.innerHeight / 2) page = Number(divider.dataset.listingPage);
+            }
+            this.setPage(page);
+        },
+    }"
+    x-on:scroll.window.throttle.200ms="syncPage()"
     x-on:listing-filtered.window="
+        setPage(1);
         const offset = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0) + 12;
         const top = $el.getBoundingClientRect().top + window.scrollY - offset;
         if (window.scrollY > top) {
@@ -105,30 +125,82 @@
                     @endif
                 </div>
             @else
-                <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4" wire:loading.class="opacity-60 xl:hidden" wire:target.except="loadMore">
-                    @foreach ($products as $product)
-                        <li wire:key="listing-product-{{ $product->getId() }}">
-                            {{-- The first row is above the fold, so its photos load at once (GTmetrix: lazy LCP image). --}}
-                            <x-catalog::product-card :product="$product" :href="$this->productHref($product)" :priority="$loop->index < 4" :list-id="$this->analyticsListId()" :list-index="$loop->index" />
-                        </li>
+                {{-- Opened at ?page=N: the earlier pages come back one at a time, above. --}}
+                @if ($firstPage > 1)
+                    <div class="flex justify-center">
+                        <button type="button" wire:click="loadPrevious" class="inline-flex h-10 items-center gap-2 rounded-full border border-line-200 bg-card px-4 text-sm text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
+                            <x-heroicon-o-arrow-up class="size-4" />
+                            نمایش کالاهای صفحه {{ PersianDigits::toPersian($firstPage - 1) }}
+                            <x-ui.spinner class="size-4" wire:loading wire:target="loadPrevious" />
+                        </button>
+                    </div>
+                @endif
+
+                <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4" data-first-page="{{ $firstPage }}" wire:loading.class="opacity-60 xl:hidden" wire:target.except="loadMore,loadPrevious">
+                    @foreach ($this->productPages() as $page => $pageProducts)
+                        {{-- Each page of 20 after the first on screen starts with its number, a link on the unfiltered list. --}}
+                        @if ($page > $firstPage)
+                            <li wire:key="listing-page-{{ $page }}" data-listing-page="{{ $page }}" class="col-span-full flex items-center gap-3 py-1 text-xs text-ink-500">
+                                <span class="h-px flex-1 bg-line-200" aria-hidden="true"></span>
+                                @if ($pageUrl = $this->pageUrl($page))
+                                    <a href="{{ $pageUrl }}" class="rounded-full px-2 py-1 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700">صفحه {{ PersianDigits::toPersian($page) }}</a>
+                                @else
+                                    <span class="px-2 py-1">صفحه {{ PersianDigits::toPersian($page) }}</span>
+                                @endif
+                                <span class="h-px flex-1 bg-line-200" aria-hidden="true"></span>
+                            </li>
+                        @endif
+                        @foreach ($pageProducts as $product)
+                            @php($listIndex = ($page - 1) * $this::PER_PAGE + $loop->index)
+                            <li wire:key="listing-product-{{ $product->getId() }}">
+                                {{-- The first row is above the fold, so its photos load at once (GTmetrix: lazy LCP image). --}}
+                                <x-catalog::product-card :product="$product" :href="$this->productHref($product)" :priority="$page === $firstPage && $loop->index < 4" :list-id="$this->analyticsListId()" :list-index="$listIndex" />
+                            </li>
+                        @endforeach
                     @endforeach
                 </ul>
 
                 {{-- No pages: the next 20 load when this row of placeholder cards comes near the screen (owner, 2026-11-27).
                      Keyed by the count, so after each load the new row is watched again. --}}
                 @if ($this->hasMore())
-                    <div wire:key="listing-more-{{ $products->count() }}" x-data x-intersect.margin.600px="$wire.loadMore()">
+                    <div wire:key="listing-more-{{ $shown }}" x-data x-intersect.margin.600px="$wire.loadMore()">
                         <ul class="grid animate-pulse grid-cols-2 gap-3 motion-reduce:animate-none md:grid-cols-3 md:gap-4 xl:grid-cols-4" aria-hidden="true">
                             @foreach (range(1, 4) as $placeholder)
                                 <li @class(['hidden md:block' => $placeholder === 3, 'hidden xl:block' => $placeholder === 4])><x-ui.product-card-skeleton /></li>
                             @endforeach
                         </ul>
                         <p class="sr-only" role="status" wire:loading wire:target="loadMore">در حال نمایش کالاهای بیشتر</p>
-                        {{-- For search engines (roadmap S38): the same list with the next 20 too; shoppers scroll instead. --}}
-                        @if ($nextPageUrl = $this->nextPageUrl())
-                            <a href="{{ $nextPageUrl }}" rel="next" class="sr-only" tabindex="-1">صفحه بعد</a>
-                        @endif
                     </div>
+                @endif
+
+                {{-- Numbered pages (roadmap S38, owner 2026-12-13): crawlable links on the unfiltered list; shoppers mostly
+                     scroll, so they sit quietly below it. --}}
+                @if ($this->hasPageLinks() && $this->lastPage() > 1)
+                    @php($nextPageUrl = $this->nextPageUrl())
+                    @php($previousPageUrl = $this->pageUrl($firstPage - 1))
+                    <nav aria-label="صفحه‌ها" class="flex flex-wrap items-center justify-center gap-1 text-sm">
+                        @if ($previousPageUrl)
+                            <a href="{{ $previousPageUrl }}" rel="prev" class="grid size-10 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
+                                <x-heroicon-s-chevron-right class="size-5" />
+                                <span class="sr-only">صفحه قبل</span>
+                            </a>
+                        @endif
+                        @foreach ($this->pageLinks() as $page)
+                            @if ($page === null)
+                                <span class="grid size-10 place-items-center text-ink-500" aria-hidden="true">…</span>
+                            @elseif ($page === $firstPage)
+                                <span aria-current="page" class="grid size-10 place-items-center rounded-full bg-primary-700 font-bold text-white">{{ PersianDigits::toPersian($page) }}</span>
+                            @else
+                                <a href="{{ $this->pageUrl($page) }}" class="grid size-10 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">{{ PersianDigits::toPersian($page) }}</a>
+                            @endif
+                        @endforeach
+                        @if ($nextPageUrl)
+                            <a href="{{ $nextPageUrl }}" rel="next" class="grid size-10 place-items-center rounded-full text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700">
+                                <x-heroicon-s-chevron-left class="size-5" />
+                                <span class="sr-only">صفحه بعد</span>
+                            </a>
+                        @endif
+                    </nav>
                 @endif
             @endif
         </div>

@@ -19,7 +19,7 @@
         <tbody>
             @foreach ($changes as $change)
                 <tr>
-                    <td style="padding: 0.5rem; white-space: nowrap;">{{ JalaliDate::display($change->getCreatedAt(), 'Y/m/d H:i') }}</td>
+                    <td style="padding: 0.5rem; white-space: nowrap;">{{ JalaliDate::dateTime($change->getCreatedAt()) }}</td>
                     <td style="padding: 0.5rem;">{{ $change->getEvent()->label() }}</td>
                     <td style="padding: 0.5rem; white-space: nowrap;">{{ $change->getCost() ? Toman::format($change->getCost()) : '—' }}</td>
                     <td style="padding: 0.5rem;">{{ $yesNo($change->getIsAvailable()) }}</td>

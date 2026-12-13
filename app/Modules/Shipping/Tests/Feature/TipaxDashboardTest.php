@@ -9,6 +9,7 @@ use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Shipping\Enums\TipaxShipmentKind;
 use App\Modules\Shipping\Enums\TipaxShipmentStatus;
+use App\Modules\Shipping\Filament\Pages\TipaxPage;
 use App\Modules\Shipping\Filament\Widgets\TipaxMismatchesWidget;
 use App\Modules\Shipping\Filament\Widgets\TipaxParcelsWidget;
 use App\Modules\Shipping\Filament\Widgets\TipaxStatsWidget;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Http;
 use function Pest\Livewire\livewire;
 
 /*
-| Tipax on the admin dashboard (owner, 2026-12-12): the boxes still out with their orders and Tipax status, stuck
+| «تیپاکس» in «ارسال» (owner, 2026-12-12; moved off the dashboard 2026-12-13): the boxes still out with their orders and Tipax status, stuck
 | parcels, the wallet (alerted below the threshold), costs against what customers paid, tickets and mismatches.
 */
 
@@ -55,6 +56,9 @@ beforeEach(function (): void {
             ['trackingCode' => 'TPX-ON-WAY', 'statusId' => 62, 'status' => 'در مسیر مبدا'],
             ['trackingCode' => 'TPX-DONE', 'statusId' => 50, 'status' => 'تحویل به گیرنده'],
         ]]),
+        str_contains($request->url(), 'Tracking/BriefTracking') => Http::response([
+            'contractStatusName' => 'در حال توزیع', 'receiverCityName' => 'اصفهان', 'assignedAgencyName' => 'نمایندگی اصفهان مرکزی', 'terminateTime' => null,
+        ]),
         str_contains($request->url(), 'Customers/Wallet') => Http::response((string) $this->wallet),
         str_contains($request->url(), 'Customers/Remain') => Http::response('-1200000'),
         str_ends_with($request->url(), 'api/OM/v4/Customers') => Http::response(['customerId' => 77, 'fullName' => 'هوتانا']),
@@ -157,6 +161,38 @@ it('shows super admins the wallet, red below the threshold and linked to the cha
     livewire(TipaxTransactionsWidget::class)->assertSee('هزینه ارسال PH-1001')->assertSee('۸۵٬۰۰۰ تومان');
 
     Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'GetSumTotalAmountByTrackingCodes') && $request->data() === ['TPX-ON-WAY']);
+});
+
+it('is a page in «ارسال» for staff who see orders, not on the dashboard', function (): void {
+    test()->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->create(), 'admin');
+    expect(TipaxPage::canAccess())->toBeFalse();
+
+    actingAsOrderStaff();
+    expect(TipaxPage::canAccess())->toBeTrue()
+        ->and(TipaxPage::getNavigationGroup())->toBe('ارسال');
+    livewire(TipaxPage::class)->assertOk()->assertSee('تیپاکس');
+
+    foreach ([TipaxStatsWidget::class, TipaxParcelsWidget::class, TipaxTicketsWidget::class, TipaxMismatchesWidget::class, TipaxTransactionsWidget::class] as $widget) {
+        expect($widget::isDiscovered())->toBeFalse();
+    }
+});
+
+it('asks Tipax for a box with «استعلام» and shows the answer in the row\'s «نتیجه استعلام» column', function (): void {
+    actingAsOrderStaff();
+    $this->onTheWay->setTrackingCode('TPX-ON-WAY')->save();
+    $shipmentId = TipaxShipment::query()->where(TipaxShipment::COLUMN_ORDER_ID, $this->onTheWay->getId())->value('id');
+
+    livewire(TipaxParcelsWidget::class)
+        ->assertSee('نتیجه استعلام')
+        ->assertSee('هنوز استعلام نشده')
+        ->assertDontSee('در حال توزیع')
+        ->callTableAction('inquire', $shipmentId)
+        ->assertNotified('وضعیت مرسوله: در حال توزیع')
+        ->assertSee('در حال توزیع')
+        ->assertSee('مقصد: اصفهان')
+        ->assertSee('نمایندگی اصفهان مرکزی');
+
+    expect(tipaxCalls('Tracking/BriefTracking/TPX-ON-WAY'))->toBe(1);
 });
 
 it('hides the wallet, transactions and costs from staff other than super admins', function (): void {

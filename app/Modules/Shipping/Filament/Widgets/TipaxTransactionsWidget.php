@@ -15,12 +15,12 @@ use Filament\Widgets\TableWidget;
 use Illuminate\Support\Carbon;
 
 /**
- * «تراکنش‌های حساب تیپاکس» on the admin dashboard, for super admins: the account's latest financial documents (what
+ * «تراکنش‌های حساب تیپاکس» on «تیپاکس» in «ارسال» (TipaxPage), for super admins: the account's latest financial documents (what
  * each shipment cost, wallet charges) as Tipax reports them.
  */
 final class TipaxTransactionsWidget extends TableWidget
 {
-    protected static ?int $sort = 7;
+    protected static bool $isDiscovered = false;
 
     /** @var int|string|array<string, int|null> */
     protected int|string|array $columnSpan = 'full';

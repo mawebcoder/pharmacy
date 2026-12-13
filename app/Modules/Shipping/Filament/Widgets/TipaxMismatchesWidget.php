@@ -12,12 +12,12 @@ use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 
 /**
- * «مغایرت سفارش‌ها با تیپاکس» on the admin dashboard (owner, 2026-12-12), for staff who see orders: orders Tipax has
+ * «مغایرت سفارش‌ها با تیپاکس» on «تیپاکس» in «ارسال» (TipaxPage; owner, 2026-12-12/13), for staff who see orders: orders Tipax has
  * that the site did not register, and registrations the site holds that Tipax does not list (last 60 days).
  */
 final class TipaxMismatchesWidget extends TableWidget
 {
-    protected static ?int $sort = 6;
+    protected static bool $isDiscovered = false;
 
     /** @var int|string|array<string, int|null> */
     protected int|string|array $columnSpan = 'full';

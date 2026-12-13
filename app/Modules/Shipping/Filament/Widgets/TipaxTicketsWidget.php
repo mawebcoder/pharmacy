@@ -11,12 +11,12 @@ use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 
 /**
- * «تیکت‌های پشتیبانی تیپاکس» on the admin dashboard (owner, 2026-12-12), for staff who see orders: the account's
+ * «تیکت‌های پشتیبانی تیپاکس» on «تیپاکس» in «ارسال» (TipaxPage; owner, 2026-12-12/13), for staff who see orders: the account's
  * latest support tickets at Tipax with their department, priority and status. Tickets are opened in Tipax's panel.
  */
 final class TipaxTicketsWidget extends TableWidget
 {
-    protected static ?int $sort = 5;
+    protected static bool $isDiscovered = false;
 
     /** @var int|string|array<string, int|null> */
     protected int|string|array $columnSpan = 'full';

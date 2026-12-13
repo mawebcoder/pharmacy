@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Seo\Support;
 
 use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Shared\Support\PersianDigits;
 use Illuminate\Http\Request;
 
 /**
@@ -34,6 +35,16 @@ final class SeoDefaults
     private static function isIgnoredParameter(string $key): bool
     {
         return $key === 'page' || str_starts_with($key, 'utm_') || in_array($key, self::TRACKING_PARAMETERS, true);
+    }
+
+    /**
+     * « - صفحه N» for the title and description of a list's ?page=N (N > 1), so its pages do not repeat the first's.
+     */
+    public static function pageSuffix(Request $request): string
+    {
+        $page = (int) $request->query('page', '1');
+
+        return $page > 1 ? ' - صفحه '.PersianDigits::toPersian($page) : '';
     }
 
     public static function canonical(Request $request): string

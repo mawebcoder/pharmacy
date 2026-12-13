@@ -17,18 +17,16 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Carbon;
 
 /**
- * «تیپاکس» on the admin dashboard (owner, 2026-12-12), for staff who see orders: boxes on the way, waiting for pickup,
+ * The counts on «تیپاکس» in «ارسال» (TipaxPage; owner, 2026-12-12/13), for staff who see orders: boxes on the way, waiting for pickup,
  * stuck, sent back, returns coming in, parcels Tipax is ready to collect and registrations that failed this week.
  * Super admins also see the wallet (red below TIPAX_LOW_WALLET_BELOW, linked to the charge page when set), the
  * balance, and what the boxes out cost at Tipax against what customers paid for shipping.
  */
 final class TipaxStatsWidget extends StatsOverviewWidget
 {
-    protected static ?int $sort = 2;
+    protected static bool $isDiscovered = false;
 
     protected ?string $pollingInterval = null;
-
-    protected ?string $heading = 'تیپاکس';
 
     public static function canView(): bool
     {

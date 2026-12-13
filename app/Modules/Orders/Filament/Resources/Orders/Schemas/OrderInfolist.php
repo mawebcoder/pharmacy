@@ -24,7 +24,9 @@ use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Actions\PackOrder;
+use App\Modules\Shipping\Data\ParcelStatusData;
 use App\Modules\Shipping\Queries\OrderParcels;
+use App\Modules\Shipping\Queries\ParcelTrackingStatus;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -68,12 +70,11 @@ final class OrderInfolist
                         ->color(fn (Order $record): string => $record->getSourcingStatus()?->color() ?? 'gray')
                         ->url(fn (Order $record): ?string => $record->getPurchase() === null ? null : OrderPurchaseResource::getUrl('view', ['record' => $record->getPurchase()->getId()]))
                         ->visible(fn (Order $record): bool => $record->getStatus()->isPurchase() || $record->getPurchase() !== null),
+                    // Before shipping; once there is a code it is in «مرسوله».
                     TextEntry::make(Order::COLUMN_TRACKING_CODE)
                         ->label('کد رهگیری مرسوله')
-                        ->copyable()
-                        ->weight('bold')
                         ->placeholder('هنوز ثبت نشده')
-                        ->extraAttributes(['dir' => 'ltr']),
+                        ->visible(fn (Order $record): bool => blank($record->getTrackingCode())),
                     // Where it was placed and by whom, and a panel order's discount and payment link (owner, 2026-11-19).
                     TextEntry::make(Order::COLUMN_SOURCE)
                         ->label('ثبت در')
@@ -162,6 +163,7 @@ final class OrderInfolist
                         ->visible(fn (Order $record): bool => $record->getRefundShippingAmount() !== null),
                 ]),
 
+            self::parcelStatusSection(),
             Section::make('اقلام')
                 ->columnSpanFull()
                 ->schema([
@@ -281,6 +283,57 @@ final class OrderInfolist
                         ]),
                 ]),
         ]);
+    }
+
+    private static function parcelStatus(Order $record): ?ParcelStatusData
+    {
+        $parcels = app(ParcelTrackingStatus::class);
+        $code = (string) $record->getTrackingCode();
+
+        return $record->getStatus() === OrderStatus::OnTheWay
+            ? $parcels->for($record->getId(), $code)
+            : $parcels->saved($record->getId(), $code);
+    }
+
+    /**
+     * «مرسوله» (owner, 2026-12-13): the tracking code and Tipax's state of the parcel, as on the customer's order page;
+     * asked at most once an hour while on its way, else the last answer; «استعلام از تیپاکس» asks at once.
+     */
+    private static function parcelStatusSection(): Section
+    {
+        $detail = fn (string $name, string $label, callable $value): TextEntry => TextEntry::make($name)
+            ->label($label)
+            ->state(fn (Order $record): ?string => ($parcel = self::parcelStatus($record)) === null ? null : $value($parcel))
+            ->placeholder('—');
+
+        return Section::make('مرسوله')
+            ->key('parcel_status')
+            ->icon(Heroicon::OutlinedTruck)
+            ->columnSpanFull()
+            ->columns(['default' => 1, 'md' => 3, 'xl' => 6])
+            ->visible(fn (Order $record): bool => filled($record->getTrackingCode()))
+            ->schema([
+                TextEntry::make(Order::COLUMN_TRACKING_CODE)
+                    ->label('کد رهگیری')
+                    ->copyable()
+                    ->weight('bold')
+                    ->extraAttributes(['dir' => 'ltr']),
+                TextEntry::make('parcel_status')
+                    ->label('وضعیت در تیپاکس')
+                    ->badge()
+                    ->state(fn (Order $record): string => self::parcelStatus($record)->status ?? 'هنوز استعلام نشده')
+                    ->color(fn (Order $record): string => match (true) {
+                        ($parcel = self::parcelStatus($record)) === null => 'gray',
+                        $parcel->isDelivered() => 'success',
+                        $parcel->deliveredAt !== null => 'danger',
+                        $parcel->status === ParcelStatusData::AWAITING_PICKUP => 'warning',
+                        default => 'info',
+                    }),
+                $detail('parcel_destination', 'مقصد', fn (ParcelStatusData $parcel): ?string => $parcel->destinationCity),
+                $detail('parcel_branch', 'نمایندگی', fn (ParcelStatusData $parcel): ?string => $parcel->branch),
+                $detail('parcel_delivered_at', 'زمان تحویل', fn (ParcelStatusData $parcel): ?string => $parcel->deliveredAt === null ? null : PersianDigits::toPersian($parcel->deliveredAt)),
+                $detail('parcel_synced_at', 'آخرین استعلام', fn (ParcelStatusData $parcel): ?string => $parcel->syncedAt === null ? null : JalaliDate::display($parcel->syncedAt, 'j F Y، H:i')),
+            ]);
     }
 
     /**

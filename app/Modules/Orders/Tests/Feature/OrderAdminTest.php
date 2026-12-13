@@ -178,7 +178,7 @@ describe('as an operator', function (): void {
 
         $this->get(OrderResource::getUrl('view', ['record' => $order]))
             ->assertOk()
-            ->assertSee(['کد رهگیری مرسوله', 'TPX-778812', 'کد پیگیری پرداخت', '88231044']);
+            ->assertSee(['وضعیت در تیپاکس', 'TPX-778812', 'کد پیگیری پرداخت', '88231044']);
     });
 
     it('offers only the moves allowed now and logs them with the admin', function (): void {

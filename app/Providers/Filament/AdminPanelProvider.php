@@ -8,6 +8,7 @@ use App\Modules\Identity\Filament\Auth\EditAdminProfile;
 use App\Modules\Identity\Http\Middleware\LogOutIdleAdmins;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Shared\Support\AdminNavigation;
+use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\Modules;
 use App\Modules\Shared\Support\SiteIcon;
 use App\Modules\Shared\Support\Toman;
@@ -38,6 +39,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Carbon;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -63,6 +65,27 @@ class AdminPanelProvider extends PanelProvider
         FileUpload::configureUsing(fn (FileUpload $upload): FileUpload => $upload->imageEditor());
 
         $this->registerTomanMacros();
+        $this->registerJalaliMacros();
+    }
+
+    /**
+     * ->jalaliDate() and ->jalaliDateTime() on columns and entries write dates the way every page does (owner,
+     * 2026-12-13): «بیست‌وهشتم آبان ۱۴۰۵، ۱۳:۴۸» instead of ariaieboy/filament-jalali's "1405/08/28 13:48:02".
+     */
+    private function registerJalaliMacros(): void
+    {
+        $display = fn (string $format): \Closure => fn (mixed $state): ?string => blank($state) ? null : JalaliDate::display(Carbon::parse($state), $format);
+
+        foreach ([TextColumn::class, TextEntry::class] as $component) {
+            $component::macro('jalaliDate', function (?string $format = null) use ($display): static {
+                /** @var TextColumn|TextEntry $this */ // @phpstan-ignore varTag.nativeType
+                return $this->formatStateUsing($display($format ?? JalaliDate::DATE));
+            });
+            $component::macro('jalaliDateTime', function (?string $format = null) use ($display): static {
+                /** @var TextColumn|TextEntry $this */ // @phpstan-ignore varTag.nativeType
+                return $this->formatStateUsing($display($format ?? JalaliDate::DATE_TIME));
+            });
+        }
     }
 
     /**

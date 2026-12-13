@@ -94,6 +94,10 @@ describe('head tags', function (): void {
             ->assertSee('<meta name="robots" content="noindex, follow">', false)
             ->assertSee('<link rel="canonical" href="'.route('products.index').'">', false);
 
+        foreach (range(1, 21) as $number) {
+            sellableProduct('listed-'.$number);
+        }
+
         $this->get('/products?page=2')
             ->assertSee('<meta name="robots" content="index, follow, max-image-preview:large">', false)
             ->assertSee('<link rel="canonical" href="'.route('products.index').'?page=2">', false);
@@ -276,10 +280,18 @@ describe('crawlable list pages', function (): void {
         }
     });
 
-    it('links the next page for search engines on the unfiltered list, and opens ?page=N with N pages', function (): void {
+    it('links the next page for search engines on the unfiltered list, and opens ?page=N at its own 20', function (): void {
         $this->get('/products')->assertOk()->assertSee('href="'.route('products.index').'?page=2" rel="next"', false);
 
-        $this->get('/products?page=2')->assertOk()->assertDontSee('rel="next"', false);
+        $this->get('/products?page=2')->assertOk()
+            ->assertDontSee('rel="next"', false)
+            ->assertSee('href="'.route('products.index').'" rel="prev"', false)
+            ->assertSee('<link rel="canonical" href="'.route('products.index').'?page=2">', false)
+            ->assertSee('<title>همه کالاها - صفحه ۲ | ', false);
+    });
+
+    it('answers not found for a page past the end of the list', function (): void {
+        $this->get('/products?page=3')->assertNotFound();
     });
 
     it('adds no next-page link to a filtered list', function (): void {

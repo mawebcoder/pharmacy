@@ -27,6 +27,7 @@ use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\Toman;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\ComponentAttributeBag;
+use Livewire\Livewire;
 use Meilisearch\Client;
 
 use function Pest\Livewire\livewire;
@@ -395,6 +396,31 @@ it('shows 20 products, loads 20 more as the shopper scrolls, and starts again at
         ->assertDontSeeHtml('$wire.loadMore()');
 
     $listing->set('inStock', true)->assertSet('shown', 20);
+});
+
+it('opens ?page=N at its own 20, numbers each further 20 and brings the earlier pages back on request', function (): void {
+    foreach (range(1, 45) as $number) {
+        sellable([Product::COLUMN_NAME_FA => "محصول {$number}"]);
+    }
+    indexProductsForSearch();
+
+    $listing = Livewire::withQueryParams(['page' => 2])->test(ProductListingComponent::class)
+        ->assertSet('firstPage', 2)
+        ->assertViewHas('result', fn ($result): bool => $result->products->count() === 40)
+        ->assertSee('نمایش کالاهای صفحه ۱')
+        ->assertDontSeeHtml('data-listing-page="2"')
+        ->call('loadMore')
+        ->assertSeeHtml('data-listing-page="3"');
+
+    expect(array_map(count(...), $listing->instance()->productPages()))->toBe([2 => 20, 3 => 5]);
+
+    $listing->call('loadPrevious')
+        ->assertSet('firstPage', 1)
+        ->assertSeeHtml('data-listing-page="2"')
+        ->assertDontSee('نمایش کالاهای صفحه')
+        ->set('inStock', true)
+        ->assertSet('firstPage', 1)
+        ->assertSet('shown', 20);
 });
 
 it('updates the index when a supplier price changes the selling price', function (): void {
