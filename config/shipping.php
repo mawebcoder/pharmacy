@@ -54,6 +54,24 @@ return [
             // The tracking code goes at the end (S27: cancelling a return's pickup).
             'cancel_parcel' => env('TIPAX_PATH_CANCEL_PARCEL', '/api/OM/v4/Parcels/Cancel'),
             'track_by_codes' => env('TIPAX_PATH_TRACK_BY_CODES', '/api/OM/v4/Tracking/ByTrackingCode'),
+            // The account's balance and latest financial documents, for the admin dashboard.
+            'remain' => env('TIPAX_PATH_REMAIN', '/api/OM/v4/Customers/Remain'),
+            'financial_documents' => env('TIPAX_PATH_FINANCIAL_DOCUMENTS', '/api/OM/v4/Financial/GetDocuments'),
+            'sum_total_amount' => env('TIPAX_PATH_SUM_TOTAL_AMOUNT', '/api/OM/v4/Parcels/GetSumTotalAmountByTrackingCodes'),
+            // The tracking code goes at the end.
+            'price_detail' => env('TIPAX_PATH_PRICE_DETAIL', '/api/OM/v4/Parcels/GetPriceDetailByTrackingCode'),
+            'tickets' => env('TIPAX_PATH_TICKETS', '/api/OM/v4/Ticketing'),
+            'orders_full_list' => env('TIPAX_PATH_ORDERS_FULL_LIST', '/api/OM/v4/OmOrder/OmGetFullList'),
+            'ready_for_pickup' => env('TIPAX_PATH_READY_FOR_PICKUP', '/api/OM/v4/Parcels/GetReadyForPickupList'),
+        ],
+        // The admin dashboard (owner, 2026-12-12): super admins are alerted when the Tipax wallet is below this (rial),
+        // and «کیف پول تیپاکس» links to the panel page that charges it when set.
+        'dashboard' => [
+            'low_wallet_below' => (int) env('TIPAX_LOW_WALLET_BELOW', 5_000_000),
+            'wallet_charge_url' => env('TIPAX_WALLET_CHARGE_URL'),
+            // A parcel waiting for pickup, or on the way, longer than this many days is marked stuck.
+            'stuck_pickup_days' => (int) env('TIPAX_STUCK_PICKUP_DAYS', 2),
+            'stuck_transit_days' => (int) env('TIPAX_STUCK_TRANSIT_DAYS', 7),
         ],
         'pricing' => [
             // A TipaxPaymentType value: 10 prepaid by the sender (D6.6).

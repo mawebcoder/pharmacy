@@ -11,12 +11,14 @@ use App\Modules\Shipping\Enums\TipaxDistributionType;
 use App\Modules\Shipping\Enums\TipaxPaymentType;
 use App\Modules\Shipping\Enums\TipaxPickupType;
 use App\Modules\Shipping\Enums\TipaxPriceUnit;
+use App\Modules\Shipping\Jobs\CheckTipaxWallet;
 use App\Modules\Shipping\Listeners\PackPaidOrder;
 use App\Modules\Shipping\Pricing\ShippingPriceCalculator;
 use App\Modules\Shipping\Pricing\Strategies\FlatRateShippingPrice;
 use App\Modules\Shipping\Pricing\Strategies\RateTableShippingPrice;
 use App\Modules\Shipping\Pricing\Strategies\TipaxShippingPrice;
 use App\Modules\Shipping\Queries\ParcelTrackingStatus;
+use App\Modules\Shipping\Queries\TipaxDashboard;
 use App\Modules\Shipping\Tipax\Adapters\TipaxOrderRequestAdapter;
 use App\Modules\Shipping\Tipax\Adapters\TipaxPriceRequestAdapter;
 use App\Modules\Shipping\Tipax\Adapters\TipaxPriceResponseAdapter;
@@ -24,6 +26,7 @@ use App\Modules\Shipping\Tipax\TipaxClient;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 
 final class ShippingServiceProvider extends ModuleServiceProvider
 {
@@ -31,6 +34,11 @@ final class ShippingServiceProvider extends ModuleServiceProvider
      * The container tag of the shipping price strategies (roadmap S34).
      */
     public const string PRICE_STRATEGIES = 'shipping.price_strategies';
+
+    /**
+     * Seeing Tipax's wallet, balance and financial documents on the dashboard: super admins only (they pass every gate).
+     */
+    public const string VIEW_TIPAX_ACCOUNT = 'viewTipaxAccount';
 
     public function register(): void
     {
@@ -67,6 +75,12 @@ final class ShippingServiceProvider extends ModuleServiceProvider
         });
         $this->app->scoped(TipaxPriceResponseAdapter::class, fn (): TipaxPriceResponseAdapter => new TipaxPriceResponseAdapter(
             priceUnit: TipaxPriceUnit::from((string) config('shipping.tipax.pricing.price_unit')),
+        ));
+        $this->app->bind(TipaxDashboard::class, fn (Application $app): TipaxDashboard => new TipaxDashboard(
+            tipax: $app->make(TipaxClient::class),
+            priceUnit: TipaxPriceUnit::from((string) config('shipping.tipax.pricing.price_unit')),
+            stuckPickupDays: (int) config('shipping.tipax.dashboard.stuck_pickup_days'),
+            stuckTransitDays: (int) config('shipping.tipax.dashboard.stuck_transit_days'),
         ));
         $this->app->bind(TipaxShippingPrice::class, fn (Application $app): TipaxShippingPrice => new TipaxShippingPrice(
             client: $app->make(TipaxClient::class),
@@ -114,6 +128,8 @@ final class ShippingServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        Gate::define(self::VIEW_TIPAX_ACCOUNT, fn (): bool => false);
+
         // A paid order is packed into parcels (roadmap S31, owner 2026-11-17).
         Event::listen(OrderPaid::class, PackPaidOrder::class);
 
@@ -122,6 +138,8 @@ final class ShippingServiceProvider extends ModuleServiceProvider
             $schedule->command('tipax:sync-cities')->dailyAt('00:00')->timezone((string) config('app.display_timezone'))->onOneServer();
             // Tipax's services, pack types, packings and contents (S33), right after the cities.
             $schedule->command('tipax:sync-reference')->dailyAt('00:10')->timezone((string) config('app.display_timezone'))->onOneServer();
+            // The Tipax wallet, beside the SMS credit (owner, 2026-12-12).
+            $schedule->job(new CheckTipaxWallet)->dailyAt('09:00')->timezone((string) config('app.display_timezone'))->onOneServer();
         });
     }
 }

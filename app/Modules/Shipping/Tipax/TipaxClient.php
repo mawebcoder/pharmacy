@@ -10,6 +10,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
 
@@ -23,7 +24,7 @@ final readonly class TipaxClient
     private const string TOKEN_CACHE_KEY = 'shipping:tipax:access_token';
 
     /**
-     * @param  array{token: string, cities: string, branch_cities: string, pricing: string, services_between_cities: string, customer: string, wallet: string, services: string, pack_types: string, packing_types: string, packaging_contents: string, brief_tracking: string, register_order: string, cancel_parcel: string, track_by_codes: string}  $paths
+     * @param  array{token: string, cities: string, branch_cities: string, pricing: string, services_between_cities: string, customer: string, wallet: string, services: string, pack_types: string, packing_types: string, packaging_contents: string, brief_tracking: string, register_order: string, cancel_parcel: string, track_by_codes: string, remain: string, financial_documents: string, sum_total_amount: string, price_detail: string, tickets: string, orders_full_list: string, ready_for_pickup: string}  $paths
      */
     public function __construct(
         private string $baseUrl,
@@ -173,6 +174,147 @@ final readonly class TipaxClient
         }
 
         return (float) $balance;
+    }
+
+    /**
+     * The account's balance with Tipax as it reports it (`GET Customers/Remain`, a bare number), for the dashboard.
+     *
+     * @throws TipaxRequestFailed
+     */
+    public function accountRemain(): float
+    {
+        $remain = $this->get('remain', $this->paths['remain'])->json();
+
+        if (! is_numeric($remain)) {
+            throw TipaxRequestFailed::unexpected('remain');
+        }
+
+        return (float) $remain;
+    }
+
+    /**
+     * The account's latest financial documents, newest first (`GET Financial/GetDocuments`, OmVoucherListDto; at most
+     * 100): debt, credit, description, insertDate … for the dashboard.
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws TipaxRequestFailed
+     */
+    public function financialDocuments(int $pageSize): array
+    {
+        $response = $this->send('financial_documents', fn (PendingRequest $request): Response => $request->withToken($this->token())->get(
+            $this->url($this->paths['financial_documents']),
+            ['page' => 1, 'pageSize' => $pageSize],
+        ));
+        $body = $response->json();
+
+        return $this->rows('financial_documents', is_array($body) && is_array($body['data'] ?? null) ? $body['data'] : $body);
+    }
+
+    /**
+     * What parcels cost together, in toman as Tipax documents it (`POST Parcels/GetSumTotalAmountByTrackingCodes`).
+     *
+     * @param  list<string>  $trackingCodes
+     *
+     * @throws TipaxRequestFailed
+     */
+    public function sumTotalAmountToman(array $trackingCodes): float
+    {
+        $response = $this->send('sum_total_amount', fn (PendingRequest $request): Response => $request->withToken($this->token())->post($this->url($this->paths['sum_total_amount']), $trackingCodes));
+        $body = $response->json();
+        $amount = is_array($body) ? ($body['data'] ?? null) : $body;
+        $amount = is_string($amount) ? str_replace(',', '', $amount) : $amount;
+
+        if (! is_numeric($amount)) {
+            throw TipaxRequestFailed::unexpected('sum_total_amount');
+        }
+
+        return (float) $amount;
+    }
+
+    /**
+     * A parcel's cost broken down (`GET Parcels/GetPriceDetailByTrackingCode/{trackingCode}`, OmOrderCostListDto):
+     * shippingCost, packageService, tax, discountAmount, pickupPrice, deliveryPrice, finalAmount …
+     *
+     * @return array<string, mixed>
+     *
+     * @throws TipaxRequestFailed
+     */
+    public function priceDetail(string $trackingCode): array
+    {
+        $body = $this->get('price_detail', rtrim($this->paths['price_detail'], '/').'/'.rawurlencode($trackingCode))->json();
+        $detail = is_array($body) && is_array($body['data'] ?? null) ? $body['data'] : $body;
+
+        if (! is_array($detail)) {
+            throw TipaxRequestFailed::unexpected('price_detail');
+        }
+
+        return $detail;
+    }
+
+    /**
+     * The account's support tickets at Tipax, newest first (`GET Ticketing`, OmTicketListDto): subject, department,
+     * priority, statusName, createdOnJalali …
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws TipaxRequestFailed
+     */
+    public function tickets(int $pageSize): array
+    {
+        $response = $this->send('tickets', fn (PendingRequest $request): Response => $request->withToken($this->token())->get(
+            $this->url($this->paths['tickets']),
+            ['page' => 1, 'pageSize' => $pageSize],
+        ));
+        $body = $response->json();
+
+        return $this->rows('tickets', is_array($body) && array_key_exists('result', $body) ? $body['result'] : $body);
+    }
+
+    /**
+     * The account's orders at Tipax created since a date (`POST OmOrder/OmGetFullList`, OmOrderFullListDto):
+     * traceCode (our order number), orderStatus, parcelCount, hasContractError …
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws TipaxRequestFailed
+     */
+    public function orders(Carbon $since, int $page, int $perPage): array
+    {
+        $response = $this->send('orders_full_list', fn (PendingRequest $request): Response => $request->withToken($this->token())->post($this->url($this->paths['orders_full_list']), [
+            'fromCreationDate' => $since->toIso8601String(),
+            'pageNumber' => $page,
+            'recordsPerPage' => $perPage,
+            'sortBy' => 'id',
+            'isDescending' => true,
+        ]));
+        $body = $response->json();
+
+        return $this->rows('orders_full_list', is_array($body) && is_array($body['data'] ?? null) ? $body['data'] : $body);
+    }
+
+    /**
+     * Parcels waiting for a Tipax courier to collect them (`POST Parcels/GetReadyForPickupList`, ParcelListDto).
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws TipaxRequestFailed
+     */
+    public function readyForPickup(int $customerId): array
+    {
+        $response = $this->send('ready_for_pickup', fn (PendingRequest $request): Response => $request->withToken($this->token())->post($this->url($this->paths['ready_for_pickup']), $customerId));
+        $body = $response->json();
+
+        if (is_array($body) && ($body['isSuccess'] ?? true) === false) {
+            // «ListEmpty» is Tipax's way of saying there is nothing to collect.
+            if (($body['statusCode'] ?? null) === 'ListEmpty' || ($body['statusCode'] ?? null) === 4) {
+                return [];
+            }
+
+            throw TipaxRequestFailed::refused('ready_for_pickup', (string) ($body['message'] ?? $body['statusCode'] ?? ''));
+        }
+
+        return $this->rows('ready_for_pickup', is_array($body) && array_key_exists('data', $body) ? ($body['data'] ?? []) : $body);
     }
 
     /**
