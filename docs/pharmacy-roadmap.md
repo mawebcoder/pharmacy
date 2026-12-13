@@ -117,18 +117,20 @@ Not part of the MVP; planned for P2, after launch.
 
 ## B3. Colour palette and design tokens
 
+**Palette «Clinical Mint»** (owner, 2026-12-13): the brand teal goes deeper and slightly greener, the coral becomes a peach that carries dark text, and ink, surfaces and borders take a faint teal tint. The browser bar, manifest, favicon, brand SVGs and Filament admin use the same `#0B6B63`.
+
 | Token | Hex | Use |
 |---|---|---|
-| `primary-700` | `#0F766E` | Header, primary buttons, links |
-| `primary-800` | `#115E59` | Button hover/pressed |
-| `primary-50` | `#E6F6F3` | Chip backgrounds, info panels |
-| `accent-500` | `#F97362` | Discounts, countdown, "add to cart" on deal cards only |
-| `accent-600` | `#E85D4C` | Accent hover |
-| `ink-900` | `#1E293B` | Main text |
-| `ink-500` | `#64748B` | Secondary text |
-| `line-200` | `#D0D7DE` | Borders of cards, dividers, tables (darker than first planned so borders show on white; owner, 2026-11-14) |
-| `line-300` | `#AFB8C1` | Strong borders: inputs, selects, checkboxes, chips, outlined buttons (owner, 2026-11-14) |
-| `surface-50` | `#F8FAFC` | Page background |
+| `primary-700` | `#0B6B63` | Header, primary buttons, links |
+| `primary-800` | `#0C5550` | Button hover/pressed |
+| `primary-50` | `#EEF8F6` | Chip backgrounds, info panels |
+| `accent-500` | `#FF7A59` | Peach fill for discount badges, with `ink-900` text (never white: it fails contrast) |
+| `accent-600` | `#C2410C` | Accent text, hover, and fills with white text (countdown bar, cart count) |
+| `ink-900` | `#10242B` | Main text |
+| `ink-500` | `#5B6B70` | Secondary text |
+| `line-200` | `#CDD8D5` | Borders of cards, dividers, tables (darker than first planned so borders show on white; owner, 2026-11-14) |
+| `line-300` | `#AABAB6` | Strong borders: inputs, selects, checkboxes, chips, outlined buttons (owner, 2026-11-14) |
+| `surface-50` | `#F5F8F7` | Page background |
 | `card` | `#FFFFFF` | Cards, panels, inputs, menus (was `white`) |
 | `media` | `#FFFFFF` | The well behind product photos: white, because product photos are shot on white |
 | `success-600` | `#16A34A` | In stock, success |
@@ -136,7 +138,7 @@ Not part of the MVP; planned for P2, after launch.
 | `danger-600` | `#DC2626` | Errors, out of stock |
 | `rx-600` | `#7C3AED` | Prescription badge |
 
-**Dark mode: removed from the storefront** (owner, 2026-11-28; it was added on 2026-11-14): the storefront is light only. There is no header switch and no «ظاهر سایت» choice on «اطلاعات حساب», and `customers.theme` is dropped. The browser bar is the brand teal (`theme-color` `#0f766e`, also in `public/manifest.webmanifest`; desktop Chrome tabs ignore it). Admin keeps Filament's own light/dark switch.
+**Dark mode: removed from the storefront** (owner, 2026-11-28; it was added on 2026-11-14): the storefront is light only. There is no header switch and no «ظاهر سایت» choice on «اطلاعات حساب», and `customers.theme` is dropped. The browser bar is the brand teal (`theme-color` `#0b6b63`, also in `public/manifest.webmanifest`; desktop Chrome tabs ignore it). Admin keeps Filament's own light/dark switch.
 
 **Design system** (owner, 2026-11-14): the token block at the top of `resources/css/app.css` documents colour roles, shape (12 px radius; borders instead of shadows on cards), type (Vazirmatn 12–24 px, line-height 1.7, weight for emphasis, never italics), spacing (16/24/32 px gutters, max width 1280 px, touch targets ≥ 44 px) and the **RTL rules**: logical utilities only (`ms-/me-`, `ps-/pe-`, `start-/end-`, `text-start`); never `flex-row-reverse` to fix direction (rows already run right to left); previous points right, next points left; carousels and progress run right to left; no letter-spacing on Persian; Persian digits in everything shown, including prefilled inputs; mobiles, postal codes, emails, URLs and codes in `dir="ltr"` / `<bdi>`; labels, help and errors at the start, under the field.
 
@@ -145,15 +147,15 @@ Tailwind v4 tokens (`resources/css/app.css`):
 @import "tailwindcss";
 @theme {
   --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
-  --color-primary-50:  #E6F6F3;
-  --color-primary-700: #0F766E;
-  --color-primary-800: #115E59;
-  --color-accent-500:  #F97362;
-  --color-accent-600:  #E85D4C;
-  --color-ink-900:     #1E293B;
-  --color-ink-500:     #64748B;
-  --color-line-200:    #E2E8F0;
-  --color-surface-50:  #F8FAFC;
+  --color-primary-50:  #EEF8F6;
+  --color-primary-700: #0B6B63;
+  --color-primary-800: #0C5550;
+  --color-accent-500:  #FF7A59;
+  --color-accent-600:  #C2410C;
+  --color-ink-900:     #10242B;
+  --color-ink-500:     #5B6B70;
+  --color-line-200:    #CDD8D5;
+  --color-surface-50:  #F5F8F7;
   --color-success-600: #16A34A;
   --color-warning-500: #F59E0B;
   --color-danger-600:  #DC2626;

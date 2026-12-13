@@ -21,7 +21,7 @@
         body { background: #fff; color: #0f172a; font-size: 10.5pt; }
         table { border-collapse: collapse; width: 100%; }
         .cell { border: 1px solid #94a3b8; padding: 6px 8px; vertical-align: top; }
-        .head th { background: #0f766e; color: #fff; padding: 6px 8px; border: 1px solid #0f766e; font-weight: 700; }
+        .head th { background: #0b6b63; color: #fff; padding: 6px 8px; border: 1px solid #0b6b63; font-weight: 700; }
         .muted { color: #475569; }
         .nowrap { white-space: nowrap; }
         .party { background: #f1f5f9; }
@@ -32,7 +32,7 @@
     <table style="margin-bottom: 10px;">
         <tr>
             <td style="width: 34%;">
-                <div style="font-size: 18pt; font-weight: 800; color: #0f766e;">{{ $storeName }}</div>
+                <div style="font-size: 18pt; font-weight: 800; color: #0b6b63;">{{ $storeName }}</div>
                 <div>فاکتور فروش کالا</div>
             </td>
             <td style="width: 33%; text-align: center;">

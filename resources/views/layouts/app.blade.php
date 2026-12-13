@@ -9,7 +9,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         {{-- The browser bar in the brand teal (primary-700; owner, 2026-11-28). Chrome uses it on Android and in the
              installed app (manifest); desktop Chrome tabs keep the browser's own theme. --}}
-        <meta name="theme-color" content="#0f766e">
+        <meta name="theme-color" content="#0b6b63">
         <link rel="manifest" href="/manifest.webmanifest">
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.ico') }}" sizes="48x48">
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.svg') }}" type="image/svg+xml">

@@ -36,7 +36,7 @@
         @if ($discount > 0)
             <span class="flex h-5 items-center gap-1">
                 <del class="text-xs whitespace-nowrap text-ink-500"><span class="sr-only">قیمت قبلی:</span>@toman($old)</del>
-                <span class="rounded-full bg-accent-500 px-1.5 text-xs leading-5 font-bold text-white">{{ PersianDigits::toPersian($discount) }}٪<span class="sr-only"> تخفیف</span></span>
+                <span class="rounded-full bg-accent-500 px-1.5 text-xs leading-5 font-bold text-ink-900">{{ PersianDigits::toPersian($discount) }}٪<span class="sr-only"> تخفیف</span></span>
             </span>
         @endif
     </div>
@@ -48,7 +48,7 @@
                 <span class="sr-only">قیمت قبلی:</span>
                 @toman($old)
             </del>
-            <span class="rounded-full bg-accent-500 px-2 text-xs leading-5 font-bold text-white">
+            <span class="rounded-full bg-accent-500 px-2 text-xs leading-5 font-bold text-ink-900">
                 {{ PersianDigits::toPersian($discount) }}٪
                 <span class="sr-only">تخفیف</span>
             </span>

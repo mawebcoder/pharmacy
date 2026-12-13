@@ -98,7 +98,7 @@ new #[Title('همه کالاها')] class extends Component
                 wire:key="deals-countdown-{{ $this->dealsEndAt->getTimestamp() }}"
                 x-data="countdown(@js($this->dealsEndAt->toIso8601String()), () => window.location.reload())"
                 aria-label="زمان باقی‌مانده پیشنهاد لحظه‌ای"
-                class="flex min-h-12 items-center gap-2 rounded-card bg-gradient-to-l from-accent-500 to-accent-600 px-3 py-2 text-white shadow-card"
+                class="flex min-h-12 items-center gap-2 rounded-card bg-accent-600 px-3 py-2 text-white shadow-card"
             >
                 <x-heroicon-s-bolt class="size-5 shrink-0 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
                 <p class="min-w-0 flex-1 truncate text-sm font-bold">

@@ -175,7 +175,7 @@ describe('profile', function (): void {
 
 it('renders the storefront light only, ignoring an old theme cookie', function (): void {
     $this->withCookie('theme', 'dark')->get('/')
-        ->assertSee('<meta name="theme-color" content="#0f766e">', false)
+        ->assertSee('<meta name="theme-color" content="#0b6b63">', false)
         ->assertDontSee('class="dark"', false);
 });
 

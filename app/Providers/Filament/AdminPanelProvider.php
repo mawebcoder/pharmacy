@@ -167,7 +167,7 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset(ltrim(SiteIcon::url('favicon.svg'), '/')))
             ->font('Vazirmatn')
             ->colors([
-                'primary' => Color::hex('#0F766E'),
+                'primary' => Color::hex('#0B6B63'),
                 'danger' => Color::Red,
                 'warning' => Color::hex('#F59E0B'),
                 'success' => Color::hex('#16A34A'),
