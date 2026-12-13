@@ -180,6 +180,7 @@ it('is a page in «ارسال» for staff who see orders, not on the dashboard',
 it('asks Tipax for a box with «استعلام» and shows the answer in the row\'s «نتیجه استعلام» column', function (): void {
     actingAsOrderStaff();
     $this->onTheWay->setTrackingCode('TPX-ON-WAY')->save();
+    Cache::flush();
     $shipmentId = TipaxShipment::query()->where(TipaxShipment::COLUMN_ORDER_ID, $this->onTheWay->getId())->value('id');
 
     livewire(TipaxParcelsWidget::class)

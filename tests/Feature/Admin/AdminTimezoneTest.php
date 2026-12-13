@@ -12,11 +12,11 @@ it('shows UTC timestamps in admin tables as Jalali dates in Tehran time', functi
 
     $column = TextColumn::make('created_at')->jalaliDateTime(); // @phpstan-ignore method.notFound
 
-    expect($column->formatState($storedAt))->toBe('1405/08/16 09:34:18');
+    expect($column->formatState($storedAt))->toBe('شانزدهم آبان ۱۴۰۵، ۰۹:۳۴');
 });
 
 it('shows UTC timestamps on admin detail pages in Tehran time', function (): void {
     $entry = TextEntry::make('created_at')->jalaliDateTime()->container(Schema::make()); // @phpstan-ignore method.notFound
 
-    expect($entry->formatState(Carbon::parse('2026-11-06 21:00:00', 'UTC')))->toBe('1405/08/16 00:30:00');
+    expect($entry->formatState(Carbon::parse('2026-11-06 21:00:00', 'UTC')))->toBe('شانزدهم آبان ۱۴۰۵، ۰۰:۳۰');
 });
