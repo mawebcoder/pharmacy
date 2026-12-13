@@ -111,6 +111,28 @@ it('lets an admin ask Tipax now with «استعلام از تیپاکس», whate
         ->and(app(ParcelTrackingStatus::class)->for($this->order->getId(), '940512345678901234')?->status)->toBe('تحویل شد');
 });
 
+it('shows admins the parcel\'s state beside its tracking code on the order page, as the customer sees it', function (): void {
+    Filament\Facades\Filament::setCurrentPanel('admin');
+    $this->seed(RolesSeeder::class);
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::Operator)->create(), 'admin');
+
+    livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
+        ->assertSee('وضعیت مرسوله')
+        ->assertSee('در حال توزیع')
+        ->assertSee('نمایندگی اصفهان مرکزی')
+        ->assertSee('مقصد: اصفهان');
+    livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()]);
+
+    expect(trackingCalls())->toBe(1);
+
+    // Delivered: the last answer stays, Tipax is not asked on view.
+    $this->order->setStatus(OrderStatus::Delivered)->save();
+    $this->travel(2)->hours();
+    livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])->assertSee('در حال توزیع');
+
+    expect(trackingCalls())->toBe(1);
+});
+
 it('lets the customer ask the carrier with «استعلام از سرویس ارسال», an hour after its last successful answer', function (): void {
     $this->actingAs($this->customer, 'customer');
     $page = livewire(OrderDetail::class, ['order' => $this->order->getId()]); // the page's own hourly ask

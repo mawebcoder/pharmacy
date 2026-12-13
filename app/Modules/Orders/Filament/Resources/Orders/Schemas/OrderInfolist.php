@@ -24,7 +24,9 @@ use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Actions\PackOrder;
+use App\Modules\Shipping\Data\ParcelStatusData;
 use App\Modules\Shipping\Queries\OrderParcels;
+use App\Modules\Shipping\Queries\ParcelTrackingStatus;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -74,6 +76,14 @@ final class OrderInfolist
                         ->weight('bold')
                         ->placeholder('هنوز ثبت نشده')
                         ->extraAttributes(['dir' => 'ltr']),
+                    // Tipax's state of the parcel, as on the customer's order page (owner, 2026-12-13): asked at most once an
+                    // hour while on its way, else the last answer; «استعلام از تیپاکس» asks at once.
+                    TextEntry::make('parcel_status')
+                        ->label('وضعیت مرسوله')
+                        ->state(fn (Order $record): string => self::parcelStatusHtml(self::parcelStatus($record)))
+                        ->html()
+                        ->visible(fn (Order $record): bool => filled($record->getTrackingCode()))
+                        ->columnSpan(['md' => 2]),
                     // Where it was placed and by whom, and a panel order's discount and payment link (owner, 2026-11-19).
                     TextEntry::make(Order::COLUMN_SOURCE)
                         ->label('ثبت در')
@@ -281,6 +291,33 @@ final class OrderInfolist
                         ]),
                 ]),
         ]);
+    }
+
+    private static function parcelStatus(Order $record): ?ParcelStatusData
+    {
+        $parcels = app(ParcelTrackingStatus::class);
+        $code = (string) $record->getTrackingCode();
+
+        return $record->getStatus() === OrderStatus::OnTheWay
+            ? $parcels->for($record->getId(), $code)
+            : $parcels->saved($record->getId(), $code);
+    }
+
+    private static function parcelStatusHtml(?ParcelStatusData $parcel): string
+    {
+        if ($parcel === null) {
+            return '<span class="text-gray-500">هنوز استعلام نشده</span>';
+        }
+
+        $details = array_filter([
+            $parcel->destinationCity === null ? null : 'مقصد: '.e($parcel->destinationCity),
+            $parcel->branch === null ? null : 'نمایندگی: '.e($parcel->branch),
+            $parcel->deliveredAt === null ? null : 'زمان تحویل: <bdi dir="ltr">'.e(PersianDigits::toPersian($parcel->deliveredAt)).'</bdi>',
+        ]);
+
+        return '<div class="font-bold">'.e($parcel->status ?? 'نامشخص').'</div>'
+            .($details === [] ? '' : '<div class="mt-1 text-sm">'.implode(' · ', $details).'</div>')
+            .($parcel->syncedAt === null ? '' : '<div class="mt-1 text-xs text-gray-500">آخرین به‌روزرسانی: '.e(JalaliDate::display($parcel->syncedAt, 'j F Y، H:i')).'</div>');
     }
 
     /**

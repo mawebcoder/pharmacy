@@ -41,6 +41,42 @@ final readonly class ParcelTrackingStatus
     }
 
     /**
+     * The last answer Tipax gave for this code, without asking again: «وضعیت مرسوله» on the admin order page once the
+     * order is no longer on its way (owner, 2026-12-13).
+     */
+    public function saved(int $orderId, string $trackingCode): ?ParcelStatusData
+    {
+        $tracking = ParcelTracking::query()->where(ParcelTracking::COLUMN_ORDER_ID, $orderId)->first();
+
+        if (! $tracking instanceof ParcelTracking || $tracking->getData() === null || $tracking->getTrackingCode() !== $trackingCode) {
+            return null;
+        }
+
+        return ParcelStatusData::fromTipax($tracking->getData(), $tracking->getSyncedAt());
+    }
+
+    /**
+     * The last answers for several orders at once, keyed by order id, each with the code it was asked for:
+     * «نتیجه استعلام» in «مرسوله‌های تیپاکس در راه» (owner, 2026-12-13). Never asks Tipax.
+     *
+     * @param  list<int>  $orderIds
+     * @return array<int, array{tracking_code: string, parcel: ParcelStatusData}>
+     */
+    public function savedForOrders(array $orderIds): array
+    {
+        $answers = [];
+
+        foreach (ParcelTracking::query()->whereIn(ParcelTracking::COLUMN_ORDER_ID, $orderIds)->whereNotNull(ParcelTracking::COLUMN_DATA)->get() as $tracking) {
+            $answers[$tracking->getOrderId()] = [
+                'tracking_code' => $tracking->getTrackingCode(),
+                'parcel' => ParcelStatusData::fromTipax((array) $tracking->getData(), $tracking->getSyncedAt()),
+            ];
+        }
+
+        return $answers;
+    }
+
+    /**
      * «استعلام از سرویس ارسال» on the customer's order page (owner, 2026-11-19): asks now, but only an hour after the
      * last successful answer; after a failed ask the customer may try again at once.
      *
