@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo\Actions;
 
+use App\Modules\Catalog\Actions\MoveProductsToSubcategory;
 use App\Modules\Catalog\Events\ProductsSearchFieldsChanged;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\Subcategory;
@@ -23,6 +24,8 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ApplyProductCategoryMove
 {
+    public function __construct(private MoveProductsToSubcategory $moveProducts) {}
+
     /**
      * @param  AdminUser|null  $approver  null when the user confirmed in chat
      *
@@ -54,10 +57,7 @@ final readonly class ApplyProductCategoryMove
                 return SeoProposalStatus::Stale;
             }
 
-            foreach ($products as $product) {
-                $product->setPrimarySubcategoryId($subcategory->getId())->setPrimaryCategoryId($subcategory->getCategoryId())->save();
-                $product->subcategories()->detach($subcategory->getId());
-            }
+            ($this->moveProducts)($products, $subcategory);
 
             $move->markReviewed(SeoProposalStatus::Applied, $approver, $note)
                 ->forceFill([ProductCategoryMove::COLUMN_APPLIED_AT => now()])

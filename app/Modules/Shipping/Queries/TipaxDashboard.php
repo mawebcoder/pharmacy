@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Shipping\Queries;
 
 use App\Modules\Orders\Enums\OrderStatus;
-use App\Modules\Orders\Models\Order;
+use App\Modules\Orders\Queries\ShippedOrderFacts;
 use App\Modules\Shipping\Enums\TipaxParcelStage;
 use App\Modules\Shipping\Enums\TipaxPriceUnit;
 use App\Modules\Shipping\Enums\TipaxShipmentKind;
@@ -57,6 +57,7 @@ final readonly class TipaxDashboard
 
     public function __construct(
         private TipaxClient $tipax,
+        private ShippedOrderFacts $orderFacts,
         private TipaxPriceUnit $priceUnit,
         private int $stuckPickupDays,
         private int $stuckTransitDays,
@@ -92,7 +93,7 @@ final readonly class TipaxDashboard
                 'remain' => $this->amount(fn (): float => $this->tipax->accountRemain()),
                 'documents' => $this->documents(),
                 'out_cost' => $codes === [] ? 0 : $this->attempt(fn (): int => TipaxPriceUnit::Toman->toRial($this->tipax->sumTotalAmountToman($codes))),
-                'out_charged' => (int) Order::query()->whereKey(array_unique(array_column($outbound, 'order_id')))->sum(Order::COLUMN_SHIPPING_TOTAL),
+                'out_charged' => $this->orderFacts->shippingCharged(array_values(array_unique(array_column($outbound, 'order_id')))),
                 'checked_at' => now()->toIso8601String(),
             ];
         });
@@ -173,12 +174,12 @@ final readonly class TipaxDashboard
     private function askParcels(): array
     {
         $shipments = $this->recentShipments();
-        $orders = Order::query()->whereKey($shipments->map(fn (TipaxShipment $shipment): int => $shipment->getOrderId())->unique()->all())->get()->keyBy(Order::COLUMN_ID);
+        $orders = $this->orderFacts->for($shipments->map(fn (TipaxShipment $shipment): int => $shipment->getOrderId())->unique()->values()->all());
         $shipments = $shipments->filter(function (TipaxShipment $shipment) use ($orders): bool {
-            $order = $orders->get($shipment->getOrderId());
+            $order = $orders[$shipment->getOrderId()] ?? null;
 
-            return $order instanceof Order && ($shipment->getKind() === TipaxShipmentKind::Return
-                || ! in_array($order->getStatus(), [OrderStatus::Delivered, OrderStatus::Cancelled], true));
+            return $order !== null && ($shipment->getKind() === TipaxShipmentKind::Return
+                || ! in_array($order['status'], [OrderStatus::Delivered, OrderStatus::Cancelled], true));
         });
 
         $codes = $shipments->flatMap(fn (TipaxShipment $shipment): array => $shipment->getTrackingCodes())->unique()->values()->all();
@@ -210,13 +211,12 @@ final readonly class TipaxDashboard
                 continue;
             }
 
-            /** @var Order $order */
-            $order = $orders->get($shipment->getOrderId());
+            $order = $orders[$shipment->getOrderId()];
             $parcels[] = [
                 'id' => (int) $shipment->getKey(),
-                'order_id' => $order->getId(),
-                'order_number' => (string) $order->getNumber(),
-                'order_tracking_code' => $order->getTrackingCode(),
+                'order_id' => $shipment->getOrderId(),
+                'order_number' => $order['number'],
+                'order_tracking_code' => $order['tracking_code'],
                 'kind' => $shipment->getKind()->value,
                 'trace_code' => (string) $shipment->getTraceCode(),
                 'tracking_codes' => $shipment->getTrackingCodes(),
@@ -298,8 +298,7 @@ final readonly class TipaxDashboard
 
         foreach ($tipaxOrders as $traceCode => $status) {
             if (! array_key_exists($traceCode, $ourCodes)) {
-                $order = Order::query()->where(Order::COLUMN_NUMBER, preg_replace('/-R\d+$/', '', $traceCode))->first();
-                $mismatches[] = ['trace_code' => $traceCode, 'order_id' => $order?->getId(), 'side' => 'tipax_only', 'tipax_status' => $status];
+                $mismatches[] = ['trace_code' => $traceCode, 'order_id' => $this->orderFacts->idByNumber((string) preg_replace('/-R\d+$/', '', $traceCode)), 'side' => 'tipax_only', 'tipax_status' => $status];
             }
         }
 

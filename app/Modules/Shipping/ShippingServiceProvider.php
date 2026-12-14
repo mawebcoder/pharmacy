@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Shipping;
 
 use App\Modules\Orders\Events\OrderPaid;
+use App\Modules\Orders\Queries\ShippedOrderFacts;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\ModuleServiceProvider;
 use App\Modules\Shipping\Enums\TipaxDistributionType;
@@ -78,6 +79,7 @@ final class ShippingServiceProvider extends ModuleServiceProvider
         ));
         $this->app->bind(TipaxDashboard::class, fn (Application $app): TipaxDashboard => new TipaxDashboard(
             tipax: $app->make(TipaxClient::class),
+            orderFacts: $app->make(ShippedOrderFacts::class),
             priceUnit: TipaxPriceUnit::from((string) config('shipping.tipax.pricing.price_unit')),
             stuckPickupDays: (int) config('shipping.tipax.dashboard.stuck_pickup_days'),
             stuckTransitDays: (int) config('shipping.tipax.dashboard.stuck_transit_days'),
