@@ -130,7 +130,7 @@ final readonly class SearchSuggestionsQuery
      */
     private function tagsByType(array $ids): Collection
     {
-        $tags = $this->inOrder(Tag::query()->withCount(['products' => fn (Builder $products) => $products->sellable()])->whereKey($ids)->get(), $ids);
+        $tags = $this->inOrder(Tag::query()->withCount(['products' => fn ($products) => $products->sellable()])->whereKey($ids)->get(), $ids);
         $kept = [];
 
         foreach (TagType::cases() as $type) {
