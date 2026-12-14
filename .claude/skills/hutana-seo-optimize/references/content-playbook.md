@@ -26,12 +26,14 @@ under the description. Don't repeat them in `description`; refer to them only wh
 
 ## Names and slugs
 
-- **Never suggest a new Persian name (`name_fa`) for a product, category or subcategory** (user decision, 2026-12-07). When
-  one is weak, put the better wording in the `seo_title`, and report the name to the user for the admin. A good
+- **Never stage or suggest a new name, title or slug** (`name_fa`, `name_en`, a page's `title`, `slug`) for any record,
+  and never touch prices (owner, 2026-12-14). Names and prices stay as the admin set them. When a name is weak, put
+  the better wording in the `seo_title` and meta description, and report the name to the user for the admin.
+  The notes below are only for judging a name or slug in a report. A good
   product name is product type + what tells it apart (variant, key active, skin or hair type, size) + brand, with no
   hype and no claims. A good category name is the shopper's word for the group («ضدآفتاب‌ها»), and no two listings
   share one.
-- **Brand name:** one spelling everywhere («جولیتا اُستی»); a new spelling may be suggested.
+- **Brand name:** one spelling everywhere («جولیتا اُستی»); report a different spelling, don't stage one.
 - **English name (`name_en`):** the manufacturer's Latin product name or the plain English translation; unique per
   product, so variants differ («Very High Protection Sun Cream Oily Skin»).
 - **Slug:** the English name, lowercase, hyphenated, without stop words or sizes that may change

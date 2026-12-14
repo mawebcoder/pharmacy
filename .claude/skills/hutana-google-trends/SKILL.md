@@ -87,7 +87,8 @@ and the date read.
   3–4 weeks before the rise for its collection, banner, home widget and SMS; check what Hutana already has for it
   (`catalog_list_collections`, collections of type «فصلی»).
 - **Wording:** the variant people use most, against the words on Hutana's page today (title, H1, name); the losers
-  become search synonyms (`hutana-search-synonyms`), not new pages.
+  become search synonyms (`hutana-search-synonyms`), not new pages. The winning wording goes into the SEO title,
+  meta description and description, never into the name or H1 (owner, 2026-12-14).
 - **Rising queries and topics:** each one against the catalog (products for sale) and the pages (owner page or none):
   a page fix, a tag (`hutana-tags`), a collection (`hutana-collections`), a landing page (`hutana-landing-pages`),
   or products to source from suppliers when nothing matches.
