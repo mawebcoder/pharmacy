@@ -38,6 +38,10 @@ Tags and synonyms have no run of their own: read the pass's proposals (`catalog_
 `search_list_synonym_proposals`) and the scratchpad JSON of what the user didn't stage
 (`../hutana-marketing-pipeline/references/data-handoffs.md`). Report what was applied, staged or waiting, and save
 each row still waiting as a suggestion (fixer `hutana-tags` or `hutana-search-synonyms`, the row's data in `detail`).
+The keyword map builds on the `hutana-keyword-strategy` run of the pass (the clusters the user chose, the tier A
+targets with their owner pages and content, Google's first page per keyword and the 90-day plan, already saved in
+«پیشنهادها»): rank its pages among the others instead of saving them again, and keep one owner page per keyword
+consistent with it and the landing-page plan.
 The home page builds on the `hutana-homepage-layout` run of the pass (current and proposed widget order, first screen,
 home queries and clicks, seasonal swaps, already saved in «پیشنهادها»): rank its changes among the others instead of
 saving them again, and keep the featured tags and collections consistent with the landing-page plan.

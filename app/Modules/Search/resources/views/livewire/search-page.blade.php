@@ -1,4 +1,6 @@
 {{-- Search results (roadmap B5, D21.2 item 7): see App\Modules\Search\Livewire\SearchPage. --}}
+@use('App\Modules\Catalog\Enums\TagType')
+
 {{-- With a query, phones show the title in the compact header (layouts.app), so the list starts right under it. --}}
 <div class="space-y-3 md:space-y-6">
     <header @class(['space-y-3', 'max-md:contents' => $q !== ''])>
@@ -21,6 +23,27 @@
             <span hidden x-data x-init="$nextTick(() => document.getElementById(window.matchMedia('(min-width: 768px)').matches ? 'site-search' : 'site-search-mobile')?.focus())"></span>
         @endif
     </header>
+
+    {{-- A concern or an ingredient the text asks for (owner, 2026-12-14): «مناسب برای» a concern, «حاوی» an
+         ingredient, never a treatment claim. --}}
+    @if ($intentTag !== null)
+        <a href="{{ route('tags.show', $intentTag) }}" wire:navigate class="flex min-h-14 items-center gap-3 rounded-card border border-primary-200 bg-primary-50 px-4 py-3 text-ink-900 hover:border-primary-300 focus-visible:outline-2 focus-visible:outline-primary-700">
+            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary-700">
+                @if ($intentTag->getType() === TagType::Need)
+                    <x-heroicon-s-heart class="size-5" />
+                @else
+                    <x-heroicon-s-beaker class="size-5" />
+                @endif
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block font-bold">
+                    {{ $intentTag->getType() === TagType::Need ? 'محصولات مناسب برای' : 'محصولات حاوی' }} «{{ $intentTag->getNameFa() }}»
+                </span>
+                <span class="block text-sm text-ink-500">همه محصولات این برچسب را یک‌جا ببینید</span>
+            </span>
+            <x-heroicon-s-chevron-left class="size-5 shrink-0 text-primary-700" />
+        </a>
+    @endif
 
     @if ($q !== '' && ! $available)
         <div role="status" class="rounded-card bg-warning-500/10 px-4 py-6 text-center text-ink-900">

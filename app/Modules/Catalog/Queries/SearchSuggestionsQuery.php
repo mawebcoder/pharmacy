@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Queries;
 
 use App\Modules\Catalog\Data\SearchSuggestions;
+use App\Modules\Catalog\Enums\TagType;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
@@ -30,7 +31,9 @@ use Psr\Http\Client\ClientExceptionInterface;
  * and the categories and brands of the matched products follow the ones whose names match: «کرم» → «مراقبت پوست».
  * A category or brand row that finds nothing shows the admin's pinned ones (SearchShortcuts). Without Meilisearch,
  * or before the brand and category indexes exist, brands and categories are matched in memory by word prefixes
- * («ویت» → «ویتامین‌ها»). Only brands, categories and subcategories with a product for sale are suggested. Tags are always matched in memory. The ids are cached for 10 minutes per normalised text.
+ * («ویت» → «ویتامین‌ها»). Only brands, categories and subcategories with a product for sale are suggested. Tags come from their own index too
+ * (in memory without it), at most MAX_TAGS of each type, and only with NeedMenu::MIN_PRODUCTS products for sale, so a
+ * concern or an ingredient never leads to a thin page (owner, 2026-12-14). The ids are cached for 10 minutes per normalised text.
  */
 final readonly class SearchSuggestionsQuery
 {
@@ -40,6 +43,7 @@ final readonly class SearchSuggestionsQuery
 
     public const int MAX_SHORTCUTS = 8;
 
+    /** Per tag type: concerns, ingredients and the others (owner, 2026-12-14). */
     public const int MAX_TAGS = 3;
 
     public function __construct(private Client $meilisearch, private CategoryTree $tree, private SearchShortcuts $shortcuts, private StoreSettings $settings) {}
@@ -69,7 +73,7 @@ final readonly class SearchSuggestionsQuery
             products: $this->inOrder(Product::query()->sellable()->with(ProductListing::CARD_RELATIONS)->whereKey($ids['products'])->get(), $ids['products']),
             brands: $brands->isEmpty() ? $this->shortcuts->brands() : $brands,
             categories: $categories->isEmpty() ? $pinnedCategories : $categories,
-            tags: $this->inOrder(Tag::query()->whereKey($ids['tags'])->get(), $ids['tags']),
+            tags: $this->tagsByType($ids['tags']),
             productsAvailable: $ids['available'],
             searchedFor: $ids['searched_for'],
             pinnedCategories: $categories->isEmpty(),
@@ -91,9 +95,49 @@ final readonly class SearchSuggestionsQuery
             'categories' => array_slice($this->withProductsForSale(Category::query(), array_values(array_intersect(array_unique([...$found['categories'], ...$productCategories]), $this->tree->visibleIds()))), 0, self::MAX_SHORTCUTS),
             'subcategories' => array_slice($this->withProductsForSale(Subcategory::query(), array_values(array_intersect(array_unique([...$found['subcategories'], ...$productSubcategories]), $this->tree->visibleSubcategoryIds()))), 0, self::MAX_SHORTCUTS),
             'brands' => array_slice($this->withProductsForSale(Brand::query(), array_values(array_unique([...$found['brands'], ...$productBrands]))), 0, self::MAX_SHORTCUTS),
-            'tags' => $found['tags'],
+            'tags' => $this->tagsWithProductsForSale($found['tags']),
             'searched_for' => $searchedFor,
         ];
+    }
+
+    /**
+     * The given tag ids, in their order, of the tags with at least NeedMenu::MIN_PRODUCTS products for sale.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private function tagsWithProductsForSale(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $kept = Tag::query()
+            ->whereKey($ids)
+            ->whereHas('products', fn (Builder $products) => $products->sellable(), '>=', NeedMenu::MIN_PRODUCTS)
+            ->pluck(Tag::COLUMN_ID)
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+
+        return array_values(array_intersect($ids, $kept));
+    }
+
+    /**
+     * The tags in their order, at most MAX_TAGS of each type, with their count of products for sale for the chips.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Tag>
+     */
+    private function tagsByType(array $ids): Collection
+    {
+        $tags = $this->inOrder(Tag::query()->withCount(['products' => fn (Builder $products) => $products->sellable()])->whereKey($ids)->get(), $ids);
+        $kept = [];
+
+        foreach (TagType::cases() as $type) {
+            $kept = [...$kept, ...$tags->filter(fn (Tag $tag): bool => $tag->getType() === $type)->take(self::MAX_TAGS)->modelKeys()];
+        }
+
+        return $tags->filter(fn (Tag $tag): bool => in_array($tag->getId(), $kept, true))->values();
     }
 
     /**
@@ -184,7 +228,8 @@ final readonly class SearchSuggestionsQuery
                     // Room for subcategories under a hidden category, which are dropped afterwards.
                     $query(new Subcategory, self::MAX_SHORTCUTS * 2),
                     // Tags too, typo-tolerant with synonyms (owner, 2026-11-27, S39).
-                    $query(new Tag, self::MAX_TAGS),
+                    // Room for every type's MAX_TAGS and for thin tags, which are dropped afterwards.
+                    $query(new Tag, self::MAX_TAGS * 6),
                 ]);
                 [$products, $brands, $categories, $subcategories, $tags] = array_map(
                     fn (array $result): array => array_map(fn (array $hit): int => (int) $hit['id'], $result['hits']),
@@ -202,7 +247,7 @@ final readonly class SearchSuggestionsQuery
             'brands' => $this->matching($normalized, Brand::query()->active()->get(), fn (Brand $brand): string => $brand->getNameFa().' '.$brand->getNameEn(), self::MAX_SHORTCUTS),
             'categories' => $this->matching($normalized, Category::query()->whereKey($this->tree->visibleIds())->get(), fn (Category $category): string => $category->getNameFa().' '.$category->getNameEn(), self::MAX_SHORTCUTS),
             'subcategories' => $this->matching($normalized, Subcategory::query()->whereKey($this->tree->visibleSubcategoryIds())->get(), fn (Subcategory $subcategory): string => $subcategory->getNameFa().' '.$subcategory->getNameEn(), self::MAX_SHORTCUTS),
-            'tags' => $this->matching($normalized, Tag::query()->get(), fn (Tag $tag): string => $tag->getNameFa().' '.$tag->getNameEn(), self::MAX_TAGS),
+            'tags' => $this->matching($normalized, Tag::query()->get(), fn (Tag $tag): string => $tag->getNameFa().' '.$tag->getNameEn(), self::MAX_TAGS * 6),
         ];
     }
 

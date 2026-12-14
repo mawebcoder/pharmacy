@@ -21,8 +21,8 @@ use Livewire\Component;
 /**
  * The search box (roadmap B2 rule 2, D21.2 item 6): suggestions while typing (300 ms pause, from 2 letters) —
  * up to 6 products, rows of 8 categories and 8 brands (or the admin's pinned ones when none match; owner,
- * 2026-11-15), 3 tags — with keyboard navigation; Enter opens /search?q=…. Without JavaScript it is a plain form to
- * the search page. Opened empty, it shows «جستجوهای اخیر», «محصولات محبوب» (S14) and the pinned categories and brands. Recent searches live in the browser (latest 6); a signed-in customer's come from their
+ * 2026-11-15), up to 3 concerns and 3 ingredients above the products and 3 other tags (owner, 2026-12-14) — with keyboard navigation; Enter opens /search?q=…. Without JavaScript it is a plain form to
+ * the search page. Opened empty, it shows «جستجوهای اخیر», «محصولات محبوب» (S14) the concerns and ingredients to shop by, and the pinned categories and brands. Recent searches live in the browser (latest 6); a signed-in customer's come from their
  * search logs too, loaded with popular products in the same request and merged in the browser (owner, 2026-11-14).
  */
 final class InstantSearch extends Component
@@ -79,15 +79,15 @@ final class InstantSearch extends Component
     }
 
     /**
-     * The admin's pinned categories and brands for the empty box, loaded with popular products.
+     * The admin's pinned categories and brands, the concerns and the ingredients for the empty box, loaded with popular products.
      *
-     * @return array{categories: Collection<int, Model>, brands: Collection<int, Model>}
+     * @return array{categories: Collection<int, Model>, brands: Collection<int, Model>, needs: list<array{name: string, url: string}>, ingredients: list<array{name: string, url: string}>}
      */
     #[Computed]
     public function shortcuts(): array
     {
         if (! $this->popularRequested) {
-            return ['categories' => new Collection, 'brands' => new Collection];
+            return ['categories' => new Collection, 'brands' => new Collection, 'needs' => [], 'ingredients' => []];
         }
 
         $shortcuts = app(SearchShortcuts::class);
@@ -96,7 +96,7 @@ final class InstantSearch extends Component
         /** @var Collection<int, Model> $brands */
         $brands = $shortcuts->brands();
 
-        return ['categories' => $categories, 'brands' => $brands];
+        return ['categories' => $categories, 'brands' => $brands, 'needs' => $shortcuts->needs(), 'ingredients' => $shortcuts->ingredients()];
     }
 
     public function updatedPopularRequested(RecentSearches $recentSearches): void

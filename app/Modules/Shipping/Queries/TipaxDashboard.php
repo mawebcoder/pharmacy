@@ -174,7 +174,7 @@ final readonly class TipaxDashboard
     private function askParcels(): array
     {
         $shipments = $this->recentShipments();
-        $orders = $this->orderFacts->for($shipments->map(fn (TipaxShipment $shipment): int => $shipment->getOrderId())->unique()->values()->all());
+        $orders = $this->orderFacts->for(array_values($shipments->map(fn (TipaxShipment $shipment): int => $shipment->getOrderId())->unique()->all()));
         $shipments = $shipments->filter(function (TipaxShipment $shipment) use ($orders): bool {
             $order = $orders[$shipment->getOrderId()] ?? null;
 

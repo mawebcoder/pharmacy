@@ -127,7 +127,10 @@ describe('with the search index', function (): void {
     });
 
     it('finds tags in the search panel, with typos', function (): void {
-        Tag::factory()->create([Tag::COLUMN_NAME_FA => 'مولتی ویتامین']);
+        $tag = Tag::factory()->create([Tag::COLUMN_NAME_FA => 'مولتی ویتامین']);
+        foreach (['قرص الف', 'قرص ب', 'قرص پ'] as $name) {
+            tuningProduct($name)->tags()->attach($tag);
+        }
         waitForSearchIndex();
 
         expect(app(SearchSuggestionsQuery::class)->for('مولتی ویتامن')->tags->map->getNameFa()->all())->toBe(['مولتی ویتامین']);
