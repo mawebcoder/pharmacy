@@ -48,15 +48,14 @@ final readonly class SearchShortcuts
      */
     public function ingredients(): array
     {
-        return Cache::remember(self::INGREDIENTS_CACHE_KEY, now()->addMinutes(10), fn (): array => Tag::query()
+        return array_values(Cache::remember(self::INGREDIENTS_CACHE_KEY, now()->addMinutes(10), fn (): array => Tag::query()
             ->featured()
             ->where(Tag::COLUMN_TYPE, TagType::Nutrient)
             ->whereHas('products', fn (Builder $products) => $products->sellable(), '>=', NeedMenu::MIN_PRODUCTS)
             ->limit(self::MAX_TAGS)
             ->get()
             ->map(fn (Tag $tag): array => ['name' => $tag->getNameFa(), 'url' => route('tags.show', $tag)])
-            ->values()
-            ->all());
+            ->all()));
     }
 
     /**
