@@ -460,6 +460,21 @@ final class MarketingDataSources
                 ],
                 ['اولویت' => 'اول صفحه‌های موجود را بهتر کنید؛ صفحهٔ تازه فقط برای تقاضایی که صاحبی ندارد.'],
             ],
+            MarketingSkill::KeywordStrategy => [
+                'سرچ کنسول (gsc_query_performance، gsc_compare_periods، seo_find_striking_distance، seo_map_keywords_to_urls، seo_detect_query_cannibalization؛ '.self::GSC_API.')، اجراهای قبلی راهبرد سئو، روندهای گوگل، سود و صفحات فرود (marketing_get_analysis)، کاتالوگ (catalog_list_*)، صفحهٔ اول نتایج گوگل در مرورگر داخلی (فقط خواندن) و جستجوی وب.',
+                [
+                    self::field('کلمه و نوع جستجو', 'keyword, intent', 'Search Console + catalog + web', 'خرید، مقایسه یا آموزشی.'),
+                    self::field('امتیاز', 'demand, difficulty, intent_score, business_value, opportunity, content_advantage, total', 'محاسبهٔ مهارت', 'هر کدام از ۱ تا ۵؛ جمع وزن‌دار از ۴۵. A یعنی ۳۲ یا بیشتر.'),
+                    self::field('نمایش و جایگاه', 'impressions, clicks, position', 'Search Console API · searchAnalytics.query', '۲۸ روز تا سه روز پیش.'),
+                    self::field('صفحهٔ صاحب', 'owner page, page type, page status', 'seo_map_keywords_to_urls', 'صفحه‌ای که باید برای این کلمه بیاید و اینکه هست، اصلاح می‌خواهد یا باید ساخته شود.'),
+                    self::field('رقبای صفحهٔ اول', 'serp_review', 'نتایج گوگل در مرورگر', 'نوع نتیجه‌های ده‌تای اول و تعداد فروشگاه‌های بزرگ؛ نمونه‌ای از یک مرورگر، نه گزارش رتبه.'),
+                    self::field('حرکت کلمه', 'keyword_movement', 'Search Console API · گزارش ماهانه', 'نمایش و جایگاه این ماه در برابر ماه قبل.'),
+                ],
+                [
+                    'اولویت' => 'اول کلمه‌های A که صفحهٔ صاحبشان هست و جایگاه ۴ تا ۲۰ دارند، بعد صفحه‌هایی که باید ساخته شوند.',
+                    'عدد حجم' => 'حجم جستجوی فارسی در ابزارهایی مثل Keyword Planner برای ایران دقیق نیست؛ عدد واقعی از سرچ کنسول می‌آید و امتیاز بقیه برآورد است.',
+                ],
+            ],
             MarketingSkill::HomepageLayout => [
                 'صفحهٔ اصلی زنده در مرورگر (گوشی و دسکتاپ)، ردیف‌های home_widgets در پایگاه دادهٔ اصلی (فقط خواندن)، سرچ کنسول (عبارت‌هایی که به / می‌آیند؛ '.self::GSC_API.')، GA4 (تعامل و کلیک از صفحهٔ اصلی؛ '.self::GA4_API.')، سرعت صفحه (speed_field_data، speed_lab_test) و کاتالوگ (catalog_list_*).',
                 [

@@ -169,7 +169,7 @@ to exactly those ids, `catalog_apply_category_moves`; then open the target pages
 suggestions for `hutana-seo-optimize`.
 
 Then, outside a pipeline pass, ask who is responsible for each fixer group and call `marketing_assign_suggestions`
-after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 20 asks once for the whole pass.
+after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 21 asks once for the whole pass.
 
 ### 8. Reply
 The executive summary (how the tree serves shoppers and search, the biggest gaps, the first three moves), the
