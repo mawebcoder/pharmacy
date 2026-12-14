@@ -1,6 +1,6 @@
 {{--
     The storefront's confirmation dialog (owner, 2026-11-15), once in the layout: a bottom sheet on phones and a centred
-    dialog from tablets up, like «مشاوره با داروساز». Asked through $store.confirm
+    dialog from tablets up, like «مشاوره». Asked through $store.confirm
     (resources/js/components/confirm-dialog.js); the confirm button is red, because everything asked so far removes or
     cancels something, or signs out. Escape, «انصراف», a tap beside it or (on phones) dragging it down answers no.
 --}}

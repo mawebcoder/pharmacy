@@ -1,5 +1,5 @@
 {{--
-    «مشاوره با داروساز» / «سؤال خود را اینجا بپرسید» (owner, 2026-11-14): a button that first asks for confirmation (a
+    «مشاوره» / «سؤال خود را اینجا بپرسید» (owner, 2026-11-14): a button that first asks for confirmation (a
     bottom sheet on phones, a centred dialog from tablets up), then opens a chat with the support WhatsApp number and/or
     Telegram account from «تنظیمات فروشگاه»; with both set, the sheet offers both. Renders nothing while neither is set.
     The button shows the WhatsApp icon (Telegram's when only Telegram is set). $text is the draft typed into the chat;
@@ -52,15 +52,15 @@
                     x-transition:enter-end="translate-y-0 md:scale-100 md:opacity-100"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="گفت‌وگو با داروساز"
+                    aria-label="گفت‌وگو با مشاور"
                     class="w-full rounded-t-2xl bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-start shadow-card md:max-w-md md:rounded-card md:pb-5"
                 >
                     <div x-swipe-close="open = false" class="-mx-5 -mt-5 mb-1 flex h-9 cursor-grab items-center justify-center md:hidden" aria-hidden="true">
                         <span class="h-1 w-10 rounded-full bg-line-300"></span>
                     </div>
-                    <p class="text-lg font-bold text-ink-900">{{ $only ? 'ادامه در '.$names[$only].'؟' : 'گفت‌وگو با داروساز' }}</p>
+                    <p class="text-lg font-bold text-ink-900">{{ $only ? 'ادامه در '.$names[$only].'؟' : 'گفت‌وگو با مشاور' }}</p>
                     <p class="mt-2 text-sm leading-7 text-ink-500">
-                        {{ $only ? 'گفت‌وگو با داروساز ما در '.$names[$only].' باز می‌شود.' : 'گفت‌وگو در کدام پیام‌رسان باز شود؟' }}
+                        {{ $only ? 'گفت‌وگو با مشاور ما در '.$names[$only].' باز می‌شود.' : 'گفت‌وگو در کدام پیام‌رسان باز شود؟' }}
                     </p>
                     <div class="mt-5 flex flex-col gap-2 md:flex-row md:flex-wrap">
                         @foreach ($channels as $channel => $url)

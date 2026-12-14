@@ -44,7 +44,7 @@ final class LlmsTxtController
             '- [همهٔ کالاها]('.route('products.index').')',
             '- [دسته‌بندی‌ها]('.route('categories.index').')',
             '- [تخفیف‌ها و پیشنهادها]('.route('deals').')',
-            '- [مشاوره با داروساز]('.route('pharmacist').')',
+            '- [داروساز مسئول]('.route('pharmacist').')',
             '- [پرسش‌های متداول]('.route('faq').')',
             '- [تماس با ما]('.route('contact').')',
             ...$section('دسته‌بندی‌ها', $entries['categories']),

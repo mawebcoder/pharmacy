@@ -264,7 +264,7 @@ final class StoreSettingsPage extends Page
                             ->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'tel', 'autocomplete' => 'tel'])
                             ->placeholder('09123456789')
                             ->rule(new IranianMobile)
-                            ->helperText('«مشاوره با داروساز» (سربرگ سایت و صفحه محصول) گفت‌وگوی واتساپ را با این شماره باز می‌کند؛ خالی یعنی بدون واتساپ.'),
+                            ->helperText('«مشاوره» (سربرگ سایت و صفحه محصول) گفت‌وگوی واتساپ را با این شماره باز می‌کند؛ خالی یعنی بدون واتساپ.'),
                         TextInput::make('telegram_username')
                             ->label('نام کاربری تلگرام پشتیبانی')
                             ->extraInputAttributes(['dir' => 'ltr'])
@@ -277,7 +277,7 @@ final class StoreSettingsPage extends Page
                                     $fail('نام کاربری تلگرام ۵ تا ۳۲ حرف انگلیسی، عدد یا _ است و با حرف شروع می‌شود.');
                                 }
                             })
-                            ->helperText('مثلاً pharmacy_support یا لینک t.me؛ «مشاوره با داروساز» تلگرام را هم پیشنهاد می‌دهد. خالی یعنی بدون تلگرام.'),
+                            ->helperText('مثلاً pharmacy_support یا لینک t.me؛ «مشاوره» تلگرام را هم پیشنهاد می‌دهد. خالی یعنی بدون تلگرام.'),
                         Textarea::make('chat_message_product')
                             ->label('پیام پیش‌فرض از صفحه محصول')
                             ->rows(2)
@@ -289,7 +289,7 @@ final class StoreSettingsPage extends Page
                             ->rows(2)
                             ->maxLength(500)
                             ->required()
-                            ->helperText('برای «مشاوره با داروساز» در سربرگ سایت، جایی که محصولی انتخاب نشده است.'),
+                            ->helperText('برای «مشاوره» در سربرگ سایت، جایی که محصولی انتخاب نشده است.'),
                     ]),
                 Section::make('جستجو')
                     ->description('در پنل جستجوی سایت وقتی کادر خالی است، یا متن جستجو با هیچ دسته‌بندی یا برندی جور نمی‌شود، نمایش داده می‌شوند.')
