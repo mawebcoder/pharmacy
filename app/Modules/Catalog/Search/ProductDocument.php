@@ -31,6 +31,12 @@ final class ProductDocument
     ];
 
     /**
+     * Characters of the ingredients text that are searchable (owner, 2026-12-14: was 300, which cut real ingredients off
+     * the end of 5 long lists; the longest was 627). Still a cap, so a pasted description can't flood the index.
+     */
+    public const int INGREDIENTS_MAX_LENGTH = 1000;
+
+    /**
      * @return array<string, mixed>
      */
     public static function for(Product $product): array
@@ -74,7 +80,7 @@ final class ProductDocument
             'tags' => $product->getTags()->map(fn (Tag $tag): string => SearchText::forIndex($tag->getNameFa().' '.$tag->getNameEn()))->values()->all(),
             'attribute_value_ids' => $product->getAttributeValues()->map(fn (AttributeValue $value): int => $value->getId())->values()->all(),
             'attribute_values' => $product->getAttributeValues()->map(fn (AttributeValue $value): string => SearchText::forIndex($value->getValueFa()))->values()->all(),
-            'ingredients' => SearchText::normalize(mb_substr((string) $product->getIngredients(), 0, 300)),
+            'ingredients' => SearchText::normalize(mb_substr((string) $product->getIngredients(), 0, self::INGREDIENTS_MAX_LENGTH)),
             // The sound key of the name, brand and categories, searched only when nothing else matched (S39b).
             'phonetic' => SearchText::phoneticForIndex(implode(' ', [$product->getNameFa(), $product->getNameEn(), $product->getBrand()?->getNameFa(), $product->getBrand()?->getNameEn(), ...$categoryNames, ...$subcategoryNames])),
             // SKU, barcode and the IRC code (S39), matched exactly: typos are off for codes.

@@ -84,6 +84,13 @@ in `references/landing-page-types.md`. Find, in this order:
 - **CTR leaks** (`seo_find_ctr_anomalies`): a title and meta that answer the query, beside the current ones.
 - **Weak pages with demand**: thin or missing intro, few products for sale, out-of-stock grid, no links in from hubs,
   missing schema, slow LCP image, no trust or delivery block.
+- **Problem tag pages** (owner, 2026-12-14): a need tag's page `/t/{slug}` is also where problem searches and the skin
+  and hair quizzes send shoppers who know only their problem, so judge it for them as well as for Google. Its intro
+  should name the problem in plain words, then suggest a routine (for skin: cleanse, treat, protect; for hair: shampoo,
+  care, leave-in) with a linked subcategory or product for each step, then answer 2–4 FAQ questions. Cosmetic and usage
+  wording only, no treatment claims. The intro is admin text today; if the routine needs its own block on the page,
+  give a developer a change spec for `app/Modules/Catalog/resources/views/livewire/⚡tag-page.blade.php`. Flag a tag
+  that isn't quiz-ready (`../hutana-tags/references/problem-tags.md`) for `hutana-tags`.
 
 For each page: its main query and 2–3 supporting queries (from its own Search Console queries, checked against other
 pages), the current and suggested title (10–51 characters) and meta (70–155), the intro or outline, internal links to
