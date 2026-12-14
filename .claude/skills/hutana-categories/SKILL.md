@@ -17,8 +17,8 @@ Every run ends with:
    No run ends without its suggestions saved, unless it found nothing to change (say so).
 
 The one write this skill can make to the site is **moving products to another main subcategory**, and only through
-its gates (§ 7). Everything else is someone else's job: SEO titles, meta descriptions, intros, names and slugs through
-`hutana-seo-optimize` (stage, confirm, apply); new, merged, deactivated or reordered categories and subcategories, their
+its gates (§ 7). Everything else is someone else's job: SEO titles, meta descriptions and intros through
+`hutana-seo-optimize` (existing names and slugs never change, owner 2026-12-14) (stage, confirm, apply); new, merged, deactivated or reordered categories and subcategories, their
 icons, banners and menu places by an admin in «دسته‌بندی‌ها» and «منوها»; template, breadcrumb and schema code through
 `product-ux-codebase-growth`; missing need or nutrient tags through `hutana-tags`.
 
@@ -61,9 +61,10 @@ Read before working:
    is the one a shopper would look in first.
 3. **One page per query.** Each generic query has one owner: a category or subcategory for product types («شامپو»,
    «سرم صورت»), a brand page for a brand, a tag page for a need or ingredient («ضد ریزش مو», «نیاسینامید»), a landing
-   page for a combination. A subcategory that competes with a tag or brand page for the same query is a merge, rename
-   or link fix, not a second page (`seo_map_keywords_to_urls`, `seo_detect_query_cannibalization`).
-4. **Structure changes are costly.** A slug change or a merge moves URLs: suggest it only when the gain (demand,
+   page for a combination. A subcategory that competes with a tag or brand page for the same query is a merge, SEO-text
+   or link fix (never a rename), not a second page (`seo_map_keywords_to_urls`, `seo_detect_query_cannibalization`).
+4. **Structure changes are costly.** Never suggest renaming or re-slugging an existing category or subcategory
+   (owner, 2026-12-14). A merge moves URLs: suggest it only when the gain (demand,
    cannibalization, clarity) is clear from the data, and always with the 301 and the internal links to update. Never
    suggest deleting a page that has clicks or impressions without a redirect target.
 5. **Evidence.** Every finding names the category, the counts (products for sale, in stock, brands, Search Console
@@ -117,14 +118,14 @@ main subcategory is a catch-all («سایر») go to the specific one.
 ### 5. Plan
 For each finding give the category or subcategory, what to change, why (the figure) and who fixes it:
 - **Structure**: subcategories to add (name, slug, parent, the query it owns, the products that move in), merge
-  (which into which, the 301), split, rename, deactivate or reorder; the order of categories in the menu and on
+  (which into which, the 301), split, deactivate or reorder (never rename or re-slug); the order of categories in the menu and on
   `/categories` (by demand and revenue, seasonal ones raised in season).
 - **Product moves**: products to move to another main subcategory, grouped by target subcategory, each with the
   reason; products to add as extra subcategories.
 - **Query ownership**: the main query each category and subcategory page should own and its supporting queries; the
-  conflicts with brand, tag and landing pages and how to settle each (rename, merge, link, or let the other page own
+  conflicts with brand, tag and landing pages and how to settle each (SEO text, merge, link, or let the other page own
   it).
-- **On-page**: SEO title (10–51 characters, main phrase first), meta description (70–155), H1 (`name_fa`) and an intro
+- **On-page**: SEO title (10–51 characters, main phrase first), meta description (70–155) and an intro (the H1 `name_fa` stays)
   that helps choose (what the list holds, how to choose, links to subcategories, needs and brands), for
   `hutana-seo-optimize`.
 - **Merchandising**: default sort and the products to feature first, banners and seasonal pushes, categories to link
@@ -149,16 +150,16 @@ For each finding give the category or subcategory, what to change, why (the figu
 `marketing_save_suggestions` with the run's `analysis_id`, 1–50 per call, each linked to its finding (`finding_refs`):
 - `area` `catalog` (structure, moves, merchandising), `search` (query ownership, cannibalization), `content` (titles,
   meta, intros) or `technical` (breadcrumbs, schema, redirects);
-- `type`: `category_add`, `category_merge`, `category_rename`, `category_slug`, `category_deactivate`,
+- `type`: `category_add`, `category_merge`, `category_deactivate`,
   `category_order`, `product_move`, `category_seo_text`, `query_owner`, `category_merchandising`, `category_template`;
 - `title` in Persian naming the category and the change («ادغام زیردستهٔ ضد آفتاب کودک در ضد آفتاب»), `detail` with
   the counts, the source and the exact change; `target_path` the category URL; `main_keyword` the query it owns;
-  `before` and `after` for renames and SEO texts;
-- `fixer`: `hutana-seo-optimize` for SEO titles, meta, intros, names, slugs and product moves, `hutana-tags` for a
+  `before` and `after` for SEO texts;
+- `fixer`: `hutana-seo-optimize` for SEO titles, meta, intros and product moves, `hutana-tags` for a
   need or ingredient that should be a tag instead of a subcategory, `product-ux-codebase-growth` for template and schema
   code, `manual` for new, merged, deactivated or reordered categories, extra subcategories, banners and menus;
 - `priority` 1 for cannibalized high-impression queries, misplaced products on big lists, empty indexable pages and
-  demand without a page, 2 for renames, SEO texts and order, 3 for the rest; `impact` and `effort`.
+  demand without a page, 2 for SEO texts and order, 3 for the rest; `impact` and `effort`.
 
 One suggestion per category and change (all moves into one subcategory together) keeps «پیشنهادها» workable.
 

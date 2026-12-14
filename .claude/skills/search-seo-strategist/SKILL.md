@@ -30,7 +30,7 @@ Turn raw GSC, codebase, catalog/DB, and market/adjacent-site data into high-leve
 
 ## Output Rules
 * Cite exact GSC metrics, code paths, DB counts, or web/market findings; mark assumptions clearly.
-* Provide ready-to-use titles, meta descriptions, H1/outline specs, canonical/schema/route fixes, and **do not apply changes** before orchestrator/user approval.
+* Provide ready-to-use SEO titles, meta descriptions, description outlines (existing names, H1s, slugs and prices never change, owner 2026-12-14), canonical/schema/route fixes, and **do not apply changes** before orchestrator/user approval.
 
 ## Save the run on the server (every run)
 

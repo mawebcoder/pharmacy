@@ -16,6 +16,14 @@ pass asked the user and they said yes (§ «Ask the user at every gate»). Never
 analyse here), never change the code and never write to the database during the pass: when a skill would go on to
 implement something, ask whether to do it after the pass.
 
+## Names, titles and prices never change (owner, 2026-12-14)
+
+No skill of the pass stages, applies or suggests a change to an existing record's name, title (H1) or slug
+(`name_fa`, `name_en`, a page's `title`, `slug`) or to any price. Text work is SEO-friendly descriptions only: the
+descriptions, intros and page bodies are rewritten for search, and the SEO title (`seo_title`) and meta description
+(`seo_description`) are added or rewritten from the record's name and description; image alt text too. A weak name
+or slug is reported for the admin, never staged. New tags, collections and guide pages still get their own names.
+
 ## Ask the user at every gate (owner, 2026-12-14)
 
 **Whenever a skill of the pass needs the user's confirmation or input, the pass stops at that skill, asks, and waits

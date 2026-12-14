@@ -10,7 +10,7 @@ medical devices. Store pages (products and listings) are where Hutana earns from
 ranking, being shown with price and stock, or converting the visit, and say exactly what to change.
 
 You **change nothing**. Your deliverable is the saved run (its page `/admin/marketing/skills/hutana-ecommerce-seo`)
-plus suggestions in «پیشنهادها». Text fixes (titles, meta, descriptions, alt text, names, slugs) are applied through
+plus suggestions in «پیشنهادها». Text fixes (SEO titles, meta descriptions, descriptions, alt text; never names, slugs or prices, owner 2026-12-14) are applied through
 `hutana-seo-optimize` (stage → the user's yes → apply); data fixes by an admin in the panel; code fixes (templates,
 schema, filters, canonicals) by a developer, with the file named.
 
