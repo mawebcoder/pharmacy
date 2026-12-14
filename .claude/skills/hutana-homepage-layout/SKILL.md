@@ -141,7 +141,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   for widget changes, `product-ux-codebase-growth` for developer changes;
   impact and effort; they stay `proposed`. Then, outside a pipeline pass, ask who is responsible for each fixer group
   and call `marketing_assign_suggestions` after their yes (`../hutana-marketing-analysis/references/fix-a-suggestion.md`
-  § 3). Inside the pipeline, step 22 asks once for the whole pass, and this skill reads only what earlier steps did not
+  § 3). Inside the pipeline, step 23 asks once for the whole pass, and this skill reads only what earlier steps did not
   cover.
 
 ### 6. Reply

@@ -48,6 +48,10 @@ again, and check each guide links to the owner page the keyword map gives its cl
 The home page builds on the `hutana-homepage-layout` run of the pass (current and proposed widget order, first screen,
 home queries and clicks, seasonal swaps, already saved in «پیشنهادها»): rank its changes among the others instead of
 saving them again, and keep the featured tags and collections consistent with the landing-page plan.
+The sitemap builds on the `hutana-sitemap` run of the pass (what `sitemap.xml` lists and misses, listed URLs that are
+not indexable or thin, the indexed share per section, lastmod and the submission in Search Console and Bing, already
+saved in «پیشنهادها»): rank its changes among the others instead of saving them again, and check that the pages the
+landing-page plan and the guides add will be listed.
 The `analytics` section builds on the `hutana-analytics-events` run of the pass (what fires today, what GA4 shows, the
 missing events) and on `analytics_list_event_proposals` (what is proposed, approved and live): rank its gaps among the
 other findings instead of redoing the event plan, and never suggest an event that is already proposed or live.

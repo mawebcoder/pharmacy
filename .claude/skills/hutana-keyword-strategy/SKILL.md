@@ -153,7 +153,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   `../hutana-marketing-analysis/references/fix-a-suggestion.md`; spelling variants as one `hutana-search-synonyms`
   suggestion. They stay `proposed`. Don't save one that repeats an open suggestion of `hutana-landing-pages` or
   `search-seo-strategist` for the same page: name its `#id` in your finding instead.
-- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 22 asks once for the whole pass.
+- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 23 asks once for the whole pass.
 
 ### 8. Reply
 In chat: the executive summary (5–8 bullets: the clusters chosen, the first owner pages to fix, the keywords closest

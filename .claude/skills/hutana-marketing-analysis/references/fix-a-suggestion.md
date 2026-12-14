@@ -57,4 +57,4 @@ Then, after saving, ask the user once (AskUserQuestion, one question per group, 
 5. `marketing_assign_suggestions` with `user_confirmed: true` for each group, with the admin and (when it changed) the
    fixer.
 
-Inside `hutana-marketing-pipeline`, ask this once at the end of the pass (step 22), for all suggestions of the pass.
+Inside `hutana-marketing-pipeline`, ask this once at the end of the pass (step 23), for all suggestions of the pass.
