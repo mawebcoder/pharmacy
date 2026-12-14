@@ -81,7 +81,7 @@ it('hides the footer on phones on the cart and the checkout steps, and on produc
 it('shows only the sign-in card on phones: no header, footer or bottom navigation, and no scrolling', function (): void {
     $this->get('/login')->assertOk()
         ->assertSee('max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden', false)
-        ->assertSee('bg-card max-xl:[html[data-search-open]_&]:z-[70] max-md:hidden', false)
+        ->assertSee('border-line-200/70 max-xl:[html[data-search-open]_&]:z-[70] max-md:hidden', false)
         ->assertSee('<div class="hidden md:block">', false)
         ->assertDontSee('aria-label="منوی اصلی"', false);
 
@@ -90,7 +90,7 @@ it('shows only the sign-in card on phones: no header, footer or bottom navigatio
 
 it('shows only the order tracking card on phones, but lets it scroll for the order found', function (): void {
     $this->get(route('orders.track'))->assertOk()
-        ->assertSee('bg-card max-xl:[html[data-search-open]_&]:z-[70] max-md:hidden', false)
+        ->assertSee('border-line-200/70 max-xl:[html[data-search-open]_&]:z-[70] max-md:hidden', false)
         ->assertSee('<div class="hidden md:block">', false)
         ->assertSee('max-md:min-h-dvh', false)
         ->assertDontSee('aria-label="منوی اصلی"', false)
