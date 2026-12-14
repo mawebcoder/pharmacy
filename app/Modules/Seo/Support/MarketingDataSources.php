@@ -422,6 +422,20 @@ final class MarketingDataSources
                     'شمارش نمونه است' => 'عددها فقط صفحه‌های رندرشدهٔ همان اجرا را می‌شمارند؛ اجراها را با هم مقایسه کنید.',
                 ],
             ],
+            MarketingSkill::SearchFilters => [
+                'کد فهرست محصول (ProductListing: فیلترها، مرتب‌سازی، noindex و canonical)، ویژگی‌ها و مقدارهایشان در پایگاه دادهٔ اصلی (فقط خواندن)، جستجوهای بی‌نتیجه (search_list_synonym_material)، کاتالوگ (catalog_list_*)، ممیزی‌ها (seo_audit_canonicals_and_indexability)، سرچ کنسول ('.self::GSC_API.') و GA4 ('.self::GA4_API.').',
+                [
+                    self::field('استفاده از فیلتر', 'filter_list (filter_type, item_list_id)', 'GA4 · runReport', 'کدام فیلتر در کدام فهرست بیشتر استفاده می‌شود.'),
+                    self::field('پوشش ویژگی', 'attributes.is_filterable, attribute_values', 'پایگاه داده', 'چه سهمی از محصولات موجود مقدار این ویژگی را دارند.'),
+                    self::field('جستجوی بی‌نتیجه', 'search_logs.results_count = 0', 'search_list_synonym_material', 'جستجوهایی که هیچ محصولی نشان ندادند (بدون اطلاعات جستجوکننده).'),
+                    self::field('نشانی فیلترشده', 'facet_not_noindex, facet_link_crawlable, facet_empty_200', 'seo_audit_canonicals_and_indexability', 'فیلتر یا مرتب‌سازی‌ای که ایندکس‌پذیر است یا لینک قابل خزش دارد.'),
+                    self::field('ترکیب با تقاضا', 'query, impressions', 'Search Console API · searchAnalytics.query', 'جستجوهایی مثل «شامپو بدون سولفات» که می‌توانند صفحهٔ فرود خودشان را داشته باشند.'),
+                ],
+                [
+                    'اولویت' => 'اول نشانی‌های فیلترشدهٔ ایندکس‌پذیر و جستجوهای پرتکرار بی‌نتیجه، بعد ترتیب و برچسب فیلترها در فهرست‌های بزرگ، بعد صفحه‌های فرود ترکیبی.',
+                    'GA4' => 'تا کانتینر تگ منیجر منتشر نشود، صفر در filter_list یعنی داده نیامده، نه اینکه کسی فیلتر نمی‌کند.',
+                ],
+            ],
             MarketingSkill::LandingPages => [
                 'سرچ کنسول (gsc_query_performance، gsc_compare_periods، seo_map_keywords_to_urls، seo_detect_query_cannibalization و …؛ '.self::GSC_API.')، ممیزی‌ها، کاتالوگ (catalog_list_*) و جستجوی وب دربارهٔ رقبا و تقاضا.',
                 [
@@ -431,6 +445,17 @@ final class MarketingDataSources
                     self::field('صفحهٔ تازه', 'new_pages', 'catalog + Search Console + web', 'صفحه‌ای که باید ساخته شود، با محصول‌هایش.'),
                 ],
                 ['اولویت' => 'اول صفحه‌های موجود را بهتر کنید؛ صفحهٔ تازه فقط برای تقاضایی که صاحبی ندارد.'],
+            ],
+            MarketingSkill::HomepageLayout => [
+                'صفحهٔ اصلی زنده در مرورگر (گوشی و دسکتاپ)، ردیف‌های home_widgets در پایگاه دادهٔ اصلی (فقط خواندن)، سرچ کنسول (عبارت‌هایی که به / می‌آیند؛ '.self::GSC_API.')، GA4 (تعامل و کلیک از صفحهٔ اصلی؛ '.self::GA4_API.')، سرعت صفحه (speed_field_data، speed_lab_test) و کاتالوگ (catalog_list_*).',
+                [
+                    self::field('ترتیب ویجت', 'home_widgets.sort, type, title_fa', 'پایگاه داده', 'ترتیب فعلی و پیشنهادی ویجت‌ها از بالا به پایین.'),
+                    self::field('صفحهٔ اول', 'EAGER_WIDGETS', 'کد سایت', 'دو ویجت اول با خود صفحه می‌آیند؛ بقیه با اسکرول بارگذاری می‌شوند.'),
+                    self::field('عبارت‌های صفحهٔ اصلی', 'query, clicks, impressions', 'Search Console API · page = /', 'جستجوهایی که به صفحهٔ اصلی می‌رسند.'),
+                    self::field('کلیک از صفحهٔ اصلی', 'select_item, select_promotion', 'GA4 · runReport', 'کدام ویجت بیشترین کلیک را به دسته و محصول می‌فرستد.'),
+                    self::field('LCP صفحهٔ اصلی', 'largest_contentful_paint', 'Chrome UX Report API', 'سرعت نمایش بزرگ‌ترین تصویر صفحهٔ اول، معمولاً بنر اول.'),
+                ],
+                ['اعمال' => 'مدیر ترتیب و زمان‌بندی را در «چیدمان صفحه اصلی» تغییر می‌دهد؛ ۲۸ روز بعد عددها را با این اجرا مقایسه کنید.'],
             ],
             MarketingSkill::AnalyticsEvents => [
                 'کد سایت (کدام رویداد امروز فرستاده می‌شود)، ga4_list_events و ga4_funnel ('.self::GA4_API.')، و analytics_list_event_proposals برای پیشنهادهای قبلی.',

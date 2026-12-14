@@ -28,6 +28,9 @@ and new pages): summarize and rank them instead of redoing that work, and keep o
 Internal links build on the `hutana-internal-links` run of the pass (its link graph, orphan and deep pages, broken or
 redirected links and the link plan already saved in «پیشنهادها»): rank its suggestions among the others instead of
 saving them again, and keep every anchor pointing to the same owner page as the landing-page plan.
+Filters and site search build on the `hutana-search-filters` run of the pass (filter groups per list, attribute
+coverage, filter use, zero-result searches, filtered URLs' index rules and the filter combinations worth a landing
+page, already saved in «پیشنهادها»): rank them among the others instead of saving them again.
 The `analytics` section builds on the `hutana-analytics-events` run of the pass (what fires today, what GA4 shows, the
 missing events) and on `analytics_list_event_proposals` (what is proposed, approved and live): rank its gaps among the
 other findings instead of redoing the event plan, and never suggest an event that is already proposed or live.

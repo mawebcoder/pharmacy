@@ -128,7 +128,7 @@ linked to its finding (`finding_refs`):
 
 One suggestion per target page (all its new links together) keeps «پیشنهادها» workable; one per fix for broken links.
 Then, outside a pipeline pass, ask who is responsible for each fixer group and call `marketing_assign_suggestions`
-after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 15 asks once for the whole pass.
+after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 16 asks once for the whole pass.
 
 ### 7. Reply
 The executive summary (how the link graph looks, the biggest gaps and the first three link moves), the `analysis_id`,
