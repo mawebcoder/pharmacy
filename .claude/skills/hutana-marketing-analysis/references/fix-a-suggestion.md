@@ -4,7 +4,7 @@ Every marketing suggestion on «پیشنهادها» (`/admin/marketing/suggesti
 carries it out (`fixer`, column «اجرا با») and the admin responsible (column «مسئول»). The user hands a suggestion to
 its fixing skill by its number.
 
-The fixing skills are `hutana-seo-optimize`, `hutana-tags`, `hutana-search-synonyms`, `hutana-analytics-events`,
+The fixing skills are `hutana-seo-optimize`, `hutana-tags`, `hutana-search-synonyms`, `hutana-guide-content`, `hutana-analytics-events`,
 `hutana-tag-manager` and `product-ux-codebase-growth`. `manual` means no skill: the assigned admin does it by hand.
 
 ## 1. Ask first: analyse or fix
@@ -40,6 +40,7 @@ Every suggestion a skill saves (`marketing_save_suggestions`) has a `fixer`:
 | SEO titles, meta descriptions, page text, alt text, internal links; moving products to another subcategory | `hutana-seo-optimize` |
 | New tags, products to tag | `hutana-tags` |
 | Search synonyms | `hutana-search-synonyms` |
+| A guide page («راهنمای آموزشی»): writing or improving its text | `hutana-guide-content` |
 | GA4 events in the code; key events in GA4 | `hutana-analytics-events` |
 | GTM tags, triggers, variables, publishing | `hutana-tag-manager` |
 | Code: templates, technical SEO, speed, structured data, checkout UX | `product-ux-codebase-growth` |
@@ -56,4 +57,4 @@ Then, after saving, ask the user once (AskUserQuestion, one question per group, 
 5. `marketing_assign_suggestions` with `user_confirmed: true` for each group, with the admin and (when it changed) the
    fixer.
 
-Inside `hutana-marketing-pipeline`, ask this once at the end of the pass (step 21), for all suggestions of the pass.
+Inside `hutana-marketing-pipeline`, ask this once at the end of the pass (step 22), for all suggestions of the pass.

@@ -51,6 +51,8 @@ final class AdminNavigation
 
     public const string MARKETING_INTERNAL_LINKS = 'لینک‌های داخلی';
 
+    public const string MARKETING_CONTENT = 'محتوا و راهنماها';
+
     public const string MARKETING_SITE = 'سئو، سایت و سود';
 
     public const string SYSTEM_STORE = 'پیکربندی فروشگاه';
@@ -92,7 +94,8 @@ final class AdminNavigation
             $header(self::MARKETING_TRENDS, 'بازاریابی', Heroicon::OutlinedArrowTrendingUp, 5),
             $header(self::MARKETING_AI, 'بازاریابی', Heroicon::OutlinedSparkles, 7),
             $header(self::MARKETING_INTERNAL_LINKS, 'بازاریابی', Heroicon::OutlinedLink, 6),
-            $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 8),
+            $header(self::MARKETING_CONTENT, 'بازاریابی', Heroicon::OutlinedBookOpen, 8),
+            $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 9),
             $header(self::SYSTEM_STORE, 'سیستم', Heroicon::OutlinedBuildingStorefront, 1),
             $header(self::SYSTEM_ACCESS, 'سیستم', Heroicon::OutlinedUserGroup, 2),
             $header(self::SYSTEM_LOGS, 'سیستم', Heroicon::OutlinedClipboardDocumentCheck, 3),

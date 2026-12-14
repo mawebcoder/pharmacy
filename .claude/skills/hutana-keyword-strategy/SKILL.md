@@ -111,10 +111,12 @@ subcategory, a static guide page, and a code change last. Give each row:
 - the content the page needs: title (10–51 characters) and meta (70–155) suggestions, the intro or outline, comparison
   by ingredient or skin or hair type, FAQ questions, products to feature, pharmacist review for health topics;
 - internal links in and out (guide → hub → products; hub → products), with anchor text;
-- who builds it (`hutana-seo-optimize` for text and links, `hutana-tags` for tag pages, an admin for collections,
-  subcategories and guide pages, `product-ux-codebase-growth` for code).
+- who builds it (`hutana-seo-optimize` for text and links, `hutana-tags` for tag pages, `hutana-guide-content` for
+  guide pages (an admin creates the draft page), an admin for collections and subcategories,
+  `product-ux-codebase-growth` for code).
 
-Informational keywords map to a guide page that links to the commercial hub, never to the hub itself.
+Informational keywords map to a guide page that links to the commercial hub, never to the hub itself. Save a guide page's
+suggestion with fixer `hutana-guide-content`; that skill (step 20 of the pipeline) plans its outline and writes it.
 
 ### 6. The 90-day plan
 Lay out the cycle from today's date, dated by week, against the chosen clusters:
@@ -151,7 +153,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   `../hutana-marketing-analysis/references/fix-a-suggestion.md`; spelling variants as one `hutana-search-synonyms`
   suggestion. They stay `proposed`. Don't save one that repeats an open suggestion of `hutana-landing-pages` or
   `search-seo-strategist` for the same page: name its `#id` in your finding instead.
-- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 21 asks once for the whole pass.
+- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 22 asks once for the whole pass.
 
 ### 8. Reply
 In chat: the executive summary (5–8 bullets: the clusters chosen, the first owner pages to fix, the keywords closest

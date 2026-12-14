@@ -172,7 +172,7 @@ final class MarketingDataSources
             'fields' => [
                 self::field('مهارت', 'skill', 'marketing_analyses', 'نام دقیق مهارتی که پیشنهاد را داده (از اجرای marketing_analysis_id)، مثل hutana-landing-pages.'),
                 self::field('شماره', 'id', 'marketing_suggestions', 'شمارهٔ پیشنهاد که به مهارت اجراکننده داده می‌شود.'),
-                self::field('اجرا با', 'fixer', 'marketing_suggestions', 'hutana-seo-optimize، hutana-tags، hutana-search-synonyms، hutana-analytics-events، hutana-tag-manager، product-ux-codebase-growth یا manual.'),
+                self::field('اجرا با', 'fixer', 'marketing_suggestions', 'hutana-seo-optimize، hutana-tags، hutana-search-synonyms، hutana-guide-content، hutana-analytics-events، hutana-tag-manager، product-ux-codebase-growth یا manual.'),
                 self::field('مسئول', 'assigned_admin_id', 'marketing_suggestions → admin_users', 'مدیری که پیگیر پیشنهاد است؛ با marketing_assign_suggestions یا «تعیین مسئول».'),
                 self::field('حوزه', 'area', 'marketing_suggestions', 'search، landing_pages، technical، content، analytics، conversion، … .'),
                 self::field('نوع', 'type', 'marketing_suggestions', 'مثل title_rewrite، internal_links، cro_test.'),
@@ -473,6 +473,21 @@ final class MarketingDataSources
                 [
                     'اولویت' => 'اول کلمه‌های A که صفحهٔ صاحبشان هست و جایگاه ۴ تا ۲۰ دارند، بعد صفحه‌هایی که باید ساخته شوند.',
                     'عدد حجم' => 'حجم جستجوی فارسی در ابزارهایی مثل Keyword Planner برای ایران دقیق نیست؛ عدد واقعی از سرچ کنسول می‌آید و امتیاز بقیه برآورد است.',
+                ],
+            ],
+            MarketingSkill::GuideContent => [
+                'نقشهٔ کلمات کلیدی و اجراهای قبلی راهبرد سئو، روندهای گوگل، دیده‌شدن در هوش مصنوعی و صفحات فرود (marketing_get_analysis)، پرسش‌های سرچ کنسول (gsc_query_performance، seo_map_keywords_to_urls؛ '.self::GSC_API.')، کاتالوگ و صفحه‌های ثابت (catalog_list_*، seo_list_entities)، صفحهٔ اول نتایج گوگل در مرورگر داخلی (فقط خواندن) و منبع‌های معتبر در وب.',
+                [
+                    self::field('راهنما', 'guide, slug', 'محاسبهٔ مهارت', 'عنوان (H1) و نشانی /pages/… که مدیر صفحه را با آن می‌سازد.'),
+                    self::field('کلمهٔ اصلی', 'main_keyword, supporting_keywords', 'نقشهٔ کلمات کلیدی + Search Console', 'پرسشی که راهنما جواب می‌دهد و شکل‌های دیگرش.'),
+                    self::field('نمایش و جایگاه', 'impressions, position', 'Search Console API · searchAnalytics.query', '۲۸ روز تا سه روز پیش؛ خالی یعنی هوتانا هنوز برای آن دیده نمی‌شود.'),
+                    self::field('صفحهٔ فروش', 'hub, products', 'catalog_list_products', 'دسته، برچسب یا برندی که راهنما به آن لینک می‌دهد و محصول‌های موجودی که معرفی می‌کند.'),
+                    self::field('سلامت', 'ymyl', 'محاسبهٔ مهارت', 'راهنمای مکمل، دارو، تجهیزات یا بیماری پوست و مو؛ پیش از انتشار داروساز می‌خواند.'),
+                    self::field('وضعیت', 'status', 'محاسبهٔ مهارت', 'پیشنهادشده، صفحهٔ پیش‌نویس آماده، ثبت‌شده یا منتشرشده.'),
+                ],
+                [
+                    'اولویت' => 'اول راهنمایی که هوتانا برای پرسشش نمایش دارد و صفحهٔ فروشش محصول موجود زیاد دارد.',
+                    'منبع‌ها' => 'هر عدد یا ادعای علمی از برگهٔ محصول یا منبع معتبر ذکرشده در اجرا می‌آید؛ متن از جای دیگری کپی نمی‌شود.',
                 ],
             ],
             MarketingSkill::HomepageLayout => [

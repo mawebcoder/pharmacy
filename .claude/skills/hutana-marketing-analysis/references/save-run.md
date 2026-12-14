@@ -14,7 +14,7 @@ shows the latest and keeps earlier runs under «اجراهای قبلی». These
    `fixer`: the skill that carries it out, or `manual` (table in `fix-a-suggestion.md` → «After saving suggestions»).
 5. Ask the user who is responsible for each group of suggestions and, for manual ones, MCP or by hand; then
    `marketing_assign_suggestions` (`fix-a-suggestion.md` § 3). Inside `hutana-marketing-pipeline` this is asked once,
-   at step 21.
+   at step 22.
 6. Reply in chat with the executive summary, the `analysis_id`, the page `url`, how many suggestions were saved, and
    each suggestion's `#id` with its fixer and admin.
 
