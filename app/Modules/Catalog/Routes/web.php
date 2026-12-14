@@ -18,6 +18,8 @@ Route::livewire('/categories/{slug}/{subcategorySlug}', 'catalog::category-page'
 
 // Tag page: nutrient / need chips link here (roadmap B5); the product list comes in S12.
 Route::livewire('/t/{slug}', 'catalog::tag-page')->name('tags.show');
+// «خرید بر اساس نیاز»: the need tags by group, as in the menus (owner, 2026-12-14).
+Route::livewire('/needs', 'catalog::needs-index')->name('needs.index');
 
 // Collections: the list and a collection's products (roadmap S14); /collections/popular is «محصولات محبوب».
 Route::livewire('/collections', 'catalog::collection-index')->name('collections.index');

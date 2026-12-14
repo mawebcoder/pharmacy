@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Http\Requests;
 
 use App\Modules\Catalog\Data\TagData;
+use App\Modules\Catalog\Enums\TagMenuGroup;
 use App\Modules\Catalog\Enums\TagType;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Shared\Support\PersianNormalizer;
@@ -28,6 +29,7 @@ final class StoreTagRequest extends FormRequest
             Tag::COLUMN_NAME_EN => ['nullable', 'string', 'max:255'],
             Tag::COLUMN_SLUG => ['nullable', 'string', 'max:255', 'regex:'.StoreBrandRequest::SLUG_PATTERN, Rule::unique(Tag::class, Tag::COLUMN_SLUG)->ignore($tagId)],
             Tag::COLUMN_TYPE => ['required', Rule::enum(TagType::class)],
+            Tag::COLUMN_MENU_GROUP => ['nullable', Rule::enum(TagMenuGroup::class)],
             Tag::COLUMN_DESCRIPTION => ['nullable', 'string', 'max:5000'],
             Tag::COLUMN_SEO_TITLE => ['nullable', 'string', 'max:255'],
             Tag::COLUMN_SEO_DESCRIPTION => ['nullable', 'string', 'max:500'],

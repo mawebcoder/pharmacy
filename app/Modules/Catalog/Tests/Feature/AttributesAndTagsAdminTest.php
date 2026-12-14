@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Catalog\Enums\TagMenuGroup;
 use App\Modules\Catalog\Filament\Resources\Attributes\Pages\CreateAttribute;
 use App\Modules\Catalog\Filament\Resources\Attributes\Pages\EditAttribute;
 use App\Modules\Catalog\Filament\Resources\Attributes\RelationManagers\ValuesRelationManager;
@@ -60,6 +61,17 @@ describe('as a content editor', function (): void {
             ->assertHasNoFormErrors();
 
         expect(Tag::query()->sole())->getSlug()->toBe('iron')->isFeatured()->toBeTrue();
+    });
+
+    it('puts a need tag under its «خرید بر اساس نیاز» group', function (): void {
+        livewire(CreateTag::class)
+            ->fillForm([Tag::COLUMN_NAME_FA => 'ریزش مو', Tag::COLUMN_NAME_EN => 'Hair Loss', Tag::COLUMN_TYPE => 'need'])
+            ->assertFormFieldVisible(Tag::COLUMN_MENU_GROUP)
+            ->fillForm([Tag::COLUMN_MENU_GROUP => 'hair'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        expect(Tag::query()->sole()->getMenuGroup())->toBe(TagMenuGroup::Hair);
     });
 
     it('sets attribute values and tags from the product form', function (): void {

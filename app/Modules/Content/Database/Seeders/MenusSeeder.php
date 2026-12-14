@@ -16,7 +16,7 @@ use Illuminate\Database\Seeder;
  * The site menus with their starting links (roadmap S29, S30; owner 2026-11-17): the header links beside «دسته‌بندی
  * کالاها», the three footer columns and the phone and tablet menu. Page links point at DraftPagesSeeder's pages (run
  * it first); pages still in draft stay hidden until published. A menu that already exists is left as the admin made
- * it, so running it again changes nothing.
+ * it, so running it again changes nothing, except that a header or phone menu without «خرید بر اساس نیاز» gets it once.
  */
 final class MenusSeeder extends Seeder
 {
@@ -30,6 +30,7 @@ final class MenusSeeder extends Seeder
             [MenuLocation::Header, null, [
                 $site('همه کالاها', LinkType::AllProducts, MenuIcon::Grid),
                 $site('برندها', LinkType::BrandsList, MenuIcon::Tag),
+                $site('خرید بر اساس نیاز', LinkType::NeedsList, MenuIcon::Sparkles),
                 $page('درباره ما', 'about', MenuIcon::Info),
                 $site('تماس با ما', LinkType::Contact, MenuIcon::Phone),
             ]],
@@ -53,6 +54,7 @@ final class MenusSeeder extends Seeder
             [MenuLocation::Mobile, null, [
                 $site('همه کالاها', LinkType::AllProducts, MenuIcon::Grid),
                 $site('برندها', LinkType::BrandsList, MenuIcon::Tag),
+                $site('خرید بر اساس نیاز', LinkType::NeedsList, MenuIcon::Sparkles),
                 $site('پیشنهادهای لحظه‌ای', LinkType::Deals, MenuIcon::Bolt),
                 $site('پیگیری سفارش', LinkType::TrackOrder, MenuIcon::Truck),
                 $site('پرسش‌های متداول', LinkType::Faq, MenuIcon::Question),
@@ -64,6 +66,10 @@ final class MenusSeeder extends Seeder
         // The second footer column was «داروخانه» until the shop stopped calling itself one (owner, 2026-11-30); a title
         // the admin changed since is left alone.
         Menu::query()->where(Menu::COLUMN_LOCATION, MenuLocation::Footer2)->where(Menu::COLUMN_TITLE, 'داروخانه')->first()?->setTitle('فروشگاه')->save();
+
+        foreach ([MenuLocation::Header, MenuLocation::Mobile] as $location) {
+            $this->addNeedsLink($location);
+        }
 
         foreach ($menus as [$location, $title, $items]) {
             if (Menu::query()->where(Menu::COLUMN_LOCATION, $location)->exists()) {
@@ -90,5 +96,34 @@ final class MenusSeeder extends Seeder
                     ->save();
             }
         }
+    }
+
+    /**
+     * «خرید بر اساس نیاز» joins a header or phone menu built before it (owner, 2026-12-14), right after «برندها» (else
+     * last). A menu that already has the item, even switched off, keeps it as the admin left it.
+     */
+    private function addNeedsLink(MenuLocation $location): void
+    {
+        $menu = Menu::query()->where(Menu::COLUMN_LOCATION, $location)->first();
+
+        if (! $menu instanceof Menu || $menu->items()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::NeedsList)->exists()) {
+            return;
+        }
+
+        $brands = $menu->items()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::BrandsList)->first();
+        $sort = $brands instanceof MenuItem ? $brands->getSort() + 1 : (int) $menu->items()->max(MenuItem::COLUMN_SORT) + 1;
+
+        foreach ($menu->items()->where(MenuItem::COLUMN_SORT, '>=', $sort)->get() as $later) {
+            $later->setSort($later->getSort() + 1)->save();
+        }
+
+        (new MenuItem)
+            ->setMenuId($menu->getId())
+            ->setTitle('خرید بر اساس نیاز')
+            ->setIcon(MenuIcon::Sparkles)
+            ->setLinkType(LinkType::NeedsList)
+            ->setSort($sort)
+            ->setIsActive(true)
+            ->save();
     }
 }
