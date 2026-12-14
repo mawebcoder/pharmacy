@@ -19,9 +19,9 @@ implement something, ask whether to do it after the pass.
 ## Ask the user at every gate (owner, 2026-12-14)
 
 **Whenever a skill of the pass needs the user's confirmation or input, the pass stops at that skill, asks, and waits
-for the answer.** This overrides every "inside the pipeline, don't wait…" note in a skill's `SKILL.md`
-(the seed terms of `hutana-google-trends`, the event list of `hutana-analytics-events`, the prompts list of
-`hutana-ai-visibility`, the plan of `hutana-tag-manager`…). It covers:
+for the answer.** Each skill's own pipeline note says the same (the seed terms and summary of `hutana-google-trends`, the event list
+of `hutana-analytics-events`, the plan and gates of `hutana-tag-manager`, the prompts list of `hutana-ai-visibility`);
+if a skill's note ever says not to wait inside the pipeline, this rule wins. It covers:
 
 - **A list or plan to confirm or edit:** seed terms and comparison sets, events to suggest, prompts to ask the AI
   assistants, pages to test, a container plan, link targets.

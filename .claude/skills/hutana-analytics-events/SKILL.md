@@ -1,6 +1,6 @@
 ---
 name: hutana-analytics-events
-description: Senior SEO engineer and digital-marketer workflow for the Google Analytics 4 events of hutana.ir (property G-QKEX48M80L). Reads what the site already tracks, the codebase (every feature a shopper can use), the catalog and business scope, Search Console, the earlier marketing runs and GA4 when connected, then (1) suggests the events Hutana should send, each with its trigger, parameters, the business question it answers and its priority, (2) after the user's yes saves the run («رویدادهای آنالیتیکس» in the marketing panel) and stages the events as proposals with their status history («پیشنهاد رویدادها»), and (3) only for proposals the user or an admin approved, implements them in the application on the dev branch with tests. Runs as step 4 of the marketing pipeline, before hutana-tag-manager and analytics-attribution-cro (suggest and save only there). Use when the user asks which GA4 or Google Analytics events to track, to plan, review, stage, approve or implement tracking events, e-commerce or funnel tracking, key events or conversions on hutana.ir.
+description: Senior SEO engineer and digital-marketer workflow for the Google Analytics 4 events of hutana.ir (property G-QKEX48M80L). Reads what the site already tracks, the codebase (every feature a shopper can use), the catalog and business scope, Search Console, the earlier marketing runs and GA4 when connected, then (1) suggests the events Hutana should send, each with its trigger, parameters, the business question it answers and its priority, (2) after the user's yes saves the run («رویدادهای آنالیتیکس» in the marketing panel) and stages the events as proposals with their status history («پیشنهاد رویدادها»), and (3) only for proposals the user or an admin approved, implements them in the application on the dev branch with tests. Runs as step 4 of the marketing pipeline, before hutana-tag-manager and analytics-attribution-cro (there it waits for the user's yes to the list and asks before staging). Use when the user asks which GA4 or Google Analytics events to track, to plan, review, stage, approve or implement tracking events, e-commerce or funnel tracking, key events or conversions on hutana.ir.
 ---
 
 # GA4 events for hutana.ir (senior SEO engineer and digital marketer)
@@ -124,8 +124,9 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 - Reply with the proposal ids and both page links, and say they are `proposed`: the user approves them here, or an
   admin with «Approve:AnalyticsEventProposal» approves them in «پیشنهاد رویدادها».
 
-Inside `hutana-marketing-pipeline` (step 4) don't wait for a yes to the event list: suggest, save the run with the
-pass's `run_key` and stop. Stage only if the user asked for it when starting the pass. A source you cannot read (GA4,
+Inside `hutana-marketing-pipeline` (step 4) show the event list and wait for the user's edits and yes, save the run
+with the pass's `run_key`, then ask whether to stage the events now; stage only on a clear yes to exactly that list,
+and never implement in the pass (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»). A source you cannot read (GA4,
 GTM) is still asked about, as in `../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read».
 
 ### 5. Approve

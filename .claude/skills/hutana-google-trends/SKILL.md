@@ -62,7 +62,7 @@ keywords and pages), and cite them in `sources`. If the server doesn't answer, s
   Nowruz gifts and hair dye, spring and summer sunscreen, back-to-school, Black Friday).
 - Group the seeds into **comparison sets of at most 5** that belong together (one product type and its synonyms; 3–5
   brands of one category; product types of one season). Show the user the seed list and sets in one short message
-  before collecting; inside the pipeline, don't wait for edits to the seeds (the CSV request in step 3 still waits).
+  before collecting and wait for their edits or yes, also inside the pipeline (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
 
 ### 3. Collect from Google Trends (`references/reading-trends.md`)
 For every set, with Iran (`geo=IR`), the past 5 years and Web search; and for the main product types also the past 12
@@ -100,8 +100,8 @@ and the date read.
 
 ### 5. Check with the user
 Show a short summary in chat (the next 3 months of the calendar, the top 5 rising queries with their action, wording
-changes) and ask with AskUserQuestion whether to add or drop anything before saving. Don't wait if they asked for the
-result straight away, or inside the pipeline.
+changes) and ask with AskUserQuestion whether to add or drop anything before saving. Skip the wait only when they asked
+for the result straight away, never inside the pipeline (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
 
 ### 6. Save the run (every run)
 Follow `../hutana-marketing-analysis/references/save-run.md`:

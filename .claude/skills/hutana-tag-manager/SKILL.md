@@ -136,7 +136,9 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   «GA4 events v1»), notes in Persian and `user_confirmed: true`. Then check with `ga4_realtime` that the events arrive.
 
 Inside `hutana-marketing-pipeline` (step 5, after `hutana-analytics-events`) read only what the earlier steps did not
-cover, stage, apply and publish nothing, and save the run with the pass's `run_key`.
+cover, show the plan and save the run with the pass's `run_key`, then ask at each gate (stage, apply in the
+workspace, publish after Preview) and go on only on that gate's yes; nothing is staged, applied or published
+without it (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
 
 ### 7. Reply
 In chat: the executive summary (what loads today, the biggest container problems, the next build steps), the
