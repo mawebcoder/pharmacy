@@ -1,6 +1,6 @@
 ---
 name: hutana-homepage-layout
-description: Senior digital-marketer and senior SEO engineer review of hutana.ir's home page, read-only. Reads the live home page and its widgets («چیدمان صفحه اصلی»: slider, single banner, collection rail, flash deal, categories, tags, brands, trust) with their order, schedule and items, then grounds the advice in Search Console (brand and home queries), GA4 (home engagement, clicks into categories and products, home → purchase), page speed (LCP on the first screen), the catalog (what is for sale, live deals, collections, featured tags) and the season. Suggests which existing widgets to keep, add, drop or merge, their order from first screen down, each one's heading (H2) and items, and what is scheduled when. Uses only widget types the admin can already create; anything else is a developer change spec. Saves the run on the server for «صفحهٔ اصلی» in the marketing panel and its suggestions for «پیشنهادها». It never changes the site: an admin applies the order in the panel. Use when the user asks to review, plan, reorder or optimize the home page, its widgets, sections, banners, first screen or layout on hutana.ir.
+description: Senior digital-marketer and senior SEO engineer review of hutana.ir's home page, read-only. Reads the live home page and its widgets («چیدمان صفحه اصلی»: slider, single banner, collection rail, flash deal, categories, tags, brands, trust) with their order, schedule and items, then grounds the advice in Search Console (brand and home queries), GA4 (home engagement, clicks into categories and products, home → purchase), page speed (LCP on the first screen), the catalog (what is for sale, live deals, collections, featured tags) and the season. Suggests which existing widgets to keep, add, drop or merge, their order from first screen down, each one's heading (H2) and items, and what is scheduled when. Uses only widget types the admin can already create; anything else is a developer change spec. Saves the run on the server for «صفحهٔ اصلی» in the marketing panel and its suggestions for «پیشنهادها». It never changes the site: an admin applies the order in the panel. Runs as step 16 of the marketing pipeline. Use when the user asks to review, plan, reorder or optimize the home page, its widgets, sections, banners, first screen or layout on hutana.ir.
 ---
 
 # Home page layout for hutana.ir (senior digital marketer and senior SEO engineer)
@@ -122,7 +122,8 @@ saving. Don't wait if they asked for the result straight away.
 ### 5. Save the run (every run)
 Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_analysis` with `skill: hutana-homepage-layout`,
-  `idempotency_key: hutana-homepage-layout-<UTC timestamp>`, scope `landing_pages`, `conversion`, `content`,
+  `idempotency_key: hutana-homepage-layout-<UTC timestamp>`, `run_key` only inside a `hutana-marketing-pipeline` pass
+  (there it runs as step 16, after `hutana-landing-pages`, and reads the pass's earlier runs instead of refetching), scope `landing_pages`, `conversion`, `content`,
   `technical`, `catalog` as covered, every source with its window, every missing source in `gaps`.
 - Sections: one for the current page (first screen, empty or thin widgets, speed), one for the plan, one for developer
   changes when there are any.
@@ -136,7 +137,10 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_suggestions` with the `analysis_id`: one per change (move, add, drop, retitle, schedule), area
   `landing_pages` (or `conversion`, `technical`, `catalog`), type `homepage_layout`, `target_path: /`, fixer `manual`
   for widget changes, `product-ux-codebase-growth` for developer changes;
-  impact and effort; they stay `proposed`.
+  impact and effort; they stay `proposed`. Then, outside a pipeline pass, ask who is responsible for each fixer group
+  and call `marketing_assign_suggestions` after their yes (`../hutana-marketing-analysis/references/fix-a-suggestion.md`
+  § 3). Inside the pipeline, step 17 asks once for the whole pass, and this skill reads only what earlier steps did not
+  cover.
 
 ### 6. Reply
 In Persian unless the user writes in English: a 5-bullet summary, the ordered table, the change list, the

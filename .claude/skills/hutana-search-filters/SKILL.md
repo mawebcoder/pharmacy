@@ -161,7 +161,7 @@ For each finding give the list(s), what to change, why (the figure) and who fixe
 
 One suggestion per list and change keeps «پیشنهادها» workable; group the zero-result searches by the synonym group they
 need. Then, outside a pipeline pass, ask who is responsible for each fixer group and call
-`marketing_assign_suggestions` after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 16 asks once for
+`marketing_assign_suggestions` after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 17 asks once for
 the whole pass.
 
 ### 8. Reply
