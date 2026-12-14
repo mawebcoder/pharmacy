@@ -5,15 +5,22 @@
      «جستجوهای اخیر» come from the browser at once ($store.searchHistory) and, for a signed-in customer, are merged with
      their saved searches when popular products arrive (same request), with the admin's pinned categories and brands.
      While typing, categories and brands are rows of round icons (x-catalog::search-shortcuts; owner, 2026-11-15).
+     One box for a product, a problem or an ingredient (owner, 2026-12-14): matched concerns and ingredients come above
+     the products (x-catalog::search-intent-chips), and the empty box offers them to shop by.
      Phones and tablets (owner, 2026-11-15): the box opens a full-screen search page — a back arrow beside the box, the
      same content below it — over the header and bottom nav (html[data-search-open], resources/css/app.css); desktop
      keeps the drop-down panel. --}}
+@use('App\Modules\Catalog\Enums\TagType')
+
 @php
     $hasText = mb_strlen(trim($value)) >= $minLength;
     $suggestions = $hasText ? $this->suggestions : null;
     $popular = ! $hasText && $popularRequested ? $this->popular : null;
     $shortcuts = ! $hasText && $popularRequested ? $this->shortcuts : null;
-    $hasShortcuts = $shortcuts !== null && ($shortcuts['categories']->isNotEmpty() || $shortcuts['brands']->isNotEmpty());
+    $hasShortcuts = $shortcuts !== null && ($shortcuts['categories']->isNotEmpty() || $shortcuts['brands']->isNotEmpty() || $shortcuts['needs'] !== [] || $shortcuts['ingredients'] !== []);
+    $tagLinks = fn (TagType $type): array => $suggestions === null ? [] : $suggestions->tagsOf($type)
+        ->map(fn ($tag): array => ['name' => $tag->getNameFa(), 'url' => route('tags.show', $tag), 'count' => (int) $tag->getAttribute('products_count')])
+        ->all();
     $listId = $inputId.'-suggestions';
 @endphp
 
@@ -84,7 +91,7 @@
                     type="search"
                     autocomplete="off"
                     maxlength="120"
-                    placeholder="جستجوی محصول، برند یا ماده مؤثره"
+                    placeholder="جستجوی محصول، برند، مشکل پوستی یا ماده مؤثره"
                     wire:model.live.debounce.300ms="value"
                     x-on:focus="open = true; askForPopular()"
                     x-on:input="open = true"
@@ -130,6 +137,12 @@
                         </ul>
                     </section>
                 </template>
+
+                {{-- Concerns and ingredients to shop by (owner, 2026-12-14), loaded with popular products. --}}
+                @if ($shortcuts !== null)
+                    <x-catalog::search-intent-chips type="need" title="خرید بر اساس مشکل" :links="$shortcuts['needs']" :all-url="route('needs.index')" />
+                    <x-catalog::search-intent-chips type="nutrient" title="جستجو بر اساس ماده مؤثره" :links="$shortcuts['ingredients']" />
+                @endif
 
                 {{-- Skeleton of «محصولات محبوب» while they load (only in the page while needed). --}}
                 <template x-if="loadingPopular">
@@ -202,6 +215,10 @@
                     </p>
                 @endif
 
+                {{-- The concerns and ingredients the text matched, above the products (owner, 2026-12-14). --}}
+                <x-catalog::search-intent-chips type="need" title="مشکل و نیاز" class="px-2 pb-2" heading-class="px-1 text-xs font-bold text-ink-500" :links="$tagLinks(TagType::Need)" />
+                <x-catalog::search-intent-chips type="nutrient" title="ماده مؤثره" class="px-2 pb-2" heading-class="px-1 text-xs font-bold text-ink-500" :links="$tagLinks(TagType::Nutrient)" />
+
                 {{-- Products as cards in one swipeable row, like «محصولات محبوب» (owner, 2026-11-15): at most 6, then «مشاهده
                      همه» opens the search page. The row is rebuilt when the results change (its key). --}}
                 @if ($suggestions->products->isNotEmpty())
@@ -239,7 +256,7 @@
                 />
 
                 @foreach ([
-                    'برچسب‌ها' => $suggestions->tags->map(fn ($tag) => [route('tags.show', $tag), $tag->getNameFa()]),
+                    'برچسب‌ها' => $suggestions->tagsOf(TagType::General)->map(fn ($tag) => [route('tags.show', $tag), $tag->getNameFa()]),
                 ] as $heading => $links)
                     @if ($links->isNotEmpty())
                         <p class="px-3 pt-3 pb-1 text-xs font-bold text-ink-500">{{ $heading }}</p>

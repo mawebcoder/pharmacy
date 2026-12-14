@@ -8,6 +8,8 @@ use App\Modules\Catalog\Data\ListingCriteria;
 use App\Modules\Catalog\Database\Seeders\PopularCollectionSeeder;
 use App\Modules\Catalog\Database\Seeders\SearchShortcutsSeeder;
 use App\Modules\Catalog\Enums\ListingSort;
+use App\Modules\Catalog\Enums\TagMenuGroup;
+use App\Modules\Catalog\Enums\TagType;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
@@ -90,11 +92,10 @@ it('records the product opened from the results', function (): void {
     expect($log->fresh()->getClickedProductId())->toBe($this->vitamin->getId());
 });
 
-it('suggests products, then brands, categories and subcategories by name followed by those of the products, and tags', function (): void {
+it('suggests products, then brands, categories and subcategories by name followed by those of the products', function (): void {
     sellProductOf(Brand::factory()->create([Brand::COLUMN_NAME_FA => 'ویتابیوتیکس']));
     sellProductOf(Category::factory()->create([Category::COLUMN_NAME_FA => 'ویتامین‌ها']));
     sellProductOf(Subcategory::factory()->create([Subcategory::COLUMN_NAME_FA => 'ویتامین C']));
-    Tag::factory()->create([Tag::COLUMN_NAME_FA => 'ویتامین D']);
     waitForSearchIndex();
 
     $suggestions = app(SearchSuggestionsQuery::class)->for('ویتا');
@@ -103,9 +104,54 @@ it('suggests products, then brands, categories and subcategories by name followe
         ->and($suggestions->brands->map->getNameFa()->all())->toBe(['ویتابیوتیکس', $this->vitamin->getBrand()->getNameFa()])
         // Categories first, then subcategories (owner, 2026-11-15), each by name and then the products' own.
         ->and($suggestions->categories->map->getNameFa()->all())->toBe(['ویتامین‌ها', $this->vitamin->getPrimaryCategory()->getNameFa(), 'ویتامین C', $this->vitamin->primarySubcategory->getNameFa()])
-        ->and($suggestions->tags->map->getNameFa()->all())->toBe(['ویتامین D'])
         ->and($suggestions->pinnedBrands)->toBeFalse()
         ->and($suggestions->pinnedCategories)->toBeFalse();
+});
+
+it('puts concerns and ingredients in their own rows above the products, at most 3 of each, each with 3 products for sale', function (): void {
+    foreach (['پوست خشک', 'پوست چرب', 'پوست حساس', 'پوست مختلط'] as $name) {
+        sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => $name, Tag::COLUMN_TYPE => TagType::Need]));
+    }
+    sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'پوست انار', Tag::COLUMN_TYPE => TagType::Nutrient]));
+    sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'پوست پرتقال', Tag::COLUMN_TYPE => TagType::Nutrient]), 2);
+    waitForSearchIndex();
+
+    $suggestions = app(SearchSuggestionsQuery::class)->for('پوست');
+
+    expect($suggestions->tagsOf(TagType::Need))->toHaveCount(3)
+        ->and($suggestions->tagsOf(TagType::Nutrient)->map->getNameFa()->all())->toBe(['پوست انار'])
+        ->and($suggestions->tagsOf(TagType::Nutrient)->first()->getAttribute('products_count'))->toBe(3);
+
+    $html = livewire(InstantSearch::class)->set('value', 'پوست')->assertDontSee('پوست پرتقال')->html();
+
+    expect($html)->toMatch('/مشکل و نیاز.*ماده مؤثره.*پوست انار.*?۳ محصول/su');
+});
+
+it('offers concerns and featured ingredients to shop by in the empty box', function (): void {
+    sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'آکنه', Tag::COLUMN_TYPE => TagType::Need, Tag::COLUMN_MENU_GROUP => TagMenuGroup::SkinConcern]));
+    sellTaggedProducts(Tag::factory()->featured()->create([Tag::COLUMN_NAME_FA => 'نیاسینامید', Tag::COLUMN_SLUG => 'niacinamide']));
+    sellTaggedProducts(Tag::factory()->featured()->create([Tag::COLUMN_NAME_FA => 'رتینول']), 2);
+
+    $html = livewire(InstantSearch::class)
+        ->set('popularRequested', true)
+        ->assertSee(route('needs.index'))
+        ->assertSee(route('tags.show', 'niacinamide'))
+        ->assertDontSee('رتینول')
+        ->html();
+
+    expect($html)->toMatch('/خرید بر اساس مشکل.*آکنه.*جستجو بر اساس ماده مؤثره.*نیاسینامید/su');
+});
+
+it('links the search page to the concern or ingredient the text asks for, and to none when several match', function (): void {
+    $acne = sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'آکنه', Tag::COLUMN_TYPE => TagType::Need]));
+    sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'نیاسینامید']));
+    sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'ویتامین C']));
+    sellTaggedProducts(Tag::factory()->create([Tag::COLUMN_NAME_FA => 'ویتامین E']));
+    waitForSearchIndex();
+
+    $this->get('/search?q=آکنه')->assertOk()->assertSee('محصولات مناسب برای «آکنه»')->assertSee(route('tags.show', $acne));
+    $this->get('/search?q=نیاسینامید')->assertOk()->assertSee('محصولات حاوی «نیاسینامید»');
+    $this->get('/search?q=ویتامین')->assertOk()->assertDontSee('محصولات حاوی');
 });
 
 it('finds brands and categories in their own indexes despite a typo, leaving out hidden ones', function (): void {
@@ -272,4 +318,16 @@ function sellProductOf(Brand|Category|Subcategory $owner): Brand|Category|Subcat
     ProductVariant::factory()->for($product)->create();
 
     return $owner;
+}
+
+/**
+ * Tags $count new products for sale, so search suggests the tag from 3 on.
+ */
+function sellTaggedProducts(Tag $tag, int $count = 3): Tag
+{
+    $products = Product::factory()->active()->count($count)->create();
+    $products->each(fn (Product $product) => ProductVariant::factory()->for($product)->create());
+    $tag->products()->attach($products);
+
+    return $tag;
 }
