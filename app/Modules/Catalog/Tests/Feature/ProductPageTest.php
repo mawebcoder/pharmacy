@@ -163,7 +163,7 @@ it('offers the WhatsApp question button only once the admin has set a number', f
     app(SaveStoreSettings::class)([StoreSettings::WHATSAPP_NUMBER => '09123456789']);
 
     $this->get('/products/urea-cream')
-        ->assertSee(['سؤال خود را اینجا بپرسید', 'ادامه در واتساپ؟', 'مشاوره با داروساز'])
+        ->assertSee(['سؤال خود را اینجا بپرسید', 'ادامه در واتساپ؟', 'مشاوره'])
         ->assertSee('https://wa.me/989123456789?text='.rawurlencode('سلام، درباره «کرم اوره» سؤال دارم: '.route('products.show', 'urea-cream')), false)
         ->assertDontSee('https://t.me/', false);
 });

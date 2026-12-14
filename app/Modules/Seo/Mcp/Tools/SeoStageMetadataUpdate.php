@@ -55,13 +55,13 @@ final class SeoStageMetadataUpdate extends SeoTool
     {
         return [
             'items' => $schema->array()->max(StageSeoProposals::MAX_ITEMS)->items($schema->object([
-                'entity_type' => $schema->string()->enum(['product', 'category', 'subcategory', 'brand', 'collection', 'page', 'media'])->required(),
+                'entity_type' => $schema->string()->enum(['product', 'category', 'subcategory', 'brand', 'tag', 'collection', 'page', 'media'])->required(),
                 'entity_id' => $schema->integer()->required(),
                 'updates' => $schema->object([
                     'seo_title' => $schema->string()->description('10–'.SeoContentRules::TITLE_MAX.' characters.'),
                     'seo_description' => $schema->string()->description(SeoContentRules::DESCRIPTION_MIN.'–'.SeoContentRules::DESCRIPTION_MAX.' characters.'),
                     'short_description' => $schema->string()->description('Product only; plain text.'),
-                    'description' => $schema->string()->description('Product, category, subcategory, brand; HTML with p, h2, h3, strong, em, ul, ol, li, blockquote, a.'),
+                    'description' => $schema->string()->description('Product, category, subcategory, brand, tag (its intro); HTML with p, h2, h3, strong, em, ul, ol, li, blockquote, a.'),
                     'body' => $schema->string()->description('Static page body, HTML.'),
                     'image_alt' => $schema->string()->description('Media only: Persian alt text, 5–125 characters.'),
                     'name_fa' => $schema->string()->description('Product, category, subcategory, brand: the Persian name and H1, '.SeoContentRules::NAME_MIN.'–'.SeoContentRules::NAME_MAX.' characters.'),

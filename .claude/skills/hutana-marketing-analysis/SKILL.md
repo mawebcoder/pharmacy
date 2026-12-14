@@ -25,6 +25,22 @@ build on their findings and datasets instead of fetching everything again. Cite 
 (`tool: marketing_get_analysis`, `reference: analysis 42`).
 The `landing_pages` section builds on the `hutana-landing-pages` run of the pass (its page scores, wrong-owner queries
 and new pages): summarize and rank them instead of redoing that work, and keep one main page per query consistent with it.
+Internal links build on the `hutana-internal-links` run of the pass (its link graph, orphan and deep pages, broken or
+redirected links and the link plan already saved in «پیشنهادها»): rank its suggestions among the others instead of
+saving them again, and keep every anchor pointing to the same owner page as the landing-page plan.
+Categories build on the `hutana-categories` run of the pass (the tree, thin or empty subcategories, misplaced
+products, the query each category page owns and the structure changes, already saved in «پیشنهادها»): rank them among
+the others instead of saving them again.
+Filters and site search build on the `hutana-search-filters` run of the pass (filter groups per list, attribute
+coverage, filter use, zero-result searches, filtered URLs' index rules and the filter combinations worth a landing
+page, already saved in «پیشنهادها»): rank them among the others instead of saving them again.
+Tags and synonyms have no run of their own: read the pass's proposals (`catalog_list_tag_proposals`,
+`search_list_synonym_proposals`) and the scratchpad JSON of what the user didn't stage
+(`../hutana-marketing-pipeline/references/data-handoffs.md`). Report what was applied, staged or waiting, and save
+each row still waiting as a suggestion (fixer `hutana-tags` or `hutana-search-synonyms`, the row's data in `detail`).
+The home page builds on the `hutana-homepage-layout` run of the pass (current and proposed widget order, first screen,
+home queries and clicks, seasonal swaps, already saved in «پیشنهادها»): rank its changes among the others instead of
+saving them again, and keep the featured tags and collections consistent with the landing-page plan.
 The `analytics` section builds on the `hutana-analytics-events` run of the pass (what fires today, what GA4 shows, the
 missing events) and on `analytics_list_event_proposals` (what is proposed, approved and live): rank its gaps among the
 other findings instead of redoing the event plan, and never suggest an event that is already proposed or live.

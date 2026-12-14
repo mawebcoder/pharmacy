@@ -10,6 +10,7 @@ use App\Modules\Catalog\Models\Tag;
 use App\Modules\Content\Models\Page;
 use App\Modules\Media\Actions\AttachImage;
 use App\Modules\Media\Models\Media;
+use App\Modules\Seo\Enums\SeoEntityType;
 use App\Modules\Seo\Enums\SeoProposalStatus;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
 use App\Modules\Seo\Mcp\Tools\SeoApplyProposals;
@@ -229,4 +230,14 @@ it('stages a tag\'s SEO title but never renames or re-slugs a tag', function ():
     HutanaSeoServer::tool(SeoStageMetadataUpdate::class, stageItem('tag', $tag->getId(), ['slug' => 'dry-sensitive-skin']))->assertHasErrors(['field_not_allowed']);
 
     expect(SeoProposal::query()->count())->toBe(1);
+});
+
+it('offers every writable record type in the stage tool\'s schema, so clients can stage a tag\'s SEO fields', function (): void {
+    $writable = array_values(array_map(
+        fn (SeoEntityType $type): string => $type->value,
+        array_filter(SeoEntityType::cases(), fn (SeoEntityType $type): bool => $type->isWritable()),
+    ));
+
+    expect(app(SeoStageMetadataUpdate::class)->toArray()['inputSchema']['properties']['items']['items']['properties']['entity_type']['enum'])
+        ->toEqualCanonicalizing($writable);
 });

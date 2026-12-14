@@ -50,7 +50,7 @@
                     <x-heroicon-o-magnifying-glass class="size-6" />
                 </button>
             @endif
-            <x-ui.pharmacist-chat label="مشاوره با داروساز" @class(['flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:px-3', 'max-md:hidden' => $compactTitle !== null]) icon-class="size-6 text-primary-700 xl:size-5" label-class="sr-only xl:not-sr-only" />
+            <x-ui.pharmacist-chat label="مشاوره" @class(['flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm text-ink-900 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 xl:px-3', 'max-md:hidden' => $compactTitle !== null]) icon-class="size-6 text-primary-700 xl:size-5" label-class="sr-only xl:not-sr-only" />
             @auth('customer')
                 {{-- Signed-in customer (S19): their name, the account area (S20) and sign-out; the page dims behind the menu
                      (owner, 2026-11-15). --}}

@@ -17,6 +17,7 @@ use App\Modules\Seo\Data\SeoRedirectData;
 use App\Modules\Seo\Enums\RedirectSource;
 use App\Modules\Seo\Exceptions\RedirectRefused;
 use App\Modules\Seo\Models\SeoRedirect;
+use App\Modules\Seo\Support\SeoText;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
@@ -158,7 +159,7 @@ describe('head tags', function (): void {
             ->assertSee('<meta property="og:image:height" content="1200">', false);
     });
 
-    it('shares a category as the branded card, even one with a banner stored earlier', function (): void {
+    it('shares a category without products as the branded card, even one with a banner stored earlier', function (): void {
         Storage::fake(originalsDisk());
         Storage::fake(variantsDisk());
         $category = Category::factory()->create([Category::COLUMN_SLUG => 'skin-care']);
@@ -166,6 +167,42 @@ describe('head tags', function (): void {
 
         $this->get($category->url())->assertOk()
             ->assertSee('<meta property="og:image" content="'.url('/brand/hutana-share.png?v='), false);
+    });
+
+    it('shares a category as the photo of the first product on its list', function (): void {
+        Storage::fake(originalsDisk());
+        Storage::fake(variantsDisk());
+        $category = Category::factory()->create([Category::COLUMN_SLUG => 'skin-care']);
+        $product = sellableProduct('urea-cream');
+        $product->forceFill([Product::COLUMN_PRIMARY_CATEGORY_ID => $category->getId()])->save();
+        /** @var Media $photo */
+        $photo = app(AttachImage::class)($product, Product::IMAGE_GALLERY, testImage(1200, 1200))->fresh();
+
+        $this->get($category->url())->assertOk()
+            ->assertSee('<meta property="og:image" content="'.url($photo->shareUrl()).'">', false)
+            ->assertSee('<meta property="og:image:alt" content="کرم اوره">', false);
+    });
+
+    it('shares a filtered list with its filters in the preview and its own address, keeping the clean canonical', function (): void {
+        sellableProduct('urea-cream');
+
+        $this->get('/products?off=20&stock=1&utm_source=telegram')->assertOk()
+            ->assertSee('<link rel="canonical" href="'.route('products.index').'">', false)
+            ->assertSee('<meta property="og:title" content="همه کالاها · ۲۰٪ تخفیف و بیشتر · فقط موجود">', false)
+            ->assertSee('<meta property="og:description" content="فیلتر: ۲۰٪ تخفیف و بیشتر، فقط موجود.', false)
+            ->assertSee('<meta property="og:url" content="'.e(route('products.index').'?off=20&stock=1').'">', false);
+
+        $this->get('/products')->assertOk()
+            ->assertSee('<meta property="og:title" content="همه کالاها">', false)
+            ->assertSee('<meta property="og:url" content="'.route('products.index').'">', false);
+    });
+
+    it('cuts a long description at a word without breaking a letter', function (): void {
+        $description = SeoText::description(str_repeat('نگاهی ', 40));
+
+        expect(mb_check_encoding($description, 'UTF-8'))->toBeTrue()
+            ->and($description)->toEndWith('نگاهی…')
+            ->and(mb_strlen($description))->toBeLessThanOrEqual(SeoText::DESCRIPTION_LENGTH + 1);
     });
 
     it('keeps a category or brand with no product for sale out of search results, until it has one', function (): void {

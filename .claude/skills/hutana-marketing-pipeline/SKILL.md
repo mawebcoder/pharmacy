@@ -1,17 +1,47 @@
 ---
 name: hutana-marketing-pipeline
-description: Runs every hutana.ir marketing skill in order, one after another, as one pass: google-stack-data-gatherer, app-db-data-gatherer, hutana-google-trends, then the tracking skills in order (hutana-analytics-events, hutana-tag-manager, analytics-attribution-cro), search-seo-strategist, hutana-ecommerce-seo, hutana-ai-visibility, profit-unit-economics, hutana-page-speed, product-ux-codebase-growth, hutana-landing-pages, then hutana-marketing-analysis to bring them together. Each skill saves its own run on the server under one shared run key, so every page of the marketing panel («بازاریابی») is refreshed and «تحلیل‌ها» shows the pass together. Read-only on every live system. Use when the user asks to run all the marketing skills, a full marketing pass, refresh all marketing pages, or the whole pipeline.
+description: Runs every hutana.ir marketing skill in order, one after another, as one pass: google-stack-data-gatherer, app-db-data-gatherer, hutana-google-trends, then the tracking skills in order (hutana-analytics-events, hutana-tag-manager, analytics-attribution-cro), search-seo-strategist, hutana-ecommerce-seo, hutana-ai-visibility, profit-unit-economics, hutana-page-speed, product-ux-codebase-growth, hutana-categories, hutana-search-filters, hutana-tags, hutana-search-synonyms, hutana-internal-links, hutana-landing-pages, hutana-homepage-layout, then hutana-marketing-analysis to bring them together. Ordered by priority so every skill runs after the steps whose data it uses (Search Console, GA4, Trends, the category tree, site searches…) and reads their runs instead of refetching. Each skill saves its own run on the server under one shared run key (tags and synonyms stage proposals instead), so every page of the marketing panel («بازاریابی») is refreshed and «تحلیل‌ها» shows the pass together. Read-only on every live system except what the user says yes to: whenever a skill needs a confirmation or input data, the pass stops and asks the user. Use when the user asks to run all the marketing skills, a full marketing pass, refresh all marketing pages, or the whole pipeline.
 ---
 
 # Full marketing pass
 
-Runs the fourteen marketing skills of hutana.ir **in order**, each building on the ones before it, and saves every run on the
+Runs the twenty marketing skills of hutana.ir **in order**, each building on the ones before it, and saves every run on the
 server so all the skill pages in the admin's marketing panel («بازاریابی») show fresh data.
 
-**Read-only on every live system.** The only writes are the marketing records the skills save
-(`marketing_save_analysis`, `marketing_save_suggestions`); they never change the site. Never stage or apply tags or
-synonyms, never stage GA4 events unless the user asked for it when starting the pass, never fix a suggestion (fixing skills always analyse here), never change a suggestion's or
-an event proposal's status, never change the code, and never touch Google, feeds or the database during the pass.
+**Read-only on every live system, except what the user says yes to at a gate.** The only writes made without asking
+are the marketing records the skills save (`marketing_save_analysis`, `marketing_save_suggestions`); they never change
+the site. Never stage or apply tags, synonyms, SEO texts, GA4 events or key events, or GTM changes, never change a
+suggestion's or an event proposal's status, and never touch Google or feeds, unless that skill reached the gate, the
+pass asked the user and they said yes (§ «Ask the user at every gate»). Never fix a suggestion (fixing skills always
+analyse here), never change the code and never write to the database during the pass: when a skill would go on to
+implement something, ask whether to do it after the pass.
+
+## Ask the user at every gate (owner, 2026-12-14)
+
+**Whenever a skill of the pass needs the user's confirmation or input, the pass stops at that skill, asks, and waits
+for the answer.** Each skill's own pipeline note says the same (the seed terms and summary of `hutana-google-trends`, the event list
+of `hutana-analytics-events`, the plan and gates of `hutana-tag-manager`, the prompts list of `hutana-ai-visibility`);
+if a skill's note ever says not to wait inside the pipeline, this rule wins. It covers:
+
+- **A list or plan to confirm or edit:** seed terms and comparison sets, events to suggest, prompts to ask the AI
+  assistants, pages to test, a container plan, link targets, tags and their products, synonym groups.
+- **A gate before a write:** staging or applying events, key events, GTM changes, tags, synonyms, SEO texts or category moves,
+  changing a proposal's or suggestion's status, assigning suggestions, moving products to another subcategory.
+- **A choice:** who is responsible for a group of suggestions, MCP or by hand, which of two readings or sources to use.
+- **Data only the user has:** a source the agent cannot read (§ «When a skill cannot do its job»), an export, answers
+  to paste, a business figure the code and database don't hold (costs, margins, targets, a campaign or season date).
+
+How to ask:
+
+1. One message per skill with everything needed to answer: what the skill found so far, what it needs, the options and
+   what each one does. Put questions that don't depend on each other in that same message; use `AskUserQuestion` when
+   the answer is a choice.
+2. Never answer for the user: no assumed yes, no default picked for them, no gate skipped in silence, no missing input
+   filled with a guess. Don't ask again what they already answered in this pass.
+3. At a write gate, ask whether to do it now. Only on a clear yes to exactly that list follow the skill's own gates
+   (stage → show the staged ids → yes → apply), each gate with its own yes. If they say no or later, save the run as
+   usual and list what is waiting in the final reply.
+4. If they say to skip an input, go on as in «When a skill cannot do its job».
 
 ## Before starting
 
@@ -21,24 +51,28 @@ an event proposal's status, never change the code, and never touch Google, feeds
 2. Make the pass's key: `pipeline-<UTC timestamp>`, e.g. `pipeline-2026-12-10T08-30-00Z`. Every skill of this pass
    sends it as `run_key`.
 3. Tell the user, in one short message, which sources are connected, which are not (from `marketing_get_context`), and
-   that the pass runs fourteen skills in order and saves each.
+   that the pass runs twenty skills in order and saves each.
 
 ## Order
 
 Run each skill by reading its `SKILL.md` and following it fully, including its "Save the run on the server" step with
-this pass's `run_key`. Finish one skill (saved, `analysis_id` in hand) before starting the next.
+this pass's `run_key`. Finish one skill (saved, `analysis_id` in hand; for 15 and 16, their proposals staged or their table in the
+scratchpad) before starting the next.
 
-Phases, in order: **data** (1–3), **tracking** (4–6: what to send, how GTM sends it, then what GA4 received),
-**search and AI** (7–9), **business and product** (10–13), **synthesis** (14). Each skill reads only runs that
-came before it in this pass.
+Phases, in order of priority: **data** (1–3), **tracking** (4–6: what to send, how GTM sends it, then what GA4
+received), **search and AI** (7–9), **business and product** (10–12), **taxonomy** (13–16: categories, filters and
+site search, tags, search synonyms), **links, landing pages and home page** (17–19), **synthesis** (20). A skill runs
+after every step whose data it uses and reads only runs that came before it in this pass.
+`references/data-handoffs.md` lists each piece of data, the step that makes it and every step that uses it; read it
+before the pass and, at each step, read the runs it names for that step.
 
 | # | Skill | Why here |
 |---|---|---|
 | 1 | `google-stack-data-gatherer` | Raw Google data first: Search Console, GA4 and Tag Manager. |
 | 2 | `app-db-data-gatherer` | Ground truth from the code and database, so later skills cite real routes, counts, tracking hooks and figures. |
 | 3 | `hutana-google-trends` | Demand around the catalog from Google Trends: seasons, wording, rising queries, brands and regions in Iran, so every later skill plans with when and how people search. Reads Trends in the app's built-in browser without asking (Claude in Chrome if the built-in browser is missing or blocked); only when no browser can read it does the pass **stop here and ask the user to download the CSV exports** (the sets, links and folder from the skill), wait for them, and go on with what they gave or skip. |
-| 4 | `hutana-analytics-events` | Tracking, first what to send: the GA4 events live in the code and in GA4 (from 1 and 2), the approved and proposed events, and the missing funnel and feature events. Suggest and save the run only (its step 4 pipeline note). |
-| 5 | `hutana-tag-manager` | Tracking, then how it is sent: what the site loads and the GTM container against the events of 4, and the container to build. Read and plan only; nothing is staged, applied or published in a pass. |
+| 4 | `hutana-analytics-events` | Tracking, first what to send: the GA4 events live in the code and in GA4 (from 1 and 2), the approved and proposed events, and the missing funnel and feature events. Shows the event list and waits for the user's edits and yes, saves the run, then asks whether to stage the events now (§ «Ask the user at every gate»). |
+| 5 | `hutana-tag-manager` | Tracking, then how it is sent: what the site loads and the GTM container against the events of 4, and the container to build. Shows the plan and asks before each gate: stage, apply in the workspace, publish after GTM Preview; nothing happens without that gate's yes. |
 | 6 | `analytics-attribution-cro` | Tracking, then what arrived: runs every GA4 tool and fills its page with the GA4 data, reading the tracking gaps of 4 and 5 so missing events are not mistaken for missing shoppers; funnel, channels and conversion. |
 | 7 | `search-seo-strategist` | SEO and keyword strategy from 1–3 (wording and rising queries from 3) and landing-page conversion from 6, plus Product schema and rich-result readiness against the catalog from 2. |
 | 8 | `hutana-ecommerce-seo` | Store pages from the strategy of 7: product pages, Product structured data, listings, filters and pagination, out-of-stock and discontinued products. |
@@ -46,12 +80,20 @@ came before it in this pass.
 | 10 | `profit-unit-economics` | Puts margins and repeat value on everything above and says what to cut. |
 | 11 | `hutana-page-speed` | Real Chrome users' Core Web Vitals (CrUX) for the site and its page types, the weekly trend, and Lighthouse tests of the slow templates, so 12 turns them into code fixes. |
 | 12 | `product-ux-codebase-growth` | Turns the speed findings of 11 and the technical, tracking and UX findings into change specs in the code. |
-| 13 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8, the AI answers in 9 and the margins in 10. |
-| 14 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–13 of this `run_key` (`marketing_get_analysis`), writes the full analysis, with its Google Analytics, tracking, demand and AI visibility sections, and the prioritized suggestions. Then asks once who is responsible for every suggestion of the pass, grouped by fixer, and MCP or by hand for manual ones (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 3). |
+| 13 | `hutana-categories` | The category tree as a senior category manager and SEO engineer: thin, empty or bloated subcategories, products in the wrong main subcategory, the query each category page should own against brand, tag and landing pages (owner pages of 7, listing findings of 8), product types with demand (3, 7) and no subcategory, and the menu order by demand, conversion (6) and margin (10). **Saves every change as a suggestion in «پیشنهادها»** (fixers `hutana-seo-optimize` for texts, names, slugs and moves, `manual` for new, merged or reordered categories, `product-ux-codebase-growth` for template code); stops at its move gate and stages or applies product moves only on the user's yes. |
+| 14 | `hutana-search-filters` | Filters, sort and site search of the product lists: which filter groups each list shows and in what order, which attributes are filterable and filled, what shoppers filter and search (GA4 `filter_list` and `view_search_results` from 4–6, top and zero-result searches), filtered URLs' `noindex`, canonicals and crawl traps (building on the faceted-navigation findings of 8 and the category tree of 13), and which brand + tag or attribute combinations have the demand of 3 and 7 to become their own landing page. Runs before tags and synonyms because its missing tags and zero-result searches are their input. **Saves every change as a suggestion in «پیشنهادها»** (fixers `product-ux-codebase-growth` for code, `hutana-search-synonyms` for zero-result spellings, `hutana-tags` for missing tags, `manual` for attribute data); nothing is staged or applied unless the user says yes when asked. |
+| 15 | `hutana-tags` | Need, nutrient and general tags (`hutana-tags`, analysis mode), fed by the pass: concern and ingredient queries in Search Console with no tag page or the wrong owner (1, 7), rising concerns and ingredients in Trends (3), site searches and `tag[]` filter use (6, 14), the missing tags of 14, the category tree of 13 (no tag repeats a category), margins (10) and AI answer wording (9). Shows the tag table and asks; stages and applies only on the user's yes at each gate, then the tag texts the same way. No run of its own: what the user didn't stage goes to the scratchpad for step 20 (`references/data-handoffs.md`). |
+| 16 | `hutana-search-synonyms` | Search synonyms (`hutana-search-synonyms`, analysis mode), fed by the pass: spelling and brand variants Trends compared (3), the same intent written two ways in Search Console (1, 7), GA4 `search_term` and the zero-result searches of 14, and the need tags of 15, so a shopper's concern words lead to them. Shows the groups and asks; stages and applies only on the user's yes. No run of its own: what the user didn't stage goes to the scratchpad for step 20. |
+| 17 | `hutana-internal-links` | Maps the internal link graph (`seo_audit_internal_links`: inlinks, anchors, click depth, broken and redirected links) and plans the links to add, fix or remove, pointing each phrase's links to its owner page from 7, lifting the striking-distance and high-margin pages of 7 and 10, the store pages of 8, the category tree and query owners of 13, the tag pages of 15 (new or filled) and the seasonal pages of 3. **Saves every planned link as a suggestion in «پیشنهادها»** (`marketing_save_suggestions`, fixers `hutana-seo-optimize` for links in text and `product-ux-codebase-growth` for template blocks); nothing is staged or applied unless the user says yes when asked. |
+| 18 | `hutana-landing-pages` | Scores and optimizes the existing landing pages and introduces new ones, from the demand in 3, the conversion in 6, the search strategy in 7, the store pages in 8, the AI answers in 9, the margins in 10, the category plan in 13, the filter combinations with demand in 14, the tag pages of 15 (concern and ingredient pages), the synonyms of 16 (a spelling variant is a synonym, not a page) and the link plan in 17. |
+| 19 | `hutana-homepage-layout` | Which home page widgets to show and in what order, from the seasons of 3, the home page engagement and clicks of 6, the brand and generic queries landing on `/` from 7, the first-screen LCP of 11, the category order of 13, the need tags of 15 for the «برچسب‌ها» widget, the click depth of 17 and the collections and landing pages worth featuring from 18. Shows the ordered layout and asks for the user's edits before saving; **saves every change as a suggestion in «پیشنهادها»** (fixer `manual`: an admin reorders «چیدمان صفحه اصلی»; `product-ux-codebase-growth` for a block no widget can build). Nothing on the site changes. |
+| 20 | `hutana-marketing-analysis` | Brings the pass together: reads runs 1–19 of this `run_key` (`marketing_get_analysis`) and the tag and synonym proposals of 15 and 16 (`catalog_list_tag_proposals`, `search_list_synonym_proposals`, and the scratchpad JSON of what was not staged, which it saves as suggestions with fixers `hutana-tags` and `hutana-search-synonyms`), writes the full analysis, with its Google Analytics, tracking, demand, AI visibility, categories, filters and site search, tags and synonyms, internal links and home page sections, and the prioritized suggestions. Then asks once who is responsible for every suggestion of the pass, grouped by fixer, and MCP or by hand for manual ones (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 3). |
 
 Reuse, don't refetch: a later skill reads the earlier runs of this pass with `marketing_get_analysis` (their ids are in
 `marketing_get_context` → `skills`) and cites them in `sources` (`tool: marketing_get_analysis`,
-`reference: analysis <id>`). Fetch again only what an earlier run did not cover.
+`reference: analysis <id>`). Fetch again only what an earlier run did not cover. When a step's finding is data a later
+step needs (a query with no owner, a zero-result search, a missing tag, a spelling variant), the step writes it in its
+run's datasets, so the next one can read it rather than guess.
 
 ## When a skill cannot do its job
 
@@ -69,12 +111,13 @@ note it, and go on with the next skill.
 
 ## Progress and the final reply
 
-Keep the user's task list to one step per skill. After each skill, one line: the skill, saved or not, `analysis_id`.
+Keep the user's task list to one step per skill. After each skill, one line: the skill, saved or not, `analysis_id` (for 15 and 16: proposal ids staged, applied or
+waiting).
 
 At the end, reply with:
-- the executive summary from step 14 (5–8 bullets: biggest findings and the first three moves);
+- the executive summary from step 20 (5–8 bullets: biggest findings and the first three moves);
 - a table: skill, `analysis_id`, findings, suggestions, missing sources, page link;
-- the «پیشنهادها» link, how many suggestions are waiting, and per fixing skill the `#id`s to give it, the next seasonal go-live dates from step 3, the events step 4 suggested (staged only on request) and the GTM build plan of step 5;
+- the «پیشنهادها» link, how many suggestions are waiting, and per fixing skill the `#id`s to give it, the next seasonal go-live dates from step 3, the events step 4 suggested (staged or not, as the user answered), every gate the user said no or later to, the GTM build plan of step 5, the category suggestions of step 13 (structure changes, misplaced products, moves staged or waiting), the search filter suggestions of step 14 (filters to change, filter landing pages, zero-result searches), the tags of step 15 and the synonym groups of step 16 (applied, staged or waiting), and the internal link suggestions of step 17 (how many links, the first target pages);
 - anything not saved, with the scratchpad path of its payload.
 
 Never say a run was saved unless its tool call answered with an `analysis_id`.

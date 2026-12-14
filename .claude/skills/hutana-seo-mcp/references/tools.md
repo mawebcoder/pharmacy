@@ -19,6 +19,7 @@ instructions". Errors use `isError: true` with a `code` and a `hint`.
 | 9 | `seo_audit_onpage_and_links` | **1** | renders pages inside the app; no outbound HTTP |
 | 6 | `seo_audit_canonicals_and_indexability` | **1** | reports what `SeoDefaults` computes; never changes it |
 | 4 | `seo_audit_sitemap` | **1** | reads `SitemapUrls`; checks each URL with an internal request |
+| — | `seo_audit_internal_links` | **1** | the internal link graph of rendered pages (`InternalLinkGraph`); hutana-internal-links |
 | 5 | `seo_audit_robots_and_crawl` | **1** | internal requests only; reads the app's `robots.txt` route |
 | 10 | `seo_audit_catalog_commerce_and_schema` | **1** | completeness and JSON-LD from rendered pages; no reviews, no articles |
 | 2 | `seo_map_keywords_to_urls` | **1** (internal) / **3** (volume) | phase 1 maps keywords to the app's own URLs and finds overlaps; phase 3 adds search volume |
@@ -309,6 +310,16 @@ sitemap URL set).
 Input: `{ "entity_type": "category", "limit": 100, "include_query_variants": true }`. It renders each URL plus, if
 asked, variants (`?sort=…`, `?page=2`, `?utm_source=x`, a filter parameter) and reports the canonical, robots and
 whether they match the rules in `seo-rules.md`. It reports problems; it doesn't change them.
+
+### `seo_audit_internal_links`
+Read-only (2026-12-14, for `hutana-internal-links`). Input: `limit` (sitemap addresses to render, default 100, max
+200), `sections` (pages, categories, brands, tags, collections, products), `paths` (pages to include first, paths or
+`type:id`), `check_targets` (most-linked targets outside the sitemap to render, default 20, max 50). Renders the home
+page, the paths and the sample inside the app and answers `rendered`, `sitemap_urls`, `template_links` (targets on at
+least 80% of the rendered pages: header, footer, menu), `pages` (each indexable rendered page's `inlinks`, `from`,
+`anchors`, `depth` from the home page, `outlinks`, least linked first) and `issues`: `orphan_page`, `weak_inlinks`,
+`deep_page` (more than 3 clicks), `anchor_shared`, `link_broken`, `link_to_redirect`, `link_to_noindex`. Links with a
+query string are left out of the graph. Counts cover the rendered pages only.
 
 ### `seo_audit_sitemap`
 No input (the app's own `sitemap.xml` and sections, built through `SitemapUrls`, not fetched). For each URL:

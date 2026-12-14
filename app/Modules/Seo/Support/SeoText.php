@@ -36,6 +36,7 @@ final class SeoText
         $cut = mb_substr($text, 0, self::DESCRIPTION_LENGTH);
         $space = mb_strrpos($cut, ' ');
 
-        return rtrim($space === false ? $cut : mb_substr($cut, 0, $space), ' ،,.؛:').'…';
+        // Not rtrim(): it trims bytes, and «،» and «؛» share a byte with «ی», so «نگاهی» would end in a broken «�».
+        return (string) preg_replace('/[\s،,.؛:]+$/u', '', $space === false ? $cut : mb_substr($cut, 0, $space)).'…';
     }
 }

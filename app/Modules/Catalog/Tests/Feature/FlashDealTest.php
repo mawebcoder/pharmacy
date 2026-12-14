@@ -28,11 +28,14 @@ use App\Modules\Content\Queries\HomeWidgetItems;
 use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Media\Actions\AttachImage;
+use App\Modules\Media\Models\Media;
 use App\Modules\Pricing\Filament\Pages\SkuSuppliers;
 use App\Modules\Pricing\Models\Provider;
 use App\Modules\Pricing\Models\ProviderPrice;
 use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Storage;
 
 use function Pest\Livewire\livewire;
 
@@ -154,6 +157,18 @@ it('shows live deals, discount tiers and «زودمصرف» on /deals', function
         ->assertSee(route('products.index', ['deal' => 1]), false)
         ->assertSee(route('products.index', ['off' => 20]), false)
         ->assertDontSee(route('products.index', ['expiry' => 1]), false);
+});
+
+it('shares /deals as its biggest live deal: the product\'s photo and «تا ۲۰٪ تخفیف» first in the description', function (): void {
+    Storage::fake(originalsDisk());
+    Storage::fake(variantsDisk());
+    dealFor($this->variant);
+    /** @var Media $photo */
+    $photo = app(AttachImage::class)($this->product, Product::IMAGE_GALLERY, testImage(1200, 1200))->fresh();
+
+    $this->get(route('deals'))->assertOk()
+        ->assertSee('<meta property="og:image" content="'.url($photo->shareUrl()).'">', false)
+        ->assertSee('<meta property="og:description" content="پیشنهاد لحظه‌ای تا ۲۰٪ تخفیف؛', false);
 });
 
 it('sells a deal from a chosen supplier that carries the SKU', function (): void {

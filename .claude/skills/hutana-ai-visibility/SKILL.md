@@ -84,7 +84,8 @@ and IndexNow (ask the user; you cannot see their Bing account).
 `answer_opening`, `faq_answer`, `entity_facts`, `product_schema`, `llms_txt`, `robots_ai`, `bing_indexnow`; text
 rewrites with `before` and `after`, naming `hutana-seo-optimize` as the way to apply them.
 
-Inside `hutana-marketing-pipeline` (step 9) ask the prompts list without waiting for edits. When Chrome is not
+Inside `hutana-marketing-pipeline` (step 9) show the prompts list and wait for the user's edits or yes before asking
+the assistants (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»). When Chrome is not
 connected, ask the user to connect it or to paste the assistants' answers, and wait (`../hutana-marketing-analysis/references/save-run.md`
 → «Sources the agent cannot read»); the same for Bing Webmaster Tools and the production log.
 

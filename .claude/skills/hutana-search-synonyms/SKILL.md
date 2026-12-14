@@ -1,6 +1,6 @@
 ---
 name: hutana-search-synonyms
-description: Plan and apply search synonyms («مترادف جستجو») for hutana.ir through the connected hutana-seo MCP server. Reads the catalog names (products, categories, subcategories, brands, tags in Persian and English), the existing synonym groups and the searches that found nothing, finds Persian/English pairs, transliterated brand names, colloquial words and spelling variants the search doesn't already join, proposes synonym groups in a table, lets the user modify and confirm them, then stages and applies only what the user confirmed. Also removes groups the same way. Use when the user asks to suggest, review, add, fix or remove search synonyms, or to fix searches with no results on hutana.ir.
+description: Plan and apply search synonyms («مترادف جستجو») for hutana.ir through the connected hutana-seo MCP server. Reads the catalog names (products, categories, subcategories, brands, tags in Persian and English), the existing synonym groups and the searches that found nothing, finds Persian/English pairs, transliterated brand names, colloquial words and spelling variants the search doesn't already join, proposes synonym groups in a table, lets the user modify and confirm them, then stages and applies only what the user confirmed. Also removes groups the same way. Also uses what the other marketing skills found: Google Trends spelling and brand comparisons, Search Console query wordings, GA4 site searches and the new need tags. Runs as step 16 of the marketing pipeline. Use when the user asks to suggest, review, add, fix or remove search synonyms, or to fix searches with no results on hutana.ir.
 ---
 
 # Search synonyms for hutana.ir
@@ -14,6 +14,8 @@ Tools (server `hutana-seo` locally, `hutana-seo-prod` on production; contracts i
 
 | Tool | Use |
 |---|---|
+| `marketing_get_context`, `marketing_get_analysis` | the latest runs of the marketing skills (and this pass's, inside the pipeline): spelling variants from Trends, query wording from Search Console, site searches from GA4, zero-result searches and new need tags |
+| `gsc_query_performance`, `ga4_run_report` | read-only, only for what no recent run covers: query variants and their pages, site searches (`search_term`) |
 | `search_list_synonym_material` | names (fa, en) of products for sale, categories, subcategories, brands and tags; `already_equal_spellings`; existing groups with ids; pending proposals; top zero-result searches (`days`, default 90) |
 | `search_stage_synonym_proposals` | stages `add` (term + synonyms, optional `is_one_way`) or `remove` (`search_synonym_id`); changes nothing |
 | `search_list_synonym_proposals` | proposals by status, with rejection notes |
@@ -28,7 +30,9 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
 says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
 follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
 (`for_skill: hutana-search-synonyms`), check it still applies, carry it out through this skill's own confirmed steps, and never change
-its status. Inside `hutana-marketing-pipeline`, always analyse.
+its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 16, after `hutana-search-filters`
+and `hutana-tags`, and asks at every gate. It has no run of its own: whatever the user didn't stage goes to the
+scratchpad for step 20 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 
 ## Ground rules
 
@@ -61,12 +65,26 @@ and the tool refuses them with `already_equal`:
 
 ### 1. Read (always first)
 
-Call `search_list_synonym_material` (try `days: 180` if the last 90 days had few searches). Note the existing groups,
+What the other skills found comes first (`../hutana-marketing-pipeline/references/data-handoffs.md`):
+`marketing_get_context`, then `marketing_get_analysis` for the latest run of each of these (inside a pipeline pass,
+this pass's runs), cited in the table's **Why** column:
+- `hutana-google-trends`: the spelling and brand comparisons (which variants Iranians type and how often) and the
+  rising wordings; every variant with real interest that normalization doesn't join is a candidate.
+- `google-stack-data-gatherer` and `search-seo-strategist`: Search Console queries that mean the same but are written
+  differently (Persian and English, transliterated brands, colloquial words), as shoppers type them into Google.
+- `analytics-attribution-cro`: site searches (`search_term`) with their counts and whether they led to a product view.
+- `hutana-search-filters`: zero-result searches grouped by the synonym they need, and searches that should land on a list.
+- `hutana-tags` (inside a pass, step 15; outside, `catalog_list_tags`): the need tags, so a shopper's concern words lead to them.
+
+If a run is missing or older than 30 days, read just that part yourself (`gsc_query_performance`, `ga4_run_report`
+for `search_term`), or say it is missing.
+
+Then call `search_list_synonym_material` (try `days: 180` if the last 90 days had few searches). Note the existing groups,
 so you extend them instead of repeating them, and any pending proposals (`search_list_synonym_proposals`).
 
 ### 2. Find the variants
 
-Go through the names and the zero-result searches, and collect phrases that mean the same but that normalization
+Go through the names, the zero-result searches and the Search Console, Trends and GA4 wordings of step 1, and collect phrases that mean the same but that normalization
 doesn't join:
 - **Persian and English** for product types and ingredients: سرم / serum, شامپو / shampoo, ضد آفتاب / sunscreen /
   sunblock, کافئین / caffeine, نیاسینامید / niacinamide, ویتامین سی / vitamin c, آلوئه ورا / aloe vera.
@@ -89,7 +107,8 @@ Present a table. Each row has:
 - **Synonyms**: 1–20 phrases, each up to 60 characters.
 - **Direction**: mutual (default) or one-way from the term.
 - **Extends**: the existing group id, when the term already has a group.
-- **Why**: where the variant comes from (product names, a zero-result search with its count, a known spelling).
+- **Why**: where the variant comes from (product names, a zero-result search with its count, a Trends comparison, a
+  Search Console query with its impressions, a GA4 site search with its count).
 
 List groups to **remove** separately, with the group id and why (it joins different products, or normalization now
 covers it).

@@ -407,6 +407,49 @@ final class MarketingDataSources
                 ],
                 ['کد' => 'پیشنهادهای تأییدشده را به برنامه‌نویس بدهید یا از Claude Code بخواهید پیاده کند.'],
             ],
+            MarketingSkill::Categories => [
+                'درخت دسته‌ها و محصولات (catalog_list_categories، catalog_list_products، catalog_list_category_moves)، متن سئوی دسته‌ها (seo_get_entity_snapshot)، سرچ کنسول (seo_map_keywords_to_urls، seo_detect_query_cannibalization؛ '.self::GSC_API.')، GA4 (فهرست‌های دسته؛ '.self::GA4_API.') و روندهای گوگل.',
+                [
+                    self::field('محصول برای فروش', 'products_for_sale', 'catalog_list_categories', 'چند محصول موجود این دسته یا زیردسته را دستهٔ اصلی خود دارند؛ کمتر از ۸ یعنی صفحهٔ کم‌محتوا.'),
+                    self::field('محصول جابه‌جا', 'primary_subcategory_id', 'catalog_list_products', 'محصولی که زیردستهٔ اصلی‌اش با نوع محصول جور نیست.'),
+                    self::field('صاحب عبارت', 'query, page, impressions', 'Search Console API · searchAnalytics.query', 'کدام صفحه برای عبارتی مثل «ضد آفتاب» نمایش می‌گیرد و کدام باید بگیرد.'),
+                    self::field('رقابت صفحه‌ها', 'cannibalization', 'seo_detect_query_cannibalization', 'دسته، برند یا برچسبی که برای یک عبارت با هم رقابت می‌کنند.'),
+                    self::field('فروش فهرست', 'view_item_list → purchase (item_list_id)', 'GA4 · runReport', 'از دیدن فهرست دسته تا خرید.'),
+                ],
+                [
+                    'اولویت' => 'اول عبارت‌های پرنمایش با صفحه‌های رقیب و محصول‌های جابه‌جا در فهرست‌های بزرگ، بعد زیردسته‌های خالی یا تقاضای بی‌صفحه، بعد نام، نامک و متن سئو.',
+                    'نامک' => 'تغییر نامک یا ادغام نشانی را عوض می‌کند (با تغییرمسیر ۳۰۱)؛ فقط وقتی سودش روشن است.',
+                ],
+            ],
+            MarketingSkill::InternalLinks => [
+                'نقشهٔ لینک‌های داخلی از ممیزی سرور MCP (seo_audit_internal_links: صفحه‌های نقشهٔ سایت که درون برنامه رندر می‌شوند)، seo_audit_sitemap و seo_audit_onpage_and_links، سرچ کنسول (seo_find_striking_distance، seo_map_keywords_to_urls، seo_detect_query_cannibalization؛ '.self::GSC_API.') و متن رکوردها (seo_get_entity_snapshot).',
+                [
+                    self::field('لینک ورودی', 'inlinks, from', 'seo_audit_internal_links', 'چند صفحه از صفحه‌های رندرشده به این صفحه لینک داده‌اند و کدام‌ها.'),
+                    self::field('متن لینک', 'anchors (text, count)', 'seo_audit_internal_links', 'متن‌هایی که با آن به صفحه لینک داده شده.'),
+                    self::field('عمق کلیک', 'depth', 'seo_audit_internal_links', 'چند کلیک از صفحهٔ اصلی فاصله دارد؛ بیش از ۳ یعنی دور.'),
+                    self::field('لینک قالب', 'template_links', 'seo_audit_internal_links', 'لینک‌های منو و فوتر که در تقریباً همهٔ صفحه‌ها هست.'),
+                    self::field('لینک خراب یا تغییرمسیر', 'link_broken, link_to_redirect, link_to_noindex', 'seo_audit_internal_links', 'لینک‌هایی که به صفحهٔ خطا، تغییرمسیر یا noindex می‌روند.'),
+                    self::field('نزدیک به صفحهٔ اول', 'position 4–20, impressions', 'Search Console API · searchAnalytics.query', 'صفحه‌هایی که لینک بیشتر بیشترین اثر را رویشان دارد.'),
+                ],
+                [
+                    'اولویت' => 'اول لینک‌های خراب و تغییرمسیر، بعد صفحه‌های پرنمایش نزدیک به صفحهٔ اول با لینک ورودی کم، بعد صفحه‌های یتیم و دور.',
+                    'شمارش نمونه است' => 'عددها فقط صفحه‌های رندرشدهٔ همان اجرا را می‌شمارند؛ اجراها را با هم مقایسه کنید.',
+                ],
+            ],
+            MarketingSkill::SearchFilters => [
+                'کد فهرست محصول (ProductListing: فیلترها، مرتب‌سازی، noindex و canonical)، ویژگی‌ها و مقدارهایشان در پایگاه دادهٔ اصلی (فقط خواندن)، جستجوهای بی‌نتیجه (search_list_synonym_material)، کاتالوگ (catalog_list_*)، ممیزی‌ها (seo_audit_canonicals_and_indexability)، سرچ کنسول ('.self::GSC_API.') و GA4 ('.self::GA4_API.').',
+                [
+                    self::field('استفاده از فیلتر', 'filter_list (filter_type, item_list_id)', 'GA4 · runReport', 'کدام فیلتر در کدام فهرست بیشتر استفاده می‌شود.'),
+                    self::field('پوشش ویژگی', 'attributes.is_filterable, attribute_values', 'پایگاه داده', 'چه سهمی از محصولات موجود مقدار این ویژگی را دارند.'),
+                    self::field('جستجوی بی‌نتیجه', 'search_logs.results_count = 0', 'search_list_synonym_material', 'جستجوهایی که هیچ محصولی نشان ندادند (بدون اطلاعات جستجوکننده).'),
+                    self::field('نشانی فیلترشده', 'facet_not_noindex, facet_link_crawlable, facet_empty_200', 'seo_audit_canonicals_and_indexability', 'فیلتر یا مرتب‌سازی‌ای که ایندکس‌پذیر است یا لینک قابل خزش دارد.'),
+                    self::field('ترکیب با تقاضا', 'query, impressions', 'Search Console API · searchAnalytics.query', 'جستجوهایی مثل «شامپو بدون سولفات» که می‌توانند صفحهٔ فرود خودشان را داشته باشند.'),
+                ],
+                [
+                    'اولویت' => 'اول نشانی‌های فیلترشدهٔ ایندکس‌پذیر و جستجوهای پرتکرار بی‌نتیجه، بعد ترتیب و برچسب فیلترها در فهرست‌های بزرگ، بعد صفحه‌های فرود ترکیبی.',
+                    'GA4' => 'تا کانتینر تگ منیجر منتشر نشود، صفر در filter_list یعنی داده نیامده، نه اینکه کسی فیلتر نمی‌کند.',
+                ],
+            ],
             MarketingSkill::LandingPages => [
                 'سرچ کنسول (gsc_query_performance، gsc_compare_periods، seo_map_keywords_to_urls، seo_detect_query_cannibalization و …؛ '.self::GSC_API.')، ممیزی‌ها، کاتالوگ (catalog_list_*) و جستجوی وب دربارهٔ رقبا و تقاضا.',
                 [
@@ -416,6 +459,17 @@ final class MarketingDataSources
                     self::field('صفحهٔ تازه', 'new_pages', 'catalog + Search Console + web', 'صفحه‌ای که باید ساخته شود، با محصول‌هایش.'),
                 ],
                 ['اولویت' => 'اول صفحه‌های موجود را بهتر کنید؛ صفحهٔ تازه فقط برای تقاضایی که صاحبی ندارد.'],
+            ],
+            MarketingSkill::HomepageLayout => [
+                'صفحهٔ اصلی زنده در مرورگر (گوشی و دسکتاپ)، ردیف‌های home_widgets در پایگاه دادهٔ اصلی (فقط خواندن)، سرچ کنسول (عبارت‌هایی که به / می‌آیند؛ '.self::GSC_API.')، GA4 (تعامل و کلیک از صفحهٔ اصلی؛ '.self::GA4_API.')، سرعت صفحه (speed_field_data، speed_lab_test) و کاتالوگ (catalog_list_*).',
+                [
+                    self::field('ترتیب ویجت', 'home_widgets.sort, type, title_fa', 'پایگاه داده', 'ترتیب فعلی و پیشنهادی ویجت‌ها از بالا به پایین.'),
+                    self::field('صفحهٔ اول', 'EAGER_WIDGETS', 'کد سایت', 'دو ویجت اول با خود صفحه می‌آیند؛ بقیه با اسکرول بارگذاری می‌شوند.'),
+                    self::field('عبارت‌های صفحهٔ اصلی', 'query, clicks, impressions', 'Search Console API · page = /', 'جستجوهایی که به صفحهٔ اصلی می‌رسند.'),
+                    self::field('کلیک از صفحهٔ اصلی', 'select_item, select_promotion', 'GA4 · runReport', 'کدام ویجت بیشترین کلیک را به دسته و محصول می‌فرستد.'),
+                    self::field('LCP صفحهٔ اصلی', 'largest_contentful_paint', 'Chrome UX Report API', 'سرعت نمایش بزرگ‌ترین تصویر صفحهٔ اول، معمولاً بنر اول.'),
+                ],
+                ['اعمال' => 'مدیر ترتیب و زمان‌بندی را در «چیدمان صفحه اصلی» تغییر می‌دهد؛ ۲۸ روز بعد عددها را با این اجرا مقایسه کنید.'],
             ],
             MarketingSkill::AnalyticsEvents => [
                 'کد سایت (کدام رویداد امروز فرستاده می‌شود)، ga4_list_events و ga4_funnel ('.self::GA4_API.')، و analytics_list_event_proposals برای پیشنهادهای قبلی.',

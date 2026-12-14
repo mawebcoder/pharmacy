@@ -28,7 +28,11 @@ enum MarketingSkill: string implements HasLabel
     case ProfitUnitEconomics = 'profit-unit-economics';
     case PageSpeed = 'hutana-page-speed';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
+    case Categories = 'hutana-categories';
+    case InternalLinks = 'hutana-internal-links';
+    case SearchFilters = 'hutana-search-filters';
     case LandingPages = 'hutana-landing-pages';
+    case HomepageLayout = 'hutana-homepage-layout';
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
     case MarketingAnalysis = 'hutana-marketing-analysis';
@@ -46,7 +50,11 @@ enum MarketingSkill: string implements HasLabel
             self::ProfitUnitEconomics => 'سود و اقتصاد واحد',
             self::PageSpeed => 'سرعت سایت',
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
+            self::Categories => 'مدیریت دسته‌بندی',
+            self::InternalLinks => 'لینک‌سازی داخلی',
+            self::SearchFilters => 'فیلترهای جستجو',
             self::LandingPages => 'صفحات فرود',
+            self::HomepageLayout => 'صفحهٔ اصلی',
             self::AnalyticsEvents => 'رویدادهای آنالیتیکس',
             self::TagManager => 'کانتینر تگ منیجر',
             self::MarketingAnalysis => 'تحلیل جامع بازاریابی',
@@ -66,7 +74,11 @@ enum MarketingSkill: string implements HasLabel
             self::ProfitUnitEconomics => Heroicon::OutlinedBanknotes,
             self::PageSpeed => Heroicon::OutlinedBolt,
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
+            self::Categories => Heroicon::OutlinedSquares2x2,
+            self::InternalLinks => Heroicon::OutlinedLink,
+            self::SearchFilters => Heroicon::OutlinedFunnel,
             self::LandingPages => Heroicon::OutlinedWindow,
+            self::HomepageLayout => Heroicon::OutlinedHome,
             self::AnalyticsEvents => Heroicon::OutlinedCursorArrowRays,
             self::TagManager => Heroicon::OutlinedPuzzlePiece,
             self::MarketingAnalysis => Heroicon::OutlinedDocumentChartBar,
@@ -84,7 +96,8 @@ enum MarketingSkill: string implements HasLabel
             self::GoogleTrends => AdminNavigation::MARKETING_TRENDS,
             self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
             self::AiVisibility => AdminNavigation::MARKETING_AI,
-            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::LandingPages => AdminNavigation::MARKETING_SITE,
+            self::InternalLinks => AdminNavigation::MARKETING_INTERNAL_LINKS,
+            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::Categories, self::SearchFilters, self::LandingPages, self::HomepageLayout => AdminNavigation::MARKETING_SITE,
         };
     }
 

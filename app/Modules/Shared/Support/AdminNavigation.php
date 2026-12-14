@@ -49,6 +49,8 @@ final class AdminNavigation
 
     public const string MARKETING_AI = 'جستجوی هوش مصنوعی';
 
+    public const string MARKETING_INTERNAL_LINKS = 'لینک‌های داخلی';
+
     public const string MARKETING_SITE = 'سئو، سایت و سود';
 
     public const string SYSTEM_STORE = 'پیکربندی فروشگاه';
@@ -89,6 +91,7 @@ final class AdminNavigation
             $header(self::MARKETING_TAG_MANAGER, 'بازاریابی', Heroicon::OutlinedPuzzlePiece, 4),
             $header(self::MARKETING_TRENDS, 'بازاریابی', Heroicon::OutlinedArrowTrendingUp, 5),
             $header(self::MARKETING_AI, 'بازاریابی', Heroicon::OutlinedSparkles, 7),
+            $header(self::MARKETING_INTERNAL_LINKS, 'بازاریابی', Heroicon::OutlinedLink, 6),
             $header(self::MARKETING_SITE, 'بازاریابی', Heroicon::OutlinedCodeBracketSquare, 8),
             $header(self::SYSTEM_STORE, 'سیستم', Heroicon::OutlinedBuildingStorefront, 1),
             $header(self::SYSTEM_ACCESS, 'سیستم', Heroicon::OutlinedUserGroup, 2),
