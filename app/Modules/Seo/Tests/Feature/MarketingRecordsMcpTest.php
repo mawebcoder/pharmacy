@@ -15,6 +15,7 @@ use App\Modules\Seo\Filament\Pages\MarketingAnalyticsEventsPage;
 use App\Modules\Seo\Filament\Pages\MarketingEcommerceSeoPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleTrendsPage;
+use App\Modules\Seo\Filament\Pages\MarketingInternalLinksPage;
 use App\Modules\Seo\Filament\Pages\MarketingLandingPagesPage;
 use App\Modules\Seo\Filament\Pages\MarketingPageSpeedPage;
 use App\Modules\Seo\Filament\Pages\MarketingProfitUnitEconomicsPage;
@@ -269,6 +270,7 @@ describe('panel', function (): void {
         livewire(MarketingGoogleStackDataGathererPage::class, ['analysis' => $earlier->getId()])->assertSee($earlier->getSummary());
         livewire(MarketingProfitUnitEconomicsPage::class)->assertOk()->assertSee('هنوز اجرایی از این مهارت ذخیره نشده است');
         livewire(MarketingLandingPagesPage::class)->assertOk()->assertSee(['صفحات فرود', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingInternalLinksPage::class)->assertOk()->assertSee(['لینک‌سازی داخلی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingPageSpeedPage::class)->assertOk()->assertSee(['سرعت سایت', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingAiVisibilityPage::class)->assertOk()->assertSee(['دیده‌شدن در هوش مصنوعی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingEcommerceSeoPage::class)->assertOk()->assertSee(['سئوی فروشگاهی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);

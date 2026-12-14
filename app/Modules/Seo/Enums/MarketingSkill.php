@@ -28,6 +28,7 @@ enum MarketingSkill: string implements HasLabel
     case ProfitUnitEconomics = 'profit-unit-economics';
     case PageSpeed = 'hutana-page-speed';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
+    case InternalLinks = 'hutana-internal-links';
     case LandingPages = 'hutana-landing-pages';
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
@@ -46,6 +47,7 @@ enum MarketingSkill: string implements HasLabel
             self::ProfitUnitEconomics => 'سود و اقتصاد واحد',
             self::PageSpeed => 'سرعت سایت',
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
+            self::InternalLinks => 'لینک‌سازی داخلی',
             self::LandingPages => 'صفحات فرود',
             self::AnalyticsEvents => 'رویدادهای آنالیتیکس',
             self::TagManager => 'کانتینر تگ منیجر',
@@ -66,6 +68,7 @@ enum MarketingSkill: string implements HasLabel
             self::ProfitUnitEconomics => Heroicon::OutlinedBanknotes,
             self::PageSpeed => Heroicon::OutlinedBolt,
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
+            self::InternalLinks => Heroicon::OutlinedLink,
             self::LandingPages => Heroicon::OutlinedWindow,
             self::AnalyticsEvents => Heroicon::OutlinedCursorArrowRays,
             self::TagManager => Heroicon::OutlinedPuzzlePiece,
@@ -84,6 +87,7 @@ enum MarketingSkill: string implements HasLabel
             self::GoogleTrends => AdminNavigation::MARKETING_TRENDS,
             self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
             self::AiVisibility => AdminNavigation::MARKETING_AI,
+            self::InternalLinks => AdminNavigation::MARKETING_INTERNAL_LINKS,
             self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::LandingPages => AdminNavigation::MARKETING_SITE,
         };
     }

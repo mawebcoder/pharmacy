@@ -407,6 +407,21 @@ final class MarketingDataSources
                 ],
                 ['کد' => 'پیشنهادهای تأییدشده را به برنامه‌نویس بدهید یا از Claude Code بخواهید پیاده کند.'],
             ],
+            MarketingSkill::InternalLinks => [
+                'نقشهٔ لینک‌های داخلی از ممیزی سرور MCP (seo_audit_internal_links: صفحه‌های نقشهٔ سایت که درون برنامه رندر می‌شوند)، seo_audit_sitemap و seo_audit_onpage_and_links، سرچ کنسول (seo_find_striking_distance، seo_map_keywords_to_urls، seo_detect_query_cannibalization؛ '.self::GSC_API.') و متن رکوردها (seo_get_entity_snapshot).',
+                [
+                    self::field('لینک ورودی', 'inlinks, from', 'seo_audit_internal_links', 'چند صفحه از صفحه‌های رندرشده به این صفحه لینک داده‌اند و کدام‌ها.'),
+                    self::field('متن لینک', 'anchors (text, count)', 'seo_audit_internal_links', 'متن‌هایی که با آن به صفحه لینک داده شده.'),
+                    self::field('عمق کلیک', 'depth', 'seo_audit_internal_links', 'چند کلیک از صفحهٔ اصلی فاصله دارد؛ بیش از ۳ یعنی دور.'),
+                    self::field('لینک قالب', 'template_links', 'seo_audit_internal_links', 'لینک‌های منو و فوتر که در تقریباً همهٔ صفحه‌ها هست.'),
+                    self::field('لینک خراب یا تغییرمسیر', 'link_broken, link_to_redirect, link_to_noindex', 'seo_audit_internal_links', 'لینک‌هایی که به صفحهٔ خطا، تغییرمسیر یا noindex می‌روند.'),
+                    self::field('نزدیک به صفحهٔ اول', 'position 4–20, impressions', 'Search Console API · searchAnalytics.query', 'صفحه‌هایی که لینک بیشتر بیشترین اثر را رویشان دارد.'),
+                ],
+                [
+                    'اولویت' => 'اول لینک‌های خراب و تغییرمسیر، بعد صفحه‌های پرنمایش نزدیک به صفحهٔ اول با لینک ورودی کم، بعد صفحه‌های یتیم و دور.',
+                    'شمارش نمونه است' => 'عددها فقط صفحه‌های رندرشدهٔ همان اجرا را می‌شمارند؛ اجراها را با هم مقایسه کنید.',
+                ],
+            ],
             MarketingSkill::LandingPages => [
                 'سرچ کنسول (gsc_query_performance، gsc_compare_periods، seo_map_keywords_to_urls، seo_detect_query_cannibalization و …؛ '.self::GSC_API.')، ممیزی‌ها، کاتالوگ (catalog_list_*) و جستجوی وب دربارهٔ رقبا و تقاضا.',
                 [

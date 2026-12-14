@@ -52,6 +52,7 @@ it('shows a super admin every page under its header, marketing grouped by Google
         ->and($headers[AdminNavigation::MARKETING_ANALYTICS])->toBe(['آنالیتیکس و نرخ تبدیل', 'رویدادهای آنالیتیکس', 'پیشنهاد رویدادها'])
         ->and($headers[AdminNavigation::MARKETING_TRENDS])->toBe(['روندهای گوگل'])
         ->and($headers[AdminNavigation::MARKETING_AI])->toBe(['دیده‌شدن در هوش مصنوعی'])
+        ->and($headers[AdminNavigation::MARKETING_INTERNAL_LINKS])->toBe(['لینک‌سازی داخلی'])
         ->and($headers[AdminNavigation::MARKETING_TAG_MANAGER])->toBe(['کانتینر تگ منیجر', 'تغییرات تگ منیجر'])
         ->and($headers[AdminNavigation::CATALOG_TAXONOMY])->toBe(['دسته‌بندی‌ها', 'زیردسته‌ها', 'برندها'])
         ->and($headers[AdminNavigation::SYSTEM_ACCESS])->toContain('مدیران', 'نقش‌ها');
