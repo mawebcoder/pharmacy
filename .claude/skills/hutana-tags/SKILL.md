@@ -1,6 +1,6 @@
 ---
 name: hutana-tags
-description: Senior digital-marketer workflow for planning and creating product tags («برچسب») on hutana.ir through the connected hutana-seo MCP server. Reads the catalog (tags, categories, brands, products with ingredients, price and stock), researches the skin and hair concerns and ingredients Iranian shoppers search for, proposes need, nutrient and general tags with names, slugs and the products each one fits, lets the user modify and confirm them, then stages and applies only what the user confirmed, and writes each tag's SEO title, meta description and intro the same confirmed way. Use when the user asks to suggest, plan, review, create or fill tags, ingredient or concern filters, tag chips, or to tag products on hutana.ir.
+description: Senior digital-marketer workflow for planning and creating product tags («برچسب») on hutana.ir through the connected hutana-seo MCP server. Reads the catalog (tags, categories, brands, products with ingredients, price and stock), researches the skin and hair concerns and ingredients Iranian shoppers search for, proposes need, nutrient and general tags with names, slugs and the products each one fits, lets the user modify and confirm them, then stages and applies only what the user confirmed, and writes each tag's SEO title, meta description and intro the same confirmed way. Starts from what the other marketing skills found (Search Console concern and ingredient queries, Google Trends, GA4 site searches and filter use, zero-result searches, the category tree, margins). Runs as step 15 of the marketing pipeline. Use when the user asks to suggest, plan, review, create or fill tags, ingredient or concern filters, tag chips, or to tag products on hutana.ir.
 ---
 
 # Tags for hutana.ir (senior digital marketer)
@@ -18,6 +18,8 @@ Tools (server `hutana-seo` locally, `hutana-seo-prod` on production; contracts i
 
 | Tool | Use |
 |---|---|
+| `marketing_get_context`, `marketing_get_analysis` | the latest runs of the marketing skills (and this pass's, inside the pipeline), so the plan starts from Search Console, GA4, Trends, the category tree and site searches |
+| `gsc_query_performance`, `ga4_run_report` | read-only, only for what no recent run covers: concern and ingredient queries and their pages, site searches (`view_search_results`, `search_term`) and `tag[]` filter use |
 | `catalog_list_tags` | existing tags: type, featured, URL and products for sale |
 | `catalog_list_categories`, `catalog_list_brands` | where products sit, to judge coverage |
 | `catalog_list_products` | products with brand, category, type, `sellable`, `in_stock`, tags; filter by `tag_id`, text, category, brand |
@@ -30,7 +32,7 @@ Tools (server `hutana-seo` locally, `hutana-seo-prod` on production; contracts i
 | `seo_list_proposals` | SEO proposals by status, with rejection notes |
 | `seo_apply_proposals` | **changes the live site**; only the SEO proposal ids the user confirmed in chat |
 
-The server writes a tag's SEO title, meta description and intro (step 8), but it can't rename, re-slug, reorder,
+The server writes a tag's SEO title, meta description and intro (step 9), but it can't rename, re-slug, reorder,
 delete or un-feature a tag, or remove a tag from a product. For those, tell the user exactly what to change in the admin
 (`/admin` → برچسب‌ها, or the product's form).
 If a tool fails to connect, say so and stop. Never fall back to SQL writes.
@@ -41,7 +43,9 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
 says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
 follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
 (`for_skill: hutana-tags`), check it still applies, carry it out through this skill's own confirmed steps, and never change
-its status. Inside `hutana-marketing-pipeline`, always analyse.
+its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 15, after `hutana-search-filters`
+and before `hutana-search-synonyms`, and asks at every gate. It has no run of its own: whatever the user didn't stage
+goes to the scratchpad for step 20 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 
 ## Ground rules
 
@@ -65,25 +69,46 @@ its status. Inside `hutana-marketing-pipeline`, always analyse.
 
 ## Workflow
 
-### 1. Read the catalog (always first)
+### 1. Read what the other skills already found (always first)
+
+Every piece of marketing data may help here (`../hutana-marketing-pipeline/references/data-handoffs.md`).
+`marketing_get_context`, then `marketing_get_analysis` for the latest run of each of these (inside a pipeline pass,
+this pass's runs), and cite their ids in the table's **Why** column:
+- `google-stack-data-gatherer` and `search-seo-strategist`: Search Console queries about a concern or ingredient
+  («ضد ریزش مو», «سرم نیاسینامید»), their clicks, impressions and position, and which page owns them; a query with
+  demand and no tag page, or landing on a weak owner, is a tag candidate.
+- `hutana-google-trends`: rising and seasonal concerns and ingredients, and which wording Iranians use most; name the
+  tag with the winning wording.
+- `analytics-attribution-cro`: site searches (`search_term`) and how often each «نیاز و ترکیب» filter (`tag[]`) is
+  used, and which tag pages convert.
+- `hutana-search-filters`: its missing tags and the zero-result searches that a tag would answer.
+- `hutana-categories`: the tree and the query each category owns, so no tag repeats or steals a category's query.
+- `profit-unit-economics`: margins, to fill first the tags whose products sell and earn.
+- `hutana-ai-visibility`: how AI assistants word the shoppers' concern questions, for need tags' intros.
+
+If a run is missing or older than 30 days, read just that part yourself (`gsc_query_performance` for the last 90
+days filtered to concern and ingredient words, `ga4_run_report` for `search_term` and `filter_list`), or say it is
+missing. Never invent demand figures.
+
+### 2. Read the catalog
 
 - `catalog_list_tags`, `catalog_list_categories`, `catalog_list_brands`.
 - Page through `catalog_list_products` (100 per page; stop when `has_more` is false) with `sellable_only` on.
 - Note which concerns and ingredients the products actually cover, by counting products whose own text names them.
 
-### 2. Review the existing tags
+### 3. Review the existing tags
 
 For each tag: does the name match its products and the way people search? Is the type right? Is the slug clean
 Latin? Is it featured with too few products in stock? Are obvious products missing (`attach_products`) or wrong
 ones on it (admin fix)? Give a verdict per tag (ok / fill / fix in admin).
 
-### 3. Research (web)
+### 4. Research (web)
 
-Use WebSearch in standard mode, several searches in one turn: the Persian phrases shoppers use for concerns and
+Fill only what step 1 didn't cover. Use WebSearch in standard mode, several searches in one turn: the Persian phrases shoppers use for concerns and
 ingredients («ضد لک», «پوست حساس», «شامپو ضد شوره», «سرم نیاسینامید»), and how Iranian stores label these filters
 (Digikala, Nazboo, Darookade, Mootanroo). Cite a line per idea. Don't copy competitors' text.
 
-### 4. Suggest
+### 5. Suggest
 
 Present a table. Each row has:
 - **Type**: `need` (concern), `nutrient` (ingredient) or `general` (anything else, for example «وگان», «بدون عطر»).
@@ -91,18 +116,19 @@ Present a table. Each row has:
 - **English name** (`name_en`), in Latin letters, for example `Dry Skin`, `Niacinamide`.
 - **Slug**: 3–80 lowercase Latin words joined by hyphens, for example `dry-skin`, `vitamin-c`, `hair-loss`.
 - **Products**: ids **with names**, each with the line of its own text that justifies the tag.
-- **Why**: the search demand behind it.
+- **Why**: the demand behind it, with its source: Search Console clicks and impressions, the Trends direction, site
+  searches or filter use, a zero-result search (step 1).
 - A **recommended `is_featured`**.
 
 Also list `attach_products` suggestions for existing tags. Prefer tags with at least about 3 products for sale; a
 tag page with one product is thin. Don't make a tag that only repeats a category or a brand.
 
-### 5. Modify and confirm
+### 6. Modify and confirm
 
 Ask the user to modify names, slugs, types, products and which tags to drop, and to decide `is_featured` per tag.
 Use AskUserQuestion for yes/no decisions. Repeat until the user says which tags to create or fill.
 
-### 6. Stage
+### 7. Stage
 
 - Call `catalog_stage_tag_proposals` with the confirmed items: at most 20 items and 100 products each, all or
   nothing per call.
@@ -120,16 +146,16 @@ Use AskUserQuestion for yes/no decisions. Repeat until the user says which tags 
 - Show the staged proposal ids next to what each one does. If you changed anything after the user's yes, say so
   and get a fresh yes.
 
-### 7. Apply and report
+### 8. Apply and report
 
 - After the user's yes, call `catalog_apply_tag_proposals` with exactly those ids.
 - Report each result: `applied` with the tag id, URL and product count; `stale` (the name or slug was taken, or the
   tag deleted, in the meantime); `refused` with the reason.
 - Remind the user what remains in the admin: the chip order, the home «برچسب‌ها» widget, featured tags to drop, and
-  any tag to remove from a product. Then offer step 8 for each new tag, and for any existing tag whose SEO fields are
+  any tag to remove from a product. Then offer step 9 for each new tag, and for any existing tag whose SEO fields are
   empty.
 
-### 8. Tag texts: SEO title, meta description and intro (owner, 2026-12-14)
+### 9. Tag texts: SEO title, meta description and intro (owner, 2026-12-14)
 
 The skill writes these on the server; never send the user to the admin «معرفی» and «سئو» tabs for them.
 

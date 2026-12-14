@@ -1,6 +1,6 @@
 ---
 name: hutana-homepage-layout
-description: Senior digital-marketer and senior SEO engineer review of hutana.ir's home page, read-only. Reads the live home page and its widgets («چیدمان صفحه اصلی»: slider, single banner, collection rail, flash deal, categories, tags, brands, trust) with their order, schedule and items, then grounds the advice in Search Console (brand and home queries), GA4 (home engagement, clicks into categories and products, home → purchase), page speed (LCP on the first screen), the catalog (what is for sale, live deals, collections, featured tags) and the season. Suggests which existing widgets to keep, add, drop or merge, their order from first screen down, each one's heading (H2) and items, and what is scheduled when. Uses only widget types the admin can already create; anything else is a developer change spec. Saves the run on the server for «صفحهٔ اصلی» in the marketing panel and its suggestions for «پیشنهادها». It never changes the site: an admin applies the order in the panel. Runs as step 16 of the marketing pipeline. Use when the user asks to review, plan, reorder or optimize the home page, its widgets, sections, banners, first screen or layout on hutana.ir.
+description: Senior digital-marketer and senior SEO engineer review of hutana.ir's home page, read-only. Reads the live home page and its widgets («چیدمان صفحه اصلی»: slider, single banner, collection rail, flash deal, categories, tags, brands, trust) with their order, schedule and items, then grounds the advice in Search Console (brand and home queries), GA4 (home engagement, clicks into categories and products, home → purchase), page speed (LCP on the first screen), the catalog (what is for sale, live deals, collections, featured tags) and the season. Suggests which existing widgets to keep, add, drop or merge, their order from first screen down, each one's heading (H2) and items, and what is scheduled when. Uses only widget types the admin can already create; anything else is a developer change spec. Saves the run on the server for «صفحهٔ اصلی» in the marketing panel and its suggestions for «پیشنهادها». It never changes the site: an admin applies the order in the panel. Runs as step 19 of the marketing pipeline. Use when the user asks to review, plan, reorder or optimize the home page, its widgets, sections, banners, first screen or layout on hutana.ir.
 ---
 
 # Home page layout for hutana.ir (senior digital marketer and senior SEO engineer)
@@ -84,7 +84,9 @@ The rows are in production MySQL, table `home_widgets` (columns `type`, `title_f
 
 ### 2. Demand and behaviour (28 days unless the user names a period)
 - `marketing_get_context`, and reuse the latest `analytics-attribution-cro`, `hutana-landing-pages`,
-  `hutana-google-trends` and `hutana-marketing-analysis` runs (`marketing_get_analysis`) instead of refetching.
+  `hutana-google-trends` and `hutana-marketing-analysis` runs (`marketing_get_analysis`) instead of refetching; inside a
+  pipeline pass also this pass's `hutana-categories` and `hutana-internal-links` runs and its tag proposals
+  (`catalog_list_tag_proposals`), for the need tags worth the «برچسب‌ها» widget.
 - Search Console: queries landing on `/` (`gsc_query_performance` with page and query): brand, «خرید آنلاین آرایشی»
   and the generic queries the home page ranks for, and which category or tag should own them instead.
 - GA4 (`ga4_run_report`): sessions landing on `/`, engagement, scroll, clicks from the home page into categories,
@@ -123,7 +125,7 @@ saving. Don't wait if they asked for the result straight away.
 Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_analysis` with `skill: hutana-homepage-layout`,
   `idempotency_key: hutana-homepage-layout-<UTC timestamp>`, `run_key` only inside a `hutana-marketing-pipeline` pass
-  (there it runs as step 16, after `hutana-landing-pages`, and reads the pass's earlier runs instead of refetching), scope `landing_pages`, `conversion`, `content`,
+  (there it runs as step 19, after `hutana-landing-pages`, and reads the pass's earlier runs instead of refetching), scope `landing_pages`, `conversion`, `content`,
   `technical`, `catalog` as covered, every source with its window, every missing source in `gaps`.
 - Sections: one for the current page (first screen, empty or thin widgets, speed), one for the plan, one for developer
   changes when there are any.
@@ -139,7 +141,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   for widget changes, `product-ux-codebase-growth` for developer changes;
   impact and effort; they stay `proposed`. Then, outside a pipeline pass, ask who is responsible for each fixer group
   and call `marketing_assign_suggestions` after their yes (`../hutana-marketing-analysis/references/fix-a-suggestion.md`
-  § 3). Inside the pipeline, step 17 asks once for the whole pass, and this skill reads only what earlier steps did not
+  § 3). Inside the pipeline, step 20 asks once for the whole pass, and this skill reads only what earlier steps did not
   cover.
 
 ### 6. Reply

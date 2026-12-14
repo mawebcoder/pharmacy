@@ -1,6 +1,6 @@
 ---
 name: hutana-internal-links
-description: Senior internal link manager for hutana.ir, read-only. Maps the site's internal link graph through the hutana-seo MCP server (seo_audit_internal_links: inlinks, anchors, click depth from the home page, template links, links to broken, redirected or noindex pages), joins it with Search Console (pages close to page one, the query each page should own, cannibalization) and the catalog's hubs (categories, subcategories, brands, tags, collections), then plans the links that move rankings: from which page, to which page, with what Persian anchor and where on the page. Every run saves its analysis for «لینک‌سازی داخلی» in the marketing panel and every link to add, fix or remove as a suggestion in «پیشنهادها» through MCP (marketing_save_suggestions); links inside descriptions and page bodies are applied later through hutana-seo-optimize (stage, confirm, apply), template links by a developer. Runs as step 13 of the marketing pipeline. Use when the user asks about internal links, internal linking, link structure, orphan pages, click depth, anchor text, link equity, hub pages, or broken internal links on hutana.ir.
+description: Senior internal link manager for hutana.ir, read-only. Maps the site's internal link graph through the hutana-seo MCP server (seo_audit_internal_links: inlinks, anchors, click depth from the home page, template links, links to broken, redirected or noindex pages), joins it with Search Console (pages close to page one, the query each page should own, cannibalization) and the catalog's hubs (categories, subcategories, brands, tags, collections), then plans the links that move rankings: from which page, to which page, with what Persian anchor and where on the page. Every run saves its analysis for «لینک‌سازی داخلی» in the marketing panel and every link to add, fix or remove as a suggestion in «پیشنهادها» through MCP (marketing_save_suggestions); links inside descriptions and page bodies are applied later through hutana-seo-optimize (stage, confirm, apply), template links by a developer. Runs as step 17 of the marketing pipeline, after the category, filter, tag and synonym steps. Use when the user asks about internal links, internal linking, link structure, orphan pages, click depth, anchor text, link equity, hub pages, or broken internal links on hutana.ir.
 ---
 
 # Internal links for hutana.ir (senior internal link manager)
@@ -55,7 +55,9 @@ Read before working:
 ### 1. Context
 `marketing_get_context`. Inside a pipeline pass, read this pass's `search-seo-strategist` (keyword → owner page),
 `hutana-ecommerce-seo` (listings, stock pages), `hutana-google-trends` (rising and seasonal phrases) and
-`profit-unit-economics` (high-margin categories) runs with `marketing_get_analysis` instead of refetching.
+`profit-unit-economics` (high-margin categories), `hutana-categories` (tree, query owners) and `hutana-search-filters`
+(filter combinations with demand) runs with `marketing_get_analysis`, and the pass's tag proposals
+(`catalog_list_tag_proposals`: new or filled tag pages to link to), instead of refetching.
 
 ### 2. Map the link graph
 - `seo_audit_internal_links` with defaults (home, then pages, categories, brands, tags, collections, up to 100), then
@@ -128,11 +130,11 @@ linked to its finding (`finding_refs`):
 
 One suggestion per target page (all its new links together) keeps «پیشنهادها» workable; one per fix for broken links.
 Then, outside a pipeline pass, ask who is responsible for each fixer group and call `marketing_assign_suggestions`
-after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 17 asks once for the whole pass.
+after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 20 asks once for the whole pass.
 
 ### 7. Reply
 The executive summary (how the link graph looks, the biggest gaps and the first three link moves), the `analysis_id`,
 the page link, how many suggestions were saved with their `#id`s and fixers, and what you could not check (pages not
 in the sample, Search Console or GA4 not connected).
 
-Inside `hutana-marketing-pipeline` (step 13) read only what earlier steps did not cover.
+Inside `hutana-marketing-pipeline` (step 17) read only what earlier steps did not cover.

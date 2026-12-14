@@ -1,6 +1,6 @@
 ---
 name: hutana-search-filters
-description: Senior digital-marketer and senior SEO engineer review of hutana.ir's search and filters, read-only. Reads the product lists' filter panel and sort (brand, need/nutrient tag, filterable attributes, price, in stock, discount, flash deal; the code in ProductListing), the site search page, what shoppers do with them (GA4 filter_list, view_item_list, view_search_results and select_item; the search log's top and zero-result searches through search_list_synonym_material), the catalog's filterable attributes and their values, Search Console and the filtered URLs' crawl and index rules (noindex and canonical on filters and sort, crawlable filter links, empty filtered lists). Suggests which filters to add, drop, rename, reorder or fill per category, which sort is the default where, which brand + tag or attribute combinations deserve their own indexable landing page instead of a noindex filter, and which crawl-trap or index fixes the filtered URLs need. Saves the run on the server for «فیلترهای جستجو» in the marketing panel and every suggestion in «پیشنهادها». It never changes the site: synonyms go to hutana-search-synonyms, tags to hutana-tags, new landing pages to hutana-landing-pages, code to product-ux-codebase-growth, attribute data to an admin. Runs as step 14 of the marketing pipeline. Use when the user asks about search filters, faceted navigation, facets, filter panel, sort order, filterable attributes, filter usage, site search results, zero-result searches or filtered URLs on hutana.ir.
+description: Senior digital-marketer and senior SEO engineer review of hutana.ir's search and filters, read-only. Reads the product lists' filter panel and sort (brand, need/nutrient tag, filterable attributes, price, in stock, discount, flash deal; the code in ProductListing), the site search page, what shoppers do with them (GA4 filter_list, view_item_list, view_search_results and select_item; the search log's top and zero-result searches through search_list_synonym_material), the catalog's filterable attributes and their values, Search Console and the filtered URLs' crawl and index rules (noindex and canonical on filters and sort, crawlable filter links, empty filtered lists). Suggests which filters to add, drop, rename, reorder or fill per category, which sort is the default where, which brand + tag or attribute combinations deserve their own indexable landing page instead of a noindex filter, and which crawl-trap or index fixes the filtered URLs need. Saves the run on the server for «فیلترهای جستجو» in the marketing panel and every suggestion in «پیشنهادها». It never changes the site: synonyms go to hutana-search-synonyms, tags to hutana-tags, new landing pages to hutana-landing-pages, code to product-ux-codebase-growth, attribute data to an admin. Runs as step 14 of the marketing pipeline, before hutana-tags and hutana-search-synonyms, which build on its missing tags and zero-result searches. Use when the user asks about search filters, faceted navigation, facets, filter panel, sort order, filterable attributes, filter usage, site search results, zero-result searches or filtered URLs on hutana.ir.
 ---
 
 # Search filters for hutana.ir (senior digital marketer + senior SEO engineer)
@@ -79,7 +79,7 @@ Read before working:
 `hutana-google-trends` (wording, rising phrases), `hutana-analytics-events` and `analytics-attribution-cro` (whether
 `filter_list` arrives, list → item → cart), `search-seo-strategist` (keyword → owner page), `hutana-ecommerce-seo`
 (its faceted-navigation and pagination findings: build on them, don't repeat them), `profit-unit-economics` (margins)
-and `hutana-internal-links` runs with `marketing_get_analysis` instead of refetching.
+and `hutana-categories` runs with `marketing_get_analysis` instead of refetching.
 
 ### 2. Inventory the filters per list
 - Read the code above for the current filter set, sort defaults per list type and the URL and index rules.
@@ -161,7 +161,7 @@ For each finding give the list(s), what to change, why (the figure) and who fixe
 
 One suggestion per list and change keeps «پیشنهادها» workable; group the zero-result searches by the synonym group they
 need. Then, outside a pipeline pass, ask who is responsible for each fixer group and call
-`marketing_assign_suggestions` after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 17 asks once for
+`marketing_assign_suggestions` after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 20 asks once for
 the whole pass.
 
 ### 8. Reply
@@ -169,4 +169,5 @@ The executive summary (how the filters and search serve shoppers, the biggest ga
 `analysis_id`, the page link, how many suggestions were saved with their `#id`s and fixers, and what you could not check
 (GA4 without data, lists not opened, production MySQL not reachable).
 
-Inside `hutana-marketing-pipeline` (step 14) read only what earlier steps did not cover.
+Inside `hutana-marketing-pipeline` (step 14, before `hutana-tags` and `hutana-search-synonyms`, which build on its
+missing tags and zero-result searches) read only what earlier steps did not cover.

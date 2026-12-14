@@ -34,6 +34,10 @@ the others instead of saving them again.
 Filters and site search build on the `hutana-search-filters` run of the pass (filter groups per list, attribute
 coverage, filter use, zero-result searches, filtered URLs' index rules and the filter combinations worth a landing
 page, already saved in «پیشنهادها»): rank them among the others instead of saving them again.
+Tags and synonyms have no run of their own: read the pass's proposals (`catalog_list_tag_proposals`,
+`search_list_synonym_proposals`) and the scratchpad JSON of what the user didn't stage
+(`../hutana-marketing-pipeline/references/data-handoffs.md`). Report what was applied, staged or waiting, and save
+each row still waiting as a suggestion (fixer `hutana-tags` or `hutana-search-synonyms`, the row's data in `detail`).
 The home page builds on the `hutana-homepage-layout` run of the pass (current and proposed widget order, first screen,
 home queries and clicks, seasonal swaps, already saved in «پیشنهادها»): rank its changes among the others instead of
 saving them again, and keep the featured tags and collections consistent with the landing-page plan.
