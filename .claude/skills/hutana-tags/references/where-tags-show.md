@@ -13,7 +13,7 @@ then read the files named here.
 | Which tags exist, their names, slugs and type | `hutana-tags` | stages, the user confirms in chat, then applies |
 | Which products carry a tag | `hutana-tags` | `attach_products` after the user's yes; the product's own name, text or ingredients must say it |
 | Removing a tag from a product, renaming, deleting, un-featuring | an admin | `/admin` → برچسب‌ها, or the product's form |
-| A tag's intro, SEO title and meta description | an admin | `/admin` → برچسب‌ها → «معرفی» and «سئو»; skills only suggest the text |
+| A tag's intro, SEO title and meta description | `hutana-tags` (or an admin) | the skill drafts, the user confirms, `seo_stage_metadata_update` → the user confirms the ids → `seo_apply_proposals`; an admin can still edit «معرفی» and «سئو» |
 | Which tags the home page shows | an admin | `/admin` → home widgets → «برچسب‌ها (نیازها و مواد مغذی)», up to 6, picked by hand |
 | New tag ideas, missing products, rewrites | the marketing skills | report and `marketing_save_suggestions` only; they point to `hutana-tags` for the change |
 
