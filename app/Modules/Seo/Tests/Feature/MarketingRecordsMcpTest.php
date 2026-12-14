@@ -12,6 +12,7 @@ use App\Modules\Seo\Enums\MarketingSuggestionStatus;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
 use App\Modules\Seo\Filament\Pages\MarketingAiVisibilityPage;
 use App\Modules\Seo\Filament\Pages\MarketingAnalyticsEventsPage;
+use App\Modules\Seo\Filament\Pages\MarketingCategoriesPage;
 use App\Modules\Seo\Filament\Pages\MarketingEcommerceSeoPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleTrendsPage;
@@ -272,6 +273,7 @@ describe('panel', function (): void {
         livewire(MarketingGoogleStackDataGathererPage::class, ['analysis' => $earlier->getId()])->assertSee($earlier->getSummary());
         livewire(MarketingProfitUnitEconomicsPage::class)->assertOk()->assertSee('هنوز اجرایی از این مهارت ذخیره نشده است');
         livewire(MarketingLandingPagesPage::class)->assertOk()->assertSee(['صفحات فرود', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingCategoriesPage::class)->assertOk()->assertSee(['مدیریت دسته‌بندی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingHomepageLayoutPage::class)->assertOk()->assertSee(['صفحهٔ اصلی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingInternalLinksPage::class)->assertOk()->assertSee(['لینک‌سازی داخلی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingSearchFiltersPage::class)->assertOk()->assertSee(['فیلترهای جستجو', 'هنوز اجرایی از این مهارت ذخیره نشده است']);

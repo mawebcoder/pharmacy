@@ -407,6 +407,20 @@ final class MarketingDataSources
                 ],
                 ['کد' => 'پیشنهادهای تأییدشده را به برنامه‌نویس بدهید یا از Claude Code بخواهید پیاده کند.'],
             ],
+            MarketingSkill::Categories => [
+                'درخت دسته‌ها و محصولات (catalog_list_categories، catalog_list_products، catalog_list_category_moves)، متن سئوی دسته‌ها (seo_get_entity_snapshot)، سرچ کنسول (seo_map_keywords_to_urls، seo_detect_query_cannibalization؛ '.self::GSC_API.')، GA4 (فهرست‌های دسته؛ '.self::GA4_API.') و روندهای گوگل.',
+                [
+                    self::field('محصول برای فروش', 'products_for_sale', 'catalog_list_categories', 'چند محصول موجود این دسته یا زیردسته را دستهٔ اصلی خود دارند؛ کمتر از ۸ یعنی صفحهٔ کم‌محتوا.'),
+                    self::field('محصول جابه‌جا', 'primary_subcategory_id', 'catalog_list_products', 'محصولی که زیردستهٔ اصلی‌اش با نوع محصول جور نیست.'),
+                    self::field('صاحب عبارت', 'query, page, impressions', 'Search Console API · searchAnalytics.query', 'کدام صفحه برای عبارتی مثل «ضد آفتاب» نمایش می‌گیرد و کدام باید بگیرد.'),
+                    self::field('رقابت صفحه‌ها', 'cannibalization', 'seo_detect_query_cannibalization', 'دسته، برند یا برچسبی که برای یک عبارت با هم رقابت می‌کنند.'),
+                    self::field('فروش فهرست', 'view_item_list → purchase (item_list_id)', 'GA4 · runReport', 'از دیدن فهرست دسته تا خرید.'),
+                ],
+                [
+                    'اولویت' => 'اول عبارت‌های پرنمایش با صفحه‌های رقیب و محصول‌های جابه‌جا در فهرست‌های بزرگ، بعد زیردسته‌های خالی یا تقاضای بی‌صفحه، بعد نام، نامک و متن سئو.',
+                    'نامک' => 'تغییر نامک یا ادغام نشانی را عوض می‌کند (با تغییرمسیر ۳۰۱)؛ فقط وقتی سودش روشن است.',
+                ],
+            ],
             MarketingSkill::InternalLinks => [
                 'نقشهٔ لینک‌های داخلی از ممیزی سرور MCP (seo_audit_internal_links: صفحه‌های نقشهٔ سایت که درون برنامه رندر می‌شوند)، seo_audit_sitemap و seo_audit_onpage_and_links، سرچ کنسول (seo_find_striking_distance، seo_map_keywords_to_urls، seo_detect_query_cannibalization؛ '.self::GSC_API.') و متن رکوردها (seo_get_entity_snapshot).',
                 [

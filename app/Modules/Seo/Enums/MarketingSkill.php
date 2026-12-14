@@ -28,6 +28,7 @@ enum MarketingSkill: string implements HasLabel
     case ProfitUnitEconomics = 'profit-unit-economics';
     case PageSpeed = 'hutana-page-speed';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
+    case Categories = 'hutana-categories';
     case InternalLinks = 'hutana-internal-links';
     case SearchFilters = 'hutana-search-filters';
     case LandingPages = 'hutana-landing-pages';
@@ -49,6 +50,7 @@ enum MarketingSkill: string implements HasLabel
             self::ProfitUnitEconomics => 'سود و اقتصاد واحد',
             self::PageSpeed => 'سرعت سایت',
             self::ProductUxCodebaseGrowth => 'تجربهٔ کاربری و کد',
+            self::Categories => 'مدیریت دسته‌بندی',
             self::InternalLinks => 'لینک‌سازی داخلی',
             self::SearchFilters => 'فیلترهای جستجو',
             self::LandingPages => 'صفحات فرود',
@@ -72,6 +74,7 @@ enum MarketingSkill: string implements HasLabel
             self::ProfitUnitEconomics => Heroicon::OutlinedBanknotes,
             self::PageSpeed => Heroicon::OutlinedBolt,
             self::ProductUxCodebaseGrowth => Heroicon::OutlinedCodeBracket,
+            self::Categories => Heroicon::OutlinedSquares2x2,
             self::InternalLinks => Heroicon::OutlinedLink,
             self::SearchFilters => Heroicon::OutlinedFunnel,
             self::LandingPages => Heroicon::OutlinedWindow,
@@ -94,7 +97,7 @@ enum MarketingSkill: string implements HasLabel
             self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
             self::AiVisibility => AdminNavigation::MARKETING_AI,
             self::InternalLinks => AdminNavigation::MARKETING_INTERNAL_LINKS,
-            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::SearchFilters, self::LandingPages, self::HomepageLayout => AdminNavigation::MARKETING_SITE,
+            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::Categories, self::SearchFilters, self::LandingPages, self::HomepageLayout => AdminNavigation::MARKETING_SITE,
         };
     }
 

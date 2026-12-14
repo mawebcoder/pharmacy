@@ -28,6 +28,9 @@ and new pages): summarize and rank them instead of redoing that work, and keep o
 Internal links build on the `hutana-internal-links` run of the pass (its link graph, orphan and deep pages, broken or
 redirected links and the link plan already saved in «پیشنهادها»): rank its suggestions among the others instead of
 saving them again, and keep every anchor pointing to the same owner page as the landing-page plan.
+Categories build on the `hutana-categories` run of the pass (the tree, thin or empty subcategories, misplaced
+products, the query each category page owns and the structure changes, already saved in «پیشنهادها»): rank them among
+the others instead of saving them again.
 Filters and site search build on the `hutana-search-filters` run of the pass (filter groups per list, attribute
 coverage, filter use, zero-result searches, filtered URLs' index rules and the filter combinations worth a landing
 page, already saved in «پیشنهادها»): rank them among the others instead of saving them again.
