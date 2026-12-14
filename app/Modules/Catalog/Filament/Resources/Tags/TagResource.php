@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Filament\Resources\Tags;
 use App\Modules\Catalog\Actions\DeleteTag;
 use App\Modules\Catalog\Actions\SaveTag;
 use App\Modules\Catalog\Data\TagData;
+use App\Modules\Catalog\Enums\TagMenuGroup;
 use App\Modules\Catalog\Enums\TagType;
 use App\Modules\Catalog\Filament\Forms\DescriptionEditor;
 use App\Modules\Catalog\Filament\Resources\Tags\Pages\CreateTag;
@@ -14,6 +15,7 @@ use App\Modules\Catalog\Filament\Resources\Tags\Pages\EditTag;
 use App\Modules\Catalog\Filament\Resources\Tags\Pages\ListTags;
 use App\Modules\Catalog\Http\Requests\StoreTagRequest;
 use App\Modules\Catalog\Models\Tag;
+use App\Modules\Catalog\Queries\NeedMenu;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -26,6 +28,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -84,7 +87,15 @@ final class TagResource extends Resource
                             ->label('نوع')
                             ->options(TagType::options())
                             ->default(TagType::Nutrient->value)
-                            ->required(),
+                            ->required()
+                            ->live(),
+                        Select::make(Tag::COLUMN_MENU_GROUP)
+                            ->label('گروه در «خرید بر اساس نیاز»')
+                            ->options(TagMenuGroup::options())
+                            ->placeholder('در منو نیاید')
+                            ->visible(fn (Get $get): bool => self::isNeed($get(Tag::COLUMN_TYPE)))
+                            ->rules(fn (?Tag $record): array => $rules($record, Tag::COLUMN_MENU_GROUP))
+                            ->helperText('برچسب‌های نیاز با گروه و دست‌کم '.PersianDigits::toPersian(NeedMenu::MIN_PRODUCTS).' محصول موجود، در منوی «خرید بر اساس نیاز» و صفحه /needs زیر این گروه می‌آیند.'),
                         TextInput::make(Tag::COLUMN_SLUG)
                             ->label('نامک (آدرس)')
                             ->prefix('/t/')
@@ -138,6 +149,10 @@ final class TagResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (TagType $state): string => $state->label())
                     ->color(fn (TagType $state): string => $state->color()),
+                TextColumn::make(Tag::COLUMN_MENU_GROUP)
+                    ->label('گروه منو')
+                    ->formatStateUsing(fn (?TagMenuGroup $state): string => $state?->label() ?? '')
+                    ->toggleable(),
                 ToggleColumn::make(Tag::COLUMN_IS_FEATURED)
                     ->label('پیشنهادی')
                     ->disabled(fn (Tag $record): bool => $record->trashed() || ! (auth('admin')->user()?->can('update', $record) ?? false))
@@ -150,11 +165,20 @@ final class TagResource extends Resource
             ])
             ->filters([
                 SelectFilter::make(Tag::COLUMN_TYPE)->label('نوع')->options(TagType::options()),
+                SelectFilter::make(Tag::COLUMN_MENU_GROUP)->label('گروه منو')->options(TagMenuGroup::options()),
                 TernaryFilter::make(Tag::COLUMN_IS_FEATURED)->label('پیشنهادی'),
                 TrashedFilter::make(),
             ])
             ->recordActions([EditAction::make(), self::deleteAction(), RestoreAction::make()])
             ->defaultSort(Tag::COLUMN_SORT);
+    }
+
+    /**
+     * Whether the form's type is «نیاز» (the select holds the enum or its value).
+     */
+    private static function isNeed(mixed $type): bool
+    {
+        return $type === TagType::Need || $type === TagType::Need->value;
     }
 
     public static function deleteAction(): DeleteAction

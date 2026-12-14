@@ -9,6 +9,7 @@ use App\Modules\Catalog\Database\Seeders\PopularCollectionSeeder;
 use App\Modules\Catalog\Database\Seeders\ProductShareCodesSeeder;
 use App\Modules\Catalog\Database\Seeders\SearchShortcutsSeeder;
 use App\Modules\Catalog\Database\Seeders\StandardAttributesSeeder;
+use App\Modules\Catalog\Database\Seeders\TagMenuGroupsSeeder;
 use App\Modules\Content\Database\Seeders\DraftPagesSeeder;
 use App\Modules\Content\Database\Seeders\FaqsSeeder;
 use App\Modules\Content\Database\Seeders\MenusSeeder;
@@ -35,6 +36,7 @@ class DatabaseSeeder extends Seeder
             PopularCollectionSeeder::class,
             ProductShareCodesSeeder::class,
             SearchShortcutsSeeder::class,
+            TagMenuGroupsSeeder::class,
             DraftPagesSeeder::class,
             FaqsSeeder::class,
             MenusSeeder::class,

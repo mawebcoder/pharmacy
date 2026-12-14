@@ -7,6 +7,7 @@ use App\Modules\Cart\Models\CartItem;
 use App\Modules\Cart\Models\CouponUsage;
 use App\Modules\Catalog\Models\StockAlert;
 use App\Modules\Catalog\Models\Wishlist;
+use App\Modules\Content\Models\WaitlistEntry;
 use App\Modules\Identity\Models\Address;
 use App\Modules\Identity\Models\OtpCode;
 use App\Modules\Media\Models\Media;
@@ -18,6 +19,7 @@ use App\Modules\Pricing\Models\PriceImportRow;
 use App\Modules\Pricing\Models\ProviderPriceChange;
 use App\Modules\Pricing\Models\VariantPrice;
 use App\Modules\Search\Models\SearchLog;
+use App\Modules\Seo\Mcp\HutanaSeoServer;
 use App\Modules\Seo\Models\AnalyticsEventProposal;
 use App\Modules\Seo\Models\AnalyticsEventProposalChange;
 use App\Modules\Seo\Models\CollectionProposal;
@@ -26,6 +28,7 @@ use App\Modules\Seo\Models\GtmChangeProposalChange;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
 use App\Modules\Seo\Models\MarketingSuggestionEvent;
+use App\Modules\Seo\Models\ProductCategoryMove;
 use App\Modules\Seo\Models\SearchConsoleSnapshot;
 use App\Modules\Seo\Models\SeoChange;
 use App\Modules\Seo\Models\SeoProposal;
@@ -47,9 +50,11 @@ arch('application code uses strict types')
     ->expect(['App', 'Database'])
     ->toUseStrictTypes();
 
+// The SEO MCP server's stdio process ends itself with exit(0) once a newer release has gone live (owner, 2026-12-12).
 arch('no debugging calls are left behind')
     ->expect(['dd', 'ddd', 'dump', 'ray', 'var_dump', 'print_r', 'die', 'exit'])
-    ->not->toBeUsed();
+    ->not->toBeUsed()
+    ->ignoring(HutanaSeoServer::class);
 
 // config/*.php is not autoloaded, so this covers everything except the config files.
 arch('env() is only read in config files')
@@ -142,8 +147,8 @@ foreach ($modules as $module) {
         ->toUseTrait(LogsActivity::class)
         // Log tables are records themselves; auditing them would log every log row (the price history tables of S15
         // and S16 and the import rows of S18 are such records). Media rows change on every processing step; changes to what an image belongs to
-        // are logged on the owner. Order parcels are written by packing, never by hand, and Tipax's reference lists, parcel statuses and shipments by their syncs and registration. Addresses, wishlists, stock alerts and carts are customers' own rows, written by them, not admin changes. Search Console snapshots are Google's answers, saved by a job. The SEO MCP agent's proposals and marketing records keep their own review trail (reviewer and time on the row, or an append-only status history), and those history tables and the SEO change log are logs themselves.
-        ->ignoring([IntegrationLog::class, CommandRun::class, Media::class, SearchLog::class, ProviderPriceChange::class, VariantPrice::class, PriceImportRow::class, SmsLog::class, OtpCode::class, Address::class, Wishlist::class, Cart::class, CartItem::class, CouponUsage::class, OrderItem::class, OrderStatusLog::class, Payment::class, OrderParcel::class, TipaxReference::class, ParcelTracking::class, TipaxShipment::class, SearchConsoleSnapshot::class, StockAlert::class, TagProposal::class, SynonymProposal::class, CollectionProposal::class, SeoProposal::class, SeoChange::class, MarketingAnalysis::class, MarketingSuggestion::class, MarketingSuggestionEvent::class, AnalyticsEventProposal::class, AnalyticsEventProposalChange::class, GtmChangeProposal::class, GtmChangeProposalChange::class]);
+        // are logged on the owner. Order parcels are written by packing, never by hand, and Tipax's reference lists, parcel statuses and shipments by their syncs and registration. Addresses, wishlists, stock alerts, carts and waiting-list entries are customers' own rows, written by them, not admin changes. Search Console snapshots are Google's answers, saved by a job. The SEO MCP agent's proposals and marketing records keep their own review trail (reviewer and time on the row, or an append-only status history), and those history tables and the SEO change log are logs themselves.
+        ->ignoring([IntegrationLog::class, CommandRun::class, Media::class, SearchLog::class, ProviderPriceChange::class, VariantPrice::class, PriceImportRow::class, SmsLog::class, OtpCode::class, Address::class, Wishlist::class, Cart::class, CartItem::class, CouponUsage::class, OrderItem::class, OrderStatusLog::class, Payment::class, OrderParcel::class, TipaxReference::class, ParcelTracking::class, TipaxShipment::class, SearchConsoleSnapshot::class, StockAlert::class, TagProposal::class, SynonymProposal::class, CollectionProposal::class, SeoProposal::class, SeoChange::class, MarketingAnalysis::class, MarketingSuggestion::class, MarketingSuggestionEvent::class, AnalyticsEventProposal::class, AnalyticsEventProposalChange::class, GtmChangeProposal::class, GtmChangeProposalChange::class, ProductCategoryMove::class, WaitlistEntry::class]);
 
     arch("{$module} enums have Persian labels")
         ->expect("App\\Modules\\{$module}\\Enums")

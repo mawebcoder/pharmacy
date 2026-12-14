@@ -3,13 +3,15 @@
 use App\Modules\Seo\Support\StructuredData;
 use App\Modules\Seo\Support\SeoText;
 use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Catalog\Enums\TagType;
 use App\Modules\Catalog\Models\Tag;
 use Livewire\Component;
 
 /**
  * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, and under them its intro, folded, ending
  * in the other featured tags (owner, 2026-12-10), with its own SEO title and description when an admin wrote them.
- * A tag with no product for sale stays out of search results.
+ * A tag with no product for sale stays out of search results. A need tag's trail goes through «خرید بر اساس نیاز» (/needs;
+ * owner, 2026-12-14).
  */
 new class extends Component
 {
@@ -20,6 +22,11 @@ new class extends Component
         $this->tag = Tag::query()->where(Tag::COLUMN_SLUG, $slug)->firstOrFail();
     }
 
+    public function isNeed(): bool
+    {
+        return $this->tag->getType() === TagType::Need;
+    }
+
     public function render(): \Illuminate\Contracts\View\View
     {
         return $this->view([
@@ -28,10 +35,11 @@ new class extends Component
             ->layoutData(['seo' => new SeoMeta(
                 description: SeoText::description($this->tag->getSeoDescription(), $this->tag->getDescription(), 'خرید آنلاین محصولات '.$this->tag->getNameFa().' در هوتانا.'),
                 noindex: ! $this->tag->products()->sellable()->exists(),
-                structuredData: [StructuredData::breadcrumbs([
+                structuredData: [StructuredData::breadcrumbs(array_values(array_filter([
                     ['name' => (string) config('app.display_name'), 'url' => route('home')],
+                    $this->isNeed() ? ['name' => 'خرید بر اساس نیاز', 'url' => route('needs.index')] : null,
                     ['name' => $this->tag->getNameFa(), 'url' => route('tags.show', $this->tag)],
-                ])],
+                ])))],
             )]);
     }
 };
@@ -42,6 +50,10 @@ new class extends Component
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700">خانه</a></li>
             <li aria-hidden="true">/</li>
+            @if ($this->isNeed())
+                <li><a href="{{ route('needs.index') }}" wire:navigate class="hover:text-primary-700">خرید بر اساس نیاز</a></li>
+                <li aria-hidden="true">/</li>
+            @endif
             <li aria-current="page" class="text-ink-900">{{ $tag->getNameFa() }}</li>
         </ol>
     </nav>

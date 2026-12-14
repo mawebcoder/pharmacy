@@ -48,11 +48,11 @@ function menuOf(MenuLocation $location): Menu
 }
 
 it('starts with the links the header and footer had, leaving out pages still in draft', function (): void {
-    expect(menuLabels(MenuLocation::Header))->toBe(['همه کالاها', 'برندها', 'تماس با ما'])
+    expect(menuLabels(MenuLocation::Header))->toBe(['همه کالاها', 'برندها', 'خرید بر اساس نیاز', 'تماس با ما'])
         ->and(app(MenuLinks::class)->for(MenuLocation::Footer1)['title'])->toBe('راهنمای خرید')
         ->and(menuLabels(MenuLocation::Footer1))->toBe(['پرسش‌های متداول'])
         ->and(menuLabels(MenuLocation::Footer3))->toBe(['پیگیری سفارش'])
-        ->and(menuLabels(MenuLocation::Mobile))->toBe(['همه کالاها', 'برندها', 'پیشنهادهای لحظه‌ای', 'پیگیری سفارش', 'پرسش‌های متداول', 'تماس با ما']);
+        ->and(menuLabels(MenuLocation::Mobile))->toBe(['همه کالاها', 'برندها', 'خرید بر اساس نیاز', 'پیشنهادهای لحظه‌ای', 'پیگیری سفارش', 'پرسش‌های متداول', 'تماس با ما']);
 });
 
 it('renames the old «داروخانه» footer column to «فروشگاه», leaving a title the admin chose', function (): void {
@@ -70,6 +70,23 @@ it('renames the old «داروخانه» footer column to «فروشگاه», le
     expect($column->fresh()->getTitle())->toBe('درباره هوتانا');
 });
 
+it('adds «خرید بر اساس نیاز» once after «برندها» to header and phone menus built before it, keeping one switched off', function (): void {
+    MenuItem::query()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::NeedsList)->delete();
+    MenuLinks::forget();
+
+    $this->seed(MenusSeeder::class);
+    $this->seed(MenusSeeder::class);
+
+    expect(menuLabels(MenuLocation::Header))->toBe(['همه کالاها', 'برندها', 'خرید بر اساس نیاز', 'تماس با ما'])
+        ->and(menuLabels(MenuLocation::Mobile))->toBe(['همه کالاها', 'برندها', 'خرید بر اساس نیاز', 'پیشنهادهای لحظه‌ای', 'پیگیری سفارش', 'پرسش‌های متداول', 'تماس با ما']);
+
+    MenuItem::query()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::NeedsList)->update([MenuItem::COLUMN_IS_ACTIVE => false]);
+    MenuLinks::forget();
+    $this->seed(MenusSeeder::class);
+
+    expect(menuLabels(MenuLocation::Header))->not->toContain('خرید بر اساس نیاز');
+});
+
 it('shows a page link once the page is published, at its current address', function (): void {
     menuLabels(MenuLocation::Header);
     $about = Page::query()->where(Page::COLUMN_SLUG, 'about')->sole();
@@ -78,8 +95,8 @@ it('shows a page link once the page is published, at its current address', funct
 
     $links = app(MenuLinks::class)->for(MenuLocation::Header)['links'];
 
-    expect(array_column($links, 'label'))->toBe(['همه کالاها', 'برندها', 'درباره ما', 'تماس با ما'])
-        ->and($links[2]['href'])->toBe(route('pages.show', 'about-us'));
+    expect(array_column($links, 'label'))->toBe(['همه کالاها', 'برندها', 'خرید بر اساس نیاز', 'درباره ما', 'تماس با ما'])
+        ->and($links[3]['href'])->toBe(route('pages.show', 'about-us'));
 });
 
 it('leaves out an item that is switched off or whose brand is hidden', function (): void {
@@ -150,7 +167,7 @@ describe('admin', function (): void {
         livewire(MenuItemsRelationManager::class, ['ownerRecord' => $menu, 'pageClass' => EditMenu::class])
             ->call('reorderTable', array_reverse($ids));
 
-        expect(menuLabels(MenuLocation::Header))->toBe(['تماس با ما', 'برندها', 'همه کالاها']);
+        expect(menuLabels(MenuLocation::Header))->toBe(['تماس با ما', 'خرید بر اساس نیاز', 'برندها', 'همه کالاها']);
     });
 
     it('renames a footer column', function (): void {

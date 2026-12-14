@@ -28,6 +28,7 @@ final class SaveTag
             ->setNameEn($data->nameEn)
             ->setSlug($slug)
             ->setType($data->type)
+            ->setMenuGroup($data->menuGroup)
             ->setDescription($data->description)
             ->setSeoTitle($data->seoTitle)
             ->setSeoDescription($data->seoDescription)

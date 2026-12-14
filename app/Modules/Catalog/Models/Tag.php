@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Models;
 
 use App\Modules\Catalog\Database\Factories\TagFactory;
+use App\Modules\Catalog\Enums\TagMenuGroup;
 use App\Modules\Catalog\Enums\TagType;
 use App\Modules\Catalog\Search\NameDocument;
 use App\Modules\Media\Concerns\InteractsWithImagePresets;
@@ -46,6 +47,8 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
     public const string COLUMN_SLUG = 'slug';
 
     public const string COLUMN_TYPE = 'type';
+
+    public const string COLUMN_MENU_GROUP = 'menu_group';
 
     public const string COLUMN_DESCRIPTION = 'description';
 
@@ -109,6 +112,19 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
     public function setType(TagType $type): static
     {
         return $this->setAttribute(self::COLUMN_TYPE, $type);
+    }
+
+    /**
+     * The «خرید بر اساس نیاز» group of a need tag, or null when it is not listed there (owner, 2026-12-14).
+     */
+    public function getMenuGroup(): ?TagMenuGroup
+    {
+        return $this->getAttribute(self::COLUMN_MENU_GROUP);
+    }
+
+    public function setMenuGroup(?TagMenuGroup $menuGroup): static
+    {
+        return $this->setAttribute(self::COLUMN_MENU_GROUP, $menuGroup);
     }
 
     /**
@@ -252,6 +268,7 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
     {
         return [
             self::COLUMN_TYPE => TagType::class,
+            self::COLUMN_MENU_GROUP => TagMenuGroup::class,
             self::COLUMN_IS_FEATURED => 'boolean',
             self::COLUMN_SORT => 'integer',
         ];

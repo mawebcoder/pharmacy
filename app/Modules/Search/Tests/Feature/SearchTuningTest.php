@@ -170,6 +170,20 @@ it('puts the IRC code into the product document as an exact code', function (): 
     expect(ProductDocument::for($product->load(ProductDocument::RELATIONS))['codes'])->toContain('irc-12345');
 });
 
+it('keeps an ingredient listed late in a long ingredients text searchable', function (): void {
+    $ingredients = str_repeat('عصاره گیاهی، ', 40).'شیرین بیان';
+    $product = tuningProduct('سرم روشن کننده', attributes: [Product::COLUMN_INGREDIENTS => $ingredients]);
+
+    expect(mb_strlen($ingredients))->toBeGreaterThan(300)->toBeLessThan(ProductDocument::INGREDIENTS_MAX_LENGTH)
+        ->and(ProductDocument::for($product->load(ProductDocument::RELATIONS))['ingredients'])->toContain('شیرین بیان');
+});
+
+it('caps the searchable ingredients text', function (): void {
+    $product = tuningProduct('سرم', attributes: [Product::COLUMN_INGREDIENTS => str_repeat('آ', ProductDocument::INGREDIENTS_MAX_LENGTH + 50)]);
+
+    expect(mb_strlen(ProductDocument::for($product->load(ProductDocument::RELATIONS))['ingredients']))->toBeLessThanOrEqual(ProductDocument::INGREDIENTS_MAX_LENGTH);
+});
+
 it('fixes a misspelt search from the insights page as a synonym of the right word', function (): void {
     Filament::setCurrentPanel('admin');
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');

@@ -26,6 +26,7 @@ enum LinkType: string implements HasLabel
     case CategoriesList = 'categories_list';
     case CollectionsList = 'collections_list';
     case BrandsList = 'brands_list';
+    case NeedsList = 'needs_list';
     case AllProducts = 'products';
     case Deals = 'deals';
     case Faq = 'faq';
@@ -47,6 +48,7 @@ enum LinkType: string implements HasLabel
             self::CategoriesList => 'فهرست دسته‌بندی‌ها',
             self::CollectionsList => 'فهرست کالکشن‌ها',
             self::BrandsList => 'منوی برندها',
+            self::NeedsList => 'منوی خرید بر اساس نیاز',
             self::AllProducts => 'همه کالاها',
             self::Deals => 'پیشنهادهای لحظه‌ای',
             self::Faq => 'پرسش‌های متداول',
@@ -83,6 +85,8 @@ enum LinkType: string implements HasLabel
             self::CollectionsList => 'collections.index',
             // In the header and mobile menus it opens the brands list (BrandMenu); elsewhere it is the product list.
             self::BrandsList => 'products.index',
+            // One link to the list of need tags; the menus never list the tags themselves (owner, 2026-12-14).
+            self::NeedsList => 'needs.index',
             self::AllProducts => 'products.index',
             self::Deals => 'deals',
             self::Faq => 'faq',
