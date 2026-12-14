@@ -33,7 +33,7 @@ follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it wi
 (`for_skill: hutana-search-synonyms`), check it still applies, carry it out through this skill's own confirmed steps, and never change
 its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 16, after `hutana-search-filters`
 and `hutana-tags`, and asks at every gate. It has no run of its own: whatever the user didn't stage goes to the
-scratchpad for step 22 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
+scratchpad for step 23 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 
 ## Ground rules
 

@@ -528,6 +528,21 @@ final class MarketingDataSources
                     'پوشش' => 'جدول «پوشش» برای هر رویداد تأییدشده نشان می‌دهد کدام حلقه (سایت، تریگر، تگ، GA4) کم است.',
                 ],
             ],
+            MarketingSkill::Sitemap => [
+                'نقشهٔ سایت که برنامه می‌سازد (seo_audit_sitemap: فایل‌ها، تعداد نشانی، lastmod، پاسخ ۲۰۰، noindex و canonical نمونه)، نقشه‌های ثبت‌شده در سرچ کنسول (gsc_list_sitemaps) و وضعیت ایندکس نمونه‌ها (gsc_inspect_url؛ '.self::GSC_API.')، صفحه‌هایی که از گوگل نمایش می‌گیرند (gsc_query_performance)، robots.txt (seo_audit_robots_and_crawl)، کاتالوگ (catalog_list_*) و کد سایت (SitemapUrls، SitemapAddresses).',
+                [
+                    self::field('فایل نقشه', 'files (section, products-n), urls', 'seo_audit_sitemap', 'هر فایل /sitemaps/… و چند نشانی دارد؛ سقف هر فایل ۵۰٬۰۰۰ است.'),
+                    self::field('ثبت در گوگل', 'path, contents[].submitted, errors, warnings, lastDownloaded', 'Search Console API · sitemaps.list', 'کدام نقشه ثبت شده، گوگل آخرین بار کی خوانده و چه خطایی دیده.'),
+                    self::field('وضعیت ایندکس', 'coverageState, googleCanonical', 'Search Console API · urlInspection.index.inspect', 'نمونه‌ای از هر بخش: ایندکس‌شده، خزیده‌شده ولی ایندکس‌نشده، کشف‌شده یا canonical دیگر.'),
+                    self::field('جامانده از نقشه', 'missing_from_sitemap', 'Search Console API + کد سایت', 'صفحهٔ ایندکس‌پذیری که از گوگل نمایش می‌گیرد یا مسیر عمومی دارد ولی در نقشه نیست.'),
+                    self::field('نباید در نقشه باشد', 'sitemap_non_200, sitemap_noindex, sitemap_not_canonical, thin', 'seo_audit_sitemap + کاتالوگ', 'نشانی خطادار، noindex، canonical دیگر، یا فهرستی با محصول موجود خیلی کم.'),
+                    self::field('lastmod', 'lastmod', 'seo_audit_sitemap + کد سایت', 'تاریخ آخرین تغییر هر نشانی؛ فقط وقتی به کار گوگل می‌آید که با تغییر واقعی متن صفحه عوض شود.'),
+                ],
+                [
+                    'اولویت' => 'اول نشانی‌های خطادار، noindex یا با canonical دیگر در نقشه و صفحه‌های پرنمایش جامانده، بعد صفحه‌های کم‌محتوای داخل نقشه و lastmod نادرست، بعد ساختار فایل‌ها و نقشهٔ تصویر.',
+                    'نمونه است' => 'وضعیت ایندکس فقط برای نمونهٔ بازرسی‌شده است (هر بار تا ۲۰ نشانی)؛ نسبت هر بخش را با اجرای بعدی مقایسه کنید.',
+                ],
+            ],
             MarketingSkill::MarketingAnalysis => [
                 'اجراهای مهارت‌های دیگر همین دور (marketing_get_analysis) و هر ابزاری که هنوز خوانده نشده: سرچ کنسول، GA4، ممیزی‌ها، کاتالوگ، پایگاه داده و وب.',
                 [

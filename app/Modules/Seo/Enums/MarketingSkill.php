@@ -35,6 +35,7 @@ enum MarketingSkill: string implements HasLabel
     case KeywordStrategy = 'hutana-keyword-strategy';
     case GuideContent = 'hutana-guide-content';
     case HomepageLayout = 'hutana-homepage-layout';
+    case Sitemap = 'hutana-sitemap';
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
     case MarketingAnalysis = 'hutana-marketing-analysis';
@@ -59,6 +60,7 @@ enum MarketingSkill: string implements HasLabel
             self::KeywordStrategy => 'راهبرد کلمات کلیدی',
             self::GuideContent => 'راهنماهای آموزشی',
             self::HomepageLayout => 'صفحهٔ اصلی',
+            self::Sitemap => 'نقشهٔ سایت',
             self::AnalyticsEvents => 'رویدادهای آنالیتیکس',
             self::TagManager => 'کانتینر تگ منیجر',
             self::MarketingAnalysis => 'تحلیل جامع بازاریابی',
@@ -85,6 +87,7 @@ enum MarketingSkill: string implements HasLabel
             self::KeywordStrategy => Heroicon::OutlinedKey,
             self::GuideContent => Heroicon::OutlinedBookOpen,
             self::HomepageLayout => Heroicon::OutlinedHome,
+            self::Sitemap => Heroicon::OutlinedMap,
             self::AnalyticsEvents => Heroicon::OutlinedCursorArrowRays,
             self::TagManager => Heroicon::OutlinedPuzzlePiece,
             self::MarketingAnalysis => Heroicon::OutlinedDocumentChartBar,
@@ -104,7 +107,7 @@ enum MarketingSkill: string implements HasLabel
             self::AiVisibility => AdminNavigation::MARKETING_AI,
             self::InternalLinks => AdminNavigation::MARKETING_INTERNAL_LINKS,
             self::GuideContent => AdminNavigation::MARKETING_CONTENT,
-            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::Categories, self::SearchFilters, self::LandingPages, self::KeywordStrategy, self::HomepageLayout => AdminNavigation::MARKETING_SITE,
+            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::Categories, self::SearchFilters, self::LandingPages, self::KeywordStrategy, self::HomepageLayout, self::Sitemap => AdminNavigation::MARKETING_SITE,
         };
     }
 

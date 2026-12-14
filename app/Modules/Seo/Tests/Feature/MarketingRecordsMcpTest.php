@@ -25,6 +25,7 @@ use App\Modules\Seo\Filament\Pages\MarketingLandingPagesPage;
 use App\Modules\Seo\Filament\Pages\MarketingPageSpeedPage;
 use App\Modules\Seo\Filament\Pages\MarketingProfitUnitEconomicsPage;
 use App\Modules\Seo\Filament\Pages\MarketingSearchFiltersPage;
+use App\Modules\Seo\Filament\Pages\MarketingSitemapPage;
 use App\Modules\Seo\Filament\Pages\MarketingTagManagerPage;
 use App\Modules\Seo\Filament\Resources\GuideSuggestions\Pages\ManageGuideSuggestions;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
@@ -306,6 +307,7 @@ describe('panel', function (): void {
         livewire(MarketingCategoriesPage::class)->assertOk()->assertSee(['مدیریت دسته‌بندی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingHomepageLayoutPage::class)->assertOk()->assertSee(['صفحهٔ اصلی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingInternalLinksPage::class)->assertOk()->assertSee(['لینک‌سازی داخلی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingSitemapPage::class)->assertOk()->assertSee(['نقشهٔ سایت', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingSearchFiltersPage::class)->assertOk()->assertSee(['فیلترهای جستجو', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingPageSpeedPage::class)->assertOk()->assertSee(['سرعت سایت', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingAiVisibilityPage::class)->assertOk()->assertSee(['دیده‌شدن در هوش مصنوعی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);

@@ -124,7 +124,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   `hutana-guide-content`, and in `detail`: the supporting keywords, the hub, the products, the outline, the FAQ, the
   links in and out, the sources to read and «نیاز به بازبینی داروساز» for health guides. Improving an existing page
   is a suggestion too (same fixer). They stay `proposed`. Don't repeat an open suggestion: name its `#id` instead.
-- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 22 asks once for the whole pass.
+- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 23 asks once for the whole pass.
 
 ### 5. Reply
 The executive summary (3–6 bullets), the guide table with each suggestion's `#id`, the `analysis_id`, the run page
