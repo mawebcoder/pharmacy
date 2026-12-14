@@ -1,19 +1,10 @@
-# Problem tags the search and the quiz rely on (owner, 2026-12-14)
+# Problem tags search relies on (owner, 2026-12-14)
 
 Need tags are how Hutana answers a shopper who knows only their problem: search shows the matching tag
-(`hutana-search-synonyms` links everyday phrases to it), the tag page `/t/{slug}` is the problem's landing page
-(`hutana-landing-pages`), and the skin and hair quizzes (planned) turn answers into these tags. Every run checks the
-list below against `catalog_list_tags` and fills the gaps first.
+(`hutana-search-synonyms` links everyday phrases to it), and the tag page `/t/{slug}` is the problem's landing page
+(`hutana-landing-pages`). Every run checks the list below against `catalog_list_tags` and fills the gaps first.
 
-## Coverage
-
-| Level | Products for sale on the tag | Meaning |
-|---|---|---|
-| Minimum to create | 3 | below this the tag page is thin; don't create it |
-| Quiz-ready | 15, at least 10 in stock | the quiz can suggest a routine and vary it by budget |
-
-A quiz-ready tag also spans at least two routine steps (for skin: cleanse, treat, protect; for hair: shampoo, care,
-leave-in) and two price bands, so the quiz isn't left with one kind of product. Report each tag's level in the review.
+A tag needs at least 3 products for sale; below that its page is thin, so don't create it.
 
 ## Skin
 
@@ -33,7 +24,7 @@ leave-in) and two price bands, so the quiz isn't left with one kind of product. 
 | «ترک پوست» | `stretch-marks` | missing; only 1 product fits (10) |
 | «ترک پا» | `cracked-heels` | missing; no product's text names it |
 
-Sun protection is not a tag: the quiz uses the sunscreen subcategory, and a tag would only repeat it.
+Sun protection is not a tag: the sunscreen subcategory covers it, and a tag would only repeat it.
 
 ## Hair
 
