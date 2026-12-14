@@ -8,6 +8,7 @@ use App\Modules\Seo\Jobs\RefreshSearchConsoleSnapshots;
 use App\Modules\Seo\Listeners\RecordSlugRedirects;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
 use App\Modules\Seo\Models\SearchConsoleSnapshot;
+use App\Modules\Seo\Support\ListingSharePreview;
 use App\Modules\Shared\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -21,6 +22,13 @@ use Laravel\Mcp\Facades\Mcp;
  */
 final class SeoServiceProvider extends ModuleServiceProvider
 {
+    public function register(): void
+    {
+        // Filled in by a page's product list for its link preview; scoped, so an Octane worker never shows one page's
+        // products on the next page's preview.
+        $this->app->scoped(ListingSharePreview::class);
+    }
+
     public function boot(): void
     {
         parent::boot();

@@ -11,6 +11,8 @@ use App\Modules\Catalog\Enums\ListingSort;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Queries\ProductListing as ProductListingQuery;
 use App\Modules\Catalog\Support\AnalyticsItems;
+use App\Modules\Seo\Data\ShareImage;
+use App\Modules\Seo\Support\ListingSharePreview;
 use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
@@ -140,6 +142,21 @@ final class ProductListing extends Component
         }
 
         $this->sendListView();
+        $this->describeSharePreview();
+    }
+
+    /**
+     * The page's link preview (owner, 2026-12-13): the applied filters' names and the first product's share photo, for
+     * pages without an image of their own (categories, tags, collections, all products).
+     */
+    private function describeSharePreview(): void
+    {
+        $first = $this->productPages()[$this->firstPage][0] ?? null;
+
+        app(ListingSharePreview::class)->describe(
+            array_column($this->appliedFilters(), 'label'),
+            $first === null ? null : ShareImage::of($first->getMainImage(), $first->getNameFa()),
+        );
     }
 
     /**

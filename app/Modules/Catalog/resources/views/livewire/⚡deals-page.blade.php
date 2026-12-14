@@ -4,6 +4,10 @@ use App\Modules\Catalog\Livewire\ProductListing;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Queries\FlashDealProducts;
 use App\Modules\Catalog\Queries\NearExpiryProducts;
+use App\Modules\Seo\Data\SeoMeta;
+use App\Modules\Seo\Data\ShareImage;
+use App\Modules\Seo\Support\SeoText;
+use App\Modules\Shared\Support\PersianDigits;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Computed;
@@ -49,15 +53,23 @@ new #[Title('تخفیف‌ها')] class extends Component
         return ProductListing::DISCOUNT_STEPS;
     }
 
-    /** Its own meta description, not the site default shared with other pages (Google: one per page). */
+    /**
+     * Its own meta description, not the site default shared with other pages (Google: one per page). A shared link
+     * (owner, 2026-12-13) shows the biggest live flash deal: its photo, and «تا N٪ تخفیف» first in the description.
+     */
     public function render(): \Illuminate\Contracts\View\View
     {
-        return $this->view()->layoutData(['description' => 'تخفیف‌های هوتانا: محصولات آرایشی، بهداشتی و مکمل که اکنون با تخفیف عرضه می‌شوند؛ درصد تخفیف و قیمت هر محصول را ببینید و آنلاین سفارش دهید.']);
+        $top = $this->flashDeals->sortByDesc(fn (Product $product): int => $product->getDefaultVariant()?->discountPercent() ?? 0)->first();
+        $percent = $top?->getDefaultVariant()?->discountPercent() ?? 0;
+
+        return $this->view()->layoutData(['seo' => new SeoMeta(
+            description: SeoText::description(($percent > 0 ? 'پیشنهاد لحظه‌ای تا '.PersianDigits::toPersian($percent).'٪ تخفیف؛ ' : '').'تخفیف‌های هوتانا: محصولات آرایشی، بهداشتی و مکمل که اکنون با تخفیف عرضه می‌شوند؛ درصد تخفیف و قیمت هر محصول را ببینید و آنلاین سفارش دهید.'),
+            image: $top === null ? null : ShareImage::of($top->getMainImage(), $top->getNameFa()),
+        )]);
     }
 };
 ?>
 
-@use('App\Modules\Shared\Support\PersianDigits')
 
 <div class="space-y-8">
     <h1 class="max-md:sr-only text-2xl font-bold text-ink-900">تخفیف‌ها</h1>
