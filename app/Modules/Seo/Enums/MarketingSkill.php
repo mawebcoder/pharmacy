@@ -33,6 +33,7 @@ enum MarketingSkill: string implements HasLabel
     case SearchFilters = 'hutana-search-filters';
     case LandingPages = 'hutana-landing-pages';
     case KeywordStrategy = 'hutana-keyword-strategy';
+    case GuideContent = 'hutana-guide-content';
     case HomepageLayout = 'hutana-homepage-layout';
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
@@ -56,6 +57,7 @@ enum MarketingSkill: string implements HasLabel
             self::SearchFilters => 'فیلترهای جستجو',
             self::LandingPages => 'صفحات فرود',
             self::KeywordStrategy => 'راهبرد کلمات کلیدی',
+            self::GuideContent => 'راهنماهای آموزشی',
             self::HomepageLayout => 'صفحهٔ اصلی',
             self::AnalyticsEvents => 'رویدادهای آنالیتیکس',
             self::TagManager => 'کانتینر تگ منیجر',
@@ -81,6 +83,7 @@ enum MarketingSkill: string implements HasLabel
             self::SearchFilters => Heroicon::OutlinedFunnel,
             self::LandingPages => Heroicon::OutlinedWindow,
             self::KeywordStrategy => Heroicon::OutlinedKey,
+            self::GuideContent => Heroicon::OutlinedBookOpen,
             self::HomepageLayout => Heroicon::OutlinedHome,
             self::AnalyticsEvents => Heroicon::OutlinedCursorArrowRays,
             self::TagManager => Heroicon::OutlinedPuzzlePiece,
@@ -100,6 +103,7 @@ enum MarketingSkill: string implements HasLabel
             self::TagManager => AdminNavigation::MARKETING_TAG_MANAGER,
             self::AiVisibility => AdminNavigation::MARKETING_AI,
             self::InternalLinks => AdminNavigation::MARKETING_INTERNAL_LINKS,
+            self::GuideContent => AdminNavigation::MARKETING_CONTENT,
             self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::Categories, self::SearchFilters, self::LandingPages, self::KeywordStrategy, self::HomepageLayout => AdminNavigation::MARKETING_SITE,
         };
     }

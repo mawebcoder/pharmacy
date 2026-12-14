@@ -42,6 +42,9 @@ The keyword map builds on the `hutana-keyword-strategy` run of the pass (the clu
 targets with their owner pages and content, Google's first page per keyword and the 90-day plan, already saved in
 «پیشنهادها»): rank its pages among the others instead of saving them again, and keep one owner page per keyword
 consistent with it and the landing-page plan.
+The guides build on the `hutana-guide-content` run of the pass (the informational questions, the guides the user kept
+with their hubs and products, already saved in «پیشنهاد راهنماها»): rank them among the others instead of saving them
+again, and check each guide links to the owner page the keyword map gives its cluster.
 The home page builds on the `hutana-homepage-layout` run of the pass (current and proposed widget order, first screen,
 home queries and clicks, seasonal swaps, already saved in «پیشنهادها»): rank its changes among the others instead of
 saving them again, and keep the featured tags and collections consistent with the landing-page plan.

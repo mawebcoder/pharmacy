@@ -6,6 +6,7 @@ use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Actions\ChangeMarketingSuggestionStatus;
+use App\Modules\Seo\Enums\MarketingArea;
 use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Enums\MarketingSuggestionFixer;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
@@ -16,6 +17,7 @@ use App\Modules\Seo\Filament\Pages\MarketingCategoriesPage;
 use App\Modules\Seo\Filament\Pages\MarketingEcommerceSeoPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleTrendsPage;
+use App\Modules\Seo\Filament\Pages\MarketingGuideContentPage;
 use App\Modules\Seo\Filament\Pages\MarketingHomepageLayoutPage;
 use App\Modules\Seo\Filament\Pages\MarketingInternalLinksPage;
 use App\Modules\Seo\Filament\Pages\MarketingKeywordStrategyPage;
@@ -24,6 +26,7 @@ use App\Modules\Seo\Filament\Pages\MarketingPageSpeedPage;
 use App\Modules\Seo\Filament\Pages\MarketingProfitUnitEconomicsPage;
 use App\Modules\Seo\Filament\Pages\MarketingSearchFiltersPage;
 use App\Modules\Seo\Filament\Pages\MarketingTagManagerPage;
+use App\Modules\Seo\Filament\Resources\GuideSuggestions\Pages\ManageGuideSuggestions;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
 use App\Modules\Seo\Filament\Widgets\MarketingDatasetChart;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
@@ -253,6 +256,30 @@ describe('fixing and assigning', function (): void {
 
         expect($suggestion->fresh())->getAssignedAdminId()->toBe($admin->getKey())->getFixer()->toBe(MarketingSuggestionFixer::Manual);
     });
+
+    it('lists only the guides hutana-guide-content suggested on «پیشنهاد راهنماها», with the same status actions', function (): void {
+        Filament::setCurrentPanel('admin');
+        $this->seed(RolesSeeder::class);
+        $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
+        $guide = MarketingSuggestion::factory()->create([
+            MarketingSuggestion::COLUMN_FIXER => MarketingSuggestionFixer::GuideContent,
+            MarketingSuggestion::COLUMN_AREA => MarketingArea::Content,
+            MarketingSuggestion::COLUMN_TYPE => 'guide_page',
+            MarketingSuggestion::COLUMN_TITLE => 'راهنما: نیاسینامید چیست؟',
+            MarketingSuggestion::COLUMN_TARGET_PATH => '/pages/niacinamide-guide',
+        ]);
+        $title = MarketingSuggestion::factory()->create();
+
+        HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $guide->getId(), 'for_skill' => 'hutana-guide-content'])->assertOk();
+
+        livewire(ManageGuideSuggestions::class)
+            ->assertCanSeeTableRecords([$guide])
+            ->assertCanNotSeeTableRecords([$title])
+            ->callTableAction('approved', $guide, ['note' => 'صفحهٔ پیش‌نویس ساخته شد'])
+            ->assertHasNoTableActionErrors();
+
+        expect($guide->fresh()->getStatus())->toBe(MarketingSuggestionStatus::Approved);
+    });
 });
 
 describe('panel', function (): void {
@@ -275,6 +302,7 @@ describe('panel', function (): void {
         livewire(MarketingProfitUnitEconomicsPage::class)->assertOk()->assertSee('هنوز اجرایی از این مهارت ذخیره نشده است');
         livewire(MarketingLandingPagesPage::class)->assertOk()->assertSee(['صفحات فرود', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingKeywordStrategyPage::class)->assertOk()->assertSee(['راهبرد کلمات کلیدی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingGuideContentPage::class)->assertOk()->assertSee(['راهنماهای آموزشی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingCategoriesPage::class)->assertOk()->assertSee(['مدیریت دسته‌بندی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingHomepageLayoutPage::class)->assertOk()->assertSee(['صفحهٔ اصلی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingInternalLinksPage::class)->assertOk()->assertSee(['لینک‌سازی داخلی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);

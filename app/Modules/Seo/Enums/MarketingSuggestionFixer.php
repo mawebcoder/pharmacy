@@ -19,6 +19,7 @@ enum MarketingSuggestionFixer: string implements HasLabel
     case SeoOptimize = 'hutana-seo-optimize';
     case Tags = 'hutana-tags';
     case SearchSynonyms = 'hutana-search-synonyms';
+    case GuideContent = 'hutana-guide-content';
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
@@ -38,6 +39,7 @@ enum MarketingSuggestionFixer: string implements HasLabel
             self::SeoOptimize => 'عنوان، توضیح متا، متن صفحه، متن جایگزین عکس، لینک داخلی، و جابه‌جایی محصول‌ها بین زیردسته‌ها.',
             self::Tags => 'برچسب تازه و برچسب زدن محصول‌ها.',
             self::SearchSynonyms => 'مترادف‌های جستجوی سایت.',
+            self::GuideContent => 'نوشتن راهنمای آموزشی روی صفحهٔ ثابتی که مدیر ساخته است؛ انتشار با مدیر، پس از بازبینی داروساز.',
             self::AnalyticsEvents => 'رویدادهای Google Analytics در کد سایت و رویدادهای کلیدی GA4.',
             self::TagManager => 'تگ، تریگر و متغیر گوگل تگ منیجر و انتشار کانتینر.',
             self::ProductUxCodebaseGrowth => 'تغییرهای کد: سئوی فنی، سرعت، داده‌های ساختاریافته و مسیر خرید، روی شاخهٔ dev.',

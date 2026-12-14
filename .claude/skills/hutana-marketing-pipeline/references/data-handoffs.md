@@ -14,32 +14,34 @@ if the latest run is older than 30 days or doesn't cover what it needs, it fetch
 4. **Taxonomy before what points at it** (13–16): categories, then filters and site search (what shoppers look for
    and don't find), then tags (needs and ingredients), then search synonyms (words that lead to those tags and
    products). A tag or synonym planned here changes what the links, landing pages and home page can use.
-5. **What links to and features the taxonomy** (17–20): internal links, landing pages, the keyword map, home page.
-6. **Synthesis last** (21).
+5. **What links to and features the taxonomy** (17–21): internal links, landing pages, the keyword map, the guides
+   that answer its informational keywords, home page.
+6. **Synthesis last** (22).
 
 ## Data → who makes it → who uses it
 
 | Data | Made by | Used by |
 |---|---|---|
-| Search Console: queries, pages, clicks, impressions, CTR, positions | 1 (snapshot), 7 (striking distance, CTR anomalies, cannibalization) | 7, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21 |
-| GA4: traffic, landing pages, funnel, items, revenue | 1, 6 | 7, 10, 13, 17, 18, 20, 21 |
+| Search Console: queries, pages, clicks, impressions, CTR, positions | 1 (snapshot), 7 (striking distance, CTR anomalies, cannibalization) | 7, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 |
+| GA4: traffic, landing pages, funnel, items, revenue | 1, 6 | 7, 10, 13, 17, 18, 21, 22 |
 | GA4 site search (`view_search_results`, `search_term`) and `filter_list` | 1, 6 (whether they arrive: 4, 5) | 14, 15, 16 |
-| Tracking gaps (events missing or broken, GTM issues) | 4, 5 | 6, 12, 21 |
+| Tracking gaps (events missing or broken, GTM issues) | 4, 5 | 6, 12, 22 |
 | Code and database facts: routes, counts, products for sale, `search_logs` | 2 | every step |
-| Trends: seasons, rising and top related queries, spelling-variant and brand comparisons, provinces | 3 | 7, 9, 13, 15, 16, 18, 19, 20 |
+| Trends: seasons, rising and top related queries, spelling-variant and brand comparisons, provinces | 3 | 7, 9, 13, 15, 16, 18, 19, 20, 21 |
 | Keyword → owner page, cannibalization | 7 | 8, 13, 14, 15, 17, 18, 19 |
 | Listing, facet and pagination findings | 8 | 13, 14 |
-| How AI assistants word the shoppers' questions and answers | 9 | 15, 18 |
-| Margins and repeat value per category and brand | 10 | 13, 15, 17, 18, 19, 20 |
-| Core Web Vitals per template | 11 | 12, 20 |
-| Category tree, query each category owns, missing subcategories | 13 | 14, 15, 17, 18, 19, 20 |
+| How AI assistants word the shoppers' questions and answers | 9 | 15, 18, 20 |
+| Margins and repeat value per category and brand | 10 | 13, 15, 17, 18, 19, 20, 21 |
+| Core Web Vitals per template | 11 | 12, 21 |
+| Category tree, query each category owns, missing subcategories | 13 | 14, 15, 17, 18, 19, 20, 21 |
 | Filter use, top and zero-result searches, missing tags, searches needing a synonym | 14 | 15, 16, 18 |
-| Tags planned, staged or applied (need, nutrient, general) | 15 | 16, 17, 18, 19, 20 |
-| Synonym groups planned, staged or applied | 16 | 18, 19, 21 |
-| Internal link plan, click depth, orphan pages | 17 | 18, 20 |
-| Landing page plan, owner page per query | 18 | 19, 20, 21 |
-| Keyword map: target keywords, scores, clusters, owner page and content per keyword, 90-day plan | 19 | 20, 21 |
-| Home page layout | 20 | 21 |
+| Tags planned, staged or applied (need, nutrient, general) | 15 | 16, 17, 18, 19, 20, 21 |
+| Synonym groups planned, staged or applied | 16 | 18, 19, 22 |
+| Internal link plan, click depth, orphan pages | 17 | 18, 21 |
+| Landing page plan, owner page per query | 18 | 19, 20, 21, 22 |
+| Keyword map: target keywords, scores, clusters, owner page and content per keyword, 90-day plan | 19 | 20, 21, 22 |
+| Guide plan: informational questions, the guides chosen, their hubs and products | 20 | 21, 22 |
+| Home page layout | 21 | 22 |
 
 ## For tags (15) and synonyms (16) in particular
 
@@ -56,6 +58,6 @@ if the latest run is older than 30 days or doesn't cover what it needs, it fetch
 They have no page in the marketing panel and don't call `marketing_save_analysis`. Their record is the proposals they
 stage («پیشنهادهای برچسب», synonym proposals). Inside a pass, whatever the user did not stage (said no or later) is
 kept as JSON in the scratchpad (`pipeline-<run_key>-tags.json`, `-synonyms.json`) with the table as the user last
-saw it, and step 21 saves each row as a suggestion (fixer `hutana-tags` or `hutana-search-synonyms`). Later steps read
+saw it, and step 22 saves each row as a suggestion (fixer `hutana-tags` or `hutana-search-synonyms`). Later steps read
 the staged and applied ones with `catalog_list_tag_proposals` and `search_list_synonym_proposals`, and the unstaged ones
 from that JSON.
