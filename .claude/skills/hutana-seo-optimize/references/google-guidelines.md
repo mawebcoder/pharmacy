@@ -21,6 +21,9 @@ decision, re-check the current page on developers.google.com/search.
   - Sneaky redirects, and misleading titles that promise what the page doesn't have.
 - **Key best practices:** helpful, reliable, people-first content; words people actually search placed in prominent
   spots (title, main heading, alt text, link text); crawlable links; information about the business.
+- **Indexed is not ranked.** Indexing means Google has stored the page. Ranking means Google judges it relevant and
+  useful for a query, from intent and relevance, content quality, links, page experience, technical SEO and trust.
+  An indexed page can still get no traffic.
 
 ## 2. Helpful, reliable, people-first content
 
@@ -63,7 +66,9 @@ Ask about every draft:
 
 - One clear H1 per page (Hutana renders the record name as the H1; descriptions start at H2). Use H2 and H3 in
   descriptions to structure buying guides and FAQs. Don't skip levels for styling.
-- Put the main search phrase naturally in the first paragraph and in one H2. Don't force exact-match repeats.
+- Put the main search phrase naturally in the first paragraph and in one H2. Don't force exact-match repeats: there
+  is no target keyword density, and Google understands synonyms and related concepts.
+- Never suggest a `<meta name="keywords">` tag: Google doesn't use it for ranking.
 
 ## 7. Images
 
@@ -125,6 +130,8 @@ Ask about every draft:
 
 - Judge changes by Search Console clicks, impressions, CTR and position per page after 2–4 weeks, not by guesses.
   Until phase 3 is built, ask the user to check Search Console.
+- Average position is an average over all searches, users and locations, not a fixed rank. CTR shows where the title
+  and snippet can do better; don't treat it as a ranking factor by itself.
 - **Core updates:** don't judge or roll back during a core update rollout (see the Search Status Dashboard). Wait at
   least a week after it completes, then compare equal date ranges before and after.
 - **Business value over rank:** success is organic revenue, conversion rate, non-brand clicks, and the number of

@@ -1,6 +1,6 @@
 ---
 name: hutana-search-synonyms
-description: Plan and apply search synonyms («مترادف جستجو») for hutana.ir through the connected hutana-seo MCP server. Reads the catalog names (products, categories, subcategories, brands, tags in Persian and English), the existing synonym groups and the searches that found nothing, finds Persian/English pairs, transliterated brand names, colloquial words and spelling variants the search doesn't already join, proposes synonym groups in a table, lets the user modify and confirm them, then stages and applies only what the user confirmed. Also removes groups the same way. Also uses what the other marketing skills found: Google Trends spelling and brand comparisons, Search Console query wordings, GA4 site searches and the new need tags. Runs as step 16 of the marketing pipeline. Use when the user asks to suggest, review, add, fix or remove search synonyms, or to fix searches with no results on hutana.ir.
+description: Plan and apply search synonyms («مترادف جستجو») for hutana.ir through the connected hutana-seo MCP server. Reads the catalog names (products, categories, subcategories, brands, tags in Persian and English), the existing synonym groups and the searches that found nothing, finds Persian/English pairs, transliterated brand names, colloquial words and spelling variants the search doesn't already join, proposes synonym groups in a table, lets the user modify and confirm them, then stages and applies only what the user confirmed. Also removes groups the same way. Also uses what the other marketing skills found: Google Trends spelling and brand comparisons, Search Console query wordings, GA4 site searches and the new need tags. Runs as step 17 of the marketing pipeline. Use when the user asks to suggest, review, add, fix or remove search synonyms, or to fix searches with no results on hutana.ir.
 ---
 
 # Search synonyms for hutana.ir
@@ -31,7 +31,7 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
 says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
 follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
 (`for_skill: hutana-search-synonyms`), check it still applies, carry it out through this skill's own confirmed steps, and never change
-its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 16, after `hutana-search-filters`
+its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 17, after `hutana-search-filters`
 and `hutana-tags`, and asks at every gate. It has no run of its own: whatever the user didn't stage goes to the
 scratchpad for step 23 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 
@@ -72,11 +72,13 @@ What the other skills found comes first (`../hutana-marketing-pipeline/reference
 this pass's runs), cited in the table's **Why** column:
 - `hutana-google-trends`: the spelling and brand comparisons (which variants Iranians type and how often) and the
   rising wordings; every variant with real interest that normalization doesn't join is a candidate.
+- `hutana-keyword-strategy`: the spelling variants it dropped from the keyword map (its `hutana-search-synonyms`
+  suggestion); each one is a candidate group with its main keyword.
 - `google-stack-data-gatherer` and `search-seo-strategist`: Search Console queries that mean the same but are written
   differently (Persian and English, transliterated brands, colloquial words), as shoppers type them into Google.
 - `analytics-attribution-cro`: site searches (`search_term`) with their counts and whether they led to a product view.
 - `hutana-search-filters`: zero-result searches grouped by the synonym they need, and searches that should land on a list.
-- `hutana-tags` (inside a pass, step 15; outside, `catalog_list_tags`): the need tags problem phrases point to.
+- `hutana-tags` (inside a pass, step 16; outside, `catalog_list_tags`): the need tags problem phrases point to.
 
 If a run is missing or older than 30 days, read just that part yourself (`gsc_query_performance`, `ga4_run_report`
 for `search_term`), or say it is missing.

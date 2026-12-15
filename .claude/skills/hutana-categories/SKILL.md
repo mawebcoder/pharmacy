@@ -1,6 +1,6 @@
 ---
 name: hutana-categories
-description: Senior e-commerce manager, digital marketer and senior SEO engineer review of hutana.ir's category tree («دسته‌بندی»), through the connected hutana-seo MCP server. Reads the whole tree (catalog_list_categories: categories and subcategories with names, slugs, URLs, active flag and products for sale), the products in each (catalog_list_products: main and extra categories, brand, price, stock), staged category moves, the entity snapshots (SEO title, meta description, intro), the menus, Search Console (queries and positions per category page, cannibalization between category, subcategory, brand and tag pages), GA4 (category list views → item → cart → purchase, revenue per list), margins and Iranian demand (Google Trends, competitors' trees). Suggests which categories and subcategories to add, merge, split, rename, re-slug, hide or reorder, which products sit in the wrong main subcategory, which pages are thin or empty, which query each category page should own, and their SEO title, meta and intro. Saves the run on the server for «مدیریت دسته‌بندی» in the marketing panel and every suggestion in «پیشنهادها». Changes nothing on its own: product moves are staged and applied only after the user's yes at each gate (catalog_stage_category_moves → catalog_apply_category_moves), texts, names and slugs go through hutana-seo-optimize, new or merged categories and menu order to an admin. Runs as step 13 of the marketing pipeline. Use when the user asks about categories, subcategories, category tree, taxonomy, category structure, category pages, merchandising, miscategorized products, category SEO or category management on hutana.ir.
+description: Senior e-commerce manager, digital marketer and senior SEO engineer review of hutana.ir's category tree («دسته‌بندی»), through the connected hutana-seo MCP server. Reads the whole tree (catalog_list_categories: categories and subcategories with names, slugs, URLs, active flag and products for sale), the products in each (catalog_list_products: main and extra categories, brand, price, stock), staged category moves, the entity snapshots (SEO title, meta description, intro), the menus, Search Console (queries and positions per category page, cannibalization between category, subcategory, brand and tag pages), GA4 (category list views → item → cart → purchase, revenue per list), margins and Iranian demand (Google Trends, competitors' trees). Suggests which categories and subcategories to add, merge, split, rename, re-slug, hide or reorder, which products sit in the wrong main subcategory, which pages are thin or empty, which query each category page should own, and their SEO title, meta and intro. Saves the run on the server for «مدیریت دسته‌بندی» in the marketing panel and every suggestion in «پیشنهادها». Changes nothing on its own: product moves are staged and applied only after the user's yes at each gate (catalog_stage_category_moves → catalog_apply_category_moves), texts, names and slugs go through hutana-seo-optimize, new or merged categories and menu order to an admin. Runs as step 14 of the marketing pipeline. Use when the user asks about categories, subcategories, category tree, taxonomy, category structure, category pages, merchandising, miscategorized products, category SEO or category management on hutana.ir.
 ---
 
 # Category management for hutana.ir (senior e-commerce manager + digital marketer + senior SEO engineer)
@@ -82,7 +82,9 @@ Read before working:
 ### 1. Context
 `marketing_get_context`. Inside a pipeline pass, read this pass's `app-db-data-gatherer` (counts, routes),
 `hutana-google-trends` (seasons, wording, rising product types), `analytics-attribution-cro` (list → item → cart),
-`search-seo-strategist` (keyword → owner page), `hutana-ecommerce-seo` (its listing findings: build on them, don't repeat
+`search-seo-strategist` (keyword → owner page), `hutana-keyword-strategy` (its `keyword_map`: the owner page each
+target keyword gives a category or subcategory, and keywords with no owner page that may need a subcategory),
+`hutana-ecommerce-seo` (its listing findings: build on them, don't repeat
 them) and `profit-unit-economics` (margins per category) with `marketing_get_analysis` instead of refetching.
 
 ### 2. Inventory the tree
@@ -177,5 +179,5 @@ The executive summary (how the tree serves shoppers and search, the biggest gaps
 `analysis_id`, the page link, how many suggestions were saved with their `#id`s and fixers, the moves staged or applied
 (or waiting), and what you could not check (GA4 without data, pages not opened, production MySQL not reachable).
 
-Inside `hutana-marketing-pipeline` (step 13) read only what earlier steps did not cover, and stop at the move gate to
+Inside `hutana-marketing-pipeline` (step 14, after `hutana-keyword-strategy`: start from its keyword map's owner pages and keywords with no owner page) read only what earlier steps did not cover, and stop at the move gate to
 ask (the pipeline's «Ask the user at every gate»).

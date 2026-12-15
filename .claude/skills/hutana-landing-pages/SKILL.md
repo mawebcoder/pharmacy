@@ -54,7 +54,9 @@ Read before working:
 `marketing_get_context`: connected sources, the latest Search Console snapshot, and the latest runs of
 `search-seo-strategist`, `analytics-attribution-cro` and `hutana-marketing-analysis`. Reuse their findings with
 `marketing_get_analysis` instead of refetching, and cite them in `sources`. Inside a pipeline pass, also read this
-pass's `hutana-categories`, `hutana-search-filters` and `hutana-internal-links` runs, and its tag and synonym
+pass's `hutana-keyword-strategy` (its `keyword_map`: the owner pages it marks «must be built» or «needs a fix»,
+with their keywords and content; build on them and don't save a suggestion that repeats one of its open ones, name its
+`#id` instead), `hutana-categories`, `hutana-search-filters` and `hutana-internal-links` runs, and its tag and synonym
 proposals (`catalog_list_tag_proposals`, `search_list_synonym_proposals`, and the scratchpad JSON of what wasn't staged,
 `../hutana-marketing-pipeline/references/data-handoffs.md`): a new or filled tag page is a concern or ingredient
 landing page already, and a spelling variant with a synonym needs no page. If the server doesn't answer, say so and
@@ -134,7 +136,7 @@ Don't wait if they asked for the result straight away.
 ### 6. Save the run (every run)
 Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_analysis` with `skill: hutana-landing-pages`, `idempotency_key: hutana-landing-pages-<UTC timestamp>`,
-  `run_key` only inside a `hutana-marketing-pipeline` pass (there it runs as step 18, after `hutana-internal-links`,
+  `run_key` only inside a `hutana-marketing-pipeline` pass (there it runs as step 19, after `hutana-internal-links`,
   and reads the pass's earlier runs instead of refetching), scope `landing_pages`, `search`, `content`, `conversion`, `catalog`,
   `competitors` as covered, every source with its window, every missing source in `gaps`.
 - Sections: one for optimizations (findings by page), one for new pages, one for technical blockers.
