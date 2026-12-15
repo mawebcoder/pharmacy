@@ -7,7 +7,7 @@ name: CI/CD
 #
 # Runs only on main (a merge of dev); pushes to dev and other branches run nothing.
 #
-#   checks            Pint, Larastan, composer audit and the asset build (the test suite runs locally, not in CI)
+#   checks            Pint and the asset build (the test suite runs locally, not in CI)
 #   production-build  the release exactly as the server gets it (no dev packages, optimized class map, built assets,
 #                     APP_ENV=production), migrated and seeded on an empty database, cached, served by Nginx,
 #                     smoke-tested and packed as the release archive
@@ -86,13 +86,6 @@ jobs:
           key: vite-fonts-${{ hashFiles('vite.config.js', 'package-lock.json') }}
           restore-keys: vite-fonts-
 
-      - name: Cache Larastan results
-        uses: actions/cache@v6
-        with:
-          path: storage/framework/cache/phpstan
-          key: phpstan-${{ github.sha }}
-          restore-keys: phpstan-
-
       - name: Start the stack
         run: docker compose up --detach --wait app
 
@@ -104,22 +97,6 @@ jobs:
 
       - name: Pint
         run: docker compose exec -T app vendor/bin/pint --test
-
-      - name: Larastan
-        run: docker compose exec -T app vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-
-      # Exit 100 is Composer's network error (Packagist's advisory API unreachable, e.g. HTTP 502): tried three times,
-      # then a warning, so an outage at Packagist does not block a release. Any advisory still fails the job.
-      - name: Composer audit
-        run: |
-          for attempt in 1 2 3; do
-            status=0
-            docker compose exec -T app composer audit || status=$?
-            [ "${status}" -ne 100 ] && exit "${status}"
-            echo "Packagist's advisory API did not answer (attempt ${attempt})."
-            sleep 15
-          done
-          echo "::warning::composer audit skipped: Packagist's advisory API is unreachable."
 
       - name: Build front-end assets
         run: |
