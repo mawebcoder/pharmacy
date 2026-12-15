@@ -41,7 +41,7 @@ docker compose exec app vendor/bin/phpstan analyse
 docker compose exec app php artisan test --parallel
 ```
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same checks plus `composer audit` and the asset build on every push.
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs Pint and the asset build on every push to `main`; Larastan and the test suite run locally only.
 
 ## Modules
 
