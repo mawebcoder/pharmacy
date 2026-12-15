@@ -1,6 +1,8 @@
 <?php
 
+use App\Modules\Catalog\Queries\FeaturedProducts;
 use App\Modules\Content\Models\Page;
+use App\Modules\Content\Support\ArticleBody;
 use App\Modules\Content\Support\PageContent;
 use App\Modules\Seo\Data\SeoMeta;
 use App\Modules\Seo\Support\SeoText;
@@ -12,6 +14,9 @@ use Livewire\Component;
  * A static page (roadmap B5 /pages/{slug}, S29): breadcrumb, title and the body, cleaned again before it is shown
  * (PageContent). Inactive, deleted or unknown pages are 404. Without an SEO description, the meta description comes
  * from the body, so no two pages share the site's default one; the page carries breadcrumb structured data.
+ * An article (owner, 2026-12-15) goes through «راهنماها» in its trail, shows its publish and update dates and its
+ * reviewer under the title, its featured products for sale as cards (where the text says [[products]], else after it)
+ * and a link to its hub, and carries Article structured data.
  */
 new class extends Component
 {
@@ -25,15 +30,40 @@ new class extends Component
     public function render(): View
     {
         $html = PageContent::toHtml($this->page);
+        $text = ArticleBody::strip($html);
+        $isArticle = $this->page->isArticle();
+        [$before, $after] = $isArticle ? ArticleBody::split($html) : [$text, null];
+        $products = $isArticle ? app(FeaturedProducts::class)->sellable($this->page->getProductIds()) : collect();
+        $hub = $isArticle ? $this->page->hubLink() : null;
+        $description = SeoText::description($this->page->getSeoDescription(), $text, $this->page->getTitle().' در هوتانا.');
+        $trail = array_values(array_filter([
+            ['name' => (string) config('app.display_name'), 'url' => route('home')],
+            $isArticle ? ['name' => 'راهنماها', 'url' => route('guides.index')] : null,
+            ['name' => $this->page->getTitle(), 'url' => $this->page->url()],
+        ]));
 
-        return $this->view(['html' => $html])
+        return $this->view([
+            'before' => $before,
+            'after' => $after,
+            'isArticle' => $isArticle,
+            'products' => $products,
+            'hub' => $hub,
+        ])
             ->title($this->page->getSeoTitle() ?? $this->page->getTitle())
             ->layoutData(['seo' => new SeoMeta(
-                description: SeoText::description($this->page->getSeoDescription(), $html, $this->page->getTitle().' در هوتانا.'),
-                structuredData: [StructuredData::breadcrumbs([
-                    ['name' => (string) config('app.display_name'), 'url' => route('home')],
-                    ['name' => $this->page->getTitle(), 'url' => $this->page->url()],
-                ])],
+                description: $description,
+                structuredData: array_values(array_filter([
+                    $isArticle ? StructuredData::article([
+                        'headline' => $this->page->getTitle(),
+                        'description' => $description,
+                        'url' => $this->page->url(),
+                        'published' => $this->page->getPublishedAt(),
+                        'modified' => $this->page->getUpdatedAt(),
+                        'reviewer' => $this->page->getReviewer(),
+                        'image' => StructuredData::absolute(ArticleBody::firstImage($html)),
+                    ]) : null,
+                    StructuredData::breadcrumbs($trail),
+                ])),
             )]);
     }
 };
@@ -44,6 +74,10 @@ new class extends Component
         <ol class="flex flex-wrap items-center gap-1">
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700 hover:underline">خانه</a></li>
             <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
+            @if ($isArticle)
+                <li><a href="{{ route('guides.index') }}" wire:navigate class="hover:text-primary-700 hover:underline">راهنماها</a></li>
+                <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
+            @endif
             <li aria-current="page" class="text-ink-900">{{ $page->getTitle() }}</li>
         </ol>
     </nav>
@@ -51,10 +85,49 @@ new class extends Component
     <div class="rounded-card border border-line-200 bg-card px-4 py-6 md:px-8 md:py-8">
         <h1 class="text-2xl font-bold text-ink-900 xl:text-3xl">{{ $page->getTitle() }}</h1>
 
-        @if ($html !== '')
-            <div class="page-content mt-6">{!! $html !!}</div>
+        @if ($isArticle)
+            <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-500">
+                @if ($page->getPublishedAt())
+                    <span>انتشار: <time datetime="{{ $page->getPublishedAt()->toAtomString() }}">@jalali($page->getPublishedAt())</time></span>
+                @endif
+                @if ($page->getUpdatedAt())
+                    @if ($page->getPublishedAt())<span aria-hidden="true">·</span>@endif
+                    <span>به‌روزرسانی: <time datetime="{{ $page->getUpdatedAt()->toAtomString() }}">@jalali($page->getUpdatedAt())</time></span>
+                @endif
+            </p>
+            @if ($page->getReviewer())
+                <p class="mt-1 flex items-center gap-1.5 text-sm text-ink-900">
+                    <x-heroicon-s-check-badge class="size-4 shrink-0 text-primary-700" />
+                    بازبینی‌شده توسط {{ $page->getReviewer() }}
+                </p>
+            @endif
+        @endif
+
+        @if ($before !== '' || $after !== null)
+            @if ($before !== '')
+                <div class="page-content mt-6">{!! $before !!}</div>
+            @endif
+            @if ($after !== null)
+                @include('content::partials.article-products')
+                @if ($after !== '')
+                    <div class="page-content mt-6">{!! $after !!}</div>
+                @endif
+            @endif
         @else
             <p class="mt-6 text-ink-500">محتوای این صفحه به‌زودی تکمیل می‌شود.</p>
+        @endif
+
+        @if ($isArticle && $after === null)
+            @include('content::partials.article-products')
+        @endif
+
+        @if ($hub !== null)
+            <p class="mt-8 border-t border-line-200 pt-4">
+                <a href="{{ $hub['url'] }}" wire:navigate.hover class="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-700">
+                    خرید {{ $hub['name'] }} در هوتانا
+                    <x-heroicon-s-chevron-left class="size-4" />
+                </a>
+            </p>
         @endif
     </div>
 </article>

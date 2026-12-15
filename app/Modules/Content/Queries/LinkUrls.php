@@ -10,13 +10,14 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * The address a banner or menu item leads to now (roadmap S14, S29), or null when its target is gone or hidden (the
- * banner or item is then not shown).
+ * banner or item is then not shown). «راهنماها» is hidden until a guide is published (owner, 2026-12-15).
  */
 final readonly class LinkUrls
 {
     public function __construct(
         private CatalogLinks $catalogLinks,
         private PageLinks $pageLinks,
+        private Guides $guides,
     ) {}
 
     public function url(LinkType $type, ?int $linkId, ?string $externalUrl): ?string
@@ -24,6 +25,7 @@ final readonly class LinkUrls
         $route = $type->routeName();
 
         return match (true) {
+            $type === LinkType::Guides && ! $this->guides->exist() => null,
             $route !== null => Route::has($route) ? route($route) : null,
             $type === LinkType::External => $externalUrl,
             $linkId === null => null,

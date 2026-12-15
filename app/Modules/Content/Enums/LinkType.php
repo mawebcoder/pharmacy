@@ -29,6 +29,7 @@ enum LinkType: string implements HasLabel
     case NeedsList = 'needs_list';
     case AllProducts = 'products';
     case Deals = 'deals';
+    case Guides = 'guides';
     case Faq = 'faq';
     case Contact = 'contact';
     case TrackOrder = 'track';
@@ -51,6 +52,7 @@ enum LinkType: string implements HasLabel
             self::NeedsList => 'منوی خرید بر اساس نیاز',
             self::AllProducts => 'همه کالاها',
             self::Deals => 'پیشنهادهای لحظه‌ای',
+            self::Guides => 'راهنماها',
             self::Faq => 'پرسش‌های متداول',
             self::Contact => 'تماس با ما',
             self::TrackOrder => 'پیگیری سفارش',
@@ -89,6 +91,7 @@ enum LinkType: string implements HasLabel
             self::NeedsList => 'needs.index',
             self::AllProducts => 'products.index',
             self::Deals => 'deals',
+            self::Guides => 'guides.index',
             self::Faq => 'faq',
             self::Contact => 'contact',
             self::TrackOrder => 'orders.track',

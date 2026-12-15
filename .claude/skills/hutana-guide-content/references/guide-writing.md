@@ -1,9 +1,18 @@
 # Writing a Hutana guide
 
-A guide is a static page at `/pages/{slug}` (`app/Modules/Content/resources/views/livewire/⚡static-page.blade.php`):
-the page `title` is the H1 and the breadcrumb, the `body` is rich text under it (H2, H3, bold, italic, links, lists,
-quotes, tables, horizontal rule; no H1, no images through the server), and the page carries BreadcrumbList structured
-data. The admin creates the page and turns it active; this skill fills its text through the staged gates.
+A guide is a static page of type **«مقاله / راهنما»** (article) at `/pages/{slug}`
+(`app/Modules/Content/resources/views/livewire/⚡static-page.blade.php`; owner, 2026-12-15). The page `title` is the H1
+and the breadcrumb (خانه › راهنماها › H1); the `body` is rich text under it (H2, H3, bold, italic, links, lists, quotes,
+tables, horizontal rule; no H1, no images through the server). The page itself adds, from fields the admin sets:
+- under the H1, the publish date and «به‌روزرسانی» (the last change), and «بازبینی‌شده توسط …» when the reviewer is set;
+- the **featured products** (up to 6, the admin's order, only those for sale) as product cards, where the body has a
+  paragraph `[[products]]`, else after the body;
+- a link to the **hub** («خرید <hub> در هوتانا») at the end, and the guide's title on the hub's page under «راهنماها»;
+- `Article` structured data (headline, dates, Hutana as author and publisher, the reviewer as `reviewedBy`) and
+  BreadcrumbList; the guide is listed at `/guides` («راهنماها») and in the sitemap.
+The admin creates the page, sets its type, reviewer, hub and products, and turns it active; this skill fills its text
+(title, body, SEO title and meta) through the staged gates. The type, dates, reviewer, hub and products can't be
+staged: they are read in `seo_get_entity_snapshot` (`page_type`, `published_at`, `reviewer`, `hub`, `products`).
 
 ## Choosing guides
 
@@ -30,8 +39,9 @@ for Hutana: drop it and say why.
    concentration as written on the product, texture, SPF), how to use it and what not to combine, common mistakes.
    Lists and a comparison table where they help (for example, fluid vs cream sunscreen: texture, skin type, finish).
 3. **«محصولات مناسب در هوتانا» (H2).** 3–6 products for sale, each with one factual line from its record (skin type,
-   key ingredient, volume) and a link to the product; then a link to the hub («همهٔ ضد آفتاب‌های پوست چرب»). No prices,
-   discounts, ratings or «پرفروش‌ترین»: they change, and the product page shows them.
+   key ingredient, volume) and a link to the product; then a paragraph with only `[[products]]`, where the page shows
+   the featured products as cards (the same products, set by the admin); then a link to the hub («همهٔ ضد آفتاب‌های
+   پوست چرب»). No prices, discounts, ratings or «پرفروش‌ترین»: they change, and the cards and product pages show them.
 4. **«پرسش‌های رایج» (H2)** with 3–5 questions as H3 and a short answer each.
 5. **Caution line (health topics and every skin or scalp condition):** «این راهنما برای آگاهی عمومی است و جای مشورت با
    پزشک یا داروساز را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را بخوانید و اگر حساسیت یا بیماری پوستی دارید با پزشک
@@ -71,6 +81,7 @@ Length follows the question: usually 900–1800 words. Longer is not better; cut
 
 ## Before showing the draft
 
-Check: opening answers the question; every product named is in stock and for sale; every fact has its source; no
+Check: opening answers the question; every product named is in stock and for sale and is among the page's featured
+products (or listed for the admin to add); `[[products]]` appears once, alone in its paragraph; every fact has its source; no
 refused word; links point to live pages; caution line present when needed; no prices or ratings; spelling of brands as
 the catalog writes them («جولیتا اُستی»).

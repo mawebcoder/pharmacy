@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\Tag;
+use App\Modules\Content\Enums\PageHubType;
+use App\Modules\Content\Models\Page;
 use App\Modules\Seo\Enums\SeoEntityType;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
 use App\Modules\Seo\Mcp\Tools\SeoAuditOnpageAndLinks;
 use App\Modules\Seo\Mcp\Tools\SeoGetEntitySnapshot;
+use App\Modules\Seo\Mcp\Tools\SeoListEntities;
 use App\Modules\Seo\Mcp\Tools\SeoRunAutomatedSeoScan;
+use App\Modules\Seo\Support\SeoFieldAllowlist;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(fn () => Http::preventStrayRequests());
@@ -46,6 +51,21 @@ it('tells the agent record facts but never prices, commission, sales or scores',
         ->assertOk()
         ->assertSee($product->getNameFa())
         ->assertDontSee(['commission', 'haraj', 'units_sold', 'sales_30d', '"score"', '"price"']);
+});
+
+it('shows a guide page\'s type, hub and products read only, its editable fields unchanged', function (): void {
+    $tag = Tag::factory()->create([Tag::COLUMN_NAME_FA => 'شوره سر']);
+    $product = Product::factory()->active()->create([Product::COLUMN_NAME_FA => 'شامپو ضدشوره']);
+    $guide = Page::factory()->article()->create([Page::COLUMN_REVIEWER => 'دکتر نمونه', Page::COLUMN_HUB_TYPE => PageHubType::Tag, Page::COLUMN_HUB_ID => $tag->getId()]);
+    $guide->syncProductIds([$product->getId()]);
+
+    HutanaSeoServer::tool(SeoListEntities::class, ['entity_type' => 'page'])->assertOk()->assertSee('"page_type":"article"');
+    HutanaSeoServer::tool(SeoGetEntitySnapshot::class, ['entity_type' => 'page', 'identifier' => (string) $guide->getId()])
+        ->assertOk()
+        ->assertSee(['"reviewer":"دکتر نمونه"', '"type":"tag"', 'شوره سر', 'شامپو ضدشوره']);
+
+    // The guide fields stay the admin's: nothing stages them (owner, 2026-12-15).
+    expect(SeoFieldAllowlist::fieldsFor(SeoEntityType::Page))->not->toContain('type', 'published_at', 'reviewer', 'hub_type', 'hub_id', 'products');
 });
 
 it('audits pages inside the app and refuses other hosts', function (): void {

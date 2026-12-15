@@ -11,6 +11,9 @@ Route::livewire('/', 'content::home-page')->name('home');
 // Static pages written in the admin («صفحه‌های ثابت», roadmap B5, S29).
 Route::livewire('/pages/{slug}', 'content::static-page')->name('pages.show');
 
+// The buying and comparison guides: static pages of type article (owner, 2026-12-15).
+Route::livewire('/guides', 'content::guides-page')->name('guides.index');
+
 // Frequently asked questions and the contact form (roadmap B5, S29).
 Route::livewire('/faq', 'content::faq-page')->name('faq');
 Route::livewire('/contact', 'content::contact-page')->name('contact');

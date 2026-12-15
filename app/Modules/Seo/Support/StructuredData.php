@@ -10,7 +10,8 @@ use App\Modules\Settings\Queries\StoreSettings;
 /**
  * Shared schema.org JSON-LD blocks (roadmap S38): BreadcrumbList, FAQPage, ContactPage, the pharmacists' AboutPage,
  * the store as OnlineStore with its WebSite search box, and the return policy and shipping details that the store and
- * every product offer carry. The Product block is Catalog's (Catalog\Support\ProductSeo).
+ * every product offer carry, and the guides: an Article with its page and reviewer, and the list of guides as a
+ * CollectionPage. The Product block is Catalog's (Catalog\Support\ProductSeo).
  */
 final class StructuredData
 {
@@ -182,6 +183,83 @@ final class StructuredData
                 'handlingTime' => $days(self::HANDLING_DAYS),
                 'transitTime' => $days(self::TRANSIT_DAYS),
             ],
+        ];
+    }
+
+    /**
+     * A guide (owner, 2026-12-15): the Article, written and published by the store, on a WebPage that names its
+     * reviewer. A reviewer naming the store («داروساز مسئول هوتانا») is the store; anyone else is a Person.
+     *
+     * @param  array{headline: string, description: string, url: string, published: ?\DateTimeInterface, modified: ?\DateTimeInterface, reviewer: ?string, image?: ?string}  $article
+     * @return array<string, mixed>
+     */
+    public static function article(array $article): array
+    {
+        $store = self::organization();
+        $reviewer = $article['reviewer'];
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => mb_substr($article['headline'], 0, 110),
+            'description' => $article['description'],
+            'url' => $article['url'],
+            'image' => $article['image'] ?? null,
+            'inLanguage' => 'fa-IR',
+            'datePublished' => $article['published']?->format(DATE_ATOM),
+            'dateModified' => ($article['modified'] ?? $article['published'])?->format(DATE_ATOM),
+            'author' => $store,
+            'publisher' => $store,
+            'mainEntityOfPage' => array_filter([
+                '@type' => 'WebPage',
+                '@id' => $article['url'],
+                'reviewedBy' => match (true) {
+                    $reviewer === null || $reviewer === '' => null,
+                    str_contains($reviewer, (string) config('app.display_name')) => $store,
+                    default => ['@type' => 'Person', 'name' => $reviewer],
+                },
+            ], fn (mixed $value): bool => $value !== null),
+        ], fn (mixed $value): bool => $value !== null && $value !== '');
+    }
+
+    /**
+     * A list page («راهنماها») as a CollectionPage whose ItemList links each item in order.
+     *
+     * @param  list<array{name: string, url: string}>  $items
+     * @return array<string, mixed>
+     */
+    public static function collectionPage(string $name, string $url, array $items): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $name,
+            'url' => $url,
+            'inLanguage' => 'fa-IR',
+            'mainEntity' => [
+                '@type' => 'ItemList',
+                'itemListElement' => array_map(fn (array $item, int $index): array => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $item['name'],
+                    'url' => $item['url'],
+                ], $items, array_keys($items)),
+            ],
+        ];
+    }
+
+    /**
+     * The store as an Organization, for an article's author, publisher and reviewer.
+     *
+     * @return array<string, mixed>
+     */
+    private static function organization(): array
+    {
+        return [
+            '@type' => 'Organization',
+            'name' => (string) config('app.display_name'),
+            'url' => url('/'),
+            'logo' => ['@type' => 'ImageObject', 'url' => url('/icon-512.png')],
         ];
     }
 
