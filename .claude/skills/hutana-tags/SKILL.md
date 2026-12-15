@@ -1,6 +1,6 @@
 ---
 name: hutana-tags
-description: Senior digital-marketer workflow for planning and creating product tags («برچسب») on hutana.ir through the connected hutana-seo MCP server. Reads the catalog (tags, categories, brands, products with ingredients, price and stock), researches the skin and hair concerns and ingredients Iranian shoppers search for, proposes need, nutrient and general tags with names, slugs and the products each one fits, lets the user modify and confirm them, then stages and applies only what the user confirmed, and writes each tag's SEO title, meta description and intro the same confirmed way. Starts from what the other marketing skills found (Search Console concern and ingredient queries, Google Trends, GA4 site searches and filter use, zero-result searches, the category tree, margins). Runs as step 15 of the marketing pipeline. Use when the user asks to suggest, plan, review, create or fill tags, ingredient or concern filters, tag chips, or to tag products on hutana.ir.
+description: Senior digital-marketer workflow for planning and creating product tags («برچسب») on hutana.ir through the connected hutana-seo MCP server. Reads the catalog (tags, categories, brands, products with ingredients, price and stock), researches the skin and hair concerns and ingredients Iranian shoppers search for, proposes need, nutrient and general tags with names, slugs and the products each one fits, lets the user modify and confirm them, then stages and applies only what the user confirmed, and writes each tag's SEO title, meta description and intro the same confirmed way. Starts from what the other marketing skills found (Search Console concern and ingredient queries, Google Trends, GA4 site searches and filter use, zero-result searches, the category tree, margins). Runs as step 16 of the marketing pipeline. Use when the user asks to suggest, plan, review, create or fill tags, ingredient or concern filters, tag chips, or to tag products on hutana.ir.
 ---
 
 # Tags for hutana.ir (senior digital marketer)
@@ -44,7 +44,7 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
 says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
 follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
 (`for_skill: hutana-tags`), check it still applies, carry it out through this skill's own confirmed steps, and never change
-its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 15, after `hutana-search-filters`
+its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 16, after `hutana-search-filters`
 and before `hutana-search-synonyms`, and asks at every gate. It has no run of its own: whatever the user didn't stage
 goes to the scratchpad for step 23 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 
@@ -76,6 +76,8 @@ goes to the scratchpad for step 23 (`../hutana-marketing-pipeline/references/dat
 Every piece of marketing data may help here (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 `marketing_get_context`, then `marketing_get_analysis` for the latest run of each of these (inside a pipeline pass,
 this pass's runs), and cite their ids in the table's **Why** column:
+- `hutana-keyword-strategy`: the concern and ingredient keywords its `keyword_map` gives a tag page (`page type` tag)
+  or no owner yet, with their scores and secondary keywords; a target keyword with no tag is a strong candidate.
 - `google-stack-data-gatherer` and `search-seo-strategist`: Search Console queries about a concern or ingredient
   («ضد ریزش مو», «سرم نیاسینامید»), their clicks, impressions and position, and which page owns them; a query with
   demand and no tag page, or landing on a weak owner, is a tag candidate.

@@ -83,12 +83,13 @@ pass's runs with `marketing_get_analysis` instead of refetching:
 - `google-stack-data-gatherer` (1): sitemaps listed in Search Console, inspected URLs;
 - `app-db-data-gatherer` (2): routes and counts of products for sale;
 - `search-seo-strategist` (7): keyword → owner page;
+- `hutana-keyword-strategy` (13): the owner pages of the target keywords, which must be listed and indexable;
 - `hutana-ecommerce-seo` (8): out-of-stock and discontinued products, listing and pagination rules;
-- `hutana-categories` (13): subcategories to merge, hide or add;
-- `hutana-search-filters` (14): filtered URLs and the filter combinations that become landing pages;
-- the tag proposals of 15 (`catalog_list_tag_proposals`): new or filled tag pages;
-- `hutana-internal-links` (17): orphan and deep pages;
-- `hutana-landing-pages` (18) and `hutana-guide-content` (20): new pages to build;
+- `hutana-categories` (14): subcategories to merge, hide or add;
+- `hutana-search-filters` (15): filtered URLs and the filter combinations that become landing pages;
+- the tag proposals of 16 (`catalog_list_tag_proposals`): new or filled tag pages;
+- `hutana-internal-links` (18): orphan and deep pages;
+- `hutana-landing-pages` (19) and `hutana-guide-content` (20): new pages to build;
 - `hutana-homepage-layout` (21): collections featured.
 
 Outside a pass, read the latest run of each when it is under 30 days old.
@@ -119,10 +120,10 @@ Outside a pass, read the latest run of each when it is under 30 days old.
   public, indexable page type that no section produces is a finding, for example `needs.show`, a new landing page type
   or the guide pages if they stopped being static pages. Check each route's `noindex` and canonical rule in the code
   before calling it missing.
-- **Pages the pass is adding:** the new tag pages (15), the landing pages (18), the guides (20) and subcategories
-  (13). Say which section they will land in automatically (a static page, a tag with products) and which need a code
+- **Pages the pass is adding:** the new tag pages (16), the landing pages (19), the guides (20) and subcategories
+  (14). Say which section they will land in automatically (a static page, a tag with products) and which need a code
   change.
-- **Orphans:** sitemap URLs no rendered page links to (`orphan_page`, and the orphans of 17). The sitemap is often
+- **Orphans:** sitemap URLs no rendered page links to (`orphan_page`, and the orphans of 18). The sitemap is often
   their only way in. Keep them listed and send the link fix to `hutana-internal-links`; don't drop them.
 
 ### 4. What Google does with it
