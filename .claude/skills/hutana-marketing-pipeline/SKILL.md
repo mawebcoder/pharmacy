@@ -10,7 +10,7 @@ server so all the skill pages in the admin's marketing panel («بازاریاب
 
 **Read-only on every live system, except what the user says yes to at a gate.** The only writes made without asking
 are the marketing records the skills save (`marketing_save_analysis`, `marketing_save_suggestions`); they never change
-the site. Never stage or apply tags, synonyms, SEO texts, GA4 events or key events, or GTM changes, never change a
+the site. Never stage or apply tags, synonyms, SEO texts, GA4 events or key events, never touch GTM (its build is a guide the user follows), never change a
 suggestion's or an event proposal's status, and never touch Google or feeds, unless that skill reached the gate, the
 pass asked the user and they said yes (§ «Ask the user at every gate»). Never fix a suggestion (fixing skills always
 analyse here), never change the code and never write to the database during the pass: when a skill would go on to
@@ -28,12 +28,12 @@ or slug is reported for the admin, never staged. New tags, collections and guide
 
 **Whenever a skill of the pass needs the user's confirmation or input, the pass stops at that skill, asks, and waits
 for the answer.** Each skill's own pipeline note says the same (the seed terms and summary of `hutana-google-trends`, the event list
-of `hutana-analytics-events`, the plan and gates of `hutana-tag-manager`, the prompts list of `hutana-ai-visibility`);
+of `hutana-analytics-events`, the plan and setup guide of `hutana-tag-manager`, the prompts list of `hutana-ai-visibility`);
 if a skill's note ever says not to wait inside the pipeline, this rule wins. It covers:
 
 - **A list or plan to confirm or edit:** seed terms and comparison sets, events to suggest, prompts to ask the AI
   assistants, pages to test, a container plan, link targets, tags and their products, synonym groups.
-- **A gate before a write:** staging or applying events, key events, GTM changes, tags, synonyms, SEO texts or category moves,
+- **A gate before a write:** staging or applying events, key events, tags, synonyms, SEO texts or category moves,
   changing a proposal's or suggestion's status, assigning suggestions, moving products to another subcategory.
 - **A choice:** who is responsible for a group of suggestions, MCP or by hand, which of two readings or sources to use.
 - **Data only the user has:** a source the agent cannot read (§ «When a skill cannot do its job»), an export, answers
@@ -81,7 +81,7 @@ before the pass and, at each step, read the runs it names for that step.
 | 2 | `app-db-data-gatherer` | Ground truth from the code and database, so later skills cite real routes, counts, tracking hooks and figures. |
 | 3 | `hutana-google-trends` | Demand around the catalog from Google Trends: seasons, wording, rising queries, brands and regions in Iran, so every later skill plans with when and how people search. Reads Trends in the app's built-in browser without asking (Claude in Chrome if the built-in browser is missing or blocked); only when no browser can read it does the pass **stop here and ask the user to download the CSV exports** (the sets, links and folder from the skill), wait for them, and go on with what they gave or skip. |
 | 4 | `hutana-analytics-events` | Tracking, first what to send: the GA4 events live in the code and in GA4 (from 1 and 2), the approved and proposed events, and the missing funnel and feature events. Shows the event list and waits for the user's edits and yes, saves the run, then asks whether to stage the events now (§ «Ask the user at every gate»). |
-| 5 | `hutana-tag-manager` | Tracking, then how it is sent: what the site loads and the GTM container against the events of 4, and the container to build. Shows the plan and asks before each gate: stage, apply in the workspace, publish after GTM Preview; nothing happens without that gate's yes. |
+| 5 | `hutana-tag-manager` | Tracking, then how it is sent: what the site loads and the GTM container against the events of 4, and the container to build. Shows the plan, saves the run, then asks whether to save the build as a `manual` suggestion with a step-by-step GTM guide the user follows; it never creates, changes or publishes anything in GTM (owner, 2026-12-15). |
 | 6 | `analytics-attribution-cro` | Tracking, then what arrived: runs every GA4 tool and fills its page with the GA4 data, reading the tracking gaps of 4 and 5 so missing events are not mistaken for missing shoppers; funnel, channels and conversion. |
 | 7 | `search-seo-strategist` | SEO and keyword strategy from 1–3 (wording and rising queries from 3) and landing-page conversion from 6, plus Product schema and rich-result readiness against the catalog from 2. |
 | 8 | `hutana-ecommerce-seo` | Store pages from the strategy of 7: product pages, Product structured data, listings, filters and pagination, out-of-stock and discontinued products. |

@@ -5,7 +5,7 @@
 | Where | What | Who builds it |
 |---|---|---|
 | Site code | The GTM container snippet in `<head>` (and the `<noscript>` iframe after `<body>`) on storefront pages only, when `GOOGLE_TAG_MANAGER_ID` is set; never on `/admin`. `dataLayer.push` of each approved event with the GA4 shape (`event`, `ecommerce` with `items`, `value`, `currency`), clearing `ecommerce` first (`dataLayer.push({ ecommerce: null })`). | `hutana-analytics-events`, from approved proposals, on `dev` |
-| GTM container | The Google tag for `G-QKEX48M80L`, one GA4 event tag per event, Custom Event triggers, Data Layer variables. | `gtm_stage_changes` → the user's yes → `gtm_apply_changes`; Preview; the user's yes → `gtm_publish` (or the user in GTM) |
+| GTM container | The Google tag for `G-QKEX48M80L`, one GA4 event tag per event, Custom Event triggers, Data Layer variables. | The user, in the GTM interface, following the setup guide (below) that `hutana-tag-manager` saves as a `manual` suggestion. The skill never stages, applies or publishes (owner, 2026-12-15). |
 | GA4 | Key events (Admin → Key events), custom definitions for custom parameters, data retention. | The user, in GA4 |
 
 No hard-coded gtag next to GTM: GTM's Google tag is the only GA4 loader.
@@ -66,7 +66,35 @@ fired once with the right parameters, then GA4 **DebugView** or `ga4_realtime`.
 | Live version recent; no workspace changes left unpublished for long | medium |
 | Names follow the convention | low |
 
-## Tag Manager API bodies (for gtm_stage_changes)
+## The setup guide (the suggestion's `detail`, in Persian)
+
+Write it for someone who has never used GTM, numbered, one action per line, with the exact values to type. Fill the
+tags, triggers and variables from this run's plan; keep this order:
+
+0. **پیش از شروع:** وارد https://tagmanager.google.com شوید، حساب و کانتینر `GTM-MSTTDHZP` را باز کنید (Workspace پیش‌فرض).
+   در GA4 (https://analytics.google.com) ← Admin ← Data streams مطمئن شوید شناسهٔ اندازه‌گیری `G-QKEX48M80L` است.
+1. **متغیرهای داخلی:** Variables ← Built-In Variables ← Configure ← تیک `Event` و `Page Path` (اگر نیست).
+2. **متغیرهای Data Layer:** برای هر متغیر: Variables ← User-Defined Variables ← New ← Variable Configuration ←
+   «Data Layer Variable» ← Data Layer Variable Name: `<نام>` ← Version 2 ← نام متغیر: `DLV - <نام>` ← Save.
+3. **تریگرها:** برای هر تریگر: Triggers ← New ← Trigger Configuration ← «Custom Event» ← Event name: `<نام رویداد>`
+   (برای چند رویداد: regex و تیک «Use regex matching») ← This trigger fires on: All Custom Events ← نام: `CE - <نام>` ← Save.
+4. **تگ گوگل:** Tags ← New ← Tag Configuration ← «Google Tag» ← Tag ID: `G-QKEX48M80L` ← Triggering:
+   «Initialization - All Pages» ← نام: `Google tag - G-QKEX48M80L` ← Save.
+5. **تگ‌های رویداد GA4:** برای هر تگ: Tags ← New ← «Google Analytics: GA4 Event» ← Measurement ID: `G-QKEX48M80L` ←
+   Event Name: `<نام یا {{Event}}>` ← برای رویدادهای فروشگاهی: More Settings ← Ecommerce ← تیک «Send Ecommerce data»،
+   Data source: Data Layer ← برای بقیه: Event Parameters ← Add parameter: `<نام پارامتر>` = `{{DLV - <نام>}}` ←
+   Triggering: `CE - <نام>` ← نام: `GA4 - Event - <نام>` ← Save.
+6. **پیش‌نمایش:** دکمهٔ Preview ← نشانی `https://hutana.ir` ← در سایت کار هر رویداد را انجام دهید (باز کردن محصول، افزودن
+   به سبد، فیلتر و …) ← در Tag Assistant ببینید هر تگ یک بار «Fired» شده و پارامترها درست‌اند. در GA4 ← Admin ← DebugView
+   هم رویدادها دیده شوند.
+7. **انتشار:** Submit ← Version name مثل «GA4 events v1» ← توضیح کوتاه ← Publish.
+8. **پس از انتشار:** به Claude بگویید «منتشر شد» تا با `gtm_get_container` و `ga4_realtime` بررسی کند که رویدادها
+   می‌رسند. سپس در GA4 ← Admin ← Events رویدادهای کلیدی را درست کنید (purchase و generate_lead کلیدی؛ close_convert_lead
+   و qualify_lead از کلیدی خارج).
+
+End with a short table of every element (kind, name, settings) so the user can tick them off.
+
+## Tag Manager API bodies (reference only: the skill no longer stages changes)
 
 - Google tag: `{"type": "googtag", "parameter": [{"type": "template", "key": "tagId", "value": "G-QKEX48M80L"}]}`,
   `firing_triggers: ["Initialization - All Pages"]`.
