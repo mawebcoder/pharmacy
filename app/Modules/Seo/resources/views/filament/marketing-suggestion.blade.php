@@ -1,4 +1,5 @@
 {{-- «پیشنهادها» details: its #id, the skill that fixes it and the admin responsible, the skill that suggested it (exact name), the suggestion in full, its before and after text, the findings it comes from and its status history. --}}
+@use('App\Modules\Seo\Support\BidiText')
 @use('App\Modules\Shared\Support\JalaliDate')
 @use('App\Modules\Shared\Support\PersianDigits')
 
@@ -11,7 +12,7 @@
 
     <p style="font-size: 0.8125rem; opacity: 0.75;">پیشنهاد مهارت <span dir="ltr" style="font-weight: 600;">{{ $suggestion->getAnalysis()->getSkill()->value }}</span> («{{ $suggestion->getAnalysis()->getSkill()->label() }}»)، اجرای {{ JalaliDate::display($suggestion->getAnalysis()->getCreatedAt()) }}</p>
 
-    <p style="white-space: pre-line;">{{ $suggestion->getDetail() }}</p>
+    <p style="white-space: pre-line;">{{ BidiText::isolateLatin($suggestion->getDetail()) }}</p>
 
     @if ($suggestion->getTargetPath() !== null || $suggestion->getMainKeyword() !== null)
         <dl style="display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem;">
@@ -28,11 +29,11 @@
         <div style="display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));">
             <div style="padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: color-mix(in oklab, var(--danger-500) 8%, transparent);">
                 <p style="font-weight: 600; font-size: 0.75rem;">اکنون</p>
-                <p style="white-space: pre-line;">{{ $suggestion->getBeforeText() ?? '—' }}</p>
+                <p style="white-space: pre-line;">{{ $suggestion->getBeforeText() !== null ? BidiText::isolateLatin($suggestion->getBeforeText()) : '—' }}</p>
             </div>
             <div style="padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: color-mix(in oklab, var(--success-500) 8%, transparent);">
                 <p style="font-weight: 600; font-size: 0.75rem;">پیشنهاد</p>
-                <p style="white-space: pre-line;">{{ $suggestion->getAfterText() ?? '—' }}</p>
+                <p style="white-space: pre-line;">{{ $suggestion->getAfterText() !== null ? BidiText::isolateLatin($suggestion->getAfterText()) : '—' }}</p>
             </div>
         </div>
     @endif
