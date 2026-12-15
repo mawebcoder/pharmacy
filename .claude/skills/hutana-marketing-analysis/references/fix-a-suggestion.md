@@ -42,7 +42,7 @@ Every suggestion a skill saves (`marketing_save_suggestions`) has a `fixer`:
 | Search synonyms | `hutana-search-synonyms` |
 | A guide page («راهنمای آموزشی»): writing or improving its text | `hutana-guide-content` |
 | GA4 events in the code; key events in GA4 | `hutana-analytics-events` |
-| GTM tags, triggers, variables, publishing | `hutana-tag-manager` |
+| GTM tags, triggers, variables, publishing | `manual`: the user builds them in GTM from the step-by-step guide `hutana-tag-manager` writes in the suggestion (owner, 2026-12-15) |
 | Code: templates, technical SEO, speed, structured data, checkout UX | `product-ux-codebase-growth` |
 | Anything else (collections, Bing, Google Business, GA4 settings other than key events, prices, content to write by hand) | `manual` |
 

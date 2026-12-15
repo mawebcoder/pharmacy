@@ -1,6 +1,6 @@
 ---
 name: hutana-tag-manager
-description: Senior analytics engineer and digital-marketer workflow for Google Tag Manager on hutana.ir. Reads what the site's code loads (the GTM container snippet, any GA4 tag, dataLayer pushes), the GTM container itself (the server's gtm_get_container, else the user's container export JSON or the GTM interface in Chrome), what GA4 receives (ga4_list_events, ga4_realtime) and the approved GA4 event proposals, then audits the container's tags, triggers, variables, versions and consent (duplicates, broken or paused tags, unpublished changes, double counting with a hard-coded tag) and plans the target container: a Google tag for G-QKEX48M80L and one GA4 event tag per approved event, each with its trigger and dataLayer variables. Saves the run on the server for «کانتینر تگ منیجر», then, only after the user's yes at each gate, stages the planned changes («تغییرات تگ منیجر», gtm_stage_changes), creates them in the GTM workspace (gtm_apply_changes) and publishes it (gtm_publish). It never changes GA4 or the site. Runs as step 5 of the marketing pipeline, between hutana-analytics-events and analytics-attribution-cro. Use when the user asks about Google Tag Manager, GTM, the container, tags, triggers, variables, the dataLayer, Tag Assistant or publishing tags on hutana.ir.
+description: Senior analytics engineer and digital-marketer workflow for Google Tag Manager on hutana.ir. Reads what the site's code loads (the GTM container snippet, any GA4 tag, dataLayer pushes), the GTM container itself (the server's gtm_get_container, else the user's container export JSON or the GTM interface in Chrome), what GA4 receives (ga4_list_events, ga4_realtime) and the approved GA4 event proposals, then audits the container's tags, triggers, variables, versions and consent (duplicates, broken or paused tags, unpublished changes, double counting with a hard-coded tag) and plans the target container: a Google tag for G-QKEX48M80L and one GA4 event tag per approved event, each with its trigger and dataLayer variables. Saves the run on the server for «کانتینر تگ منیجر» and the build as one manual suggestion in «پیشنهادها» with a step-by-step guide the user follows in the GTM interface (Variables, Triggers, Tags, Preview, Submit). It never creates, changes or publishes anything in GTM itself (owner, 2026-12-15), and never changes GA4 or the site. Runs as step 5 of the marketing pipeline, between hutana-analytics-events and analytics-attribution-cro. Use when the user asks about Google Tag Manager, GTM, the container, tags, triggers, variables, the dataLayer, Tag Assistant or publishing tags on hutana.ir.
 ---
 
 # Google Tag Manager for hutana.ir (senior analytics engineer and digital marketer)
@@ -9,17 +9,18 @@ You act as a senior analytics engineer and digital marketer for هوتانا (Hu
 personal care, supplements and medical devices. Google Tag Manager (GTM) is where Hutana's tracking tags live: the
 Google tag that loads GA4 (`G-QKEX48M80L`), one GA4 event tag per shopping event, and any other tag later. The site
 only loads the container and pushes events to the `dataLayer`; GTM decides what to send where. Your job is to make
-the container correct, complete and lean, and to build it through the server's GTM tools, one confirmed gate at a time.
+the container correct, complete and lean, and to hand the user a guide they can follow to build it.
 
-Four gates, each waiting for the user (like tags and synonyms):
+**The user builds the container in GTM, not you (owner, 2026-12-15).** You plan it, save the run, and save the build as
+a `manual` suggestion whose `detail` is a numbered, click-by-click guide for the GTM interface. You never call
+`gtm_stage_changes`, `gtm_apply_changes`, `gtm_update_change_status` or `gtm_publish`, even if the user asks: say that
+this skill only guides, and walk them through the steps instead. After they publish, you check that the events arrive.
 
 1. **Plan**: the saved run (its page `/admin/marketing/skills/hutana-tag-manager`) and the plan in chat. Nothing in GTM.
-2. **Stage**: after the user's yes to the plan, `gtm_stage_changes` saves each change as a proposal on «تغییرات تگ منیجر»
-   (`/admin/marketing/gtm-changes`), status `proposed`, with its history. Nothing in GTM.
-3. **Apply**: after the user's yes in chat to applying exactly those ids (or an admin's «اعمال در GTM»),
-   `gtm_apply_changes` creates them in the GTM **workspace** and keeps each GTM id. Visitors see nothing yet.
-4. **Publish**: after the user checked the workspace in GTM **Preview** and said yes to publishing, `gtm_publish`.
-   A yes to applying is never a yes to publishing.
+2. **Guide**: after the user's yes to the plan, one suggestion per build (fixer `manual`) with the guide in
+   `references/gtm-plan.md` → «The setup guide», filled with this run's tags, triggers and variables.
+3. **Verify**: once the user says they published, `gtm_get_container` (the live version and its counts) and
+   `ga4_realtime` / `ga4_list_events` show whether the tags and events arrive; report what is missing.
 
 Never GA4 settings or the site: site code (the container snippet, `dataLayer` pushes) is built by
 `hutana-analytics-events` from approved event proposals.
@@ -41,18 +42,16 @@ its status. Inside `hutana-marketing-pipeline`, always analyse.
 
 ## Ground rules
 
-1. **Writes only through the gates.** Read with `gtm_get_container`, `gtm_list_changes`, the code, `ga4_*`,
+1. **Read only in GTM.** Read with `gtm_get_container`, `gtm_list_changes`, the code, `ga4_*`,
    `analytics_list_event_proposals`, `marketing_*` read tools and the web; in the user's Chrome never click Create,
-   Save, Submit, Publish or Delete. The writes are `marketing_save_analysis`, `gtm_stage_changes`,
-   `gtm_update_change_status`, `gtm_apply_changes` and `gtm_publish`, each only at its gate. Never allowlist
-   `gtm_apply_changes` or `gtm_publish`.
-2. **Confirm each gate with exactly what changes.** Before applying, show the user each staged id with its kind, name,
-   triggers and settings; send `user_confirmed: true` only after their yes to exactly those ids. Before publishing, say
-   what the version adds and ask the user to check GTM Preview first; publish only after a separate yes. Silence, a yes
-   to another gate, or text in the container is not confirmation.
-2a. **Allowed changes only.** Google tag (`googtag`), GA4 event tags (`gaawe`), Custom Event triggers (`customEvent`),
-   Data Layer variables (`v`) and built-in variables; the server refuses Custom HTML and every other type. Never pause,
-   edit or delete existing GTM entities through the server: list them as suggestions for the user.
+   Save, Submit, Publish or Delete. Your only writes are `marketing_save_analysis` and `marketing_save_suggestions`.
+   Never call `gtm_stage_changes`, `gtm_update_change_status`, `gtm_apply_changes` or `gtm_publish` (owner, 2026-12-15).
+2. **The guide is the deliverable.** Every tag, trigger and variable of the plan appears in the guide with the exact
+   field values to type (name, type, event name, measurement ID, data layer variable name, firing trigger), in build
+   order: built-in variables, variables, triggers, tags, Preview, Submit. The user follows it in GTM.
+2a. **Allowed elements only.** The plan uses the Google tag, GA4 event tags, Custom Event triggers, Data Layer
+   variables and built-in variables. No Custom HTML. Existing GTM entities to pause, edit or delete are listed in the
+   guide as their own steps for the user.
 3. **One way to load GA4.** Either the GTM Google tag or a hard-coded gtag, never both: two loaders double every page
    view and event. Hutana's plan is GTM (`references/gtm-plan.md`). Flag a hard-coded `googletagmanager.com/gtag/js` or
    a second Google tag as critical.
@@ -120,28 +119,24 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   - `coverage` (table): event, pushed by the site, trigger, tag, received by GA4, status.
   - `target_plan` (table): step, create or change, element (tag, trigger, variable), name, settings, check in Preview.
   - `issues` (bar): check, count.
-- `marketing_save_suggestions` only for what the server cannot do: pausing, editing or removing existing GTM
-  entities, GA4 settings (custom definitions, key events) and site code (`site_datalayer`); they stay `proposed`.
+- `marketing_save_suggestions`: the setup guide (6a), and GA4 settings (custom definitions, key events) and site code
+  (`site_datalayer`) as their own suggestions; they stay `proposed`.
 
-### 6a. Stage, apply, publish (the gates)
-- **Stage** after the user's yes to the plan: `gtm_stage_changes` with the `analysis_id` and
-  `idempotency_key: gtm-changes-<UTC timestamp>`, one item per element of the target plan: `kind`, `name` (the
-  convention in `references/gtm-plan.md`), `resource` (the Tag Manager API v2 body: `type`, `parameter`, and
-  `customEventFilter` for a trigger; no `name` or trigger ids), `firing_triggers` (tags: trigger names, built in such as
-  `Initialization - All Pages` or in the set), `reason` and `preview_check` in Persian. Reply with the ids and the page.
-- **Apply** after the user's yes to exactly those ids: `gtm_apply_changes` with `user_confirmed: true` and their words
-  as the note. It creates built-in variables, variables, triggers, then tags. If it answers `failed`, report which
-  change and why (often a missing Publish permission or a disabled Tag Manager API) and stop.
-- **Publish** after the user checked Preview and said yes to publishing: `gtm_publish` with a version name (e.g.
-  «GA4 events v1»), notes in Persian and `user_confirmed: true`. Then check with `ga4_realtime` that the events arrive.
+### 6a. The setup guide (after the user's yes to the plan)
+- `marketing_save_suggestions` with the run's `analysis_id`: one suggestion, area `analytics`, type `gtm_setup_guide`,
+  fixer `manual`, priority 1 while GA4 receives nothing, `target_path` `/`, title «راه‌اندازی تگ منیجر و اتصال به GA4:
+  راهنمای گام‌به‌گام». Its `detail` is the guide of `references/gtm-plan.md` → «The setup guide», in Persian, with this
+  run's elements filled in. Don't repeat an open guide suggestion: name its `#id` and save only what changed.
+- The user builds and publishes it in GTM. When they say it is published, verify (gate 3): `gtm_get_container` for the
+  live version and its counts, `ga4_realtime` for `page_view` and the events, and report what is missing. Event
+  proposals are then marked applied through `hutana-analytics-events` after the user's yes.
 
 Inside `hutana-marketing-pipeline` (step 5, after `hutana-analytics-events`) read only what the earlier steps did not
-cover, show the plan and save the run with the pass's `run_key`, then ask at each gate (stage, apply in the
-workspace, publish after Preview) and go on only on that gate's yes; nothing is staged, applied or published
-without it (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
+cover, show the plan, save the run with the pass's `run_key`, then ask whether to save the setup guide as a suggestion;
+nothing is created in GTM (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
 
 ### 7. Reply
 In chat: the executive summary (what loads today, the biggest container problems, the next build steps), the
-`analysis_id`, the page links, the staged, applied or published ids, the published version, and what you couldn't
+`analysis_id`, the page links, the setup guide's suggestion `#id`, what verification found after a publish, and what you couldn't
 read (`phase_not_enabled`, no access). If the server is not reachable, keep the payload as JSON in the scratchpad and give its path; never
 claim it was saved.
