@@ -258,6 +258,16 @@ describe('fixing and assigning', function (): void {
         expect($suggestion->fresh())->getAssignedAdminId()->toBe($admin->getKey())->getFixer()->toBe(MarketingSuggestionFixer::Manual);
     });
 
+    it('lists the newest suggestion first on «پیشنهادها», whatever its priority', function (): void {
+        Filament::setCurrentPanel('admin');
+        $this->seed(RolesSeeder::class);
+        $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
+        $older = MarketingSuggestion::factory()->create([MarketingSuggestion::COLUMN_PRIORITY => 1]);
+        $newer = MarketingSuggestion::factory()->create([MarketingSuggestion::COLUMN_PRIORITY => 3]);
+
+        livewire(ManageMarketingSuggestions::class)->assertCanSeeTableRecords([$newer, $older], inOrder: true);
+    });
+
     it('lists only the guides hutana-guide-content suggested on «پیشنهاد راهنماها», with the same status actions', function (): void {
         Filament::setCurrentPanel('admin');
         $this->seed(RolesSeeder::class);

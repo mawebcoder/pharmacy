@@ -72,7 +72,7 @@ final class MarketingSuggestionResource extends Resource
 
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['analysis', 'assignedAdmin']))
-            ->defaultSort(MarketingSuggestion::COLUMN_PRIORITY)
+            ->defaultSort(MarketingSuggestion::COLUMN_ID, 'desc')
             ->description('پیشنهادهای مهارت‌های بازاریابی. برای اجرای یک پیشنهاد، شمارهٔ آن (#) را به مهارت ستون «اجرا با» بدهید؛ پیشنهاد «دستی» را مدیر مسئول انجام می‌دهد. تأیید یا «اجراشده» فقط وضعیت را ثبت می‌کند.')
             ->columns([
                 TextColumn::make(MarketingSuggestion::COLUMN_ID)->label('#')->sortable()->searchable()
