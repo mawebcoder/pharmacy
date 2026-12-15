@@ -362,6 +362,18 @@ describe('panel', function (): void {
         livewire(ManageMarketingSuggestions::class)->mountTableAction('details', $landing)->assertMountedActionModalSee(['hutana-landing-pages', 'صفحات فرود']);
     });
 
+    it('isolates each English run of a suggestion, so a GTM click path and a regex read in the right order', function (): void {
+        $suggestion = MarketingSuggestion::factory()->create([
+            MarketingSuggestion::COLUMN_DETAIL => "متغیرها: Variables ← Built-In Variables ← Save.\n- نام CE - account ← ^(login|sign_up)$ و تیک Use regex matching (Workspace پیش‌فرض) <b>",
+        ]);
+
+        livewire(ManageMarketingSuggestions::class)->mountTableAction('details', $suggestion)->assertMountedActionModalSeeHtml([
+            '<bdi dir="ltr">Variables</bdi> ← <bdi dir="ltr">Built-In Variables</bdi> ← <bdi dir="ltr">Save</bdi>.',
+            '<bdi dir="ltr">CE - account</bdi> ← <bdi dir="ltr">^(login|sign_up)$</bdi> و تیک <bdi dir="ltr">Use regex matching</bdi>',
+            '(<bdi dir="ltr">Workspace</bdi> پیش‌فرض) <bdi dir="ltr">&lt;b&gt;</bdi>',
+        ]);
+    });
+
     it('lets only admins with Approve:MarketingSuggestion change a status, and keeps other admins out of the pages', function (): void {
         $suggestion = MarketingSuggestion::factory()->create();
 

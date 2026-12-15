@@ -13,7 +13,8 @@ use Livewire\Component;
  * subcategories in their own table): breadcrumb, placed banners, title, a swipeable row of its subcategories as text chips, the open one
  * marked (no box for the category itself: this page is it; owner, 2026-11-30), the product list (a category lists
  * its subcategories' products too, filtered by tag in «نیاز و ترکیب»), and under it the description, folded, ending in
- * a «خرید بر اساس نیاز» line of the concern tags its products for sale carry (owner, 2026-12-10).
+ * a «خرید بر اساس نیاز» line of the concern tags its products for sale carry (owner, 2026-12-10), then a «راهنماها»
+ * line of the guides whose hub it is (owner, 2026-12-15).
  * Found only while the category, and the subcategory, are active.
  */
 new class extends Component
@@ -142,4 +143,11 @@ new class extends Component
             <x-catalog::related-tags :tags="$needTags" label="خرید بر اساس نیاز" class="mt-4" />
         </x-catalog::collapsible-description>
     @endif
+
+    {{-- The guides that lead here, always in sight (owner, 2026-12-15). --}}
+    <x-content::hub-guides
+        :type="$subcategory ? \App\Modules\Content\Enums\PageHubType::Subcategory : \App\Modules\Content\Enums\PageHubType::Category"
+        :id="$page->getId()"
+        wire:key="guides-{{ $subcategory ? 'subcategory-'.$subcategory->getId() : 'category-'.$category->getId() }}"
+    />
 </div>

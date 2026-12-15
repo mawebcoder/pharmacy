@@ -9,7 +9,8 @@ use Livewire\Component;
 
 /**
  * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, and under them its intro, folded, ending
- * in the other featured tags (owner, 2026-12-10), with its own SEO title and description when an admin wrote them.
+ * in the other featured tags (owner, 2026-12-10), then a «راهنماها» line of the guides whose hub it is (owner,
+ * 2026-12-15), with its own SEO title and description when an admin wrote them.
  * A tag with no product for sale stays out of search results. A need tag's trail goes through «خرید بر اساس نیاز» (/needs;
  * owner, 2026-12-14).
  */
@@ -79,4 +80,7 @@ new class extends Component
             <x-catalog::related-tags :tags="$otherTags" label="نیازهای دیگر" class="mt-4" />
         </x-catalog::collapsible-description>
     @endif
+
+    {{-- The guides that lead here, always in sight (owner, 2026-12-15). --}}
+    <x-content::hub-guides :type="\App\Modules\Content\Enums\PageHubType::Tag" :id="$tag->getId()" />
 </div>

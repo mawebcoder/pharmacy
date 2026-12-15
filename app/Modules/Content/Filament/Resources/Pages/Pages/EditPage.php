@@ -34,6 +34,21 @@ final class EditPage extends EditRecord
     }
 
     /**
+     * The article's featured products, in their order, for the «محصولات راهنما» picker.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        /** @var Page $page */
+        $page = $this->getRecord();
+        $data['products'] = $page->getProductIds();
+
+        return $data;
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     protected function handleRecordUpdate(Model $record, array $data): Model

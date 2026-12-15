@@ -13,7 +13,7 @@ The code wins if it has moved on: query the graphify graph, then read the files 
 | Tag | `/t/{slug}` | concern and ingredient queries («کرم پوست چرب», «سرم نیاسینامید») | intro, `seo_title`, `seo_description`, `is_featured`; products via `hutana-tags` | `hutana-tags` (user's yes), then admin text | it has a sellable product |
 | Collection | `/collections/{slug}` | cross-cutting intent: routine, season, occasion, gift, price band, audience | name, slug, description, `seo_title`, `seo_description`, members and order, `is_active`, schedule | admin, `/admin` → کالکشن‌ها (plan with `hutana-collections`) | it is active |
 | Product | `/products/{slug}` | exact product, product + volume, product + «قیمت»/«خرید» | `seo_title`, `seo_description`, short description, description, alt text | admin | it is sellable |
-| Static page | `/pages/{slug}` | informational guides that support a hub («راهنمای انتخاب ضد آفتاب») | title, body, `seo_title`, `seo_description` | admin, `/admin` → صفحات | always |
+| Static page | `/pages/{slug}` | informational guides that support a hub («راهنمای انتخاب ضد آفتاب»): type «مقاله / راهنما», listed at `/guides`, with a hub and featured products set by the admin | title, body, `seo_title`, `seo_description` | admin, `/admin` → صفحات | always |
 | Home, `/faq`, `/contact`, `/pharmacist`, `/deals` | fixed | brand and trust queries | hard-coded titles (developer) | developer | always |
 | `/products?…`, `/search`, filtered listings | — | nothing | — | — | never: `noindex`, canonical to the clean list |
 

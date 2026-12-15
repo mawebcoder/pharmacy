@@ -8,7 +8,8 @@ use App\Modules\Content\Models\Page;
 use Illuminate\Support\Carbon;
 
 /**
- * The admin's active static pages for sitemap.xml (roadmap S38).
+ * The admin's active static pages for sitemap.xml (roadmap S38), and «راهنماها» (/guides) while a guide is published,
+ * dated by the newest change to one (owner, 2026-12-15).
  */
 final readonly class PageAddresses
 {
@@ -17,8 +18,12 @@ final readonly class PageAddresses
      */
     public function active(): array
     {
-        return array_values(Page::query()->active()->get()
-            ->map(fn (Page $page): array => ['loc' => route('pages.show', $page->getSlug()), 'lastmod' => $page->getUpdatedAt()])
-            ->all());
+        $pages = Page::query()->active()->get();
+        $guides = $pages->filter(fn (Page $page): bool => $page->isArticle());
+
+        return array_values(array_filter([
+            $guides->isEmpty() ? null : ['loc' => route('guides.index'), 'lastmod' => $guides->max(fn (Page $page): ?Carbon => $page->getUpdatedAt())],
+            ...$pages->map(fn (Page $page): array => ['loc' => route('pages.show', $page->getSlug()), 'lastmod' => $page->getUpdatedAt()])->all(),
+        ]));
     }
 }

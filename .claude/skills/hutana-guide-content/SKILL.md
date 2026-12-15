@@ -23,8 +23,9 @@ Read before working:
 - `references/guide-writing.md`: what a Hutana guide looks like, sources, Persian and health wording. **Follow it
   exactly.**
 - `../hutana-keyword-strategy/references/keyword-scoring.md`: intent and scores; a guide keyword is `informational`.
-- `../hutana-landing-pages/references/landing-page-types.md`: a guide is a static page (`/pages/{slug}`); a concern or
-  ingredient that has products for sale is a tag first, and the guide supports it.
+- `../hutana-landing-pages/references/landing-page-types.md`: a guide is a static page of type «مقاله / راهنما»
+  (`/pages/{slug}`, listed at `/guides`); a concern or ingredient that has products for sale is a tag first, and the
+  guide supports it (its hub).
 - `../hutana-seo-optimize/references/content-playbook.md` («Static pages», «Internal linking plan», «Persian», «YMYL
   wording») and `../hutana-seo-optimize/references/google-guidelines.md` (§ 2 and 3: helpful content, E-E-A-T, YMYL).
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
@@ -34,7 +35,9 @@ Read before working:
 1. **Writes only through the gates.** Plan mode writes only `marketing_save_analysis` and `marketing_save_suggestions`.
    Write mode adds `seo_stage_metadata_update` (after the user's yes to the draft) and `seo_apply_proposals` (after the
    user's yes to exactly the staged ids). Nothing else: no SQL, tinker or admin edits. Pages are created, published
-   and unpublished by an admin in «صفحه‌های ثابت»; the server cannot create a page or change `is_active`.
+   and unpublished by an admin in «صفحه‌های ثابت»; the server cannot create a page or change `is_active`, and the
+   article fields (type, publish date, reviewer, hub, featured products) are set by the admin too: you read them in
+   `seo_get_entity_snapshot`, never stage them.
 2. **One keyword, one owner page.** A guide owns an informational keyword only. Before suggesting one, check no
    Hutana page owns the keyword or could with a fix (`seo_map_keywords_to_urls`, `seo_detect_query_cannibalization`)
    and no open suggestion already covers it (`marketing_list_suggestions`). Variants with the same question share one
@@ -95,7 +98,8 @@ skill first) as `keyword-scoring.md` says; note the result types and what the to
 - H1 (page `title`, 3–90 characters), `slug` (lowercase Latin words joined by hyphens, 3–80, never reused), SEO title
   (10–51) and meta (70–155) suggestions;
 - main keyword and supporting keywords, with Search Console impressions and position where they exist;
-- the hub it supports (path) and 3–6 products for sale to mention;
+- the hub it supports (a category, subcategory or tag: its type, name and path; the page links it and the hub lists
+  the guide under «راهنماها») and 3–6 products for sale to feature (ids and names);
 - the outline (H2s, and H3s where needed), 3–5 FAQ questions, the links out (hub, tag, brand, products) and in (the
   hub and product pages that should link to it once it is live);
 - competitor type on Google's first page and what Hutana's guide adds (comparison by ingredient or skin or hair type,
@@ -129,8 +133,8 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 ### 5. Reply
 The executive summary (3–6 bullets), the guide table with each suggestion's `#id`, the `analysis_id`, the run page
 link (`/admin/marketing/skills/hutana-guide-content`) and «پیشنهاد راهنماها» (`/admin/marketing/guide-suggestions`), and
-what you couldn't check. Say the next step: an admin creates each guide's draft page (inactive) with its H1 and slug
-in «صفحه‌های ثابت», then `/hutana-guide-content #<id>` writes it. If the server is not reachable, keep the payload as
+what you couldn't check. Say the next step: an admin creates each guide's draft page (inactive) in «صفحه‌های ثابت»
+with its H1, slug, type «مقاله / راهنما», hub and featured products, then `/hutana-guide-content #<id>` writes it. If the server is not reachable, keep the payload as
 JSON in the scratchpad and give its path; never claim it was saved.
 
 ## Write mode
@@ -140,14 +144,18 @@ JSON in the scratchpad and give its path; never claim it was saved.
    applied unless the user insists.
 2. **The draft page.** Find the page by its slug (`seo_list_entities`, `entity_type: page`, `search` with the H1), then
    `seo_get_entity_snapshot`. If there is none, stop and ask the user to have an admin create it in «صفحه‌های ثابت»
-   (`/admin`): the H1 as title, the slug, **inactive**; wait, then look again. A page that is already active with a
-   body is an improvement: show its current text first.
+   (`/admin`): the H1 as title, the slug, type **«مقاله / راهنما»**, the hub (type and item) and the featured
+   products from the suggestion, the reviewer for health guides once known, **inactive**; wait, then look again.
+   If the snapshot's `page_type` is not `article`, or its `hub` or `products` differ from the suggestion, list what the
+   admin should change (a product not `sellable` is dropped or swapped) and ask before going on. A page that is
+   already active with a body is an improvement: show its current text first.
 3. **Facts.** Read the hub and the products to mention (`seo_get_entity_snapshot`, `catalog_list_products`: in stock,
    for sale), Google's first page for the main keyword (built-in browser), and 2–5 reliable sources (WebSearch,
    standard mode). Keep each fact with its source.
-4. **Draft** the body as `references/guide-writing.md` says, plus the H1, SEO title and meta. Show it to the user in
-   full (rendered as Markdown in chat, the HTML kept in the scratchpad: `guide-<slug>.html`), with the sources, every
-   link and the products it names. Ask for edits and a yes. Never stage before that yes.
+4. **Draft** the body as `references/guide-writing.md` says (with one `[[products]]` paragraph where the product cards
+   go), plus the H1, SEO title and meta. Show it to the user in full (rendered as Markdown in chat, the HTML kept in
+   the scratchpad: `guide-<slug>.html`), with the sources, every link and the products it names. Ask for edits and a
+   yes. Never stage before that yes.
 5. **Stage** with `seo_stage_metadata_update` (`entity_type: page`, the page id): `title`, `body`, `seo_title`,
    `seo_description`, one `rationale` each naming the main keyword and the suggestion `#id`;
    `requires_medical_review: true` for health guides. A refusal (`ymyl_claim`, `link_invalid`, `duplicate_content`,
@@ -156,10 +164,11 @@ JSON in the scratchpad and give its path; never claim it was saved.
 6. **Apply** only after the user's yes to exactly the staged ids (`seo_list_proposals`), with `seo_apply_proposals`
    and, for health guides, `review_note` saying who reviewed the wording (the pharmacist's name only if the user gives
    it). An admin can also approve them in «پیشنهادهای سئو».
-7. **Publish and link.** Tell the user the admin now has the pharmacist review the page and turns it **active** in
-   «صفحه‌های ثابت». Once it is live (the page answers 200 at `/pages/<slug>`), offer the links into it: from the hub's
-   description and the products' descriptions, staged and applied the same way through `hutana-seo-optimize`.
-   Then `gsc_inspect_url` for the page.
+7. **Publish and link.** Tell the user the admin now has the pharmacist review the page, fills «بازبین» with the
+   reviewer's name or role, and turns it **active** in «صفحه‌های ثابت» (the publish date is set then). Once it is live
+   (the page answers 200 at `/pages/<slug>` and is listed at `/guides`), the hub's page links it under «راهنماها» by
+   itself; offer further links into it from the hub's description and the products' descriptions, staged and applied
+   the same way through `hutana-seo-optimize`. Then `gsc_inspect_url` for the page.
 8. **Report** what was staged and applied (ids), the page URL, what is waiting (review, publishing, links in), and
    remind the user to mark the suggestion applied in «پیشنهاد راهنماها» once it is live. **Never change the
    suggestion's status yourself.**

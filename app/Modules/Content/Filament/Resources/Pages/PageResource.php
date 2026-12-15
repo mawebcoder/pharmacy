@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Content\Filament\Resources\Pages;
 
+use App\Modules\Catalog\Queries\AdminOptions;
+use App\Modules\Catalog\Queries\CatalogLinks;
+use App\Modules\Content\Enums\PageHubType;
+use App\Modules\Content\Enums\PageType;
 use App\Modules\Content\Filament\Resources\Pages\Pages\CreatePage;
 use App\Modules\Content\Filament\Resources\Pages\Pages\EditPage;
 use App\Modules\Content\Filament\Resources\Pages\Pages\ListPages;
@@ -11,12 +15,15 @@ use App\Modules\Content\Http\Requests\SavePageRequest;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Support\PageContent;
 use App\Modules\Shared\Support\AdminNavigation;
+use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\PersianSlug;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -28,6 +35,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,7 +45,9 @@ use UnitEnum;
 
 /**
  * Static pages («صفحه‌های ثابت», roadmap D3.6, S29): title, address under /pages/, rich-editor body (images on the
- * default filesystem disk), active switch and SEO fields. Banners can link to a page.
+ * default filesystem disk), active switch and SEO fields. Banners can link to a page. A page of type «مقاله / راهنما»
+ * also gets its publish date, reviewer line, hub and featured products (owner, 2026-12-15); a plain page's form is as
+ * before.
  */
 final class PageResource extends Resource
 {
@@ -91,6 +101,52 @@ final class PageResource extends Resource
                             ->label('منتشر شود')
                             ->helperText('صفحه خاموش برای مشتری‌ها پیدا نمی‌شود و بنرهای آن نمایش داده نمی‌شوند.')
                             ->default(false),
+                        Select::make(Page::COLUMN_TYPE)
+                            ->label('نوع صفحه')
+                            ->options(PageType::options())
+                            ->default(PageType::Page->value)
+                            ->selectablePlaceholder(false)
+                            ->helperText('مقاله‌ها در «راهنماها» (/guides) فهرست می‌شوند و تاریخ، بازبین، صفحه مرتبط و محصولات دارند.')
+                            ->live(),
+                    ]),
+                Section::make('راهنما')
+                    ->description('فقط برای مقاله‌ها. همه اختیاری است.')
+                    ->columns(2)
+                    ->visible(fn (Get $get): bool => self::isArticle($get))
+                    ->schema([
+                        DateTimePicker::make(Page::COLUMN_PUBLISHED_AT)
+                            ->label('تاریخ انتشار')
+                            ->jalali() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
+                            ->helperText('خالی بماند تا با اولین انتشار، همان لحظه ثبت شود.'),
+                        TextInput::make(Page::COLUMN_REVIEWER)
+                            ->label('بازبین')
+                            ->maxLength(120)
+                            ->placeholder('دکتر …، داروساز')
+                            ->helperText('در صفحه: «بازبینی‌شده توسط …». برای راهنماهای سلامت پر شود.'),
+                        Select::make(Page::COLUMN_HUB_TYPE)
+                            ->label('نوع صفحه مرتبط')
+                            ->options(PageHubType::options())
+                            ->placeholder('بدون صفحه مرتبط')
+                            ->live()
+                            ->afterStateUpdated(fn (Set $set) => $set(Page::COLUMN_HUB_ID, null)),
+                        Select::make(Page::COLUMN_HUB_ID)
+                            ->label('صفحه مرتبط (هاب)')
+                            ->options(fn (Get $get): array => ($hubType = self::hubType($get)) === null ? [] : app(AdminOptions::class)->names($hubType->value))
+                            ->searchable()
+                            ->required(fn (Get $get): bool => self::hubType($get) !== null)
+                            ->visible(fn (Get $get): bool => self::hubType($get) !== null)
+                            ->helperText('راهنما در پایان متن به این صفحه پیوند می‌دهد و آن صفحه در «راهنماها» به این مقاله.'),
+                        Select::make('products')
+                            ->label('محصولات راهنما')
+                            ->multiple()
+                            ->searchable()
+                            ->maxItems(Page::MAX_PRODUCTS)
+                            ->getSearchResultsUsing(fn (string $search): array => app(CatalogLinks::class)->search('product', trim($search)))
+                            ->getOptionLabelsUsing(fn (array $values): array => collect($values)
+                                ->mapWithKeys(fn (int|string $id): array => [(int) $id => app(CatalogLinks::class)->label('product', (int) $id) ?? 'حذف‌شده'])
+                                ->all())
+                            ->helperText('تا '.PersianDigits::toPersian(Page::MAX_PRODUCTS).' محصول، به همین ترتیب. فقط محصولات قابل فروش نمایش داده می‌شوند. زیر متن می‌آیند، یا هر جا متن '.Page::PRODUCTS_PLACEHOLDER.' دارد.')
+                            ->columnSpanFull(),
                     ]),
                 Section::make('متن صفحه')
                     ->schema([
@@ -122,11 +178,29 @@ final class PageResource extends Resource
             ]);
     }
 
+    private static function isArticle(Get $get): bool
+    {
+        $type = $get(Page::COLUMN_TYPE);
+
+        return ($type instanceof PageType ? $type : PageType::tryFrom((string) $type)) === PageType::Article;
+    }
+
+    private static function hubType(Get $get): ?PageHubType
+    {
+        $type = $get(Page::COLUMN_HUB_TYPE);
+
+        return $type instanceof PageHubType ? $type : PageHubType::tryFrom((string) $type);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
                 TextColumn::make(Page::COLUMN_TITLE)->label('عنوان')->searchable()->sortable(),
+                TextColumn::make(Page::COLUMN_TYPE)
+                    ->label('نوع')
+                    ->badge()
+                    ->formatStateUsing(fn (PageType $state): string => $state->label()),
                 TextColumn::make(Page::COLUMN_SLUG)
                     ->label('آدرس')
                     ->formatStateUsing(fn (string $state): string => '/pages/'.$state)
@@ -141,7 +215,10 @@ final class PageResource extends Resource
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
                     ->sortable(),
             ])
-            ->filters([TrashedFilter::make()])
+            ->filters([
+                SelectFilter::make(Page::COLUMN_TYPE)->label('نوع')->options(PageType::options()),
+                TrashedFilter::make(),
+            ])
             ->recordActions([EditAction::make(), DeleteAction::make(), RestoreAction::make()])
             ->defaultSort(Page::COLUMN_TITLE);
     }
