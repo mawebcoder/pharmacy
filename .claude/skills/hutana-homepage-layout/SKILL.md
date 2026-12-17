@@ -15,6 +15,18 @@ You **change nothing on the site**. Your deliverable is the saved run (its page
 
 Read `../hutana-marketing-analysis/references/save-run.md` before saving (follow it exactly).
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-homepage-layout`: home page widgets and their order («چیدمان صفحه اصلی»). Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: hutana-homepage-layout`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## How the home page works (checked in the code on 2026-12-14; the code wins if it has moved on)
 
 Query the graphify graph first (`graphify explain "HomeWidget" --graph app/graphify-out/graph.json`), then confirm in:
@@ -137,8 +149,8 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   - `widget_clicks` (bar): widget, clicks into categories, tags, brands, collections, products.
   - `seasonal_swaps` (table): widget, season, starts_at, ends_at.
 - `marketing_save_suggestions` with the `analysis_id`: one per change (move, add, drop, retitle, schedule), area
-  `landing_pages` (or `conversion`, `technical`, `catalog`), type `homepage_layout`, `target_path: /`, fixer `manual`
-  for widget changes, `product-ux-codebase-growth` for developer changes;
+  `landing_pages` (or `conversion`, `technical`, `catalog`), type `homepage_layout`, `target_path: /`, fixer
+  `hutana-homepage-layout` for widget changes, `product-ux-codebase-growth` for developer changes;
   impact and effort; they stay `proposed`. Then, outside a pipeline pass, ask who is responsible for each fixer group
   and call `marketing_assign_suggestions` after their yes (`../hutana-marketing-analysis/references/fix-a-suggestion.md`
   § 3). Inside the pipeline, step 23 asks once for the whole pass, and this skill reads only what earlier steps did not

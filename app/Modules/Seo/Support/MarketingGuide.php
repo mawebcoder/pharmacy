@@ -192,7 +192,7 @@ final class MarketingGuide
     }
 
     /**
-     * Who can carry out a suggestion: each fixing skill by its exact name, and «manual».
+     * Who can carry out a suggestion: each fixing skill by its exact name («manual» only on older suggestions).
      *
      * @return array<string, string>
      */

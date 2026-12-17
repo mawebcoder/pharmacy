@@ -24,6 +24,18 @@ Read before working:
   each field on Hutana. They outrank any ranking trick.
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-landing-pages`: new landing pages and their setup in the panel. Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: hutana-landing-pages`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## Ground rules
 
 1. **Read only.** Only read, audit, `gsc_*`, `catalog_list_*` and `marketing_*` tools, the codebase and the web. Never

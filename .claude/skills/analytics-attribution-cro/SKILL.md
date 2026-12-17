@@ -7,6 +7,18 @@ description: Senior analytics and conversion rate optimization (CRO) specialist 
 
 Bridge traffic and revenue by diagnosing **tracking accuracy**, **funnel friction**, **channel/landing-page conversion**, and **attribution**.
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `analytics-attribution-cro`: GA4 settings other than key events (data retention, filters, channel groups, linking Search Console). Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: analytics-attribution-cro`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## Google Analytics first (every run)
 
 Hutana's GA4 property (`G-QKEX48M80L`) is read through the `hutana-seo` MCP server's read-only tools: `ga4_run_report`,

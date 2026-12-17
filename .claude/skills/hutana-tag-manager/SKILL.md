@@ -1,6 +1,6 @@
 ---
 name: hutana-tag-manager
-description: Senior analytics engineer and digital-marketer workflow for Google Tag Manager on hutana.ir. Reads what the site's code loads (the GTM container snippet, any GA4 tag, dataLayer pushes), the GTM container itself (the server's gtm_get_container, else the user's container export JSON or the GTM interface in Chrome), what GA4 receives (ga4_list_events, ga4_realtime) and the approved GA4 event proposals, then audits the container's tags, triggers, variables, versions and consent (duplicates, broken or paused tags, unpublished changes, double counting with a hard-coded tag) and plans the target container: a Google tag for G-QKEX48M80L and one GA4 event tag per approved event, each with its trigger and dataLayer variables. Saves the run on the server for «کانتینر تگ منیجر» and the build as one manual suggestion in «پیشنهادها» with a step-by-step guide the user follows in the GTM interface (Variables, Triggers, Tags, Preview, Submit). It never creates, changes or publishes anything in GTM itself (owner, 2026-12-15), and never changes GA4 or the site. Runs as step 5 of the marketing pipeline, between hutana-analytics-events and analytics-attribution-cro. Use when the user asks about Google Tag Manager, GTM, the container, tags, triggers, variables, the dataLayer, Tag Assistant or publishing tags on hutana.ir.
+description: Senior analytics engineer and digital-marketer workflow for Google Tag Manager on hutana.ir. Reads what the site's code loads (the GTM container snippet, any GA4 tag, dataLayer pushes), the GTM container itself (the server's gtm_get_container, else the user's container export JSON or the GTM interface in Chrome), what GA4 receives (ga4_list_events, ga4_realtime) and the approved GA4 event proposals, then audits the container's tags, triggers, variables, versions and consent (duplicates, broken or paused tags, unpublished changes, double counting with a hard-coded tag) and plans the target container: a Google tag for G-QKEX48M80L and one GA4 event tag per approved event, each with its trigger and dataLayer variables. Saves the run on the server for «کانتینر تگ منیجر» and the build as one suggestion (fixer `hutana-tag-manager`) in «پیشنهادها» with a step-by-step guide the user follows in the GTM interface (Variables, Triggers, Tags, Preview, Submit). It never creates, changes or publishes anything in GTM itself (owner, 2026-12-15), and never changes GA4 or the site. Runs as step 5 of the marketing pipeline, between hutana-analytics-events and analytics-attribution-cro. Use when the user asks about Google Tag Manager, GTM, the container, tags, triggers, variables, the dataLayer, Tag Assistant or publishing tags on hutana.ir.
 ---
 
 # Google Tag Manager for hutana.ir (senior analytics engineer and digital marketer)
@@ -12,12 +12,12 @@ only loads the container and pushes events to the `dataLayer`; GTM decides what 
 the container correct, complete and lean, and to hand the user a guide they can follow to build it.
 
 **The user builds the container in GTM, not you (owner, 2026-12-15).** You plan it, save the run, and save the build as
-a `manual` suggestion whose `detail` is a numbered, click-by-click guide for the GTM interface. You never call
+a suggestion (fixer `hutana-tag-manager`) whose `detail` is a numbered, click-by-click guide for the GTM interface. You never call
 `gtm_stage_changes`, `gtm_apply_changes`, `gtm_update_change_status` or `gtm_publish`, even if the user asks: say that
 this skill only guides, and walk them through the steps instead. After they publish, you check that the events arrive.
 
 1. **Plan**: the saved run (its page `/admin/marketing/skills/hutana-tag-manager`) and the plan in chat. Nothing in GTM.
-2. **Guide**: after the user's yes to the plan, one suggestion per build (fixer `manual`) with the guide in
+2. **Guide**: after the user's yes to the plan, one suggestion per build (fixer `hutana-tag-manager`) with the guide in
    `references/gtm-plan.md` → «The setup guide», filled with this run's tags, triggers and variables.
 3. **Verify**: once the user says they published, `gtm_get_container` (the live version and its counts) and
    `ga4_realtime` / `ga4_list_events` show whether the tags and events arrive; report what is missing.
@@ -37,8 +37,9 @@ Read before working:
 This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tag-manager`. Unless the user's message already
 says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
 follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: hutana-tag-manager`), check it still applies, carry it out through this skill's own confirmed steps, and never change
-its status. Inside `hutana-marketing-pipeline`, always analyse.
+(`for_skill: hutana-tag-manager`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
+was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
+that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse.
 
 ## Ground rules
 
@@ -124,7 +125,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 
 ### 6a. The setup guide (after the user's yes to the plan)
 - `marketing_save_suggestions` with the run's `analysis_id`: one suggestion, area `analytics`, type `gtm_setup_guide`,
-  fixer `manual`, priority 1 while GA4 receives nothing, `target_path` `/`, title «راه‌اندازی تگ منیجر و اتصال به GA4:
+  fixer `hutana-tag-manager`, priority 1 while GA4 receives nothing, `target_path` `/`, title «راه‌اندازی تگ منیجر و اتصال به GA4:
   راهنمای گام‌به‌گام». Its `detail` is the guide of `references/gtm-plan.md` → «The setup guide», in Persian, with this
   run's elements filled in. Don't repeat an open guide suggestion: name its `#id` and save only what changed.
 - The user builds and publishes it in GTM. When they say it is published, verify (gate 3): `gtm_get_container` for the

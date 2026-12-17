@@ -5,7 +5,7 @@
 | Where | What | Who builds it |
 |---|---|---|
 | Site code | The GTM container snippet in `<head>` (and the `<noscript>` iframe after `<body>`) on storefront pages only, when `GOOGLE_TAG_MANAGER_ID` is set; never on `/admin`. `dataLayer.push` of each approved event with the GA4 shape (`event`, `ecommerce` with `items`, `value`, `currency`), clearing `ecommerce` first (`dataLayer.push({ ecommerce: null })`). | `hutana-analytics-events`, from approved proposals, on `dev` |
-| GTM container | The Google tag for `G-QKEX48M80L`, one GA4 event tag per event, Custom Event triggers, Data Layer variables. | The user, in the GTM interface, following the setup guide (below) that `hutana-tag-manager` saves as a `manual` suggestion. The skill never stages, applies or publishes (owner, 2026-12-15). |
+| GTM container | The Google tag for `G-QKEX48M80L`, one GA4 event tag per event, Custom Event triggers, Data Layer variables. | The user, in the GTM interface, following the setup guide (below) that `hutana-tag-manager` saves as a suggestion (fixer `hutana-tag-manager`). The skill never stages, applies or publishes (owner, 2026-12-15). |
 | GA4 | Key events (Admin → Key events), custom definitions for custom parameters, data retention. | The user, in GA4 |
 
 No hard-coded gtag next to GTM: GTM's Google tag is the only GA4 loader.

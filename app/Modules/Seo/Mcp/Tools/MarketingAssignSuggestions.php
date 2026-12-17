@@ -30,7 +30,7 @@ final class MarketingAssignSuggestions extends SeoTool
             'suggestion_ids' => ['required', 'array', 'min:1'],
             'suggestion_ids.*' => ['integer', 'distinct'],
             'admin_id' => ['required', 'integer'],
-            'fixer' => ['sometimes', 'string', Rule::enum(MarketingSuggestionFixer::class)],
+            'fixer' => ['sometimes', 'string', Rule::in(MarketingSuggestionFixer::skillValues())],
             'user_confirmed' => ['sometimes', 'boolean'],
         ]);
 
@@ -53,7 +53,7 @@ final class MarketingAssignSuggestions extends SeoTool
         return [
             'suggestion_ids' => $schema->array()->max(AssignMarketingSuggestions::MAX_ITEMS)->items($schema->integer())->required(),
             'admin_id' => $schema->integer()->description('From marketing_list_admins.')->required(),
-            'fixer' => $schema->string()->enum(array_column(MarketingSuggestionFixer::cases(), 'value'))->description('Only to change who fixes it, as the user chose.'),
+            'fixer' => $schema->string()->enum(MarketingSuggestionFixer::skillValues())->description('Only to change who fixes it, as the user chose.'),
             'user_confirmed' => $schema->boolean()->description('true only after the user chose this admin in chat.')->required(),
         ];
     }

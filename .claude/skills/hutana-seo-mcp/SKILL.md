@@ -62,7 +62,8 @@ change the site. Statuses are bookkeeping, logged in `marketing_suggestion_event
 `app/Modules/Seo/Tests/Feature/MarketingRecordsMcpTest.php`.
 
 **Suggestion fixers and admins** (owner, 2026-12-12): every `MarketingSuggestion` has a `fixer`
-(`MarketingSuggestionFixer`: the skill that applies it, or `manual`) and an `assigned_admin_id`. The panel shows its
+(`MarketingSuggestionFixer`: the related skill that applies it; `manual` only on rows saved before 2026-12-17, and
+`marketing_save_suggestions` and assigning refuse it) and an `assigned_admin_id`. The panel shows its
 `#id`, «اجرا با» and «مسئول» and can assign (Approve:MarketingSuggestion). Tools: `marketing_get_suggestion` (one by
 id; `for_skill` refuses another fixer's as `wrong_fixer`), `marketing_list_admins` (active admins, name and roles
 only) and `marketing_assign_suggestions` (`AssignMarketingSuggestions`, needs `user_confirmed`; never the status). The

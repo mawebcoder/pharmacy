@@ -17,7 +17,8 @@ Two modes:
   and one suggestion per guide. Writes nothing on the site.
 - **write** (`/hutana-guide-content #<id>`, or the user names a guide): writes one guide and puts it on its page
   through the staged gates. Follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1–2: outside the
-  pipeline, when the user's message doesn't say which, ask first «تحلیل و پیشنهاد» (plan) or «اجرای پیشنهاد» (write).
+  pipeline, when the user's message doesn't say which, ask first «تحلیل و پیشنهاد» (plan) or «اجرای پیشنهاد» (write). Before writing, explain the suggestion in very simple Persian
+  (what guide, why it was suggested, what will go on the page) and ask whether to go ahead.
 
 Read before working:
 - `references/guide-writing.md`: what a Hutana guide looks like, sources, Persian and health wording. **Follow it

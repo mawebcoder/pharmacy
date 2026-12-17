@@ -34,10 +34,9 @@ the others instead of saving them again.
 Filters and site search build on the `hutana-search-filters` run of the pass (filter groups per list, attribute
 coverage, filter use, zero-result searches, filtered URLs' index rules and the filter combinations worth a landing
 page, already saved in «پیشنهادها»): rank them among the others instead of saving them again.
-Tags and synonyms have no run of their own: read the pass's proposals (`catalog_list_tag_proposals`,
-`search_list_synonym_proposals`) and the scratchpad JSON of what the user didn't stage
-(`../hutana-marketing-pipeline/references/data-handoffs.md`). Report what was applied, staged or waiting, and save
-each row still waiting as a suggestion (fixer `hutana-tags` or `hutana-search-synonyms`, the row's data in `detail`).
+Tags and synonyms have no run of their own: read the pass's scratchpad JSON
+(`../hutana-marketing-pipeline/references/data-handoffs.md`) and save each row as a suggestion (fixer `hutana-tags` or
+`hutana-search-synonyms`, the row's data in `detail`); the pass stages nothing.
 The keyword map builds on the `hutana-keyword-strategy` run of the pass (the clusters the user chose, the tier A
 targets with their owner pages and content, Google's first page per keyword and the 90-day plan, already saved in
 «پیشنهادها»): rank its pages among the others instead of saving them again, and keep one owner page per keyword
@@ -142,9 +141,10 @@ Save at least these when the data exists (`references/save-run.md` has the forma
 Save 10–40 suggestions, each tied to findings (`finding_refs`). Priority 1 = high impact and low or medium effort, or a
 critical risk; 3 = nice to have. For rewrites put the current text in `before` and the new text in `after` (titles
 10–51 characters with the main phrase first and no «هوتانا»; descriptions 70–155 characters). One `main_keyword` per
-`target_path`. Health topics: cosmetic and usage wording only. Every suggestion has a `fixer` (the skill that applies
-it, or `manual`; table in `references/fix-a-suggestion.md`): new tags → `hutana-tags`, text and category moves →
+`target_path`. Health topics: cosmetic and usage wording only. Every suggestion has a `fixer` (the related skill that
+applies it, never `manual`; table in `references/fix-a-suggestion.md` § 3): new tags → `hutana-tags`, text and category moves →
 `hutana-seo-optimize`, code → `product-ux-codebase-growth`. Seasonal moves carry their go-live date in `detail`, and GA4
 events are not suggestions here: name `hutana-analytics-events` as the way to add them. They stay `proposed`: never
 change their status without the user's yes in chat. After saving, ask the user who is responsible for each group
-(`references/fix-a-suggestion.md` § 3); inside the pipeline do it for every suggestion of the pass.
+(`references/fix-a-suggestion.md` § 3); inside the pipeline don't ask and assign nothing (suggestions only, owner
+2026-12-17).

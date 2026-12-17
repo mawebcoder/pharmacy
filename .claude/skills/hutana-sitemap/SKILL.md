@@ -18,7 +18,7 @@ You **change nothing on the site, in the code or in Google**. Every run ends wit
 
 Applying is someone else's job. Changes to the sitemap code (what goes in, lastmod, new sections, an image sitemap)
 go to `product-ux-codebase-growth`, which builds them on `dev` with tests. Submitting sitemaps in Search Console or Bing
-Webmaster Tools, and deactivating or filling thin pages, go to an admin (`manual`). Texts on thin pages go to
+Webmaster Tools, and deactivating or filling thin pages, go to `hutana-sitemap`, which guides the admin. Texts on thin pages go to
 `hutana-seo-optimize`.
 
 Read before working:
@@ -29,6 +29,18 @@ Read before working:
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run and the suggestions (follow it exactly).
 - `../hutana-marketing-analysis/references/fix-a-suggestion.md`: fixers and who is responsible.
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-sitemap`: submitting sitemaps in Search Console or Bing, and deactivating thin pages. Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: hutana-sitemap`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## How Hutana's sitemap is built (check the code, it may have changed)
 
 - `/sitemap.xml` is a sitemap index (`app/Modules/Seo/Http/Controllers/SitemapController.php`, routes in
@@ -140,16 +152,16 @@ Outside a pass, read the latest run of each when it is under 30 days old.
 - `seo_audit_robots_and_crawl` with up to 50 listed URLs from every section: the Sitemap line in robots.txt points to
   the live index, and no listed URL is disallowed.
 - Bing: ChatGPT and Copilot search lean on Bing. If the `hutana-ai-visibility` run (9) says Bing indexing is weak or
-  unknown, suggest submitting the sitemap in Bing Webmaster Tools (`manual`).
+  unknown, suggest submitting the sitemap in Bing Webmaster Tools (`hutana-sitemap`).
 
 ### 5. Plan the changes
 For each finding, write the change, who makes it and why (the figure):
 - **Drop from the sitemap** (the code rule, not one URL): non-200, `noindex`, non-canonical or thin entries. Examples:
   "tags with fewer than 3 products for sale" or "brands whose products are all out of stock for 90 days". When a page
   should stay out of Google too, give it `noindex` or a redirect, and the sitemap follows. Fixer:
-  `product-ux-codebase-growth`, or `manual` when an admin should deactivate or merge the record.
+  `product-ux-codebase-growth`, or `hutana-sitemap` when an admin should deactivate or merge the record.
 - **Add to the sitemap:** missing indexable page types or pages. Fixer: `product-ux-codebase-growth` for a section or
-  rule, `manual` when a page is inactive by mistake.
+  rule, `hutana-sitemap` when a page is inactive by mistake.
 - **Lastmod:** use the real content change. For example, take a product's lastmod from its own text, images and
   variants and not from stock syncs, give categories and brands a lastmod when their product list changes, and give
   the fixed pages a lastmod. Fixer: `product-ux-codebase-growth`.
@@ -157,7 +169,7 @@ For each finding, write the change, who makes it and why (the figure):
   Consider an image sitemap (`image:image`) for product photos when Google Images brings traffic or could. Watch the
   50,000-URL and 50 MB limits and the cache time. Fixer: `product-ux-codebase-growth`.
 - **Submission:** submit or resubmit `/sitemap.xml` in Search Console, remove old sitemaps, add it in Bing. Fixer:
-  `manual` (the owner or an admin does it in the Google or Bing interface).
+  `hutana-sitemap` (it guides the owner or an admin through the Google or Bing interface).
 - **Pages to improve, not drop:** crawled but not indexed pages with products and demand. Fixers:
   `hutana-seo-optimize` for text and `hutana-internal-links` for links.
 

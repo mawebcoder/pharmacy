@@ -43,8 +43,9 @@ If a tool fails to connect, say so and stop. Never fall back to SQL writes.
 This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tags`. Unless the user's message already
 says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
 follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: hutana-tags`), check it still applies, carry it out through this skill's own confirmed steps, and never change
-its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 16, after `hutana-search-filters`
+(`for_skill: hutana-tags`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
+was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
+that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 16, after `hutana-search-filters`
 and before `hutana-search-synonyms`, and asks at every gate. It has no run of its own: whatever the user didn't stage
 goes to the scratchpad for step 23 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 

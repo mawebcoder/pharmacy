@@ -28,6 +28,18 @@ Read before working:
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run and the suggestions (follow it exactly).
 - `../hutana-marketing-analysis/references/fix-a-suggestion.md`: fixers and who is responsible.
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-search-filters`: filter groups, filterable attributes and their data, sort options. Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: hutana-search-filters`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## How Hutana's filters work today (check the code, it may have changed)
 
 - One Livewire list, `app/Modules/Catalog/Livewire/ProductListing.php`, serves categories, subcategories, brands, tags,
@@ -155,8 +167,8 @@ For each finding give the list(s), what to change, why (the figure) and who fixe
 - `title` in Persian naming the list and the change («فیلتر نوع پوست برای کرم‌های صورت»), `detail` with the counts,
   the source and the exact change; `target_path` the list; `main_keyword` for filter landing pages;
 - `fixer`: `product-ux-codebase-growth` for code (panel, sort, URL and index rules, tracking), `hutana-search-synonyms`
-  for zero-result spellings, `hutana-tags` for missing need or nutrient tags, `manual` for attribute data and new
-  landing pages (name `hutana-landing-pages` in `detail` so the next pass plans the page);
+  for zero-result spellings, `hutana-tags` for missing need or nutrient tags, `hutana-search-filters` for attribute data,
+  `hutana-landing-pages` for new landing pages;
 - `priority` 1 for indexable filter URLs and crawl traps, frequent zero-result searches and the biggest lists without a
   useful filter, 2 for order, labels and landing-page combinations with demand, 3 for the rest; `impact` and `effort`.
 
