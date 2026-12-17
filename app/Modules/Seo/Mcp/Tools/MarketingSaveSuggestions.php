@@ -33,7 +33,7 @@ final class MarketingSaveSuggestions extends SeoTool
             'items' => ['required', 'array', 'min:1'],
             'items.*.area' => ['required', 'string', Rule::enum(MarketingArea::class)],
             'items.*.type' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9_]+$/'],
-            'items.*.fixer' => ['required', 'string', Rule::enum(MarketingSuggestionFixer::class)],
+            'items.*.fixer' => ['required', 'string', Rule::in(MarketingSuggestionFixer::skillValues())],
             'items.*.title' => ['required', 'string', 'max:200'],
             'items.*.detail' => ['required', 'string', 'max:5000'],
             'items.*.priority' => ['required', 'integer', 'between:1,3'],
@@ -71,8 +71,8 @@ final class MarketingSaveSuggestions extends SeoTool
             'items' => $schema->array()->max(SaveMarketingSuggestions::MAX_ITEMS)->items($schema->object([
                 'area' => $schema->string()->enum(array_column(MarketingArea::cases(), 'value'))->required(),
                 'type' => $schema->string()->description('lowercase_with_underscores, e.g. title_rewrite.')->required(),
-                'fixer' => $schema->string()->enum(array_column(MarketingSuggestionFixer::cases(), 'value'))
-                    ->description('The skill that carries it out when the user gives it this suggestion\'s id; manual when no skill can and an admin does it by hand.')->required(),
+                'fixer' => $schema->string()->enum(MarketingSuggestionFixer::skillValues())
+                    ->description('The related skill that explains it and carries it out (or guides the admin) when the user gives it this suggestion\'s id.')->required(),
                 'title' => $schema->string()->description('In Persian, what to do.')->required(),
                 'detail' => $schema->string()->description('In Persian: why, the evidence, how to do it, how to check it worked.')->required(),
                 'priority' => $schema->integer()->description('1 first, 3 last.')->required(),

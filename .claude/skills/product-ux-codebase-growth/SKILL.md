@@ -12,8 +12,9 @@ Turn codebase and UX findings into clean, maintainable engineering fixes that im
 This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `product-ux-codebase-growth`. Unless the user's message already
 says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
 follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: product-ux-codebase-growth`), check it still applies, carry it out through this skill's own confirmed steps, and never change
-its status. Inside `hutana-marketing-pipeline`, always analyse.
+(`for_skill: product-ux-codebase-growth`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
+was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
+that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse.
 
 ## What to Deliver
 1. **URL, Routing & Facet Hygiene:** Address duplicate/parameterized URLs, filter/sort/pagination crawl traps, canonical logic, redirects, and clean slug structures.

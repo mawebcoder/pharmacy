@@ -40,8 +40,8 @@ if the latest run is older than 30 days or doesn't cover what it needs, it fetch
 | Core Web Vitals per template | 11 | 12, 21 |
 | Category tree, query each category owns, missing subcategories | 14 | 15, 16, 18, 19, 20, 21, 22 |
 | Filter use, top and zero-result searches, missing tags, searches needing a synonym | 15 | 16, 17, 19, 22 |
-| Tags planned, staged or applied (need, nutrient, general) | 16 | 17, 18, 19, 20, 21, 22 |
-| Synonym groups planned, staged or applied | 17 | 19, 23 |
+| Tags planned (need, nutrient, general) | 16 | 17, 18, 19, 20, 21, 22 |
+| Synonym groups planned | 17 | 19, 23 |
 | Internal link plan, click depth, orphan pages | 18 | 19, 21, 22 |
 | Landing page plan, owner page per query | 19 | 20, 21, 22, 23 |
 | Keyword map: target keywords and intent, scores, clusters, owner page per keyword with its secondary keywords, related topics, title, meta and internal links, 90-day plan | 13 | 14, 15, 16, 18, 19, 20, 21, 22, 23 |
@@ -63,9 +63,7 @@ if the latest run is older than 30 days or doesn't cover what it needs, it fetch
 
 ## Hutana-tags and hutana-search-synonyms have no run of their own
 
-They have no page in the marketing panel and don't call `marketing_save_analysis`. Their record is the proposals they
-stage («پیشنهادهای برچسب», synonym proposals). Inside a pass, whatever the user did not stage (said no or later) is
-kept as JSON in the scratchpad (`pipeline-<run_key>-tags.json`, `-synonyms.json`) with the table as the user last
-saw it, and step 23 saves each row as a suggestion (fixer `hutana-tags` or `hutana-search-synonyms`). Later steps read
-the staged and applied ones with `catalog_list_tag_proposals` and `search_list_synonym_proposals`, and the unstaged ones
-from that JSON.
+They have no page in the marketing panel and don't call `marketing_save_analysis`. Inside a pass they stage nothing
+(§ «Suggestions only» in `../SKILL.md`): the table as the user last saw it is kept as JSON in the scratchpad
+(`pipeline-<run_key>-tags.json`, `-synonyms.json`), later steps read it from there, and step 23 saves each row as a
+suggestion (fixer `hutana-tags` or `hutana-search-synonyms`).

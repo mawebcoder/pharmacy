@@ -9,8 +9,9 @@ use App\Modules\Shared\Enums\LabelledEnum;
 
 /**
  * Who carries out a marketing suggestion (owner, 2026-12-12): the skill in .claude/skills that applies it when the
- * user gives it the suggestion's id, or Manual when no skill can and the assigned admin does it by hand. The value is
- * the skill's folder name.
+ * user gives it the suggestion's id. Every new suggestion gets its related skill (owner, 2026-12-17), which explains it
+ * and applies it after the user's yes, or guides the admin when no tool can; Manual is kept only for older rows. The
+ * value is the skill's folder name.
  */
 enum MarketingSuggestionFixer: string implements HasLabel
 {
@@ -23,7 +24,36 @@ enum MarketingSuggestionFixer: string implements HasLabel
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
+    case AnalyticsAttributionCro = 'analytics-attribution-cro';
+    case Categories = 'hutana-categories';
+    case SearchFilters = 'hutana-search-filters';
+    case InternalLinks = 'hutana-internal-links';
+    case LandingPages = 'hutana-landing-pages';
+    case HomepageLayout = 'hutana-homepage-layout';
+    case Sitemap = 'hutana-sitemap';
+    case AiVisibility = 'hutana-ai-visibility';
+    case Collections = 'hutana-collections';
     case Manual = 'manual';
+
+    /**
+     * The skills a suggestion can be saved with or handed to: every case but Manual.
+     *
+     * @return list<string>
+     */
+    public static function skillValues(): array
+    {
+        return array_values(array_map(fn (self $fixer): string => $fixer->value, array_filter(self::cases(), fn (self $fixer): bool => $fixer !== self::Manual)));
+    }
+
+    /**
+     * Value => label of the skills, for the panel's assign form.
+     *
+     * @return array<string, string>
+     */
+    public static function skillOptions(): array
+    {
+        return array_intersect_key(self::options(), array_flip(self::skillValues()));
+    }
 
     public function label(): string
     {
@@ -41,9 +71,18 @@ enum MarketingSuggestionFixer: string implements HasLabel
             self::SearchSynonyms => 'مترادف‌های جستجوی سایت.',
             self::GuideContent => 'نوشتن راهنمای آموزشی روی صفحهٔ ثابتی که مدیر ساخته است؛ انتشار با مدیر، پس از بازبینی داروساز.',
             self::AnalyticsEvents => 'رویدادهای Google Analytics در کد سایت و رویدادهای کلیدی GA4.',
-            self::TagManager => 'تگ، تریگر و متغیر گوگل تگ منیجر و انتشار کانتینر.',
+            self::TagManager => 'تگ، تریگر و متغیر گوگل تگ منیجر و انتشار کانتینر؛ با راهنمای قدم‌به‌قدم که کاربر در GTM دنبال می‌کند.',
             self::ProductUxCodebaseGrowth => 'تغییرهای کد: سئوی فنی، سرعت، داده‌های ساختاریافته و مسیر خرید، روی شاخهٔ dev.',
-            self::Manual => 'کاری که هیچ مهارتی انجام نمی‌دهد، مثل تنظیم Bing یا کالکشن؛ مدیر مسئول آن را در پنل یا حساب گوگل انجام می‌دهد.',
+            self::AnalyticsAttributionCro => 'تنظیم‌های GA4 به‌جز رویدادهای کلیدی، مثل نگهداری داده، فیلترها و اتصال سرچ کنسول؛ با راهنمای قدم‌به‌قدم.',
+            self::Categories => 'دسته و زیردستهٔ تازه، ادغام، غیرفعال کردن یا ترتیب دسته‌ها، منو و بنر آن‌ها؛ با راهنمای قدم‌به‌قدم در پنل.',
+            self::SearchFilters => 'فیلترها، ویژگی‌های قابل فیلتر و دادهٔ آن‌ها، و مرتب‌سازی فهرست محصولات.',
+            self::InternalLinks => 'ریدایرکت‌ها و لینک‌های بیرون از متن صفحه، مثل منو، فوتر و دادهٔ پنل.',
+            self::LandingPages => 'صفحهٔ فرود تازه و تنظیم آن در پنل.',
+            self::HomepageLayout => 'ویجت‌های صفحهٔ اصلی و ترتیب آن‌ها در «چیدمان صفحه اصلی».',
+            self::Sitemap => 'ثبت نقشهٔ سایت در سرچ کنسول و Bing و غیرفعال کردن صفحه‌های کم‌محتوا.',
+            self::AiVisibility => 'تنظیم‌های جستجوی هوش مصنوعی، مثل Bing Webmaster Tools، IndexNow و اطلاعات برند در حساب‌ها.',
+            self::Collections => 'کالکشن تازه و محصول‌هایی که به کالکشن اضافه می‌شوند؛ مدیر آن را در پنل می‌سازد.',
+            self::Manual => 'فقط پیشنهادهای قدیمی؛ پیشنهاد تازه همیشه مهارت مربوط به خودش را دارد.',
         };
     }
 }

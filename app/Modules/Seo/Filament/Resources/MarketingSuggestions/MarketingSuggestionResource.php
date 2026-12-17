@@ -208,8 +208,8 @@ final class MarketingSuggestionResource extends Resource
     {
         return [
             Select::make('admin')->label('مدیر مسئول')->options(fn (): array => self::adminOptions(activeOnly: true))->searchable()->required(),
-            Select::make('fixer')->label('اجرا با')->options(MarketingSuggestionFixer::options())
-                ->helperText('خالی بگذارید تا تغییر نکند. «دستی» یعنی مدیر مسئول خودش انجام می‌دهد.'),
+            Select::make('fixer')->label('اجرا با')->options(MarketingSuggestionFixer::skillOptions())
+                ->helperText('خالی بگذارید تا تغییر نکند.'),
         ];
     }
 

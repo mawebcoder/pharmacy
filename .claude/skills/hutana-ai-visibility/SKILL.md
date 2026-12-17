@@ -21,6 +21,18 @@ Read before working:
   rules). No tricks: no hidden text for bots, no cloaking, no fake reviews.
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-ai-visibility`: AI-search setup (Bing Webmaster Tools, IndexNow, entity facts in Google or other accounts). Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: hutana-ai-visibility`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## Ground rules
 
 1. **Read only.** AI assistants in the user's Chrome are only asked questions: never sign in for the user, never

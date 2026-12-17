@@ -26,6 +26,18 @@ Read before working:
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run and the suggestions (follow it exactly).
 - `../hutana-marketing-analysis/references/fix-a-suggestion.md`: fixers and who is responsible.
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-internal-links`: redirects and link fixes outside page text (menus, footer, admin data). Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: hutana-internal-links`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## Ground rules
 
 1. **Read only.** `seo_audit_internal_links`, `seo_audit_sitemap`, `seo_audit_onpage_and_links`,
@@ -125,7 +137,7 @@ linked to its finding (`finding_refs`):
   target's owner phrase;
 - `before` and `after` for every in-text link (the paragraph without and with the link);
 - `fixer`: `hutana-seo-optimize` for links in descriptions and page bodies, `product-ux-codebase-growth` for template
-  blocks, `manual` for redirects and admin data;
+  blocks, `hutana-internal-links` for redirects and admin data;
 - `priority` 1 for broken or redirected links and striking-distance money pages, 2 for orphans, deep pages and shared
   anchors, 3 for the rest; `impact` and `effort`.
 

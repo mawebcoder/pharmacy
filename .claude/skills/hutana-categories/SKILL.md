@@ -29,6 +29,18 @@ Read before working:
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run and the suggestions (follow it exactly).
 - `../hutana-marketing-analysis/references/fix-a-suggestion.md`: fixers and who is responsible.
 
+
+## Fix a suggestion by its #id (owner, 2026-12-17)
+
+This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-categories`: new, merged, deactivated or reordered categories and subcategories, their menus and banners. Unless the
+user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
+suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
+`marketing_get_suggestion` (`for_skill: hutana-categories`), check it still applies, **explain it in very simple Persian first**
+(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
+the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
+click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
+database, the server or an account yourself, and never change the suggestion's status. Inside
+`hutana-marketing-pipeline`, always analyse.
 ## How Hutana's categories work today (check the code, it may have changed)
 
 - Two levels: `Category` (top level, ordered by `sort`, `is_active`, icon for the desktop mega menu, desktop and
@@ -159,7 +171,7 @@ For each finding give the category or subcategory, what to change, why (the figu
   `before` and `after` for SEO texts;
 - `fixer`: `hutana-seo-optimize` for SEO titles, meta, intros and product moves, `hutana-tags` for a
   need or ingredient that should be a tag instead of a subcategory, `product-ux-codebase-growth` for template and schema
-  code, `manual` for new, merged, deactivated or reordered categories, extra subcategories, banners and menus;
+  code, `hutana-categories` for new, merged, deactivated or reordered categories, extra subcategories, banners and menus;
 - `priority` 1 for cannibalized high-impression queries, misplaced products on big lists, empty indexable pages and
   demand without a page, 2 for SEO texts and order, 3 for the rest; `impact` and `effort`.
 

@@ -212,12 +212,13 @@ describe('suggestions', function (): void {
 });
 
 describe('fixing and assigning', function (): void {
-    it('needs a fixer for every suggestion and hands a suggestion only to the skill that fixes it', function (): void {
+    it('needs a skill as the fixer of every suggestion and hands a suggestion only to the skill that fixes it', function (): void {
         $run = MarketingAnalysis::factory()->create();
         $items = marketingSuggestionSet($run->getId())['items'];
         unset($items[0]['fixer']);
 
         HutanaSeoServer::tool(MarketingSaveSuggestions::class, [...marketingSuggestionSet($run->getId()), 'items' => $items])->assertHasErrors(['fixer']);
+        HutanaSeoServer::tool(MarketingSaveSuggestions::class, marketingSuggestionSet($run->getId(), ['fixer' => 'manual']))->assertHasErrors(['fixer']);
         HutanaSeoServer::tool(MarketingSaveSuggestions::class, marketingSuggestionSet($run->getId(), ['fixer' => 'hutana-tags']))->assertOk()->assertSee('"fixer":"hutana-tags"');
         $suggestion = MarketingSuggestion::query()->sole();
 
@@ -251,11 +252,11 @@ describe('fixing and assigning', function (): void {
 
         livewire(ManageMarketingSuggestions::class)
             ->assertSee(['#'.$suggestion->getId(), 'hutana-tags', 'بدون مسئول'])
-            ->callTableAction('assign', $suggestion, ['admin' => $admin->getKey(), 'fixer' => 'manual'])
+            ->callTableAction('assign', $suggestion, ['admin' => $admin->getKey(), 'fixer' => 'hutana-homepage-layout'])
             ->assertHasNoTableActionErrors()
-            ->assertSee(['علی', 'دستی (مدیر مسئول)']);
+            ->assertSee(['علی', 'hutana-homepage-layout']);
 
-        expect($suggestion->fresh())->getAssignedAdminId()->toBe($admin->getKey())->getFixer()->toBe(MarketingSuggestionFixer::Manual);
+        expect($suggestion->fresh())->getAssignedAdminId()->toBe($admin->getKey())->getFixer()->toBe(MarketingSuggestionFixer::HomepageLayout);
     });
 
     it('lists the newest suggestion first on «پیشنهادها», whatever its priority', function (): void {
