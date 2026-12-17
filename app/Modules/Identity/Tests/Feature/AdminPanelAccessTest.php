@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Modules\Identity\Models\AdminUser;
+use App\Providers\Filament\AdminPanelProvider;
+use Filament\Panel;
 use Illuminate\Support\Facades\DB;
 
 it('sends guests to the admin login page', function (): void {
@@ -24,6 +26,20 @@ it('forces an admin without two-factor authentication to set it up first', funct
         ->get('/admin')
         ->assertRedirect('/admin/multi-factor-authentication/set-up');
 });
+
+it('lets only a local machine turn off two-factor authentication', function (string $environment, bool $required): void {
+    config(['auth.admin_mfa' => false]);
+    app()->detectEnvironment(fn (): string => $environment);
+
+    $panel = (new AdminPanelProvider(app()))->panel(Panel::make());
+
+    expect($panel->hasMultiFactorAuthentication())->toBe($required)
+        ->and($panel->isMultiFactorAuthenticationRequired())->toBe($required);
+})->with([
+    'local' => ['local', false],
+    'production' => ['production', true],
+    'staging' => ['staging', true],
+]);
 
 it('shows the dashboard to an admin who has set up two-factor authentication', function (): void {
     $admin = AdminUser::factory()->withTwoFactorAuthentication()->create();
