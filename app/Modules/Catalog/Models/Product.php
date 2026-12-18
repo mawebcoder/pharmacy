@@ -107,6 +107,9 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
 
     public const string COLUMN_INTERACTIONS = 'interactions';
 
+    /** Attribute ids the admin put first on the product page, in that order (owner, 2026-12-18). */
+    public const string COLUMN_ATTRIBUTE_ORDER = 'attribute_order';
+
     public const string COLUMN_STATUS = 'status';
 
     /** When an admin turned on the «جدید» flag; null while it is off (owner, 2026-12-02). */
@@ -268,6 +271,22 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     public function setMinShelfLifeMonths(?int $value): static
     {
         return $this->setAttribute(self::COLUMN_MIN_SHELF_LIFE_MONTHS, $value);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getAttributeOrder(): array
+    {
+        return array_values(array_map(intval(...), (array) $this->getAttribute(self::COLUMN_ATTRIBUTE_ORDER)));
+    }
+
+    /**
+     * @param  list<int>  $attributeIds
+     */
+    public function setAttributeOrder(array $attributeIds): static
+    {
+        return $this->setAttribute(self::COLUMN_ATTRIBUTE_ORDER, $attributeIds === [] ? null : array_values($attributeIds));
     }
 
     public function getTipaxContentId(): ?int
@@ -931,7 +950,7 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
                 self::COLUMN_PRODUCT_TYPE, self::COLUMN_IRC_CODE, self::COLUMN_MAX_PER_ORDER, self::COLUMN_MIN_SHELF_LIFE_MONTHS,
                 self::COLUMN_TIPAX_CONTENT_ID, self::COLUMN_IS_LIQUID, self::COLUMN_IS_FRAGILE, self::COLUMN_SHORT_DESCRIPTION,
                 self::COLUMN_DESCRIPTION, self::COLUMN_INGREDIENTS, self::COLUMN_USAGE, self::COLUMN_WARNINGS, self::COLUMN_SIDE_EFFECTS,
-                self::COLUMN_INTERACTIONS, self::COLUMN_STATUS, self::COLUMN_NEW_SINCE, self::COLUMN_SCORE, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION,
+                self::COLUMN_INTERACTIONS, self::COLUMN_ATTRIBUTE_ORDER, self::COLUMN_STATUS, self::COLUMN_NEW_SINCE, self::COLUMN_SCORE, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION,
             ])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
@@ -971,6 +990,7 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
             self::COLUMN_TIPAX_CONTENT_ID => 'integer',
             self::COLUMN_IS_LIQUID => 'boolean',
             self::COLUMN_IS_FRAGILE => 'boolean',
+            self::COLUMN_ATTRIBUTE_ORDER => 'array',
             self::COLUMN_STATUS => ProductStatus::class,
             self::COLUMN_NEW_SINCE => 'datetime',
         ];

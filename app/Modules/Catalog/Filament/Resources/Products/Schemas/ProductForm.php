@@ -178,7 +178,7 @@ final class ProductForm
                             ]),
                         Tab::make('ویژگی‌ها و برچسب‌ها')
                             ->columns(2)
-                            ->schema([...self::attributeFields(), self::tagField()]),
+                            ->schema([self::attributeOrderField(), ...self::attributeFields(), self::tagField()]),
                         Tab::make('محتوا')
                             ->schema([
                                 $text(Product::COLUMN_SHORT_DESCRIPTION, 'توضیح کوتاه', 2),
@@ -245,6 +245,22 @@ final class ProductForm
                 ->searchable())
             ->values()
             ->all();
+    }
+
+    /**
+     * The product's own attribute order (owner, 2026-12-18): the attributes picked here come first on the product page,
+     * in the order they are dragged to; the first five fill «ویژگی‌های اصلی».
+     */
+    private static function attributeOrderField(): Select
+    {
+        return Select::make(Product::COLUMN_ATTRIBUTE_ORDER)
+            ->label('ترتیب نمایش ویژگی‌ها')
+            ->helperText('ویژگی‌هایی که اینجا می‌چینید در صفحه محصول اول نمایش داده می‌شوند (پنج تای اول در «ویژگی‌های اصلی»)؛ بقیه به ترتیب پیش‌فرض می‌آیند. برای جابه‌جایی بکشید.')
+            ->options(fn (): array => Attribute::query()->orderBy(Attribute::COLUMN_SORT)->pluck(Attribute::COLUMN_NAME_FA, Attribute::COLUMN_ID)->all())
+            ->multiple()
+            ->reorderable()
+            ->nestedRecursiveRules(StoreProductRequest::baseRules()[Product::COLUMN_ATTRIBUTE_ORDER.'.*'])
+            ->columnSpanFull();
     }
 
     private static function tagField(): Select

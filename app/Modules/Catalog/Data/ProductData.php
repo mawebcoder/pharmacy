@@ -19,6 +19,7 @@ final readonly class ProductData
      * @param  list<int>  $attributeValueIds  chosen attribute values (any attribute)
      * @param  list<int>  $tagIds
      * @param  list<int>  $subcategoryIds  extra subcategories besides the main one (owner, 2026-11-15)
+     * @param  list<int>  $attributeOrder  attribute ids shown first on the product page, in that order (owner, 2026-12-18)
      */
     public function __construct(
         public string $nameFa,
@@ -51,6 +52,7 @@ final readonly class ProductData
         public bool $isFragile = false,
         public bool $isNew = false,
         public int $score = 0,
+        public array $attributeOrder = [],
     ) {}
 
     /**
@@ -96,6 +98,7 @@ final readonly class ProductData
             isFragile: (bool) ($data[Product::COLUMN_IS_FRAGILE] ?? false),
             isNew: (bool) ($data['is_new'] ?? false),
             score: (int) ($data[Product::COLUMN_SCORE] ?? 0),
+            attributeOrder: self::ids($data[Product::COLUMN_ATTRIBUTE_ORDER] ?? []),
         );
     }
 

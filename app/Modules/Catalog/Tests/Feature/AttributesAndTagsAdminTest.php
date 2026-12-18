@@ -97,6 +97,28 @@ describe('as a content editor', function (): void {
             ->assertFormSet(['attribute_values.form' => $tablet->getId(), 'tag_ids' => [$iron->getId()]]);
     });
 
+    it('saves the product\'s own attribute order in the order the admin dragged it, and refuses a deleted attribute', function (): void {
+        [$form, $skinType, $volume] = Attribute::factory()->count(3)->create();
+        $product = Product::factory()->create();
+
+        livewire(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm([Product::COLUMN_ATTRIBUTE_ORDER => [$volume->getId(), $form->getId()]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($product->refresh()->getAttributeOrder())->toBe([$volume->getId(), $form->getId()]);
+
+        livewire(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->assertFormSet([Product::COLUMN_ATTRIBUTE_ORDER => [$volume->getId(), $form->getId()]]);
+
+        $skinType->delete();
+
+        livewire(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm([Product::COLUMN_ATTRIBUTE_ORDER => [$skinType->getId()]])
+            ->call('save')
+            ->assertHasFormErrors([Product::COLUMN_ATTRIBUTE_ORDER.'.0']);
+    });
+
     it('cannot delete attributes', function (): void {
         $attribute = Attribute::factory()->create();
 
