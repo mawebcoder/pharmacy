@@ -125,15 +125,15 @@ it('shows the product\'s shelf-life guarantee in months, and nothing when it has
 it('promises the store\'s months to expiry (6 by default), or the product\'s longer minimum, and not on a near-expiry SKU', function (): void {
     $variant = ProductVariant::factory()->for($this->product)->create();
 
-    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee(['ضمانت تاریخ انقضا', 'کمتر از', '۶ ماه']);
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee(['ضمانت تاریخ انقضا', 'تاریخ انقضای کمتر از', '۶ ماه', 'مبلغ شما عودت داده خواهد شد']);
 
     app(SaveStoreSettings::class)([StoreSettings::EXPIRY_GUARANTEE_MONTHS => 9]);
 
-    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee('۹ ماه</strong> تا تاریخ انقضا', false);
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee('۹ ماه</strong> ارسال نخواهد شد', false);
 
     $this->product->setMinShelfLifeMonths(12)->save();
 
-    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee('۱۲ ماه</strong> تا تاریخ انقضا', false);
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee('۱۲ ماه</strong> ارسال نخواهد شد', false);
 
     $variant->setNearExpiry(true, CarbonImmutable::parse('2027-02-10'))->save();
 
