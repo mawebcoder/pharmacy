@@ -312,7 +312,7 @@ new class extends Component
                     <x-heroicon-s-shield-check class="mt-1 size-6 shrink-0 text-primary-700" />
                     <div>
                         <h2 id="expiry-guarantee" class="font-bold text-primary-700">ضمانت تاریخ انقضا</h2>
-                        <p>هیچ کالایی با کمتر از <strong>{{ PersianDigits::toPersian(max($expiryGuaranteeMonths, $product->getMinShelfLifeMonths() ?? 0)) }} ماه</strong> تا تاریخ انقضا برای شما ارسال نمی‌شود.</p>
+                        <p>هیچ کالایی با تاریخ انقضای کمتر از <strong>{{ PersianDigits::toPersian(max($expiryGuaranteeMonths, $product->getMinShelfLifeMonths() ?? 0)) }} ماه</strong> ارسال نخواهد شد و در غیر این صورت، بدون هیچ عذری مبلغ شما عودت داده خواهد شد.</p>
                     </div>
                 </section>
             @endif
