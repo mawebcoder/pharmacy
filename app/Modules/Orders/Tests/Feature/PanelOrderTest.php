@@ -30,10 +30,7 @@ use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Queries\OrderPaymentLink;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Models\Payment;
-use App\Modules\Pricing\Enums\CommissionSource;
 use App\Modules\Pricing\Enums\PriceChangeReason;
-use App\Modules\Pricing\Enums\ProviderChoice;
-use App\Modules\Pricing\Models\Provider;
 use App\Modules\Pricing\Models\VariantPrice;
 use App\Modules\Profile\Livewire\OrderDetail;
 use App\Modules\Profile\Livewire\OrderList;
@@ -71,11 +68,6 @@ function panelSku(int $price, string $name): ProductVariant
 
     VariantPrice::factory()->create([
         VariantPrice::COLUMN_VARIANT_ID => $variant->getId(),
-        VariantPrice::COLUMN_PROVIDER_ID => Provider::factory()->create()->getId(),
-        VariantPrice::COLUMN_PROVIDER_COST => (int) ($price * 0.8),
-        VariantPrice::COLUMN_PROVIDER_CHOICE => ProviderChoice::Cheapest,
-        VariantPrice::COLUMN_COMMISSION_PERCENT => 25,
-        VariantPrice::COLUMN_COMMISSION_SOURCE => CommissionSource::Brand,
         VariantPrice::COLUMN_PRICE => $price,
         VariantPrice::COLUMN_REASON => PriceChangeReason::Initial,
     ]);

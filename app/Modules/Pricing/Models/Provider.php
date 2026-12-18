@@ -9,13 +9,12 @@ use App\Modules\Shared\Contracts\HasActivityLogLabel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * A supplier we buy from («تأمین‌کننده», roadmap D3.2, S15), e.g. Sina's distribution company. What it charges per
- * SKU is in provider_prices; an inactive supplier's prices are ignored.
+ * SKU is set on purchase documents only (owner, 2026-12-17).
  */
 final class Provider extends Model implements HasActivityLogLabel
 {
@@ -142,14 +141,6 @@ final class Provider extends Model implements HasActivityLogLabel
     public function setNotes(?string $notes): static
     {
         return $this->setAttribute(self::COLUMN_NOTES, $notes);
-    }
-
-    /**
-     * @return HasMany<ProviderPrice, $this>
-     */
-    public function prices(): HasMany
-    {
-        return $this->hasMany(ProviderPrice::class);
     }
 
     /**

@@ -10,7 +10,8 @@ use App\Modules\Pricing\Enums\PriceChangeReason;
 use App\Modules\Pricing\Jobs\RecalculateVariantPrices;
 
 /**
- * A printed price, haraj or commission changed in Catalog: re-price those SKUs in the background (roadmap D3.2).
+ * A product's haraj changed, or a manual stock hold was released, in Catalog: re-price those SKUs from their latest
+ * price records in the background (roadmap D3.2).
  */
 final class QueuePriceRecalculation
 {
@@ -21,10 +22,7 @@ final class QueuePriceRecalculation
         }
 
         RecalculateVariantPrices::dispatch($event->variantIds, match ($event->change) {
-            PricingInputChange::Created => PriceChangeReason::Initial,
-            PricingInputChange::Printed => PriceChangeReason::PrintedChanged,
             PricingInputChange::Haraj => PriceChangeReason::HarajChanged,
-            PricingInputChange::Commission => PriceChangeReason::CommissionChanged,
             PricingInputChange::StockReleased => PriceChangeReason::Recalculated,
         }, $event->adminId)->afterCommit();
     }

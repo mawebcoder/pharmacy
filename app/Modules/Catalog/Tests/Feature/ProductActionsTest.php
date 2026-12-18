@@ -22,6 +22,7 @@ use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Catalog\Support\ProductActivation;
 use App\Modules\Media\Actions\AttachImage;
+use App\Modules\Pricing\Models\VariantPrice;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
@@ -94,7 +95,7 @@ describe('creating', function (): void {
     it('saves a product without a main subcategory as a draft that cannot be activated', function (): void {
         $data = ProductData::fromArray([
             Product::COLUMN_NAME_FA => 'استامینوفن ۵۰۰',
-            Product::COLUMN_BRAND_ID => Brand::factory()->create([Brand::COLUMN_COMMISSION_PERCENT => 10])->getId(),
+            Product::COLUMN_BRAND_ID => Brand::factory()->create()->getId(),
             Product::COLUMN_PRODUCT_TYPE => 'otc',
         ]);
 
@@ -204,9 +205,10 @@ describe('variants', function (): void {
     it('enforces the price input rules', function (Closure $makeProduct, array $input, string $reason): void {
         expect(fn () => app(SaveProductVariant::class)($makeProduct(), variantData($input)))->toThrow(ProductChangeRefused::class, $reason);
     })->with([
-        'haraj before a selling price exists' => [fn () => Product::factory()->create(), [ProductVariant::COLUMN_HARAJ_PERCENT => 10], 'هنوز محاسبه نشده'],
+        'haraj without a box price' => [fn () => Product::factory()->create(), [ProductVariant::COLUMN_OFFICIAL_PRICE => null, ProductVariant::COLUMN_HARAJ_PERCENT => 10], 'اول قیمت روی جعبه'],
         'medicine without a box price' => [fn () => Product::factory()->otc()->create(), [ProductVariant::COLUMN_OFFICIAL_PRICE => null], 'قیمت مصرف‌کننده'],
-        'no commission on the product or brand' => [fn () => Product::factory()->for(Brand::factory()->withoutCommission())->create(), [], 'کمیسیون'],
+        'selling price above the box price' => [fn () => Product::factory()->create(), [ProductVariantData::FIELD_SELLING_PRICE => 5_000_000], 'نمی‌تواند بیشتر از قیمت روی جعبه'],
+        'discount of 100 %' => [fn () => Product::factory()->create(), [ProductVariantData::FIELD_DISCOUNT_PERCENT => 100], 'بین ۰ و ۹۹'],
     ]);
 
     it('refuses a haraj percentage outside 0 to 90', function (): void {
@@ -217,10 +219,11 @@ describe('variants', function (): void {
             ->toThrow(ProductChangeRefused::class, 'درصد حراج');
     });
 
-    it('saves a SKU when only the product has a commission', function (): void {
-        $product = Product::factory()->for(Brand::factory()->withoutCommission())->create([Product::COLUMN_COMMISSION_PERCENT => 12]);
+    it('sells a new SKU without a discount or selling price at its box price, in stock', function (): void {
+        $variant = app(SaveProductVariant::class)(Product::factory()->create(), variantData());
 
-        expect(app(SaveProductVariant::class)($product, variantData())->exists)->toBeTrue();
+        expect($variant->fresh())->getPrice()->toBe(4_850_000)->getOfficialPrice()->toBe(4_850_000)->getStockStatus()->toBe(StockStatus::Available)
+            ->and(VariantPrice::query()->sole())->getCompareAtPrice()->toBe(4_850_000)->getPrice()->toBe(4_850_000);
     });
 
     it('keeps the last variant of a draft product', function (): void {

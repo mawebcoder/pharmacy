@@ -30,8 +30,6 @@ final class FlashDeal extends Model implements HasActivityLogLabel
 
     public const string COLUMN_VARIANT_ID = 'variant_id';
 
-    public const string COLUMN_PROVIDER_ID = 'provider_id';
-
     public const string COLUMN_DEAL_PRICE = 'deal_price';
 
     public const string COLUMN_STARTS_AT = 'starts_at';
@@ -57,21 +55,6 @@ final class FlashDeal extends Model implements HasActivityLogLabel
     public function setVariantId(int $value): static
     {
         return $this->setAttribute(self::COLUMN_VARIANT_ID, $value);
-    }
-
-    /**
-     * The supplier the deal sells from; null: the SKU's usual supplier (owner, 2026-11-17).
-     */
-    public function getProviderId(): ?int
-    {
-        $value = $this->getAttribute(self::COLUMN_PROVIDER_ID);
-
-        return $value === null ? null : (int) $value;
-    }
-
-    public function setProviderId(?int $value): static
-    {
-        return $this->setAttribute(self::COLUMN_PROVIDER_ID, $value);
     }
 
     public function getDealPrice(): int
@@ -196,7 +179,7 @@ final class FlashDeal extends Model implements HasActivityLogLabel
     {
         return LogOptions::defaults()
             ->useLogName('catalog')
-            ->logOnly([self::COLUMN_VARIANT_ID, self::COLUMN_PROVIDER_ID, self::COLUMN_DEAL_PRICE, self::COLUMN_STARTS_AT, self::COLUMN_ENDS_AT, self::COLUMN_QUANTITY_LIMIT, self::COLUMN_IS_ACTIVE])
+            ->logOnly([self::COLUMN_VARIANT_ID, self::COLUMN_DEAL_PRICE, self::COLUMN_STARTS_AT, self::COLUMN_ENDS_AT, self::COLUMN_QUANTITY_LIMIT, self::COLUMN_IS_ACTIVE])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -207,7 +190,6 @@ final class FlashDeal extends Model implements HasActivityLogLabel
     protected function casts(): array
     {
         return [
-            self::COLUMN_PROVIDER_ID => 'integer',
             self::COLUMN_DEAL_PRICE => 'integer',
             self::COLUMN_STARTS_AT => 'datetime',
             self::COLUMN_ENDS_AT => 'datetime',

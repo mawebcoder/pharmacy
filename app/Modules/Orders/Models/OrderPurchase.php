@@ -40,6 +40,10 @@ final class OrderPurchase extends Model implements HasActivityLogLabel
 
     public const string COLUMN_TOTAL_COST = 'total_cost';
 
+    public const string COLUMN_REVENUE = 'revenue';
+
+    public const string COLUMN_COMMISSION_PERCENT = 'commission_percent';
+
     public const string COLUMN_NOTE = 'note';
 
     public const string COLUMN_OPENED_BY = 'opened_by';
@@ -83,6 +87,34 @@ final class OrderPurchase extends Model implements HasActivityLogLabel
     public function setTotalCost(int $value): static
     {
         return $this->setAttribute(self::COLUMN_TOTAL_COST, $value);
+    }
+
+    /**
+     * The order's profit (rial, owner 2026-12-17): the sum of its rows' profit, recorded by PurchaseProgress.
+     */
+    public function getRevenue(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_REVENUE);
+    }
+
+    public function setRevenue(int $value): static
+    {
+        return $this->setAttribute(self::COLUMN_REVENUE, $value);
+    }
+
+    /**
+     * The order's commission %: its profit ÷ the cost of the counted units × 100; null without rows.
+     */
+    public function getCommissionPercent(): ?float
+    {
+        $value = $this->getAttribute(self::COLUMN_COMMISSION_PERCENT);
+
+        return $value === null ? null : (float) $value;
+    }
+
+    public function setCommissionPercent(?float $value): static
+    {
+        return $this->setAttribute(self::COLUMN_COMMISSION_PERCENT, $value);
     }
 
     public function getNote(): ?string
@@ -204,6 +236,8 @@ final class OrderPurchase extends Model implements HasActivityLogLabel
         return [
             self::COLUMN_STATUS => PurchaseStatus::class,
             self::COLUMN_TOTAL_COST => 'integer',
+            self::COLUMN_REVENUE => 'integer',
+            self::COLUMN_COMMISSION_PERCENT => 'decimal:2',
             self::COLUMN_REGISTERED_AT => 'datetime',
             self::COLUMN_RECEIVED_AT => 'datetime',
         ];

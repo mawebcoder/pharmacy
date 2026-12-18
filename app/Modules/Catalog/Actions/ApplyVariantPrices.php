@@ -10,9 +10,9 @@ use App\Modules\Catalog\Models\ProductVariant;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Copies new prices from Pricing onto the SKUs (roadmap D3.2): the selling price, the haraj and the latest record id,
- * and the stock that follows the suppliers. Only Pricing's job calls this; the admin never types a selling price.
- * The products' search documents follow (the default SKU may switch).
+ * Copies new prices from Pricing onto the SKUs (roadmap D3.2): the selling price, the haraj, the box price and the
+ * latest record id (the prices table is the source; these are copies for search, cards and listings), and the stock
+ * that follows. Only Pricing calls this. The products' search documents follow (the default SKU may switch).
  */
 final class ApplyVariantPrices
 {
@@ -38,16 +38,12 @@ final class ApplyVariantPrices
 
                 $variant->setPrice($update->price)
                     ->setSalePrice($update->salePrice)
+                    ->setOfficialPrice($update->officialPrice)
                     ->setCurrentPriceId($update->priceRecordId);
 
-                // A SKU an admin holds out of stock stays so whatever its suppliers have (owner, 2026-12-02).
+                // A SKU an admin holds out of stock stays so whatever its price (owner, 2026-12-02).
                 if ($update->stockStatus !== null && ! $variant->isHeldOutOfStock()) {
                     $variant->setStockStatus($update->stockStatus);
-                }
-
-                // While a flash deal runs, its supplier decides «زودمصرف» (SyncFlashDealPrices).
-                if ($variant->getFlashDealId() === null) {
-                    $variant->setNearExpiry($update->isNearExpiry, $update->expiryDate);
                 }
 
                 $variant->save();

@@ -9,19 +9,16 @@ use App\Modules\Catalog\Exceptions\FlashDealRefused;
 use App\Modules\Catalog\Jobs\SyncFlashDeals;
 use App\Modules\Catalog\Models\FlashDeal;
 use App\Modules\Catalog\Models\ProductVariant;
-use App\Modules\Pricing\Queries\SupplierOptions;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Creates or changes a flash deal (roadmap S28): the deal price must be below the SKU's regular price (sale price
  * when set, else the price), a SKU has at most one active deal at a time, and the unit limit never drops below what
- * has been sold. The admin always chooses the supplier, which must carry the SKU (owner, 2026-11-17: for deals the
- * supplier is never inherited). The SKU's price follows in the background (SyncFlashDeals).
+ * has been sold. Which supplier the units are bought from is set on each order's purchase document (owner,
+ * 2026-12-17). The SKU's price follows in the background (SyncFlashDeals).
  */
 final readonly class SaveFlashDeal
 {
-    public function __construct(private SupplierOptions $suppliers) {}
-
     /**
      * @throws FlashDealRefused
      */
@@ -36,14 +33,6 @@ final readonly class SaveFlashDeal
 
             if ($data->dealPrice >= $variant->regularPrice()) {
                 throw FlashDealRefused::notCheaper($variant->regularPrice());
-            }
-
-            if ($data->providerId === null) {
-                throw FlashDealRefused::supplierRequired();
-            }
-
-            if ($this->suppliers->cost($data->providerId, $data->variantId) === null) {
-                throw FlashDealRefused::supplierLacksSku();
             }
 
             if ($data->quantityLimit !== null && $data->quantityLimit < $deal->getSoldCount()) {
@@ -63,7 +52,6 @@ final readonly class SaveFlashDeal
             }
 
             $deal->setVariantId($data->variantId)
-                ->setProviderId($data->providerId)
                 ->setDealPrice($data->dealPrice)
                 ->setStartsAt($data->startsAt)
                 ->setEndsAt($data->endsAt)

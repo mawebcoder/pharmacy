@@ -186,20 +186,21 @@ final class OrderInfolist
                             TextEntry::make(OrderItem::COLUMN_PRODUCT_NAME)
                                 ->helperText(fn (OrderItem $record): string => trim(($record->getVariantTitle() ?? '').' · '.$record->getSku(), ' ·')),
                             TextEntry::make(OrderItem::COLUMN_QUANTITY)->formatStateUsing(fn (int $state): string => PersianDigits::toPersian($state)),
-                            TextEntry::make(OrderItem::COLUMN_LIST_PRICE)->formatStateUsing(fn (int $state): string => Toman::format($state))->helperText('هر واحد'),
+                            TextEntry::make(OrderItem::COLUMN_LIST_PRICE)->formatStateUsing(fn (int $state): string => Toman::format($state))->helperText(fn (OrderItem $record): string => 'هر واحد · '.self::printedNote($record)),
                             self::perUnitAndTotal(OrderItem::COLUMN_HARAJ_DISCOUNT_UNIT, fn (OrderItem $record): int => $record->getHarajDiscountTotal()),
                             self::perUnitAndTotal(OrderItem::COLUMN_COUPON_DISCOUNT_UNIT, fn (OrderItem $record): int => $record->getCouponDiscountTotal()),
                             self::perUnitAndTotal(OrderItem::COLUMN_PAID_UNIT, fn (OrderItem $record): int => $record->getPaidTotal())->weight('bold'),
                             TextEntry::make(OrderItem::COLUMN_PROVIDER_NAME)->placeholder('قیمت درج‌شده'),
                             TextEntry::make(OrderItem::COLUMN_UNIT_COST)
                                 ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : Toman::format($state))
+                                ->helperText(fn (OrderItem $record): ?string => $record->getUnitCost() === null ? null : self::printedNote($record))
                                 ->placeholder('—'),
                             TextEntry::make('margin')
                                 ->state(fn (OrderItem $record): ?int => PurchaseMargin::itemMargin($record->getOrder(), $record) ?? self::itemMargin($record))
                                 ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : Toman::format($state))
                                 ->color(fn (?int $state): ?string => $state !== null && $state < 0 ? 'danger' : null)
                                 ->helperText(fn (OrderItem $record): ?string => PurchaseMargin::itemMargin($record->getOrder(), $record) !== null
-                                    ? 'نهایی، با خرید '.Toman::format((int) PurchaseMargin::itemCost($record))
+                                    ? 'نهایی: '.PurchaseMargin::percentLabel($record->getCommissionPercent()).' روی خرید '.Toman::format((int) $record->getPurchaseCost())
                                     : (self::itemMargin($record) !== null ? 'برآورد هنگام خرید مشتری' : null))
                                 ->placeholder('—'),
                         ]),
@@ -220,7 +221,7 @@ final class OrderInfolist
                             ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : Toman::format($state))
                             ->color(fn (?int $state): ?string => $state !== null && $state < 0 ? 'danger' : null)
                             ->helperText(fn (Order $record): string => PurchaseMargin::orderMargin($record) !== null
-                                ? 'پرداختی مشتری برای کالاها منهای هزینه سند خرید ('.Toman::format($record->getPurchase()?->getTotalCost() ?? 0).')'
+                                ? PurchaseMargin::percentLabel($record->getPurchase()?->getCommissionPercent()).' · پرداختی مشتری برای کالاها منهای هزینه سند خرید ('.Toman::format($record->getPurchase()?->getTotalCost() ?? 0).')'
                                 : 'با قیمت تأمین‌کننده هنگام خرید مشتری؛ بدون اقلامی که قیمت خرید ندارند')
                             ->placeholder('—'),
                     ]),
@@ -443,6 +444,7 @@ final class OrderInfolist
                             ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : Toman::format($state))
                             ->color(fn (?int $state): ?string => $state !== null && $state < 0 ? 'danger' : null)
                             ->weight('bold')
+                            ->helperText(fn (Order $record): ?string => PurchaseMargin::orderMargin($record) === null ? null : PurchaseMargin::percentLabel($record->getPurchase()?->getCommissionPercent()))
                             ->placeholder('پس از ثبت همه ردیف‌ها'),
                     ]),
                 RepeatableEntry::make('purchase.items')
@@ -454,6 +456,8 @@ final class OrderInfolist
                         TableColumn::make('تعداد'),
                         TableColumn::make('قیمت خرید واحد'),
                         TableColumn::make('جمع خرید'),
+                        TableColumn::make('کمیسیون هر واحد'),
+                        TableColumn::make('سود ردیف'),
                         TableColumn::make('انقضا'),
                         TableColumn::make('دریافت‌شده'),
                         TableColumn::make('کسری'),
@@ -464,8 +468,17 @@ final class OrderInfolist
                         TextEntry::make(OrderPurchaseItem::COLUMN_QUANTITY)->formatStateUsing(fn (int $state): string => PersianDigits::toPersian($state)),
                         TextEntry::make(OrderPurchaseItem::COLUMN_UNIT_COST)
                             ->formatStateUsing(fn (int $state): string => Toman::format($state))
+                            ->helperText(fn (OrderPurchaseItem $record): string => self::printedNote($record->getOrderItem()))
                             ->color(fn (OrderPurchaseItem $record): ?string => $record->getUnitCost() >= $record->getOrderItem()->getPaidUnit() ? 'danger' : null),
                         TextEntry::make('row_total')->state(fn (OrderPurchaseItem $record): int => $record->getTotalCost())->formatStateUsing(fn (int $state): string => Toman::format($state)),
+                        TextEntry::make(OrderPurchaseItem::COLUMN_UNIT_COMMISSION)
+                            ->formatStateUsing(fn (int $state): string => Toman::format($state))
+                            ->helperText(fn (OrderPurchaseItem $record): string => PurchaseMargin::percentLabel($record->getCommissionPercent()))
+                            ->color(fn (int $state): ?string => $state <= 0 ? 'danger' : null),
+                        TextEntry::make(OrderPurchaseItem::COLUMN_REVENUE)
+                            ->formatStateUsing(fn (int $state): string => Toman::format($state))
+                            ->helperText(fn (OrderPurchaseItem $record): string => PersianDigits::toPersian($record->getCountedQuantity()).' عدد حساب‌شده')
+                            ->color(fn (int $state): ?string => $state < 0 ? 'danger' : null),
                         TextEntry::make(OrderPurchaseItem::COLUMN_EXPIRY_DATE)->jalaliDate()->placeholder('—'), // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
                         TextEntry::make(OrderPurchaseItem::COLUMN_RECEIVED_QUANTITY)
                             ->formatStateUsing(fn (int $state, OrderPurchaseItem $record): string => PersianDigits::toPersian($state).' از '.PersianDigits::toPersian($record->getQuantity())),
@@ -474,6 +487,15 @@ final class OrderInfolist
                             ->helperText(fn (OrderPurchaseItem $record): ?string => $record->getMissingNote()),
                     ]),
             ]);
+    }
+
+    /**
+     * «روی جعبه …»: the item's printed (box) price when it was bought, shown next to its prices and costs
+     * (owner, 2026-12-17).
+     */
+    private static function printedNote(OrderItem $item): string
+    {
+        return 'روی جعبه '.($item->getOfficialPrice() === null ? 'ثبت نشده' : Toman::format($item->getOfficialPrice()));
     }
 
     /**

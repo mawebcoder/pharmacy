@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Orders\Exceptions;
 
+use App\Modules\Pricing\Support\PrintedPriceLimit;
 use App\Modules\Shared\Exceptions\BaseException;
 use App\Modules\Shared\Support\PersianDigits;
 
@@ -50,6 +51,14 @@ final class PurchaseRefused extends BaseException
     public static function locked(): self
     {
         return new self('ردیف‌های سند خرید فقط تا ۴۸ ساعت پس از ثبت آن قابل تغییر است.', 'purchase_locked');
+    }
+
+    /**
+     * What we paid is always below the box price (owner, 2026-12-17); at or above it is a typing mistake.
+     */
+    public static function costNotBelowBoxPrice(int $unitCost, int $boxPrice): self
+    {
+        return new self(PrintedPriceLimit::costMessage($unitCost, $boxPrice), 'purchase_cost_not_below_box_price');
     }
 
     public static function receivedTooMany(): self

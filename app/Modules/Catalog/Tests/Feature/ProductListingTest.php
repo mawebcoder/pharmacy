@@ -18,10 +18,9 @@ use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Catalog\Queries\ProductListing;
-use App\Modules\Pricing\Actions\SaveProviderPrice;
-use App\Modules\Pricing\Data\ProviderPriceData;
-use App\Modules\Pricing\Models\Provider;
-use App\Modules\Pricing\Models\ProviderPrice;
+use App\Modules\Pricing\Actions\SaveVariantPrices;
+use App\Modules\Pricing\Data\PriceInput;
+use App\Modules\Pricing\Enums\PriceChangeReason;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\Toman;
@@ -423,16 +422,11 @@ it('opens ?page=N at its own 20, numbers each further 20 and brings the earlier 
         ->assertSet('shown', 20);
 });
 
-it('updates the index when a supplier price changes the selling price', function (): void {
+it('updates the index when the selling price changes', function (): void {
     $product = sellable([Product::COLUMN_NAME_FA => 'کرم'], [ProductVariant::COLUMN_PRICE => 5_000_000]);
     indexProductsForSearch();
 
-    // 450,000 toman × 1.10 (the brand's commission) = 495,000 toman, already a whole 1,000.
-    $_ = app(SaveProviderPrice::class)(ProviderPriceData::fromArray([
-        ProviderPrice::COLUMN_PROVIDER_ID => Provider::factory()->create()->getId(),
-        ProviderPrice::COLUMN_VARIANT_ID => $product->variants()->sole()->getId(),
-        ProviderPrice::COLUMN_COST => 4_500_000,
-    ]));
+    app(SaveVariantPrices::class)([$product->variants()->sole()->getId() => new PriceInput(5_000_000, sellingPrice: 4_950_000)], PriceChangeReason::PriceChanged);
     waitForSearchIndex();
 
     // Prices in the listing criteria are rial: only the new price is below 4,960,000.

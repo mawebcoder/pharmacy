@@ -7,12 +7,9 @@ namespace Database\Seeders;
 use App\Modules\Catalog\Enums\StockStatus;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
-use App\Modules\Pricing\Actions\SaveProviderPrice;
-use App\Modules\Pricing\Data\ProviderPriceData;
+use App\Modules\Pricing\Actions\SaveVariantPrices;
+use App\Modules\Pricing\Data\PriceInput;
 use App\Modules\Pricing\Enums\PriceChangeReason;
-use App\Modules\Pricing\Jobs\RecalculateVariantPrices;
-use App\Modules\Pricing\Models\Provider;
-use App\Modules\Pricing\Models\ProviderPrice;
 use App\Modules\Shipping\Actions\SaveVariantBoxCapacities;
 use App\Modules\Shipping\Data\BoxSpec;
 use App\Modules\Shipping\Database\Seeders\TipaxCartonsSeeder;
@@ -23,7 +20,8 @@ use RuntimeException;
 
 /**
  * Makes every SKU checkout-ready, so shipping can be priced from our packing (roadmap S31, S34): a weight, how many
- * pieces fit each active carton, in stock, and a price record from a sample supplier. Only what is missing is filled;
+ * pieces fit each active carton, in stock, and a price record (a SKU without a box price gets its current price as
+ * one). Only what is missing is filled;
  * a SKU the admin already set up keeps its values. Without products it first adds the home page samples. Local and
  * testing only.
  *
@@ -31,8 +29,6 @@ use RuntimeException;
  */
 final class ShippableCatalogDemoSeeder extends Seeder
 {
-    public const string PROVIDER_NAME = 'تأمین‌کننده نمونه';
-
     /**
      * Sample weights (g) handed out in turn to SKUs without one: a serum, a cream, a shampoo, a supplement jar, a
      * large lotion.
@@ -46,7 +42,7 @@ final class ShippableCatalogDemoSeeder extends Seeder
 
     private const float USABLE_SHARE = 0.8;
 
-    public function run(ActiveBoxes $activeBoxes, SaveVariantBoxCapacities $saveCapacities, SaveProviderPrice $saveProviderPrice): void
+    public function run(ActiveBoxes $activeBoxes, SaveVariantBoxCapacities $saveCapacities, SaveVariantPrices $savePrices): void
     {
         if (app()->isProduction()) {
             throw new RuntimeException('ShippableCatalogDemoSeeder adds sample data and does not run in production.');
@@ -59,15 +55,12 @@ final class ShippableCatalogDemoSeeder extends Seeder
         }
 
         $boxes = $activeBoxes->specs();
-        $provider = Provider::query()->where(Provider::COLUMN_NAME, self::PROVIDER_NAME)->first()
-            ?? Provider::factory()->create([Provider::COLUMN_NAME => self::PROVIDER_NAME]);
         $withCapacities = VariantBoxCapacity::query()->distinct()->pluck(VariantBoxCapacity::COLUMN_VARIANT_ID)->flip();
-        $withSupplier = ProviderPrice::query()->distinct()->pluck(ProviderPrice::COLUMN_VARIANT_ID)->flip();
-        $filled = ['weight' => 0, 'boxes' => 0, 'supplier' => 0];
-        $variantIds = [];
+        $filled = ['weight' => 0, 'boxes' => 0, 'price' => 0];
+        $priceInputs = [];
 
         foreach (ProductVariant::query()->orderBy(ProductVariant::COLUMN_ID)->get() as $index => $variant) {
-            $variantIds[] = $variant->getId();
+            $priceInputs[$variant->getId()] = null;
 
             if ($variant->getWeightG() === null) {
                 $variant->setWeightG(self::WEIGHTS_G[$index % count(self::WEIGHTS_G)]);
@@ -82,29 +75,21 @@ final class ShippableCatalogDemoSeeder extends Seeder
                 $filled['boxes']++;
             }
 
-            if (! isset($withSupplier[$variant->getId()]) && $variant->getPrice() > 0) {
-                $_ = $saveProviderPrice(new ProviderPriceData(
-                    providerId: $provider->getId(),
-                    variantId: $variant->getId(),
-                    cost: (int) round($variant->getPrice() * 0.8),
-                    isAvailable: true,
-                    isEnabled: true,
-                    leadTimeHours: 24,
-                    isPreferred: true,
-                ));
-                $filled['supplier']++;
+            if ($variant->getOfficialPrice() === null && $variant->getPrice() > 0) {
+                $priceInputs[$variant->getId()] = new PriceInput($variant->getPrice());
+                $filled['price']++;
             }
         }
 
         // Price records now, not in the background, so checkout works as soon as seeding ends.
-        RecalculateVariantPrices::dispatchSync($variantIds, PriceChangeReason::Recalculated);
+        $savePrices($priceInputs, PriceChangeReason::Recalculated);
 
         $this->command?->info(sprintf(
-            'SKUs: %d · weight filled: %d · carton numbers filled: %d · supplier price added: %d',
-            count($variantIds),
+            'SKUs: %d · weight filled: %d · carton numbers filled: %d · box price added: %d',
+            count($priceInputs),
             $filled['weight'],
             $filled['boxes'],
-            $filled['supplier'],
+            $filled['price'],
         ));
     }
 

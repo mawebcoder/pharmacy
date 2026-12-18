@@ -105,6 +105,10 @@ final class SupplierShoppingList extends Page implements HasTable
                     ->state(fn (OrderPurchaseItem $record): int => $record->getOpenQuantity())
                     ->formatStateUsing(fn (int $state): string => PersianDigits::toPersian($state)),
                 TextColumn::make(OrderPurchaseItem::COLUMN_UNIT_COST)->label('قیمت خرید واحد')->formatStateUsing(fn (int $state): string => Toman::format($state)),
+                TextColumn::make('orderItem.'.OrderItem::COLUMN_OFFICIAL_PRICE)
+                    ->label('روی جعبه')
+                    ->formatStateUsing(fn (int $state): string => Toman::format($state))
+                    ->placeholder('—'),
                 TextColumn::make('open_total')
                     ->label('جمع')
                     ->state(fn (OrderPurchaseItem $record): int => $record->getOpenQuantity() * $record->getUnitCost())

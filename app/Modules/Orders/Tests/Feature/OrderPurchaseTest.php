@@ -149,6 +149,49 @@ it('works the final margin out of what the customer paid for the items less the 
         ->assertSee(['سند خرید', $purchase->refresh()->getNumber(), 'پخش سینا', Toman::format(1_100_000), Toman::format(50_000)]);
 });
 
+it('records commission per unit on each row, and profit and commission % per SKU and per order', function (): void {
+    $purchase = app(OpenOrderPurchase::class)($this->order, 1);
+    $creamAlborz = purchaseRow($purchase, $this->cream, $this->alborz, 2, 400_000);
+    $creamSina = purchaseRow($purchase, $this->cream, $this->sina, 1, 450_000);
+    purchaseRow($purchase, $this->serum, $this->sina, 1, 800_000);
+
+    // Paid 500,000 per cream: 100,000 (25 %) per unit from Alborz, 50,000 (11.11 %) from Sina.
+    expect($creamAlborz->refresh())->getUnitCommission()->toBe(100_000)->getCommissionPercent()->toBe(25.0)->getCountedQuantity()->toBe(2)->getRevenue()->toBe(200_000)
+        ->and($creamSina->refresh())->getUnitCommission()->toBe(50_000)->getCommissionPercent()->toBe(11.11)->getRevenue()->toBe(50_000)
+        // The cream: 250,000 profit on 1,250,000 bought = 20 %; the serum: 200,000 on 800,000 = 25 %.
+        ->and($this->cream->refresh())->getPurchaseCost()->toBe(1_250_000)->getRevenue()->toBe(250_000)->getCommissionPercent()->toBe(20.0)
+        ->and($this->serum->refresh())->getRevenue()->toBe(200_000)->getCommissionPercent()->toBe(25.0)
+        // The order: 450,000 on 2,050,000 = 21.95 %.
+        ->and($purchase->refresh())->getRevenue()->toBe(450_000)->getCommissionPercent()->toBe(21.95);
+
+    // A unit the supplier did not have is neither bought nor sold: it no longer counts.
+    app(ReceivePurchaseItem::class)($creamSina, received: 0, missing: 1, missingNote: 'تمام شده بود');
+
+    expect($creamSina->refresh())->getCountedQuantity()->toBe(0)->getRevenue()->toBe(0)
+        ->and($this->cream->refresh())->getPurchaseCost()->toBe(800_000)->getRevenue()->toBe(200_000)->getCommissionPercent()->toBe(25.0)
+        ->and($purchase->refresh()->getRevenue())->toBe(400_000);
+});
+
+it('shows commission per unit and the commission % per SKU and per order on the document and order pages', function (): void {
+    $purchase = app(OpenOrderPurchase::class)($this->order, 1);
+    purchaseRow($purchase, $this->cream, $this->alborz, 3, 400_000);
+    purchaseRow($purchase, $this->serum, $this->sina, 1, 800_000);
+
+    // Order: 500,000 profit on 2,000,000 = 25 %.
+    $this->get(OrderPurchaseResource::getUrl('view', ['record' => $purchase]))->assertOk()->assertSee(['کمیسیون سفارش', '۲۵٪ کمیسیون']);
+    livewire(PurchaseItemsRelationManager::class, ['ownerRecord' => $purchase->refresh(), 'pageClass' => ViewOrderPurchase::class])
+        ->assertSee(['کمیسیون هر واحد', Toman::format(100_000), 'این SKU: سود '.Toman::format(300_000).'، ۲۵٪ کمیسیون']);
+    $this->get(OrderResource::getUrl('view', ['record' => $this->order]))->assertOk()->assertSee(['کمیسیون هر واحد', '۲۵٪ کمیسیون']);
+});
+
+it('refuses a unit cost at or above the item\'s box price', function (): void {
+    $this->cream->setOfficialPrice(450_000)->save();
+    $purchase = app(OpenOrderPurchase::class)($this->order, 1);
+
+    expect(fn () => purchaseRow($purchase, $this->cream, $this->alborz, 1, 450_000))->toThrow(PurchaseRefused::class, 'باید کمتر از قیمت روی جعبه')
+        ->and(purchaseRow($purchase, $this->cream, $this->alborz, 1, 449_990)->exists)->toBeTrue();
+});
+
 it('is ready to pack only when every row of a registered document arrived', function (): void {
     $purchase = app(OpenOrderPurchase::class)($this->order, 1);
     $creamRow = purchaseRow($purchase, $this->cream, $this->alborz, 3, 450_000);

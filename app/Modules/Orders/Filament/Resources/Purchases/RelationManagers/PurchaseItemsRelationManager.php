@@ -12,6 +12,7 @@ use App\Modules\Orders\Exceptions\PurchaseRefused;
 use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderPurchase;
 use App\Modules\Orders\Models\OrderPurchaseItem;
+use App\Modules\Orders\Support\PurchaseMargin;
 use App\Modules\Pricing\Queries\SupplierOptions;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
@@ -33,9 +34,10 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * A purchase document's rows (roadmap S25, owner 2026-11-16), typed by the admin: for an order item, the supplier, how
- * many units and the unit cost really paid (the supplier's current price is only shown as a hint). An item may be
- * split over several suppliers; its rows never exceed what was ordered. Each row records what arrived and what is
- * missing. Every change goes through an Orders action.
+ * many units and the unit cost really paid, below the box price (owner, 2026-12-17: SKUs are not assigned to
+ * suppliers; the supplier is chosen here). An item may be split over several suppliers; its rows never exceed what was
+ * ordered. Each row records what arrived and what is missing, and its commission per unit. Every change goes through
+ * an Orders action.
  */
 final class PurchaseItemsRelationManager extends RelationManager
 {
@@ -65,7 +67,7 @@ final class PurchaseItemsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('orderItem.'.OrderItem::COLUMN_PRODUCT_NAME)
                     ->label('کالا')
-                    ->description(fn (OrderPurchaseItem $record): string => trim(($record->getOrderItem()->getVariantTitle() ?? '').' · '.$record->getOrderItem()->getSku(), ' ·')),
+                    ->description(fn (OrderPurchaseItem $record): string => trim(($record->getOrderItem()->getVariantTitle() ?? '').' · '.$record->getOrderItem()->getSku(), ' ·').self::skuCommission($record->getOrderItem())),
                 TextColumn::make(OrderPurchaseItem::COLUMN_PROVIDER_NAME)->label('تأمین‌کننده'),
                 TextColumn::make(OrderPurchaseItem::COLUMN_QUANTITY)->label('تعداد')->formatStateUsing(fn (int $state): string => PersianDigits::toPersian($state)),
                 TextColumn::make(OrderPurchaseItem::COLUMN_UNIT_COST)
@@ -75,6 +77,20 @@ final class PurchaseItemsRelationManager extends RelationManager
                     ->description(fn (OrderPurchaseItem $record): ?string => self::isAtLoss($record->getOrderItem(), $record->getUnitCost())
                         ? 'برابر یا بیشتر از پرداختی مشتری برای هر واحد ('.Toman::format($record->getOrderItem()->getPaidUnit()).')'
                         : null),
+                TextColumn::make('orderItem.'.OrderItem::COLUMN_OFFICIAL_PRICE)
+                    ->label('روی جعبه')
+                    ->formatStateUsing(fn (int $state): string => Toman::format($state))
+                    ->placeholder('—'),
+                TextColumn::make(OrderPurchaseItem::COLUMN_UNIT_COMMISSION)
+                    ->label('کمیسیون هر واحد')
+                    ->formatStateUsing(fn (int $state): string => Toman::format($state))
+                    ->description(fn (OrderPurchaseItem $record): string => PurchaseMargin::percentLabel($record->getCommissionPercent()))
+                    ->color(fn (int $state): ?string => $state <= 0 ? 'danger' : null),
+                TextColumn::make(OrderPurchaseItem::COLUMN_REVENUE)
+                    ->label('سود ردیف')
+                    ->formatStateUsing(fn (int $state): string => Toman::format($state))
+                    ->description(fn (OrderPurchaseItem $record): string => PersianDigits::toPersian($record->getCountedQuantity()).' عدد حساب‌شده (بدون کسری)')
+                    ->color(fn (int $state): ?string => $state < 0 ? 'danger' : null),
                 TextColumn::make(OrderPurchaseItem::COLUMN_EXPIRY_DATE)
                     ->label('انقضا')
                     ->jalaliDate() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
@@ -147,8 +163,8 @@ final class PurchaseItemsRelationManager extends RelationManager
     }
 
     /**
-     * Order item (with how many units still have no row), supplier, quantity and unit cost in toman. The supplier's
-     * current price shows under the cost as a hint only.
+     * Order item (with how many units still have no row), supplier, quantity and unit cost in toman, with the box
+     * price and what the customer paid under the cost.
      *
      * @return list<Select|TextInput|DatePicker|Callout>
      */
@@ -193,7 +209,7 @@ final class PurchaseItemsRelationManager extends RelationManager
                 ->required()
                 ->disabled($noItem)
                 ->live(onBlur: true)
-                ->helperText(fn (Get $get): ?string => $this->costHint($get('order_item_id'), $get('provider_id'))),
+                ->helperText(fn (Get $get): ?string => $this->costHint($get('order_item_id'))),
             DatePicker::make('expiry_date')
                 ->label('تاریخ انقضای کالای خریداری‌شده')
                 ->jalali() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
@@ -250,9 +266,17 @@ final class PurchaseItemsRelationManager extends RelationManager
     }
 
     /**
-     * What the customer paid for one unit, and the supplier's current price as a hint only.
+     * « · این SKU: سود …، ۱۰٫۹٪ کمیسیون» over all of the item's rows, once it has any.
      */
-    private function costHint(mixed $orderItemId, mixed $providerId): ?string
+    private static function skuCommission(OrderItem $item): string
+    {
+        return $item->getRevenue() === null ? '' : ' · این SKU: سود '.Toman::format($item->getRevenue()).'، '.PurchaseMargin::percentLabel($item->getCommissionPercent());
+    }
+
+    /**
+     * The box price (the unit cost must be below it) and what the customer paid for one unit.
+     */
+    private function costHint(mixed $orderItemId): ?string
     {
         $item = $this->orderItem($orderItemId);
 
@@ -260,12 +284,10 @@ final class PurchaseItemsRelationManager extends RelationManager
             return null;
         }
 
-        $lines = ['پرداختی مشتری برای هر واحد: '.Toman::format($item->getPaidUnit())];
-
-        if (! blank($providerId) && $item->getVariantId() !== null) {
-            $cost = app(SupplierOptions::class)->cost((int) $providerId, $item->getVariantId());
-            $lines[] = $cost === null ? 'این تأمین‌کننده قیمتی برای این کالا ثبت نکرده است.' : 'قیمت فعلی این تأمین‌کننده: '.Toman::format($cost).' (فقط راهنما)';
-        }
+        $lines = [
+            'روی جعبه: '.($item->getOfficialPrice() === null ? 'ثبت نشده' : Toman::format($item->getOfficialPrice()).' (قیمت خرید باید کمتر از آن باشد)'),
+            'پرداختی مشتری برای هر واحد: '.Toman::format($item->getPaidUnit()),
+        ];
 
         return implode(' · ', $lines);
     }

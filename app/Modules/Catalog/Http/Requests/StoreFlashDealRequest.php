@@ -24,7 +24,6 @@ final class StoreFlashDealRequest extends FormRequest
     {
         return [
             FlashDeal::COLUMN_VARIANT_ID => ['required', 'integer', Rule::exists(ProductVariant::class, 'id')],
-            FlashDeal::COLUMN_PROVIDER_ID => ['required', 'integer', Rule::exists('providers', 'id')],
             FlashDeal::COLUMN_DEAL_PRICE => ['required', 'integer', 'min:1'],
             FlashDeal::COLUMN_STARTS_AT => ['required', 'date'],
             FlashDeal::COLUMN_ENDS_AT => ['required', 'date', 'after:'.FlashDeal::COLUMN_STARTS_AT],

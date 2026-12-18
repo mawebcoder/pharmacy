@@ -38,7 +38,6 @@ final readonly class PurchasableVariantData
         public ?string $productType = null,
         public bool $requiresPrescription = false,
         public ?int $flashDealId = null,
-        public ?int $flashDealProviderId = null,
     ) {}
 
     public function canBuy(): bool

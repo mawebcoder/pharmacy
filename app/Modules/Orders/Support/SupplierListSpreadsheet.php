@@ -14,7 +14,7 @@ use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
  */
 final class SupplierListSpreadsheet
 {
-    public const array HEADER = ['تأمین‌کننده', 'سند خرید', 'کالا', 'کد SKU', 'تعداد باقی‌مانده', 'قیمت خرید واحد (تومان)', 'جمع (تومان)'];
+    public const array HEADER = ['تأمین‌کننده', 'سند خرید', 'کالا', 'کد SKU', 'تعداد باقی‌مانده', 'قیمت خرید واحد (تومان)', 'قیمت روی جعبه (تومان)', 'جمع (تومان)'];
 
     /**
      * @param  iterable<OrderPurchaseItem>  $rows  with orderItem and purchase.order loaded
@@ -35,6 +35,7 @@ final class SupplierListSpreadsheet
                 $item->getSku(),
                 $row->getOpenQuantity(),
                 intdiv($row->getUnitCost(), 10),
+                $item->getOfficialPrice() === null ? '' : intdiv($item->getOfficialPrice(), 10),
                 intdiv($row->getOpenQuantity() * $row->getUnitCost(), 10),
             ]));
         }

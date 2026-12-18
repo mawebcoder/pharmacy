@@ -59,10 +59,6 @@ final class OrderItem extends Model
 
     public const string COLUMN_UNIT_COST = 'unit_cost';
 
-    public const string COLUMN_COMMISSION_PERCENT = 'commission_percent';
-
-    public const string COLUMN_COMMISSION_SOURCE = 'commission_source';
-
     public const string COLUMN_PROVIDER_CHOICE = 'provider_choice';
 
     public const string COLUMN_OFFICIAL_PRICE = 'official_price';
@@ -84,6 +80,12 @@ final class OrderItem extends Model
     public const string COLUMN_PAID_UNIT = 'paid_unit';
 
     public const string COLUMN_PAID_TOTAL = 'paid_total';
+
+    public const string COLUMN_PURCHASE_COST = 'purchase_cost';
+
+    public const string COLUMN_REVENUE = 'revenue';
+
+    public const string COLUMN_COMMISSION_PERCENT = 'commission_percent';
 
     public function getId(): int
     {
@@ -307,30 +309,6 @@ final class OrderItem extends Model
         return $this->setAttribute(self::COLUMN_UNIT_COST, $value);
     }
 
-    public function getCommissionPercent(): ?float
-    {
-        $value = $this->getAttribute(self::COLUMN_COMMISSION_PERCENT);
-
-        return $value === null ? null : (float) $value;
-    }
-
-    public function setCommissionPercent(?float $value): static
-    {
-        return $this->setAttribute(self::COLUMN_COMMISSION_PERCENT, $value);
-    }
-
-    public function getCommissionSource(): ?string
-    {
-        $value = $this->getAttribute(self::COLUMN_COMMISSION_SOURCE);
-
-        return $value === null ? null : (string) $value;
-    }
-
-    public function setCommissionSource(?string $value): static
-    {
-        return $this->setAttribute(self::COLUMN_COMMISSION_SOURCE, $value);
-    }
-
     public function getProviderChoice(): ?string
     {
         $value = $this->getAttribute(self::COLUMN_PROVIDER_CHOICE);
@@ -445,6 +423,53 @@ final class OrderItem extends Model
     public function setPaidTotal(int $value): static
     {
         return $this->setAttribute(self::COLUMN_PAID_TOTAL, $value);
+    }
+
+    /**
+     * What the purchase document's rows cost for the units it counts (rial), recorded by PurchaseProgress; null
+     * before the item has a row.
+     */
+    public function getPurchaseCost(): ?int
+    {
+        $value = $this->getAttribute(self::COLUMN_PURCHASE_COST);
+
+        return $value === null ? null : (int) $value;
+    }
+
+    public function setPurchaseCost(?int $value): static
+    {
+        return $this->setAttribute(self::COLUMN_PURCHASE_COST, $value);
+    }
+
+    /**
+     * Profit on the counted units (rial): what the customer paid for them less their purchase cost; null before the
+     * item has a row.
+     */
+    public function getRevenue(): ?int
+    {
+        $value = $this->getAttribute(self::COLUMN_REVENUE);
+
+        return $value === null ? null : (int) $value;
+    }
+
+    public function setRevenue(?int $value): static
+    {
+        return $this->setAttribute(self::COLUMN_REVENUE, $value);
+    }
+
+    /**
+     * Commission % from the purchase document: profit ÷ purchase cost × 100; null before the item has a row.
+     */
+    public function getCommissionPercent(): ?float
+    {
+        $value = $this->getAttribute(self::COLUMN_COMMISSION_PERCENT);
+
+        return $value === null ? null : (float) $value;
+    }
+
+    public function setCommissionPercent(?float $value): static
+    {
+        return $this->setAttribute(self::COLUMN_COMMISSION_PERCENT, $value);
     }
 
     /**

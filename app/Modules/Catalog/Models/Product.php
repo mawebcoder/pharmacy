@@ -58,8 +58,6 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
 
     public const string COLUMN_BRAND_ID = 'brand_id';
 
-    public const string COLUMN_COMMISSION_PERCENT = 'commission_percent';
-
     public const string COLUMN_HARAJ_PERCENT = 'haraj_percent';
 
     public const string COLUMN_PRIMARY_CATEGORY_ID = 'primary_category_id';
@@ -444,21 +442,6 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     public function setSeoDescription(?string $value): static
     {
         return $this->setAttribute(self::COLUMN_SEO_DESCRIPTION, $value);
-    }
-
-    /**
-     * Commission % (roadmap D3.2): the product's own, for all its SKUs; overrides the brand's. Null uses the brand's.
-     */
-    public function getCommissionPercent(): ?float
-    {
-        $value = $this->getAttribute(self::COLUMN_COMMISSION_PERCENT);
-
-        return $value === null ? null : (float) $value;
-    }
-
-    public function setCommissionPercent(?float $commissionPercent): static
-    {
-        return $this->setAttribute(self::COLUMN_COMMISSION_PERCENT, $commissionPercent);
     }
 
     /**
@@ -944,7 +927,7 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
         return LogOptions::defaults()
             ->useLogName('catalog')
             ->logOnly([
-                self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_BRAND_ID, self::COLUMN_COMMISSION_PERCENT, self::COLUMN_HARAJ_PERCENT, self::COLUMN_PRIMARY_CATEGORY_ID, self::COLUMN_PRIMARY_SUBCATEGORY_ID, self::COLUMN_DEFAULT_VARIANT_ID,
+                self::COLUMN_NAME_FA, self::COLUMN_NAME_EN, self::COLUMN_SLUG, self::COLUMN_BRAND_ID, self::COLUMN_HARAJ_PERCENT, self::COLUMN_PRIMARY_CATEGORY_ID, self::COLUMN_PRIMARY_SUBCATEGORY_ID, self::COLUMN_DEFAULT_VARIANT_ID,
                 self::COLUMN_PRODUCT_TYPE, self::COLUMN_IRC_CODE, self::COLUMN_MAX_PER_ORDER, self::COLUMN_MIN_SHELF_LIFE_MONTHS,
                 self::COLUMN_TIPAX_CONTENT_ID, self::COLUMN_IS_LIQUID, self::COLUMN_IS_FRAGILE, self::COLUMN_SHORT_DESCRIPTION,
                 self::COLUMN_DESCRIPTION, self::COLUMN_INGREDIENTS, self::COLUMN_USAGE, self::COLUMN_WARNINGS, self::COLUMN_SIDE_EFFECTS,
@@ -975,7 +958,6 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     {
         return [
             self::COLUMN_BRAND_ID => 'integer',
-            self::COLUMN_COMMISSION_PERCENT => 'decimal:2',
             self::COLUMN_HARAJ_PERCENT => 'decimal:2',
             self::COLUMN_PRIMARY_CATEGORY_ID => 'integer',
             self::COLUMN_PRIMARY_SUBCATEGORY_ID => 'integer',

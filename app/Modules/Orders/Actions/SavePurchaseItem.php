@@ -11,11 +11,13 @@ use App\Modules\Orders\Models\OrderPurchase;
 use App\Modules\Orders\Models\OrderPurchaseItem;
 use App\Modules\Orders\Support\PurchaseProgress;
 use App\Modules\Pricing\Queries\SupplierOptions;
+use App\Modules\Pricing\Support\PrintedPriceLimit;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Adds a row to an order's purchase document, or changes one (roadmap S25, owner 2026-11-16): this many units of an
- * order item from this supplier at this unit cost, typed by the admin. An item's rows never add up to more than it
+ * order item from this supplier at this unit cost, typed by the admin; the unit cost is below the item's box price
+ * (owner, 2026-12-17). An item's rows never add up to more than it
  * was ordered, and a changed row keeps at least the units already received or marked missing. Rows change only until
  * 48 hours after the document is registered (owner, 2026-11-16).
  */
@@ -43,6 +45,10 @@ final readonly class SavePurchaseItem
 
             if ($data->quantity < 1 || $data->unitCost < 1) {
                 throw PurchaseRefused::badQuantity();
+            }
+
+            if (! PrintedPriceLimit::allows($data->unitCost, $item->getOfficialPrice())) {
+                throw PurchaseRefused::costNotBelowBoxPrice($data->unitCost, (int) $item->getOfficialPrice());
             }
 
             $supplierName = $this->suppliers->name($data->providerId) ?? throw PurchaseRefused::unknownSupplier();
