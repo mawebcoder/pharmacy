@@ -139,12 +139,25 @@
                     </div>
 
                     <label for="checkout-official-invoice" class="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-line-200 p-3 hover:bg-surface-50 has-checked:border-primary-700 has-checked:bg-primary-50/50">
-                        <input id="checkout-official-invoice" type="checkbox" wire:model.live="wantsOfficialInvoice" aria-controls="checkout-official-invoice-fields" class="mt-1 size-5 shrink-0 rounded border-line-300 text-primary-700 focus:ring-primary-700">
-                        <span class="text-sm leading-6">
-                            <span class="block font-medium text-ink-900">فاکتور رسمی می‌خواهم</span>
+                        <input id="checkout-official-invoice" type="checkbox" wire:model.live="wantsOfficialInvoice" wire:loading.attr="disabled" wire:target="wantsOfficialInvoice" aria-controls="checkout-official-invoice-fields" class="mt-1 size-5 shrink-0 rounded border-line-300 text-primary-700 focus:ring-primary-700 disabled:opacity-60">
+                        <span class="flex-1 text-sm leading-6">
+                            <span class="flex items-center gap-2 font-medium text-ink-900">
+                                فاکتور رسمی می‌خواهم
+                                <x-heroicon-s-arrow-path class="size-4 animate-spin text-primary-700" wire:loading wire:target="wantsOfficialInvoice" aria-hidden="true" />
+                                <span class="sr-only" wire:loading wire:target="wantsOfficialInvoice" role="status">در حال بارگذاری…</span>
+                            </span>
                             <span class="block text-ink-500">برای شرکت‌ها، سازمان‌ها و داروخانه‌ها: فاکتور رسمی به نام شما چاپ و مهر می‌شود و همراه بسته ارسال می‌شود.</span>
                         </span>
                     </label>
+
+                    @unless ($wantsOfficialInvoice)
+                        <div class="mt-3 grid animate-pulse gap-3 motion-reduce:animate-none sm:grid-cols-2" wire:loading.grid wire:target="wantsOfficialInvoice" aria-hidden="true" data-test="official-invoice-loading">
+                            <div class="h-[4.25rem] rounded-card bg-line-200/40 sm:col-span-2"></div>
+                            @foreach (range(1, 3) as $placeholder)
+                                <div class="h-[4.25rem] rounded-card bg-line-200/40"></div>
+                            @endforeach
+                        </div>
+                    @endunless
 
                     @if ($wantsOfficialInvoice)
                         <div id="checkout-official-invoice-fields" class="mt-3 grid gap-3 sm:grid-cols-2">
