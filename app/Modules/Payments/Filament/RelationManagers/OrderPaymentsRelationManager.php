@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Payments\Filament\RelationManagers;
 
+use App\Modules\Payments\Actions\InquireZibalPayment;
 use App\Modules\Payments\Actions\RecheckPayment;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Gateways\FakePaymentGateway;
+use App\Modules\Payments\Gateways\Zibal\ZibalGateway;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
@@ -64,6 +66,7 @@ final class OrderPaymentsRelationManager extends RelationManager
                 TextColumn::make(Payment::COLUMN_GATEWAY)
                     ->label('درگاه')
                     ->formatStateUsing(fn (string $state): string => match ($state) {
+                        ZibalGateway::NAME => 'زیبال',
                         'zarinpal' => 'زرین‌پال',
                         FakePaymentGateway::NAME => 'درگاه آزمایشی',
                         default => $state,
@@ -87,6 +90,11 @@ final class OrderPaymentsRelationManager extends RelationManager
                     ->limit(14)
                     ->tooltip(fn (Payment $record): string => $record->getAuthority())
                     ->extraAttributes(['dir' => 'ltr']),
+                TextColumn::make(Payment::COLUMN_INVOICE_NUMBER)
+                    ->label('شماره فاکتور')
+                    ->copyable()
+                    ->extraAttributes(['dir' => 'ltr'])
+                    ->placeholder('—'),
                 TextColumn::make(Payment::COLUMN_CARD_PAN)
                     ->label('کارت')
                     ->formatStateUsing(fn (string $state): string => PersianDigits::toPersian($state))
@@ -110,7 +118,7 @@ final class OrderPaymentsRelationManager extends RelationManager
                 Action::make('recheck')
                     ->label('استعلام از زرین‌پال')
                     ->icon(Heroicon::OutlinedArrowPath)
-                    ->visible(fn (Payment $record): bool => RecheckPayment::applies($record) && (auth('admin')->user()?->can('update', $this->getOwnerRecord()) ?? false))
+                    ->visible(fn (Payment $record): bool => RecheckPayment::applies($record) && ! InquireZibalPayment::applies($record) && (auth('admin')->user()?->can('update', $this->getOwnerRecord()) ?? false))
                     ->requiresConfirmation()
                     ->modalDescription('پرداخت با مبلغ همین تراکنش از زرین‌پال تأیید می‌شود؛ اگر پرداخت شده باشد، سفارش پرداخت‌شده ثبت می‌شود.')
                     ->action(function (Payment $record, RecheckPayment $recheck): void {
@@ -120,6 +128,23 @@ final class OrderPaymentsRelationManager extends RelationManager
                             PaymentAttemptStatus::Paid => Notification::make()->success()->title('پرداخت تأیید شد.')->body('کد پیگیری: '.$record->getRefId())->send(),
                             PaymentAttemptStatus::Pending => Notification::make()->warning()->title('زرین‌پال پاسخ نداد؛ بعداً دوباره تلاش کنید.')->send(),
                             default => Notification::make()->danger()->title('پرداخت تأیید نشد.')->body($record->getFailureReason())->send(),
+                        };
+                    }),
+                // Zibal's own report on any Zibal payment; a pending one is settled first (owner, 2026-12-18).
+                Action::make('zibalInquiry')
+                    ->label('استعلام از زیبال')
+                    ->icon(Heroicon::OutlinedMagnifyingGlass)
+                    ->visible(fn (Payment $record): bool => InquireZibalPayment::applies($record) && (auth('admin')->user()?->can('update', $this->getOwnerRecord()) ?? false))
+                    ->requiresConfirmation()
+                    ->modalDescription('وضعیت این تراکنش از زیبال پرسیده می‌شود؛ اگر در انتظار پرداخت باشد و در زیبال پرداخت شده باشد، با همین مبلغ و شماره فاکتور تأیید و سفارش پرداخت‌شده ثبت می‌شود.')
+                    ->action(function (Payment $record, InquireZibalPayment $inquire): void {
+                        $answer = $inquire($record);
+                        $body = $answer['report'] === null ? $answer['error'] : implode('<br>', array_map(e(...), $answer['report']));
+
+                        match ($answer['status']) {
+                            PaymentAttemptStatus::Paid => Notification::make()->success()->title('پرداخت تأییدشده است.')->body($body)->persistent()->send(),
+                            PaymentAttemptStatus::Pending => Notification::make()->warning()->title('پرداخت هنوز در انتظار است.')->body($body)->persistent()->send(),
+                            default => Notification::make()->danger()->title('پرداخت تأیید نشد.')->body(trim(($record->getFailureReason() ?? '').'<br>'.$body, '<br>'))->persistent()->send(),
                         };
                     }),
             ]);

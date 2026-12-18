@@ -292,6 +292,35 @@ describe('as an operator', function (): void {
             ->assertTableActionHidden('recheck', $fake);
     });
 
+    it('settles a pending Zibal payment with «استعلام از زیبال» and shows Zibal\'s report', function (): void {
+        config(['payments.zibal.merchant' => 'zibal', 'payments.zibal.base_url' => 'https://gateway.zibal.test']);
+        $order = Order::factory()->create();
+        $pending = payment($order, PaymentAttemptStatus::Pending, '4001');
+        $pending->setGateway('zibal')->setInvoiceNumber('INV-4001')->save();
+        $inquiry = ['result' => 100, 'status' => 2, 'amount' => $order->getTotal(), 'orderId' => 'INV-4001', 'refNumber' => 8246301, 'cardNumber' => '62741****44'];
+        Http::fakeSequence('gateway.zibal.test/v1/inquiry')->push($inquiry)->push([...$inquiry, 'status' => 1]);
+        Http::fake(['gateway.zibal.test/verify' => Http::response([...$inquiry, 'status' => 1])]);
+
+        livewire(OrderPaymentsRelationManager::class, ['ownerRecord' => $order, 'pageClass' => ViewOrder::class])
+            ->assertTableActionHidden('recheck', $pending)
+            ->callTableAction('zibalInquiry', $pending)
+            ->assertNotified('پرداخت تأییدشده است.');
+
+        expect($pending->refresh()->getStatus())->toBe(PaymentAttemptStatus::Paid)
+            ->and($order->refresh()->getPaymentStatus())->toBe(PaymentStatus::Paid);
+    });
+
+    it('offers «استعلام از زیبال» on every Zibal payment and on no other', function (): void {
+        $order = Order::factory()->paid()->create();
+        $paid = payment($order, PaymentAttemptStatus::Paid, '4002');
+        $paid->setGateway('zibal')->save();
+        $fake = payment($order, PaymentAttemptStatus::Pending, 'FAKE-PENDING-2');
+
+        livewire(OrderPaymentsRelationManager::class, ['ownerRecord' => $order, 'pageClass' => ViewOrder::class])
+            ->assertTableActionVisible('zibalInquiry', $paid)
+            ->assertTableActionHidden('zibalInquiry', $fake);
+    });
+
     it('lists a customer\'s orders on their page, each opening its order in a new tab', function (): void {
         $customer = Customer::factory()->create();
         $theirs = Order::factory()->paid()->create([Order::COLUMN_CUSTOMER_ID => $customer->getKey()]);

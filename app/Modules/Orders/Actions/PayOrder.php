@@ -52,6 +52,7 @@ final readonly class PayOrder
                     mobile: (string) ($order->getCustomerSnapshot()['mobile'] ?? ''),
                     expiresAt: $order->getDifferenceDueUntil() ?? now(),
                     kind: PaymentKind::Difference,
+                    orderNumber: $order->getNumber(),
                 ));
             } catch (GatewayUnavailable $unavailable) {
                 report($unavailable);
@@ -71,6 +72,7 @@ final readonly class PayOrder
                 description: 'سفارش '.$order->getNumber(),
                 mobile: (string) ($order->getCustomerSnapshot()['mobile'] ?? ''),
                 expiresAt: $order->getExpiresAt() ?? now(),
+                orderNumber: $order->getNumber(),
             ));
         } catch (GatewayUnavailable $unavailable) {
             report($unavailable);

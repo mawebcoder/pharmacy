@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Copies the Zarinpal, payment, SMS (Melli Payamak, Kavenegar) and Tipax settings from the local .env to the
+# Copies the Zibal, Zarinpal, payment, SMS (Melli Payamak, Kavenegar) and Tipax settings from the local .env to the
 # server's shared .env. It prints key names only, never values.
 #
 #   deploy/push-integration-env.sh            dry run: lists what would be added or changed
@@ -8,7 +8,7 @@
 #                                             cache and restarts Horizon
 #
 # Local-only switches are never copied (set them on the server by hand): the fake payment gateway, Zarinpal's
-# sandbox and callback URL, and SMS "pretend" mode. Values pointing at localhost are skipped too.
+# sandbox and callback URL, Zibal's callback URL, and SMS "pretend" mode. Values pointing at localhost are skipped too.
 #
 # Settings: SERVER (default root@185.221.237.81), APP_ROOT (default /var/www/hutana), LOCAL_ENV (default .env).
 
@@ -17,8 +17,8 @@ set -euo pipefail
 SERVER="${SERVER:-root@185.221.237.81}"
 APP_ROOT="${APP_ROOT:-/var/www/hutana}"
 LOCAL_ENV="${LOCAL_ENV:-.env}"
-PREFIXES='^(ZARINPAL|PAYMENT|SMS|MELIPAYAMAK|KAVENEGAR|TIPAX)_[A-Z0-9_]*$'
-LOCAL_ONLY='^(PAYMENT_GATEWAY|PAYMENT_FAKE_ENABLED|ZARINPAL_SANDBOX|ZARINPAL_CALLBACK_URL|SMS_PRETEND)$'
+PREFIXES='^(ZIBAL|ZARINPAL|PAYMENT|SMS|MELIPAYAMAK|KAVENEGAR|TIPAX)_[A-Z0-9_]*$'
+LOCAL_ONLY='^(PAYMENT_GATEWAY|PAYMENT_FAKE_ENABLED|ZARINPAL_SANDBOX|ZARINPAL_CALLBACK_URL|ZIBAL_CALLBACK_URL|SMS_PRETEND)$'
 
 apply=0
 [[ "${1:-}" == "--apply" ]] && apply=1

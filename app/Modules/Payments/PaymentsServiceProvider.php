@@ -9,8 +9,11 @@ use App\Modules\Payments\Gateways\FakePaymentGateway;
 use App\Modules\Payments\Gateways\Zarinpal\LaravelPsrClient;
 use App\Modules\Payments\Gateways\Zarinpal\ZarinpalClient;
 use App\Modules\Payments\Gateways\Zarinpal\ZarinpalGateway;
+use App\Modules\Payments\Gateways\Zibal\ZibalClient;
+use App\Modules\Payments\Gateways\Zibal\ZibalGateway;
 use App\Modules\Payments\Jobs\ExpireStalePayments;
 use App\Modules\Payments\Jobs\ReconcileZarinpalPayments;
+use App\Modules\Payments\Jobs\ReconcileZibalPayments;
 use App\Modules\Shared\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
@@ -33,8 +36,19 @@ final class PaymentsServiceProvider extends ModuleServiceProvider
             timeoutSeconds: (int) config('payments.zarinpal.timeout_seconds'),
         ));
 
-        // The gateway from config/payments.php: «zarinpal», or «fake» for local and staging.
+        // Zibal in lazy mode (owner, 2026-12-18): merchant and address from config/payments.php (.env).
+        $this->app->scoped(ZibalClient::class, fn (Application $app): ZibalClient => new ZibalClient([
+            'merchant' => config('payments.zibal.merchant'),
+            'base_url' => (string) config('payments.zibal.base_url'),
+            'timeout_seconds' => (int) config('payments.zibal.timeout_seconds'),
+            'production' => $app->isProduction(),
+        ]));
+
+        $this->app->scoped(ZibalGateway::class, fn (Application $app): ZibalGateway => new ZibalGateway($app->make(ZibalClient::class), config('payments.zibal.callback_url')));
+
+        // The gateway from config/payments.php: «zibal», «zarinpal», or «fake» for local and staging.
         $this->app->bind(PaymentGateway::class, fn (Application $app): PaymentGateway => match (config('payments.gateway')) {
+            ZibalGateway::NAME => $app->make(ZibalGateway::class),
             ZarinpalGateway::NAME => new ZarinpalGateway($app->make(ZarinpalClient::class), config('payments.zarinpal.callback_url')),
             FakePaymentGateway::NAME => new FakePaymentGateway,
             default => throw new InvalidArgumentException('Unknown payment gateway «'.config('payments.gateway').'».'),
@@ -48,6 +62,8 @@ final class PaymentsServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             // Payment attempts whose window passed without a callback (S23).
             $schedule->job(new ExpireStalePayments)->everyMinute()->onOneServer();
+            // Pending Zibal payments asked about every minute, inside Zibal's 20 minutes; does nothing with another gateway.
+            $schedule->job(new ReconcileZibalPayments)->everyMinute()->withoutOverlapping()->onOneServer();
             // Zarinpal payments taken but never verified (S36); does nothing with another gateway.
             $schedule->job(new ReconcileZarinpalPayments)->cron('*/'.(int) config('payments.zarinpal.reconcile_every_minutes').' * * * *')->onOneServer();
         });
