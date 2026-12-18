@@ -312,7 +312,7 @@ new class extends Component
                     <x-heroicon-s-shield-check class="mt-1 size-6 shrink-0 text-primary-700" />
                     <div>
                         <h2 id="expiry-guarantee" class="font-bold text-primary-700">ضمانت تاریخ انقضا</h2>
-                        <p>هیچ کالایی با تاریخ انقضای کمتر از <strong>{{ PersianDigits::toPersian(max($expiryGuaranteeMonths, $product->getMinShelfLifeMonths() ?? 0)) }} ماه</strong> ارسال نخواهد شد و در غیر این صورت، بدون هیچ عذری مبلغ شما عودت داده خواهد شد.</p>
+                        <p>این کالا با دست‌کم <strong>{{ PersianDigits::toPersian(max($expiryGuaranteeMonths, $product->getMinShelfLifeMonths() ?? 0)) }} ماه</strong> تا تاریخ انقضا ارسال می‌شود. اگر تاریخ انقضای کالایی که به دستتان رسید کمتر بود، تا ۷ روز پس از تحویل با عکس تاریخ انقضا به ما خبر دهید؛ کالا را پس می‌گیریم و به انتخاب شما، کالای تازه می‌فرستیم یا کل مبلغش را برمی‌گردانیم. پس فرستادن کالا هم برای شما رایگان است. کالاهای «زودمصرف» شامل این ضمانت نیستند؛ اگر کالایی زودمصرف باشد، همین‌جا در صفحه کالا با تاریخ انقضایش مشخص شده است.</p>
                     </div>
                 </section>
             @endif
