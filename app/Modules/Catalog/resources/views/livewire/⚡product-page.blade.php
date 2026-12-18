@@ -304,19 +304,6 @@ new class extends Component
                     </dl>
                 </section>
             @endif
-
-            {{-- Expiry guarantee (owner, 2026-12-19): nothing is sent with fewer months to its expiry date than the product's
-                 «تضمین اعتبار», else what «تنظیمات فروشگاه» sets (6 by default). Not on a product set to 0 (no expiry date) or a
-                 «زودمصرف» SKU, which is sold short-dated on purpose. --}}
-            @if ($variant && ! $variant->isNearExpiry() && $expiryGuaranteeMonths > 0)
-                <section aria-labelledby="expiry-guarantee" class="flex items-start gap-3 rounded-card border border-primary-700/30 bg-primary-50 p-3 text-sm leading-7 text-ink-900">
-                    <x-heroicon-s-shield-check class="mt-1 size-6 shrink-0 text-primary-700" />
-                    <div>
-                        <h2 id="expiry-guarantee" class="font-bold text-primary-700">ضمانت تاریخ انقضا</h2>
-                        <p>این کالا با دست‌کم <strong>{{ PersianDigits::toPersian($expiryGuaranteeMonths) }} ماه</strong> تا تاریخ انقضا ارسال می‌شود. اگر تاریخ انقضای کالایی که به دستتان رسید کمتر بود، تا ۷ روز پس از تحویل با عکس تاریخ انقضا به ما خبر دهید؛ کالا را پس می‌گیریم و به انتخاب شما، کالای تازه می‌فرستیم یا کل مبلغش را برمی‌گردانیم. پس فرستادن کالا هم برای شما رایگان است. کالاهای «زودمصرف» شامل این ضمانت نیستند؛ اگر کالایی زودمصرف باشد، همین‌جا در صفحه کالا با تاریخ انقضایش مشخص شده است.</p>
-                    </div>
-                </section>
-            @endif
         </div>
 
         {{-- Buy box: sticky on desktop. --}}
@@ -365,6 +352,22 @@ new class extends Component
                     @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType() && $offersStockAlerts)
                         {{-- «خبرم کن» with the line that a discount is texted too (owner, 2026-12-02). --}}
                         <x-catalog::stock-alert-button wire:key="alert-{{ $product->getId() }}" :product-id="$product->getId()" wide note />
+                    @endif
+
+                    {{-- Expiry guarantee (owner, 2026-12-19): nothing is sent with fewer months to its expiry date than the
+                         product's «تضمین اعتبار», else what «تنظیمات فروشگاه» sets (6 by default). One line by the price, the terms
+                         behind «شرایط ضمانت» so it doesn't push the price down on phones. Not on a product set to 0 (no expiry
+                         date) or a «زودمصرف» SKU, which is sold short-dated on purpose. --}}
+                    @if (! $variant->isNearExpiry() && $expiryGuaranteeMonths > 0)
+                        <section aria-labelledby="expiry-guarantee" x-data="{ open: false }" class="rounded-card bg-primary-50 p-3 text-sm leading-7 text-ink-900">
+                            <h2 id="expiry-guarantee" class="flex items-center gap-1.5 font-bold text-primary-700"><x-heroicon-s-shield-check class="size-5 shrink-0" />ضمانت تاریخ انقضا</h2>
+                            <p>این کالا با دست‌کم <strong>{{ PersianDigits::toPersian($expiryGuaranteeMonths) }} ماه</strong> تا تاریخ انقضا ارسال می‌شود.</p>
+                            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-controls="expiry-guarantee-terms" class="inline-flex min-h-11 items-center gap-1 font-medium text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-700">
+                                شرایط ضمانت
+                                <x-heroicon-s-chevron-down class="size-4 transition-transform" x-bind:class="open && 'rotate-180'" />
+                            </button>
+                            <p id="expiry-guarantee-terms" x-show="open" x-cloak>اگر تاریخ انقضای کالایی که به دستتان رسید کمتر بود، تا ۷ روز پس از تحویل با عکس تاریخ انقضا به <a href="{{ route('contact') }}" wire:navigate class="text-primary-700 underline">پشتیبانی</a> خبر دهید؛ کالا را پس می‌گیریم و به انتخاب شما، کالای تازه می‌فرستیم یا کل مبلغش را برمی‌گردانیم. پس فرستادن کالا هم برای شما رایگان است. کالاهای «زودمصرف» شامل این ضمانت نیستند؛ اگر کالایی زودمصرف باشد، همین‌جا در صفحه کالا با تاریخ انقضایش مشخص شده است.</p>
+                        </section>
                     @endif
                 @endif
 
