@@ -692,7 +692,9 @@ describe('paying', function (): void {
 
         livewire(PaymentResult::class, ['order' => $placed->orderId])
             ->assertSee('پرداخت لغو شد یا ناموفق بود.')
-            ->assertDontSee('اتصال به درگاه پرداخت برقرار نشد');
+            ->assertDontSee('اتصال به درگاه پرداخت برقرار نشد')
+            ->assertSeeHtml('data-test="payment-countdown"')
+            ->assertSee('تا پایان مهلت پرداخت');
     });
 });
 
