@@ -35,7 +35,7 @@ beforeEach(function (): void {
     $this->customer = Customer::factory()->create();
     $this->order = Order::factory()->paid()->create([
         Order::COLUMN_CUSTOMER_ID => $this->customer->getKey(),
-        Order::COLUMN_NUMBER => 'PH-140508-000123',
+        Order::COLUMN_NUMBER => 'HUT-140508-000123',
         Order::COLUMN_TRACKING_CODE => '940512345678901234',
         Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'سارا رضایی', 'mobile' => '09123456789'],
     ]);
@@ -58,7 +58,7 @@ it('keeps a notification with the SMS text, linked to the order, for each SMS se
         ->and($notification->read_at)->toBeNull()
         ->and($notification->data['template'])->toBe($template)
         ->and($notification->data['title'])->toBe($title)
-        ->and($notification->data['body'])->toContain('PH-140508-000123')
+        ->and($notification->data['body'])->toContain('HUT-140508-000123')
         ->and($notification->data['url'])->toBe(route('account.orders.show', $this->order->getId()));
 })->with([
     'paid' => [fn (Order $order) => app(SendOrderSms::class)->handle(new OrderPaid($order->getId())), 'order_paid', 'سفارش پرداخت شد'],

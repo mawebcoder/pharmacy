@@ -15,14 +15,14 @@ beforeEach(function (): void {
     $this->customer = Customer::factory()->create();
     $this->order = Order::factory()->paid()->create([
         Order::COLUMN_CUSTOMER_ID => $this->customer->getKey(),
-        Order::COLUMN_NUMBER => 'PH-140508-000300',
+        Order::COLUMN_NUMBER => 'HUT-140508-000300',
         Order::COLUMN_TRACKING_CODE => '940512345678901234',
     ]);
 });
 
 it('renders the invoice with the order number, tracking code and its barcode', function (): void {
     expect(app(OrderInvoice::class)->html($this->order))
-        ->toContain('فاکتور فروش', 'PH-140508-000300', '940512345678901234', '<svg');
+        ->toContain('فاکتور فروش', 'HUT-140508-000300', '940512345678901234', '<svg');
 });
 
 it('shows the customer their own paid order\'s invoice, and nobody else\'s', function (): void {
@@ -30,7 +30,7 @@ it('shows the customer their own paid order\'s invoice, and nobody else\'s', fun
 
     $this->get(route('account.orders.invoice', $this->order->getId()))
         ->assertOk()
-        ->assertSee('PH-140508-000300');
+        ->assertSee('HUT-140508-000300');
 
     $someoneElses = Order::factory()->paid()->create();
     $this->get(route('account.orders.invoice', $someoneElses->getId()))->assertNotFound();

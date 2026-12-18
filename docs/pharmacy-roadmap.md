@@ -950,7 +950,7 @@ Example: box 1,000,000 toman, selling 880,000 → discount 120,000 (12 %); with 
 
 | Field | Note |
 |---|---|
-| number | human-readable, e.g. `PH-140508-000123` |
+| number | human-readable: «HUT-», the Jalali year and month, and a random six-digit number (`random_int`, drawn again if taken), e.g. `HUT-140508-482913` (owner, 2026-12-18) |
 | customer_id | |
 | status | see D3.5 |
 | payment_status | `pending`, `paid`, `expired` («منقضی‌شده», expired unpaid; was `unpaid`, owner 2026-11-15), `refund_pending` (cancelled after payment), `refunded` (as built in S23) |
@@ -1262,12 +1262,12 @@ How we use it: call once per checkout (cart hash + destination city), sum `final
       "distributionType": 10,
       "cod": 0,
       "enableLabelPrivacy": false,
-      "customParcelTitle": "PH-140508-000123-1",
+      "customParcelTitle": "HUT-140508-482913-1",
       "description": "",
       "pickupDate": null, "pickupStartTime": null, "pickupEndTime": null
     }
   ],
-  "traceCode": "PH-140508-000123",
+  "traceCode": "HUT-140508-482913",
   "secondaryTraceCode": "<shipment id>",
   "successCallbackUrl": "https://api.example.ir/webhooks/tipax/order/success",
   "failureCallbackUrl": "https://api.example.ir/webhooks/tipax/order/failure"
@@ -1688,7 +1688,7 @@ $this->app->singleton(PaymentGateway::class, fn ($app) => $app->make(ZarinpalGat
 
 **How it works**
 - In the Melli Payamak panel you create a **pattern** (predefined text) with variables, e.g. `کد ورود شما به فروشگاه: {0}` and submit it for approval. Each approved pattern gets a numeric **bodyId**.
-- To send, you call the API with the recipient, the bodyId and the variable values joined by `;` (e.g. `text = "48213"` or `"PH-140508-000123;3920418377"`). Only **one mobile number per call**.
+- To send, you call the API with the recipient, the bodyId and the variable values joined by `;` (e.g. `text = "48213"` or `"HUT-140508-482913;3920418377"`). Only **one mobile number per call**.
 
 **API (REST, from Melli Payamak docs, method SendByBaseNumber, last updated 22 Azar 1404)**
 ```

@@ -55,7 +55,7 @@ beforeEach(function (): void {
         default => Http::response(['trackingCodesWithTitles' => [['trackingCode' => $this->nextCode, 'customTitle' => 'x']], 'correlationId' => 'corr-123']),
     });
     $this->order = Order::factory()->paid()->create([
-        Order::COLUMN_NUMBER => 'PH-140508-000200',
+        Order::COLUMN_NUMBER => 'HUT-140508-000200',
         Order::COLUMN_STATUS => OrderStatus::Processing,
         Order::COLUMN_SOURCING_STATUS => SourcingStatus::ReadyToPack,
         Order::COLUMN_ADDRESS_SNAPSHOT => ['title' => 'خانه', 'city_id' => 1101, 'province' => 'اصفهان', 'city' => 'اصفهان', 'main_street' => 'چهارباغ', 'plaque' => '12', 'postal_code' => '8143913111', 'receiver_name' => 'سارا رضایی', 'receiver_mobile' => '09123456789'],
@@ -126,5 +126,5 @@ it('prints the invoice in place for the admin', function (): void {
     livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
         ->assertActionVisible('printInvoice')
         ->assertSeeHtml('"'.PrintFrame::script(route('orders.invoice.print', $this->order->getId())).'"');
-    $this->get(route('orders.invoice.print', $this->order->getId()))->assertOk()->assertSee('PH-140508-000200');
+    $this->get(route('orders.invoice.print', $this->order->getId()))->assertOk()->assertSee('HUT-140508-000200');
 });

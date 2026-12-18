@@ -19,7 +19,7 @@ use App\Modules\Shipping\Queries\ReturnShipping;
 /**
  * «تأیید» on a draft return (roadmap S27, owner 2026-11-19): registers its parcels with Tipax as an order of their own,
  * collected from the customer and delivered to the warehouse (Tipax's ReturnRegisterOrder needs Tipax's internal ids
- * we do not get), traced as the return's number (PH-…-R2). The customer is texted the return code. When Tipax refuses,
+ * we do not get), traced as the return's number (HUT-…-R2). The customer is texted the return code. When Tipax refuses,
  * the return stays a draft. A return of items never sent is only approved: nothing to collect.
  */
 final readonly class ApproveOrderReturn

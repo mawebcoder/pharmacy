@@ -14,7 +14,7 @@ use function Pest\Livewire\livewire;
 
 beforeEach(function (): void {
     $this->order = Order::factory()->paid()->create([
-        Order::COLUMN_NUMBER => 'PH-140508-000123',
+        Order::COLUMN_NUMBER => 'HUT-140508-000123',
         Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'سارا رضایی', 'mobile' => '09121112233'],
         Order::COLUMN_ADDRESS_SNAPSHOT => ['title' => 'خانه', 'main_street' => 'ولیعصر', 'receiver_name' => 'مادر سارا', 'receiver_mobile' => '09124445566', 'postal_code' => '1234567890'],
     ]);
@@ -27,7 +27,7 @@ it('shows the status, history and tracking code to whoever has the number and th
     $this->get(route('orders.track'))->assertOk()->assertSee('پیگیری سفارش');
 
     livewire(TrackOrder::class)
-        ->set('number', 'ph-۱۴۰۵۰۸-۰۰۰۱۲۳')
+        ->set('number', 'hut-۱۴۰۵۰۸-۰۰۰۱۲۳')
         ->set('mobile', $mobile)
         ->call('track')
         ->assertHasNoErrors()
@@ -45,18 +45,18 @@ it('gives the same answer for a wrong number and a wrong mobile', function (stri
         ->assertSee('سفارشی با این شماره و موبایل پیدا نشد.')
         ->assertDontSee('TPX-778812');
 })->with([
-    'wrong mobile' => ['PH-140508-000123', '09129999999'],
-    'wrong number' => ['PH-140508-000999', '09121112233'],
+    'wrong mobile' => ['HUT-140508-000123', '09129999999'],
+    'wrong number' => ['HUT-140508-000999', '09121112233'],
 ]);
 
 it('allows ten tries a minute', function (): void {
-    $component = livewire(TrackOrder::class)->set('number', 'PH-140508-000999')->set('mobile', '09121112233');
+    $component = livewire(TrackOrder::class)->set('number', 'HUT-140508-000999')->set('mobile', '09121112233');
 
     foreach (range(1, 10) as $try) {
         $component->call('track');
     }
 
-    $component->set('number', 'PH-140508-000123')->call('track')
+    $component->set('number', 'HUT-140508-000123')->call('track')
         ->assertSee('درخواست‌های شما زیاد بود')
         ->assertDontSee('TPX-778812');
 });

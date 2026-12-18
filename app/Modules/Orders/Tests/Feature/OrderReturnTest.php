@@ -99,7 +99,7 @@ beforeEach(function (): void {
         default => Http::response(['trackingCodesWithTitles' => [['trackingCode' => $this->nextCode, 'customTitle' => 'x']], 'correlationId' => 'corr-r']),
     });
     $this->order = Order::factory()->paid()->create([
-        Order::COLUMN_NUMBER => 'PH-140508-000300',
+        Order::COLUMN_NUMBER => 'HUT-140508-000300',
         Order::COLUMN_STATUS => OrderStatus::Delivered,
         Order::COLUMN_SHIPPING_TOTAL => 500_000,
         Order::COLUMN_ADDRESS_SNAPSHOT => ['title' => 'خانه', 'city_id' => 1101, 'province' => 'اصفهان', 'city' => 'اصفهان', 'main_street' => 'چهارباغ', 'plaque' => '12', 'postal_code' => '8143913111', 'receiver_name' => 'سارا رضایی', 'receiver_mobile' => '09123456789'],
@@ -177,7 +177,7 @@ it('opens a partial return as a draft, boxing and pricing only the units coming 
     expect($return)
         ->getStatus()->toBe(OrderReturnStatus::Draft)
         ->getScope()->toBe(ReturnScope::Partial)
-        ->getNumber()->toBe('PH-140508-000300-R1')
+        ->getNumber()->toBe('HUT-140508-000300-R1')
         ->getItemsRefund()->toBe(333_333)
         ->getShippingFeeRefund()->toBe(0)
         ->getReturnShippingPrice()->toBe(250_000) // the order's own service, though same day is cheaper
@@ -247,7 +247,7 @@ it('books the pickup with Tipax on approval, traced as the return\'s number, and
         ->and(fn () => app(ApproveOrderReturn::class)($second, 1))->toThrow(OrderRefused::class, 'پیش‌نویس');
     Event::assertDispatched(OrderReturnRegistered::class, fn (OrderReturnRegistered $event): bool => $event->trackingCode === 'TIPAX-RET-2');
     Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/api/OM/v4/OmOrder')
-        && $request['traceCode'] === 'PH-140508-000300-R2'
+        && $request['traceCode'] === 'HUT-140508-000300-R2'
         && count($request['packages']) === 1
         && $request['packages'][0]['packageValue'] === 2_000_000
         && $request['packages'][0]['pickupType'] === 10
@@ -381,7 +381,7 @@ describe('asked for by the customer', function (): void {
         foreach (['09121110000', '09122220000'] as $mobile) {
             Queue::assertPushed(SendSmsJob::class, fn (SendSmsJob $job): bool => $job->message->template === SmsTemplate::ReturnRequested
                 && $job->message->mobile === $mobile
-                && $job->message->args === ['سارا رضایی', 'PH-140508-000300', 'PH-140508-000300-R1']);
+                && $job->message->args === ['سارا رضایی', 'HUT-140508-000300', 'HUT-140508-000300-R1']);
         }
     });
 
@@ -416,7 +416,7 @@ describe('asked for by the customer', function (): void {
             ->call('requestReturn')
             ->assertHasNoErrors()
             ->assertSet('returnRows', [])
-            ->assertSee('PH-140508-000300-R1')
+            ->assertSee('HUT-140508-000300-R1')
             ->assertSee('در انتظار بررسی');
 
         expect(OrderReturn::query()->sole())->isRequestedByCustomer()->toBeTrue()->getItemsRefund()->toBe(2 * 333_333 + 2_000_000);
@@ -496,7 +496,7 @@ describe('in the admin', function (): void {
         $this->parcelStatusId = 50;
         livewire(OrderReturnsRelationManager::class, ['ownerRecord' => $this->order, 'pageClass' => ViewOrder::class])
             ->assertCanSeeTableRecords([$return])
-            ->assertSee('PH-140508-000300-R1')
+            ->assertSee('HUT-140508-000300-R1')
             ->assertSee('در انتظار جمع‌آوری')
             ->callTableAction('inquire', $return)
             ->assertNotified()

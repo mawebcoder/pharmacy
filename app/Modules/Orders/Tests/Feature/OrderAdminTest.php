@@ -113,8 +113,8 @@ describe('as an operator', function (): void {
     });
 
     it('lists orders and finds them by number or mobile', function (): void {
-        $mine = Order::factory()->paid()->create([Order::COLUMN_NUMBER => 'PH-140508-000123', Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'سارا', 'mobile' => '09121112233']]);
-        $other = Order::factory()->paid()->create([Order::COLUMN_NUMBER => 'PH-140508-000999', Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'علی', 'mobile' => '09125556677']]);
+        $mine = Order::factory()->paid()->create([Order::COLUMN_NUMBER => 'HUT-140508-000123', Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'سارا', 'mobile' => '09121112233']]);
+        $other = Order::factory()->paid()->create([Order::COLUMN_NUMBER => 'HUT-140508-000999', Order::COLUMN_CUSTOMER_SNAPSHOT => ['name' => 'علی', 'mobile' => '09125556677']]);
 
         $this->get(OrderResource::getUrl('index'))->assertOk();
         livewire(ListOrders::class)->searchTable('000123')->assertCanSeeTableRecords([$mine])->assertCanNotSeeTableRecords([$other]);
