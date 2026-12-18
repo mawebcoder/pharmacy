@@ -28,6 +28,8 @@ use TallStackUi\Traits\Interactions;
  * as cards (at most 10) with add / edit in a modal, «پیش‌فرض شود» and delete. Provinces and cities are Tipax's, limited to cities with delivery on (admin «شهرها»).
  * Writes go through the address actions. With forCheckout it is the checkout address step (S23): each card offers
  * «ارسال به این آدرس», which tells the page through the «address-picked» event.
+ * The form is three steps with a progress bar (owner, 2026-12-19): city, then the street address, then the receiver.
+ * «بعدی» checks only the step's fields; «ذخیره آدرس» checks all and goes back to the first step with an error.
  *
  * @property-read Collection<int, Address> $addresses
  * @property-read array<int, array{province: string, city: string}> $places
@@ -38,7 +40,25 @@ final class Addresses extends Component
     use InteractsWithCustomer;
     use ThrottlesForms;
 
+    /**
+     * The form's steps: title and the fields each one asks, in order.
+     *
+     * @var array<int, array{title: string, fields: list<string>}>
+     */
+    public const array FORM_STEPS = [
+        1 => ['title' => 'شهر', 'fields' => [Address::COLUMN_PROVINCE_ID, Address::COLUMN_CITY_ID]],
+        2 => ['title' => 'نشانی', 'fields' => [
+            Address::COLUMN_MAIN_STREET, Address::COLUMN_SIDE_STREET, Address::COLUMN_ALLEY, Address::COLUMN_BLOCK,
+            Address::COLUMN_PLAQUE, Address::COLUMN_UNIT, Address::COLUMN_FLOOR, Address::COLUMN_FULL_ADDRESS, Address::COLUMN_POSTAL_CODE,
+        ]],
+        3 => ['title' => 'گیرنده', 'fields' => [Address::COLUMN_TITLE, Address::COLUMN_RECEIVER_NAME, Address::COLUMN_RECEIVER_MOBILE, Address::COLUMN_IS_DEFAULT]],
+    ];
+
     public bool $showForm = false;
+
+    /** The form step on screen (a key of FORM_STEPS); changed only through nextStep, goToStep and save. */
+    #[Locked]
+    public int $formStep = 1;
 
     /** Shown inside the checkout address step (S23): no account frame, «ارسال به این آدرس» on each card. */
     #[Locked]
@@ -102,6 +122,7 @@ final class Addresses extends Component
             Address::COLUMN_POSTAL_CODE => '',
             Address::COLUMN_IS_DEFAULT => $this->addresses->isEmpty(),
         ];
+        $this->formStep = 1;
         $this->showForm = true;
     }
 
@@ -127,6 +148,7 @@ final class Addresses extends Component
             Address::COLUMN_POSTAL_CODE => PersianDigits::toPersian($address->getPostalCode()),
             Address::COLUMN_IS_DEFAULT => $address->isDefault(),
         ];
+        $this->formStep = 1;
         $this->showForm = true;
     }
 
@@ -140,27 +162,38 @@ final class Addresses extends Component
         }
     }
 
+    /**
+     * «بعدی»: checks this step's fields only, then shows the next step.
+     */
+    public function nextStep(): void
+    {
+        $this->validateForm(self::FORM_STEPS[$this->formStep]['fields'] ?? []);
+        $this->formStep = min($this->formStep + 1, count(self::FORM_STEPS));
+    }
+
+    /**
+     * «قبلی», or a step in the progress bar: earlier steps always, any step when editing (its fields were valid).
+     */
+    public function goToStep(int $step): void
+    {
+        if (isset(self::FORM_STEPS[$step]) && ($step < $this->formStep || $this->editingId !== null)) {
+            $this->resetValidation();
+            $this->formStep = $step;
+        }
+    }
+
     public function save(SaveAddress $saveAddress): void
     {
         if (! $this->passesFormThrottle('address', 'form.'.Address::COLUMN_TITLE)) {
             return;
         }
 
-        $input = array_map(fn (mixed $value): mixed => $value === '' ? null : $value, $this->form);
-        $validator = validator($input, SaveAddressRequest::baseRules($input), [], SaveAddressRequest::attributeNames());
-
-        if ($validator->fails()) {
-            throw ValidationException::withMessages(collect($validator->errors()->messages())
-                ->mapWithKeys(fn (array $messages, string $key): array => ['form.'.$key => $messages])
-                ->all());
-        }
-
-        /** @var array<string, mixed> $validated */
-        $validated = $validator->validated();
+        $validated = $this->validateForm();
 
         try {
             $saved = $saveAddress($this->customer(), AddressData::fromArray($validated), $this->editingId === null ? null : $this->ownAddress($this->editingId));
         } catch (AddressRefused $refused) {
+            $this->formStep = $this->stepOf(Address::COLUMN_TITLE);
             $this->addError('form.'.Address::COLUMN_TITLE, $refused->getMessage());
 
             return;
@@ -208,6 +241,45 @@ final class Addresses extends Component
             'canDeliver' => $provinces !== [],
             'maxAddresses' => Address::MAX_PER_CUSTOMER,
         ]);
+    }
+
+    /**
+     * Validates the form (only the given fields, when some are given) as SaveAddressRequest does. On errors the form
+     * shows the first step that has one.
+     *
+     * @param  list<string>  $fields
+     * @return array<string, mixed>
+     */
+    private function validateForm(array $fields = []): array
+    {
+        $input = array_map(fn (mixed $value): mixed => $value === '' ? null : $value, $this->form);
+        $rules = SaveAddressRequest::baseRules($input);
+        $validator = validator($input, $fields === [] ? $rules : array_intersect_key($rules, array_flip($fields)), [], SaveAddressRequest::attributeNames());
+
+        if ($validator->fails()) {
+            $this->formStep = min(array_map(fn (string $key): int => $this->stepOf($key), $validator->errors()->keys()));
+
+            throw ValidationException::withMessages(collect($validator->errors()->messages())
+                ->mapWithKeys(fn (array $messages, string $key): array => ['form.'.$key => $messages])
+                ->all());
+        }
+
+        /** @var array<string, mixed> */
+        return $validator->validated();
+    }
+
+    /**
+     * The form step that asks this field.
+     */
+    private function stepOf(string $field): int
+    {
+        foreach (self::FORM_STEPS as $step => $formStep) {
+            if (in_array($field, $formStep['fields'], true)) {
+                return $step;
+            }
+        }
+
+        return 1;
     }
 
     /**
