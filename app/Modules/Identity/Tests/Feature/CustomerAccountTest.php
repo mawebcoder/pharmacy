@@ -106,6 +106,39 @@ describe('addresses', function (): void {
         'mobile' => [[Address::COLUMN_RECEIVER_MOBILE => '021445566'], Address::COLUMN_RECEIVER_MOBILE],
     ]);
 
+    it('walks the form step by step, checking only the step on screen', function (): void {
+        $component = livewire(Addresses::class)->call('create')
+            ->set('form', addressForm([Address::COLUMN_MAIN_STREET => '', Address::COLUMN_RECEIVER_NAME => '']))
+            ->call('goToStep', 3)
+            ->assertSet('formStep', 1)
+            ->call('nextStep')
+            ->assertHasNoErrors()
+            ->assertSet('formStep', 2)
+            ->call('nextStep')
+            ->assertHasErrors(['form.'.Address::COLUMN_MAIN_STREET])
+            ->assertHasNoErrors(['form.'.Address::COLUMN_RECEIVER_NAME])
+            ->assertSet('formStep', 2);
+
+        $component->set('form.'.Address::COLUMN_MAIN_STREET, 'ولیعصر')->call('nextStep')->assertSet('formStep', 3)
+            ->call('goToStep', 1)->assertSet('formStep', 1);
+    });
+
+    it('shows the first step with an error when a save fails', function (): void {
+        livewire(Addresses::class)->call('create')
+            ->set('form', addressForm([Address::COLUMN_POSTAL_CODE => '131695478', Address::COLUMN_RECEIVER_MOBILE => '021445566']))
+            ->call('save')
+            ->assertHasErrors(['form.'.Address::COLUMN_POSTAL_CODE, 'form.'.Address::COLUMN_RECEIVER_MOBILE])
+            ->assertSet('formStep', 2);
+
+        expect(Address::query()->count())->toBe(0);
+    });
+
+    it('opens any step of an address being edited', function (): void {
+        $address = Address::factory()->for($this->customer)->create();
+
+        livewire(Addresses::class)->call('edit', $address->getId())->call('goToStep', 3)->assertSet('formStep', 3);
+    });
+
     it('moves the default to the chosen address and back to the newest when the default is deleted', function (): void {
         $first = Address::factory()->for($this->customer)->default()->create();
         $second = Address::factory()->for($this->customer)->create();
