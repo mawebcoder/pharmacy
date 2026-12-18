@@ -142,6 +142,33 @@ describe('the customer coming back', function (): void {
         Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/verify') && $request['trackId'] === 1001 && $request['merchant'] === ZIBAL_MERCHANT);
     });
 
+    it('verifies a lazy payment Zibal still reports waiting once the bank has taken the money', function (): void {
+        Event::fake([PaymentSucceeded::class]);
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(-1, ['refNumber' => '225458978582', 'pspStatus' => true])),
+            'gateway.zibal.test/verify' => Http::response(zibalVerified()),
+        ]);
+        $payment = pendingZibalPayment('1010');
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '1010']);
+
+        expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Paid);
+        Event::assertDispatchedTimes(PaymentSucceeded::class, 1);
+    });
+
+    it('sends the customer Zibal posts back to the order\'s result page', function (): void {
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(2)),
+            'gateway.zibal.test/verify' => Http::response(zibalVerified()),
+        ]);
+        $payment = pendingZibalPayment('1011');
+
+        $this->post('/payment/callback', ['trackId' => '1011', 'success' => '1', 'orderId' => ZIBAL_INVOICE])
+            ->assertRedirect(route('checkout.result', $payment->getOrderId()));
+
+        expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Paid);
+    });
+
     it('asks Zibal instead of trusting the callback\'s success and status', function (): void {
         Event::fake([PaymentSucceeded::class]);
         Http::fake(['gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(3))]);
