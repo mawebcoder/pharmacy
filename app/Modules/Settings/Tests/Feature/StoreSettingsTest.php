@@ -58,6 +58,16 @@ it('saves the removal countdown between 0 and 10 seconds', function (): void {
     expect($before)->toBe(3)->and(app(StoreSettings::class)->removalDelaySeconds())->toBe(0);
 });
 
+it('saves the expiry guarantee between 1 and 60 months, 6 until saved', function (): void {
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
+    $before = app(StoreSettings::class)->expiryGuaranteeMonths();
+
+    livewire(StoreSettingsPage::class)->fillForm(['expiry_guarantee_months' => 0])->call('save')->assertHasFormErrors(['expiry_guarantee_months']);
+    livewire(StoreSettingsPage::class)->fillForm(['expiry_guarantee_months' => 8])->call('save')->assertHasNoFormErrors();
+
+    expect($before)->toBe(6)->and(app(StoreSettings::class)->expiryGuaranteeMonths())->toBe(8);
+});
+
 it('saves the categories and brands pinned to the search panel in the order picked, at most 8', function (): void {
     $settings = app(StoreSettings::class);
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
