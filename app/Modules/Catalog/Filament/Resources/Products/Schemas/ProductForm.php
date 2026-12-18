@@ -134,7 +134,7 @@ final class ProductForm
                                     ->integer()
                                     ->suffix('ماه')
                                     ->rules(fn (?Product $record): array => $rules($record, Product::COLUMN_MIN_SHELF_LIFE_MONTHS))
-                                    ->helperText('در صفحه محصول: «تضمین اعتبار: حداقل N ماه». تاریخ انقضای دقیق تضمین نمی‌شود؛ خالی یعنی نمایش داده نمی‌شود.'),
+                                    ->helperText('عدد ماه در «ضمانت تاریخ انقضا»ی صفحه محصول، کمتر یا بیشتر از تنظیم فروشگاه. خالی یعنی تنظیم کلی فروشگاه؛ ۰ یعنی کالا تاریخ انقضا ندارد و ضمانت نمایش داده نمی‌شود.'),
                                 Select::make(Product::COLUMN_STATUS)
                                     ->label('وضعیت')
                                     ->options(ProductStatus::options())

@@ -112,17 +112,7 @@ it('switches the buy box to the picked SKU and ignores SKUs of other products', 
         ->assertSet('variantId', $small->getId());
 });
 
-it('shows the product\'s shelf-life guarantee in months, and nothing when it has none', function (): void {
-    ProductVariant::factory()->for($this->product)->create();
-
-    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertDontSee('تضمین اعتبار');
-
-    $this->product->setMinShelfLifeMonths(6)->save();
-
-    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee(['تضمین اعتبار', 'حداقل ۶ ماه']);
-});
-
-it('promises the store\'s months to expiry (6 by default), or the product\'s longer minimum, and not on a near-expiry SKU', function (): void {
+it('promises the product\'s months to expiry, else the store\'s (6 by default), and not on a product set to 0 or a near-expiry SKU', function (): void {
     $variant = ProductVariant::factory()->for($this->product)->create();
 
     livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee(['ضمانت تاریخ انقضا', 'این کالا با دست‌کم', '۶ ماه', 'تا ۷ روز پس از تحویل', 'کالا را پس می‌گیریم و به انتخاب شما', 'پس فرستادن کالا هم برای شما رایگان است', 'کالاهای «زودمصرف» شامل این ضمانت نیستند']);
@@ -134,6 +124,18 @@ it('promises the store\'s months to expiry (6 by default), or the product\'s lon
     $this->product->setMinShelfLifeMonths(12)->save();
 
     livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee('۱۲ ماه</strong> تا تاریخ انقضا ارسال می‌شود', false);
+
+    $this->product->setMinShelfLifeMonths(3)->save();
+
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])
+        ->assertSee('۳ ماه</strong> تا تاریخ انقضا ارسال می‌شود', false)
+        ->assertDontSee(['۹ ماه', 'تضمین اعتبار']);
+
+    $this->product->setMinShelfLifeMonths(0)->save();
+
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertDontSee('ضمانت تاریخ انقضا');
+
+    $this->product->setMinShelfLifeMonths(null)->save();
 
     $variant->setNearExpiry(true, CarbonImmutable::parse('2027-02-10'))->save();
 

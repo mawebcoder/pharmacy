@@ -134,7 +134,7 @@ describe('as a content editor', function (): void {
             ->getMedia(Product::IMAGE_GALLERY)->toHaveCount(1);
     });
 
-    it('saves the shelf-life guarantee in whole months', function (): void {
+    it('saves the shelf-life guarantee in whole months, 0 for a product with no expiry date', function (): void {
         $product = Product::factory()->withVariants()->create();
 
         livewire(EditProduct::class, ['record' => $product->getRouteKey()])
@@ -143,6 +143,13 @@ describe('as a content editor', function (): void {
             ->assertHasNoFormErrors();
 
         expect($product->fresh()->getMinShelfLifeMonths())->toBe(6);
+
+        livewire(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm([Product::COLUMN_MIN_SHELF_LIFE_MONTHS => '0'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($product->fresh()->getMinShelfLifeMonths())->toBe(0);
 
         livewire(EditProduct::class, ['record' => $product->getRouteKey()])
             ->fillForm([Product::COLUMN_MIN_SHELF_LIFE_MONTHS => '1.5'])
