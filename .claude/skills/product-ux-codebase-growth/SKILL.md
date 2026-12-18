@@ -7,14 +7,23 @@ description: Senior AI engineer and product-growth specialist that connects appl
 
 Turn codebase and UX findings into clean, maintainable engineering fixes that improve **crawlability**, **page speed**, **search rendering**, and **user conversion**.
 
-## Start: analyse or fix a suggestion (owner, 2026-12-12)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `product-ux-codebase-growth`. Unless the user's message already
-says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
-follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: product-ux-codebase-growth`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
-was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
-that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse.
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `product-ux-codebase-growth`. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: product-ux-codebase-growth`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
 
 ## What to Deliver
 1. **URL, Routing & Facet Hygiene:** Address duplicate/parameterized URLs, filter/sort/pagination crawl traps, canonical logic, redirects, and clean slug structures.
@@ -26,7 +35,7 @@ that yes carry it out through this skill's own confirmed steps. Never change its
 
 ## Output Rules
 * Reference actual files, routes, components, and queries observed during inspection; state assumptions clearly.
-* Present concrete proposed edits and **wait for explicit user approval** before modifying any files or running mutating commands.
+* Analysis mode: save concrete proposed edits as suggestions only; never modify files or run mutating commands, and never ask. Fix mode (a suggestion `#id`): explain it, then **wait for explicit user approval** before modifying any files or running mutating commands.
 
 ## Speed comes from hutana-page-speed
 

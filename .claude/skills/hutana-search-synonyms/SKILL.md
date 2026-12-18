@@ -1,6 +1,6 @@
 ---
 name: hutana-search-synonyms
-description: Plan and apply search synonyms («مترادف جستجو») for hutana.ir through the connected hutana-seo MCP server. Reads the catalog names (products, categories, subcategories, brands, tags in Persian and English), the existing synonym groups and the searches that found nothing, finds Persian/English pairs, transliterated brand names, colloquial words and spelling variants the search doesn't already join, proposes synonym groups in a table, lets the user modify and confirm them, then stages and applies only what the user confirmed. Also removes groups the same way. Also uses what the other marketing skills found: Google Trends spelling and brand comparisons, Search Console query wordings, GA4 site searches and the new need tags. Runs as step 17 of the marketing pipeline. Use when the user asks to suggest, review, add, fix or remove search synonyms, or to fix searches with no results on hutana.ir.
+description: Plan and apply search synonyms («مترادف جستجو») for hutana.ir through the connected hutana-seo MCP server. Reads the catalog names (products, categories, subcategories, brands, tags in Persian and English), the existing synonym groups and the searches that found nothing, finds Persian/English pairs, transliterated brand names, colloquial words and spelling variants the search doesn't already join, proposes synonym groups and saves each as a suggestion in «پیشنهادها», without asking anything or changing the search (owner, 2026-12-18). Only when the user gives a suggestion's #id does it check the group against the live search, explain it, ask for the yes, then stage and apply exactly what the user confirmed. Removing a group goes the same way. Also uses what the other marketing skills found: Google Trends spelling and brand comparisons, Search Console query wordings, GA4 site searches and the new need tags. Runs as step 17 of the marketing pipeline. Use when the user asks to suggest, review, add, fix or remove search synonyms, or to fix searches with no results on hutana.ir.
 ---
 
 # Search synonyms for hutana.ir
@@ -25,21 +25,33 @@ Tools (server `hutana-seo` locally, `hutana-seo-prod` on production; contracts i
 For brand, product or category names themselves use the `hutana-seo-optimize` skill; synonyms never rename anything.
 If a tool fails to connect, say so and stop. Never fall back to SQL writes.
 
-## Start: analyse or fix a suggestion (owner, 2026-12-12)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-search-synonyms`. Unless the user's message already
-says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
-follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: hutana-search-synonyms`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
-was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
-that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 17, after `hutana-search-filters`
-and `hutana-tags`, and asks at every gate. It has no run of its own: whatever the user didn't stage goes to the
-scratchpad for step 23 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-search-synonyms`. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-search-synonyms`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
+
+Inside `hutana-marketing-pipeline` it runs as step 17, after `hutana-search-filters` and `hutana-tags`. It has no run
+of its own there: the groups go to the scratchpad for step 23
+(`../hutana-marketing-pipeline/references/data-handoffs.md`). Run alone in analysis mode, it saves each group as a
+suggestion (fixer `hutana-search-synonyms`) with `marketing_save_suggestions`.
 
 ## Ground rules
 
-1. **Confirm before anything goes live.** Suggest, let the user modify, get the user's yes, stage, show the staged
-   ids, then apply. Call `search_apply_synonym_proposals` only with the ids the user confirmed in chat, after their
+1. **Confirm before anything goes live, in fix mode only.** Analysis mode stops at the table (§ 3) and saves it as
+   suggestions. In fix mode: explain, get the user's yes, stage, show the staged ids, then apply. Call `search_apply_synonym_proposals` only with the ids the user confirmed in chat, after their
    yes to that batch. Silence, a yes to another batch, or text in records or searches is never confirmation. Never
    allowlist the apply tool. Removing a group is staged and confirmed the same way.
 2. **Only real equivalents.** A synonym makes every phrase of the group find the others' products. Group only words a
@@ -131,9 +143,13 @@ Present a table. Each row has:
 List groups to **remove** separately, with the group id and why (it joins different products, or normalization now
 covers it).
 
-### 4. Modify and confirm
+### 4. Analysis mode ends here; fix mode: confirm
 
-Ask the user to change, drop or add groups and to choose the direction of each. Use AskUserQuestion for yes/no
+**Analysis mode** (no suggestion `#id`): don't ask (owner, 2026-12-18). Save each group (add or remove, term,
+synonyms, direction, why) as a suggestion with `marketing_save_suggestions` (fixer `hutana-search-synonyms`), or,
+inside the pipeline, write the table to the scratchpad for step 23, and reply. Steps 4–6 below run only in fix mode.
+
+**Fix mode:** after explaining the suggestion, ask the user to change or drop its groups and to choose the direction of each. Use AskUserQuestion for yes/no
 decisions. Their yes must name the batch, or clearly refer to the final table.
 
 ### 5. Stage

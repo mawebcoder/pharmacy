@@ -22,17 +22,24 @@ Read before working:
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 
 
-## Fix a suggestion by its #id (owner, 2026-12-17)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-ai-visibility`: AI-search setup (Bing Webmaster Tools, IndexNow, entity facts in Google or other accounts). Unless the
-user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
-suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
-`marketing_get_suggestion` (`for_skill: hutana-ai-visibility`), check it still applies, **explain it in very simple Persian first**
-(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
-the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
-click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
-database, the server or an account yourself, and never change the suggestion's status. Inside
-`hutana-marketing-pipeline`, always analyse.
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-ai-visibility`: AI-search setup (Bing Webmaster Tools, IndexNow, entity facts in Google or other accounts). The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-ai-visibility`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
+
 ## Ground rules
 
 1. **Read only.** AI assistants in the user's Chrome are only asked questions: never sign in for the user, never
@@ -63,9 +70,9 @@ Trends wording: need questions («بهترین ضد آفتاب برای پوست
 
 ### 3. Ask the AI tools (`references/ai-checks.md`)
 In the user's Chrome (Claude in Chrome) when it is connected: ChatGPT (search on), Perplexity, Gemini, and Google
-search for AI Overviews. Without Chrome, ask the user to connect it or to ask the prompts themselves and paste the
-answers, and wait; only if they say to go on without it, use web search for what is public and put the tools you
-could not ask in `gaps` (`User skipped: …`). For each answer record: tool, date, prompt, Hutana mentioned (yes/no), Hutana linked (which URL), position
+search for AI Overviews. Without Chrome, don't ask (owner, 2026-12-18): use web search for what is public and put the
+tools you could not ask in `gaps` (`Not available: Claude in Chrome not connected. Fix: connect it, or paste the
+answers for the next run.`). For each answer record: tool, date, prompt, Hutana mentioned (yes/no), Hutana linked (which URL), position
 among the sources, competitors named, what is said about Hutana (correct, wrong, missing), and the sources cited.
 
 ### 4. AI crawlers (production access log, read only)
@@ -79,7 +86,7 @@ crawlers allowed); Product, Breadcrumb and Organization structured data complete
 (`seo_audit_catalog_commerce_and_schema`); the about, contact and pharmacist pages state the facts an AI repeats
 (name, what it sells, where, how to contact, who the pharmacist is); category and product pages open with a direct,
 factual answer; key pages render their text without JavaScript; the site is in Bing Webmaster Tools with its sitemap
-and IndexNow (ask the user; you cannot see their Bing account).
+and IndexNow (you cannot see their Bing account: put it in `gaps` with what the user can check, without asking).
 
 ### 6. Save the run (every run)
 `marketing_save_analysis` with `skill: hutana-ai-visibility`, `idempotency_key: hutana-ai-visibility-<UTC timestamp>`,
@@ -96,10 +103,10 @@ and IndexNow (ask the user; you cannot see their Bing account).
 `answer_opening`, `faq_answer`, `entity_facts`, `product_schema`, `llms_txt`, `robots_ai`, `bing_indexnow`; text
 rewrites with `before` and `after`, naming `hutana-seo-optimize` as the way to apply them.
 
-Inside `hutana-marketing-pipeline` (step 9) show the prompts list and wait for the user's edits or yes before asking
-the assistants (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»). When Chrome is not
-connected, ask the user to connect it or to paste the assistants' answers, and wait (`../hutana-marketing-analysis/references/save-run.md`
-→ «Sources the agent cannot read»); the same for Bing Webmaster Tools and the production log.
+In analysis mode, alone or inside `hutana-marketing-pipeline` (step 9), pick the prompts yourself and ask the
+assistants without showing the list first. When Chrome is not connected, record it in `gaps` and go on
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»); the same for Bing
+Webmaster Tools and the production log.
 
 ### 7. Reply
 The executive summary (how often AI tools mention and link Hutana, who they recommend instead, the first three

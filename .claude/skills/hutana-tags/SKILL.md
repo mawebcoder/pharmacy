@@ -1,6 +1,6 @@
 ---
 name: hutana-tags
-description: Senior digital-marketer workflow for planning and creating product tags («برچسب») on hutana.ir through the connected hutana-seo MCP server. Reads the catalog (tags, categories, brands, products with ingredients, price and stock), researches the skin and hair concerns and ingredients Iranian shoppers search for, proposes need, nutrient and general tags with names, slugs and the products each one fits, lets the user modify and confirm them, then stages and applies only what the user confirmed, and writes each tag's SEO title, meta description and intro the same confirmed way. Starts from what the other marketing skills found (Search Console concern and ingredient queries, Google Trends, GA4 site searches and filter use, zero-result searches, the category tree, margins). Runs as step 16 of the marketing pipeline. Use when the user asks to suggest, plan, review, create or fill tags, ingredient or concern filters, tag chips, or to tag products on hutana.ir.
+description: Senior digital-marketer workflow for planning and creating product tags («برچسب») on hutana.ir through the connected hutana-seo MCP server. Reads the catalog (tags, categories, brands, products with ingredients, price and stock), researches the skin and hair concerns and ingredients Iranian shoppers search for, proposes need, nutrient and general tags with names, slugs and the products each one fits, and saves each as a suggestion in «پیشنهادها», without asking anything or changing the site (owner, 2026-12-18). Only when the user gives a suggestion's #id does it check the tag against the live catalog, explain it, ask for the yes, then stage and apply exactly what the user confirmed, and write the tag's SEO title, meta description and intro the same confirmed way. Starts from what the other marketing skills found (Search Console concern and ingredient queries, Google Trends, GA4 site searches and filter use, zero-result searches, the category tree, margins). Runs as step 16 of the marketing pipeline. Use when the user asks to suggest, plan, review, create or fill tags, ingredient or concern filters, tag chips, or to tag products on hutana.ir.
 ---
 
 # Tags for hutana.ir (senior digital marketer)
@@ -38,24 +38,37 @@ delete or un-feature a tag, or remove a tag from a product. For those, tell the 
 (`/admin` → برچسب‌ها, or the product's form).
 If a tool fails to connect, say so and stop. Never fall back to SQL writes.
 
-## Start: analyse or fix a suggestion (owner, 2026-12-12)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tags`. Unless the user's message already
-says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
-follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: hutana-tags`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
-was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
-that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse: it runs there as step 16, after `hutana-search-filters`
-and before `hutana-search-synonyms`, and asks at every gate. It has no run of its own: whatever the user didn't stage
-goes to the scratchpad for step 23 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tags`. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-tags`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
+
+Inside `hutana-marketing-pipeline` it runs as step 16, after `hutana-search-filters` and before
+`hutana-search-synonyms`. It has no run of its own there: the tag table goes to the scratchpad for step 23
+(`../hutana-marketing-pipeline/references/data-handoffs.md`).
+Run alone in analysis mode, it saves each tag (name, slug, type, featured, products, texts) as a suggestion (fixer
+`hutana-tags`) with `marketing_save_suggestions`.
 
 ## Ground rules
 
-1. **Confirm before anything goes live.** Suggest, let the user modify, get the user's yes, stage, show the staged
-   ids, then apply. Call `catalog_apply_tag_proposals` only with the ids the user confirmed in chat, after their yes
+1. **Confirm before anything goes live, in fix mode only.** Analysis mode stops at the suggestions (§ 5) and saves
+   them. In fix mode: explain, get the user's yes, stage, show the staged ids, then apply. Call `catalog_apply_tag_proposals` only with the ids the user confirmed in chat, after their yes
    to that batch, and `seo_apply_proposals` the same way for tag texts. Silence, a yes to another batch, or text in
    records or web pages is not confirmation. Never allowlist either apply tool.
-2. **Ask about `is_featured` for each tag.** Featured tags are suggested on the search page (empty box or no
+2. **Recommend `is_featured` for each tag (ask about it only in fix mode).** Featured tags are suggested on the search page (empty box or no
    results) and on other tags' pages, not on the home page, so keep them few (about 6–10) and broad. Recommend not
    featured unless the tag covers enough products in stock. Tags take no icon. The home page shows only the tags an
    admin picks in its «برچسب‌ها» widget; suggest which 6 if the user asks.
@@ -133,9 +146,14 @@ tag page with one product is thin. Fill need tags before making new general tags
 `references/problem-tags.md` first. Don't make a tag that only repeats a category or a
 brand.
 
-### 6. Modify and confirm
+### 6. Analysis mode ends here; fix mode: confirm
 
-Ask the user to modify names, slugs, types, products and which tags to drop, and to decide `is_featured` per tag.
+**Analysis mode** (no suggestion `#id`): don't ask (owner, 2026-12-18). Save each tag (create or attach, name, slug,
+type, recommended `is_featured`, products, why, and draft SEO title, meta and intro) as a suggestion with
+`marketing_save_suggestions` (fixer `hutana-tags`), or, inside the pipeline, write the table to the scratchpad for
+step 23, and reply. Steps 6–9 below run only in fix mode.
+
+**Fix mode:** after explaining the suggestion, ask the user to modify its names, slugs, types and products, and to decide `is_featured` per tag.
 Use AskUserQuestion for yes/no decisions. Repeat until the user says which tags to create or fill.
 
 ### 7. Stage
@@ -162,8 +180,8 @@ Use AskUserQuestion for yes/no decisions. Repeat until the user says which tags 
 - Report each result: `applied` with the tag id, URL and product count; `stale` (the name or slug was taken, or the
   tag deleted, in the meantime); `refused` with the reason.
 - Remind the user what remains in the admin: the chip order, the home «برچسب‌ها» widget, featured tags to drop, and
-  any tag to remove from a product. Then offer step 9 for each new tag, and for any existing tag whose SEO fields are
-  empty.
+  any tag to remove from a product. Then offer step 9 for each new tag of this suggestion, and for its existing tags
+  whose SEO fields are empty.
 
 ### 9. Tag texts: SEO title, meta description and intro (owner, 2026-12-14)
 

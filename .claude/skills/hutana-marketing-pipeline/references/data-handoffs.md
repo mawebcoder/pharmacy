@@ -64,6 +64,6 @@ if the latest run is older than 30 days or doesn't cover what it needs, it fetch
 ## Hutana-tags and hutana-search-synonyms have no run of their own
 
 They have no page in the marketing panel and don't call `marketing_save_analysis`. Inside a pass they stage nothing
-(§ «Suggestions only» in `../SKILL.md`): the table as the user last saw it is kept as JSON in the scratchpad
+(§ «Suggestions only» in `../SKILL.md`): the table as the skill built it is kept as JSON in the scratchpad
 (`pipeline-<run_key>-tags.json`, `-synonyms.json`), later steps read it from there, and step 23 saves each row as a
 suggestion (fixer `hutana-tags` or `hutana-search-synonyms`).

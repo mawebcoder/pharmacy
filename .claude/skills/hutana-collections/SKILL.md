@@ -34,17 +34,24 @@ need or an ingredient that should filter products everywhere («پوست خشک�
 instead, or as both.
 
 
-## Fix a suggestion by its #id (owner, 2026-12-17)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-collections`: new collections and products to add to one. Unless the
-user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
-suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
-`marketing_get_suggestion` (`for_skill: hutana-collections`), check it still applies, **explain it in very simple Persian first**
-(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
-the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
-click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
-database, the server or an account yourself, and never change the suggestion's status. Inside
-`hutana-marketing-pipeline`, always analyse.
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-collections`: new collections and products to add to one. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-collections`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
+
 ## Ground rules
 
 1. **Read only.** The deliverable is the PDF. If the user asks you to create or change a collection, say that an
@@ -159,11 +166,10 @@ Prefer fewer, strong collections (about 6–24 sellable products each) over many
 cross categories, brands or price bands by intent, need, season or occasion. A collection that is only a copy of one
 category adds nothing.
 
-### 5. Check with the user
+### 5. Settle the list yourself
 
-Before writing the PDF, show a short summary in chat (the verdicts on existing collections and the list of new ideas
-with member counts) and ask with AskUserQuestion whether to drop or add any. Don't wait if the user asked for the
-report straight away.
+Don't ask (owner, 2026-12-18): settle the verdicts on existing collections and the new ideas from the data, and go on
+to the PDF and the suggestions. The user drops or changes them in «پیشنهادها».
 
 ### 6. Write the PDF
 

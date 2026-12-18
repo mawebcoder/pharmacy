@@ -1,6 +1,6 @@
 ---
 name: hutana-keyword-strategy
-description: Senior SEO and digital-marketer keyword strategy for hutana.ir, read-only. Builds the one keyword map Hutana works from: 100–200 keyword ideas in the categories the user picks (from Search Console, Google Trends, the catalog, the earlier marketing runs and web research), each sorted by search intent (transactional, commercial investigation, informational, navigational) and scored on demand, difficulty, intent, business value, ranking opportunity and content advantage, then grouped into 3–5 clusters chosen by stock and margin, with 20–30 target keywords, Google's first page read for each (in the built-in browser), one owner page per keyword (category, subcategory, brand, tag, collection, product or guide page) and the content it needs, and a 90-day plan. A measure mode, run monthly, compares Search Console against the saved map: impressions, clicks, position and the ranking page per keyword. Saves the run on the server for «راهبرد کلمات کلیدی» in the marketing panel and its page work for «پیشنهادها», sent to hutana-seo-optimize, hutana-tags, hutana-landing-pages' page types and developers. It never changes the site. Runs as step 13 of the marketing pipeline. Use when the user asks for keyword research, a keyword strategy or map, target keywords, which keyword each page should rank for, low-competition keywords, keyword clusters, a 90-day SEO keyword plan, or how the target keywords are moving on hutana.ir.
+description: Senior SEO and digital-marketer keyword strategy for hutana.ir, read-only. Builds the one keyword map Hutana works from: 100–200 keyword ideas in the categories it picks from the evidence (or the user's message names) (from Search Console, Google Trends, the catalog, the earlier marketing runs and web research), each sorted by search intent (transactional, commercial investigation, informational, navigational) and scored on demand, difficulty, intent, business value, ranking opportunity and content advantage, then grouped into 3–5 clusters chosen by stock and margin, with 20–30 target keywords, Google's first page read for each (in the built-in browser), one owner page per keyword (category, subcategory, brand, tag, collection, product or guide page) and the content it needs, and a 90-day plan. A measure mode, run monthly, compares Search Console against the saved map: impressions, clicks, position and the ranking page per keyword. Saves the run on the server for «راهبرد کلمات کلیدی» in the marketing panel and its page work for «پیشنهادها», sent to hutana-seo-optimize, hutana-tags, hutana-landing-pages' page types and developers. It never changes the site. Runs as step 13 of the marketing pipeline. Use when the user asks for keyword research, a keyword strategy or map, target keywords, which keyword each page should rank for, low-competition keywords, keyword clusters, a 90-day SEO keyword plan, or how the target keywords are moving on hutana.ir.
 ---
 
 # Keyword strategy for hutana.ir (senior SEO and digital marketer)
@@ -29,6 +29,16 @@ Read before working:
 - `../hutana-tags/references/where-tags-show.md`: concern and ingredient keywords belong to tag pages.
 - `../hutana-seo-optimize/references/google-guidelines.md`: Google's rules; they outrank any ranking trick.
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
+
+## Analysis only: suggestions, no questions (owner, 2026-12-18)
+
+This skill always runs in analysis mode (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), alone or
+inside `hutana-marketing-pipeline`, and **that rule wins over every «ask» or «wait» below**: its only writes are its
+run and its suggestions on «پیشنهادها»; it never changes the server, the site, the code, the database or a Google
+account, and never asks the user anything (no permission, list to confirm, choice or missing source). It decides
+from the data and says why in its run, and puts what it cannot read in `gaps` with what the user can do
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). A suggestion it saves is applied only when the user gives its
+`#id` to the fixing skill, which explains it and asks before applying.
 
 ## Ground rules
 
@@ -83,13 +93,14 @@ distance, CTR leaks), `hutana-google-trends` (winning wording, rising queries, s
 background only, since inside a pass they run after this skill. Fetch yourself only what is missing or older than 30
 days. If the server doesn't answer, say so and stop (skill `hutana-seo-mcp-setup`).
 
-Then ask the user with AskUserQuestion, unless they already said it:
-- **Categories** to start with (multi-select from the top-level categories in `catalog_list_categories`, e.g. skin and
-  face care, hair care, sunscreen, supplements, personal care, makeup).
-- **Intent focus**: buying keywords, buying and comparison (recommended for a new domain), or buying, comparison and
-  information.
-- **Supply**: anything they know that the catalog doesn't show (a category they can restock fast, a brand with better
-  margin, a supplier problem).
+Then settle the scope yourself, without asking (owner, 2026-12-18), unless the user's message already says it, and
+write what you picked and why in the run:
+- **Categories** to start with: the top-level categories in `catalog_list_categories` with the most Search Console
+  impressions, Trends demand, products for sale and margin (e.g. skin and face care, hair care, sunscreen,
+  supplements, personal care, makeup).
+- **Intent focus**: buying and comparison (right for a new domain), unless the data shows otherwise.
+- **Supply**: what the catalog, stock and margins show; what only the user knows (a fast restock, a supplier problem)
+  goes in `gaps` for the next run.
 
 ### 2. Keyword ideas (100–200, Persian, the way shoppers type them)
 From, in this order, keeping each idea's source:
@@ -131,10 +142,9 @@ Read Google's first page for the tier A and B candidates in the built-in browser
 `content_advantage` and the page type.
 
 ### 4. Clusters and targets
-Group into clusters and rank them (`references/keyword-scoring.md` → «Clusters»). Show the user, in one message, the
-ranked clusters with their keywords, impressions, products for sale and margin, and the proposed 20–30 tier A targets,
-and ask with AskUserQuestion which 3–5 clusters to work on and whether to add or drop keywords. Wait for the answer;
-inside the pipeline too.
+Group into clusters and rank them (`references/keyword-scoring.md` → «Clusters»). Pick the top 3–5 clusters and the
+20–30 tier A targets by that ranking yourself, without asking (owner, 2026-12-18), and keep the ranked list in the run
+so the user can see what was left out.
 
 ### 5. Map each target to its owner page
 For every target and its supporting keywords, pick the owner page with the cheapest type that fits
@@ -212,7 +222,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   `../hutana-marketing-analysis/references/fix-a-suggestion.md`; spelling variants as one `hutana-search-synonyms`
   suggestion. They stay `proposed`. Don't save one that repeats an open suggestion of `search-seo-strategist` or
   `hutana-landing-pages` (from an earlier pass) for the same page: name its `#id` in your finding instead.
-- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 23 asks once for the whole pass.
+- Ask nothing and assign nothing (`fix-a-suggestion.md` § 3): the user hands the suggestions out in «پیشنهادها».
 
 ### 8. Reply
 In chat: the executive summary (5–8 bullets: the clusters chosen, the first owner pages to fix, the keywords closest
@@ -223,7 +233,7 @@ scratchpad and give its path; never claim it was saved.
 ## Measure mode
 
 1. `marketing_get_context`, then `marketing_get_analysis` on the newest run of this skill whose datasets include
-   `keyword_map` (a plan run, or a measure run that carried it forward). If there is none, say so and offer plan mode.
+   `keyword_map` (a plan run, or a measure run that carried it forward). If there is none, run plan mode instead, without asking.
 2. For the map's keywords, `gsc_query_performance` by `query` + `page` for the last 28 days (ending three days ago) and
    `gsc_compare_periods` against the 28 days before; for tier A owner pages, `gsc_inspect_url`.
 3. Per keyword: impressions, clicks, CTR and position now and before, whether the ranking page is the owner page, and

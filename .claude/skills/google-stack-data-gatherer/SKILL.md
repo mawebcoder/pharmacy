@@ -7,8 +7,18 @@ description: Queries all connected Google marketing and telemetry tools (Search 
 
 Collect clean, auditable snapshots from every connected Google tool **one by one**.
 
+## Analysis only: suggestions, no questions (owner, 2026-12-18)
+
+This skill always runs in analysis mode (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), alone or
+inside `hutana-marketing-pipeline`, and **that rule wins over every «ask» or «wait» below**: its only writes are its
+run and its suggestions on «پیشنهادها»; it never changes the server, the site, the code, the database or a Google
+account, and never asks the user anything (no permission, list to confirm, choice or missing source). It decides
+from the data and says why in its run, and puts what it cannot read in `gaps` with what the user can do
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). A suggestion it saves is applied only when the user gives its
+`#id` to the fixing skill, which explains it and asks before applying.
+
 ## Rules
-* **One-by-One Reporting:** Run and report each tool check sequentially. If a tool, MCP server, or account is not available in the current environment, stop and ask the user to handle it (`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»); mark it `Not available` only after they say to go on without it.
+* **One-by-One Reporting:** Run and report each tool check sequentially. If a tool, MCP server, or account is not available in the current environment, mark it `Not available` with what the user can do and go on, without asking (`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»).
 * **Read-Only Only:** Never call write, mutate, create, update, delete, publish, or submit endpoints during data gathering.
 * **Respect Data Lag & Quotas:** Exclude the most recent ~3 days in GSC performance comparisons, note GA4 reporting lag/thresholding/sampling if present, and stay within URL Inspection rate limits.
 

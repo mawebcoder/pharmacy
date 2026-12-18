@@ -17,6 +17,16 @@ Read first:
 - `references/save-run.md`: the save calls, payload, datasets and error handling. **Follow it exactly.**
 - `../hutana-seo-optimize/references/google-guidelines.md`: what Google rewards and penalizes; these rules outrank any trick.
 
+## Analysis only: suggestions, no questions (owner, 2026-12-18)
+
+This skill always runs in analysis mode (`references/fix-a-suggestion.md` § 1), alone or
+inside `hutana-marketing-pipeline`, and **that rule wins over every «ask» or «wait» below**: its only writes are its
+run and its suggestions on «پیشنهادها»; it never changes the server, the site, the code, the database or a Google
+account, and never asks the user anything (no permission, list to confirm, choice or missing source). It decides
+from the data and says why in its run, and puts what it cannot read in `gaps` with what the user can do
+(`references/save-run.md` → «Sources the agent cannot read»). A suggestion it saves is applied only when the user gives its
+`#id` to the fixing skill, which explains it and asks before applying.
+
 ## When other skills already ran
 
 If the user ran `hutana-marketing-pipeline`, the earlier skills of the same pass already saved their runs. Read them
@@ -172,6 +182,5 @@ critical risk; 3 = nice to have. For rewrites put the current text in `before` a
 applies it, never `manual`; table in `references/fix-a-suggestion.md` § 3): new tags → `hutana-tags`, text and category moves →
 `hutana-seo-optimize`, code → `product-ux-codebase-growth`. Seasonal moves carry their go-live date in `detail`, and GA4
 events are not suggestions here: name `hutana-analytics-events` as the way to add them. They stay `proposed`: never
-change their status without the user's yes in chat. After saving, ask the user who is responsible for each group
-(`references/fix-a-suggestion.md` § 3); inside the pipeline don't ask and assign nothing (suggestions only, owner
-2026-12-17).
+change their status. After saving, ask nothing and assign nothing, alone or inside the pipeline
+(`references/fix-a-suggestion.md` § 3; owner, 2026-12-17 and 2026-12-18).

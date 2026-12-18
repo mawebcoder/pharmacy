@@ -7,8 +7,18 @@ description: Inspects the application codebase and database in read-only mode to
 
 Gather ground-truth technical and business data from the codebase and database **one check at a time**.
 
+## Analysis only: suggestions, no questions (owner, 2026-12-18)
+
+This skill always runs in analysis mode (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), alone or
+inside `hutana-marketing-pipeline`, and **that rule wins over every «ask» or «wait» below**: its only writes are its
+run and its suggestions on «پیشنهادها»; it never changes the server, the site, the code, the database or a Google
+account, and never asks the user anything (no permission, list to confirm, choice or missing source). It decides
+from the data and says why in its run, and puts what it cannot read in `gaps` with what the user can do
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). A suggestion it saves is applied only when the user gives its
+`#id` to the fixing skill, which explains it and asks before applying.
+
 ## Rules
-* **One-by-One Reporting:** Run and report each codebase and database check sequentially. When a file, schema or DB tool can't be read, ask the user to handle it (`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»); mark it `Not available` only after they say to go on without it.
+* **One-by-One Reporting:** Run and report each codebase and database check sequentially. When a file, schema or DB tool can't be read, mark it `Not available` with what the user can do and go on, without asking (`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»).
 * **Safe Read-Only Queries Only:** Never run `INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `TRUNCATE`, or unapproved migrations. Enforce row limits (`LIMIT`), select only needed columns, and **never** expose passwords, API keys, tokens, or personal user PII (names, emails, phones, addresses, prescriptions/health records, payment details).
 * **Deterministic Math:** Compute counts, totals, margins, and conversion rates via SQL/scripts rather than mental estimation.
 

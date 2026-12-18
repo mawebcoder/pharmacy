@@ -1,6 +1,6 @@
 ---
 name: hutana-guide-content
-description: Senior SEO content strategist and health-content writer for hutana.ir's guide pages («راهنماهای آموزشی»), the informational side of the keyword map. Plan mode (default) reads the hutana-keyword-strategy map, Search Console question queries («چیست»، «چطور»، «تفاوت»، «علت»، «بهترین … برای …»), Google Trends, the AI visibility run, the catalog and the existing static pages, then suggests the guides Hutana should publish: each with its H1, slug, main and supporting keywords, the commercial hub and products it supports, its outline, FAQ, internal links and whether it needs a pharmacist's review. It shows the list and waits for the user's edits and yes, then saves the run for «راهنماهای آموزشی» and one suggestion per guide in «پیشنهاد راهنماها» (both under «محتوا و راهنماها» in the marketing panel). Runs as step 20 of the marketing pipeline (plan mode). Write mode (a suggestion's #id) drafts one guide in Persian from catalog facts and cited sources, shows it, and only after the user's yes stages its title, body, SEO title and meta on the admin's draft page (seo_stage_metadata_update), then applies only the ids the user confirms (seo_apply_proposals). Pages are created and published by an admin, after a pharmacist's review for health topics. Use when the user asks for guides, articles, blog posts, informational or educational content, «مقاله», «راهنما», topical authority, or content for informational keywords on hutana.ir.
+description: Senior SEO content strategist and health-content writer for hutana.ir's guide pages («راهنماهای آموزشی»), the informational side of the keyword map. Plan mode (default) reads the hutana-keyword-strategy map, Search Console question queries («چیست»، «چطور»، «تفاوت»، «علت»، «بهترین … برای …»), Google Trends, the AI visibility run, the catalog and the existing static pages, then suggests the guides Hutana should publish: each with its H1, slug, main and supporting keywords, the commercial hub and products it supports, its outline, FAQ, internal links and whether it needs a pharmacist's review. It picks the guides itself and asks nothing (owner, 2026-12-18), then saves the run for «راهنماهای آموزشی» and one suggestion per guide in «پیشنهاد راهنماها» (both under «محتوا و راهنماها» in the marketing panel). Runs as step 20 of the marketing pipeline (plan mode). Write mode (only when the user gives a suggestion's #id) analyses the suggestion, explains it, asks whether to go ahead, then drafts one guide in Persian from catalog facts and cited sources, shows it, and only after the user's yes stages its title, body, SEO title and meta on the admin's draft page (seo_stage_metadata_update), then applies only the ids the user confirms (seo_apply_proposals). Pages are created and published by an admin, after a pharmacist's review for health topics. Use when the user asks for guides, articles, blog posts, informational or educational content, «مقاله», «راهنما», topical authority, or content for informational keywords on hutana.ir.
 ---
 
 # Guide content for hutana.ir (senior SEO content strategist)
@@ -13,12 +13,15 @@ with their hubs.
 
 Two modes:
 
-- **plan** (default; always inside `hutana-marketing-pipeline`): which guides to publish, in what order. Saves a run
-  and one suggestion per guide. Writes nothing on the site.
-- **write** (`/hutana-guide-content #<id>`, or the user names a guide): writes one guide and puts it on its page
-  through the staged gates. Follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1–2: outside the
-  pipeline, when the user's message doesn't say which, ask first «تحلیل و پیشنهاد» (plan) or «اجرای پیشنهاد» (write). Before writing, explain the suggestion in very simple Persian
-  (what guide, why it was suggested, what will go on the page) and ask whether to go ahead.
+- **plan** (analysis mode; the default, always inside `hutana-marketing-pipeline` and whenever no suggestion `#id` is
+  given): which guides to publish, in what order. Saves a run and one suggestion per guide, nothing else. Writes
+  nothing on the site and **asks the user nothing** (owner, 2026-12-18): it picks the guides and their order from the
+  evidence and says why in the run; every «ask» or «wait» in plan mode below is skipped.
+- **write** (fix mode: `/hutana-guide-content #<id>`): writes one guide and puts it on its page through the staged
+  gates. Follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: analyse the suggestion on the
+  application (the page, the hub, the products, what ranks today), explain it in very simple Persian (what guide, why
+  it was suggested, what will go on the page) and ask whether to go ahead; then every gate of write mode below.
+  The mode comes from the user's message, never from a question.
 
 Read before working:
 - `references/guide-writing.md`: what a Hutana guide looks like, sources, Persian and health wording. **Follow it
@@ -77,9 +80,9 @@ without Hutana), `hutana-landing-pages` (guide pages it proposed), `hutana-categ
 Fetch yourself only what is missing or older than 30 days. If the server doesn't answer, say so and stop (skill
 `hutana-seo-mcp-setup`).
 
-Ask the user with AskUserQuestion, unless they already said it or the keyword map's run records it: which
-**categories** to write for, and how many guides they can publish and get reviewed **per month** (one or two is
-realistic for a pharmacist's review).
+Don't ask (owner, 2026-12-18): take the **categories** from the user's message or the keyword map's run, else the ones
+with the most informational demand and margin; plan **two guides a month** (realistic for a pharmacist's review)
+unless the user's message says otherwise. Say what you picked in the run.
 
 ### 2. Candidate questions
 From, in this order, keeping each one's source:
@@ -108,8 +111,8 @@ skill first) as `keyword-scoring.md` says; note the result types and what the to
   how to choose, pharmacist's notes);
 - YMYL or not, and the priority (1–3) with impact and effort.
 
-Show the user, in one message, the ranked guides as a table plus each outline, and ask with AskUserQuestion which to
-keep, drop or change. **Wait for the answer, inside the pipeline too.**
+Keep the ranked guides with their outlines for the run and the suggestions; don't ask which to keep (owner,
+2026-12-18). The user drops or changes them in «پیشنهاد راهنماها».
 
 ### 4. Save the run
 Follow `../hutana-marketing-analysis/references/save-run.md`:
@@ -130,7 +133,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   `hutana-guide-content`, and in `detail`: the supporting keywords, the hub, the products, the outline, the FAQ, the
   links in and out, the sources to read and «نیاز به بازبینی داروساز» for health guides. Improving an existing page
   is a suggestion too (same fixer). They stay `proposed`. Don't repeat an open suggestion: name its `#id` instead.
-- Then ask who is responsible (`fix-a-suggestion.md` § 3). Inside the pipeline, step 23 asks once for the whole pass.
+- Ask nothing and assign nothing (`fix-a-suggestion.md` § 3): the user hands the suggestions out in «پیشنهادها».
 
 ### 5. Reply
 The executive summary (3–6 bullets), the guide table with each suggestion's `#id`, the `analysis_id`, the run page

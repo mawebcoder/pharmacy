@@ -16,6 +16,16 @@ Read before working:
 - `../hutana-seo-mcp/references/google-guidance.md` (page experience) and `../hutana-seo-mcp/references/seo-rules.md`.
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 
+## Analysis only: suggestions, no questions (owner, 2026-12-18)
+
+This skill always runs in analysis mode (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), alone or
+inside `hutana-marketing-pipeline`, and **that rule wins over every «ask» or «wait» below**: its only writes are its
+run and its suggestions on «پیشنهادها»; it never changes the server, the site, the code, the database or a Google
+account, and never asks the user anything (no permission, list to confirm, choice or missing source). It decides
+from the data and says why in its run, and puts what it cannot read in `gaps` with what the user can do
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). A suggestion it saves is applied only when the user gives its
+`#id` to the fixing skill, which explains it and asks before applying.
+
 ## Ground rules
 
 1. **Read only.** `speed_field_data`, `speed_field_history`, `speed_lab_test`, `seo_audit_core_web_vitals_and_images`,
@@ -37,9 +47,9 @@ Read before working:
 `marketing_get_context` (`pagespeed` must be true; if not, say `PAGESPEED_API_KEY` is missing, see
 `hutana-seo-mcp-setup`, and stop); this pass's `app-db-data-gatherer` and `hutana-ecommerce-seo` runs.
 If a speed tool answers `pagespeed_failed` with `403 Permission denied`, the key's Google Cloud project lacks the
-APIs: ask the user to enable «PageSpeed Insights API» and «Chrome UX Report API» there, and wait
-(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). Only if they say to go on
-without it, run the lab tests with a local Lighthouse when one is installed and put the field data in `gaps`.
+APIs: don't ask or wait (owner, 2026-12-18). Run the lab tests with a local Lighthouse when one is installed, and put
+the field data in `gaps` with the fix: enable «PageSpeed Insights API» and «Chrome UX Report API» on that project
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»).
 
 ### 2. Field data (real users)
 - The whole site: `speed_field_data` with no path, `PHONE` then `DESKTOP`.

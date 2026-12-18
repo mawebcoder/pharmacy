@@ -21,6 +21,16 @@ Read before working:
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 - `../hutana-seo-optimize/references/google-guidelines.md`: Google's rules; they outrank any ranking trick.
 
+## Analysis only: suggestions, no questions (owner, 2026-12-18)
+
+This skill always runs in analysis mode (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), alone or
+inside `hutana-marketing-pipeline`, and **that rule wins over every «ask» or «wait» below**: its only writes are its
+run and its suggestions on «پیشنهادها»; it never changes the server, the site, the code, the database or a Google
+account, and never asks the user anything (no permission, list to confirm, choice or missing source). It decides
+from the data and says why in its run, and puts what it cannot read in `gaps` with what the user can do
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). A suggestion it saves is applied only when the user gives its
+`#id` to the fixing skill, which explains it and asks before applying.
+
 ## Ground rules
 
 1. **Read only.** Only Google Trends pages, the user's CSV exports, `gsc_*`, `catalog_list_*`, `seo_map_keywords_to_urls`
@@ -61,8 +71,8 @@ keywords and pages), and cite them in `sources`. If the server doesn't answer, s
 - **Calendar:** from today's date, the product types of the next 3 months (winter dry skin and lips, Yalda gifts,
   Nowruz gifts and hair dye, spring and summer sunscreen, back-to-school, Black Friday).
 - Group the seeds into **comparison sets of at most 5** that belong together (one product type and its synonyms; 3–5
-  brands of one category; product types of one season). Show the user the seed list and sets in one short message
-  before collecting and wait for their edits or yes, also inside the pipeline (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
+  brands of one category; product types of one season). Don't ask the user to confirm them (owner, 2026-12-18):
+  list the seeds and sets in the run so the next run can be adjusted.
 
 ### 3. Collect from Google Trends (`references/reading-trends.md`)
 For every set, with Iran (`geo=IR`), the past 5 years and Web search; and for the main product types also the past 12
@@ -76,10 +86,9 @@ months and Google Shopping:
 
 Go in this order (owner, 2026-12-12): the **built-in browser** (`mcp__Claude_Browser__*`), always and without asking
 the user; **Claude in Chrome** only when the built-in browser is missing or blocked; **CSV exports** only for the sets
-no browser could read; then **Not available** in `gaps`. For the CSV step, **stop and ask the user to download the
-exports and wait for them**, also inside the pipeline: the links, files and folder are in
-`references/reading-trends.md` → «CSV fallback». Never reuse an earlier run's exports unless the user picks that, and
-never skip Trends without asking. Record for every set where its data came from (`builtin_browser`, `chrome`, `csv`, or not available)
+no browser could read; then **Not available** in `gaps`. For the CSV step, never ask or wait (owner, 2026-12-18):
+read the exports already in the folder, and put the sets with no files in `gaps` with the links and folder the user
+can fill for the next run (`references/reading-trends.md` → «CSV fallback»). Record for every set where its data came from (`builtin_browser`, `chrome`, `csv`, or not available)
 and the date read.
 
 ### 4. Analyse
@@ -99,10 +108,9 @@ and the date read.
 - **Declines:** product types losing interest year over year, so effort and stock move elsewhere.
 - Mark everything read from Trends `observed`; dates you derived (go-live, rise start) and any impact are `assumption`.
 
-### 5. Check with the user
-Show a short summary in chat (the next 3 months of the calendar, the top 5 rising queries with their action, wording
-changes) and ask with AskUserQuestion whether to add or drop anything before saving. Skip the wait only when they asked
-for the result straight away, never inside the pipeline (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
+### 5. Settle the findings yourself
+Don't ask (owner, 2026-12-18): settle the calendar, the rising queries with their action and the wording changes from
+the data, and save them.
 
 ### 6. Save the run (every run)
 Follow `../hutana-marketing-analysis/references/save-run.md`:

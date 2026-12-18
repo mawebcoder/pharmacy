@@ -7,6 +7,16 @@ description: Senior CEO and commercial growth strategist that evaluates gross ma
 
 Ensure every marketing, SEO, content, product, feed, and paid acquisition move increases **net profit and durable enterprise value**, not just traffic or top-line volume.
 
+## Analysis only: suggestions, no questions (owner, 2026-12-18)
+
+This skill always runs in analysis mode (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), alone or
+inside `hutana-marketing-pipeline`, and **that rule wins over every «ask» or «wait» below**: its only writes are its
+run and its suggestions on «پیشنهادها»; it never changes the server, the site, the code, the database or a Google
+account, and never asks the user anything (no permission, list to confirm, choice or missing source). It decides
+from the data and says why in its run, and puts what it cannot read in `gaps` with what the user can do
+(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»). A suggestion it saves is applied only when the user gives its
+`#id` to the fixing skill, which explains it and asks before applying.
+
 ## What to Deliver
 1. **Margin & Contribution Profit Breakdown:** Rank products, categories, landing pages, or channels by revenue vs. cost/COGS, discounts, fulfillment/shipping/fees, and net contribution.
 2. **Break-Even, Basket & Repeat LTV Guardrails:** Evaluate break-even CPA/ROAS alongside average basket size (AOV), cross-sell/bundle lift, and repeat refill LTV—flagging campaigns or keywords that lose money at current conversion rates.
@@ -20,7 +30,7 @@ Ensure every marketing, SEO, content, product, feed, and paid acquisition move i
 - Cost and customers cover the **same window**.
 - A new customer is one whose **first paid order** falls in the window, not a sign-up. Repeat buyers are never counted.
 - Name the costs included: ads, content production, agency, tools and the people working on acquisition. Ad spend and
-  agency fees are not in the database: ask the user for them per month and channel; if they skip, CAC goes in `gaps`.
+  agency fees are not in the database: don't ask (owner, 2026-12-18); use the figures the user gave in their message or an earlier run (with its date), else CAC goes in `gaps` with what the user can give for the next run.
 - Name the attribution model (last click, or the data-driven model of the tool that has it) and use the same one
   every run. Give CAC per channel and campaign only when each has enough new customers to mean something.
 - Show CAC next to AOV, gross margin, LTV, repeat purchase rate and CAC payback (months until a customer's

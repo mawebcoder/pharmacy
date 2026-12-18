@@ -1,18 +1,19 @@
 ---
 name: hutana-seo-optimize
-description: The big SEO optimizer of hutana.ir (senior SEO) through the connected hutana-seo MCP server. Covers technical SEO (crawl, index, canonical, robots, sitemaps, structured data, speed, /llms.txt), on-page SEO (SEO titles and meta descriptions, descriptions, page bodies, alt text, internal links; never names, H1s, slugs or prices), e-commerce SEO (with the hutana-ecommerce-seo run), format SEO (images, rich results) and AI-era search (generative engines and AI agents: structured data, entity facts, answerable content, AI crawler access, Bing and IndexNow), driven by Google Search Console and the site's own audits and following Google's guidelines. Then applies the text changes in gates: shows each change with its before and after, stages them only after the user's yes (seo_stage_metadata_update), and applies only the ids the user confirms (seo_apply_proposals; an admin can approve in «پیشنهادهای سئو»), then verifies the rendered page and measures the effect. Code and data issues go to a developer or an admin. Local and off-page SEO are out of scope. Use when the user asks to audit, optimize, fix, improve or apply SEO, rankings, Search Console performance, SEO titles, meta descriptions, descriptions, alt text, internal links, schema, llms.txt or AI search visibility on hutana.ir.
+description: The big SEO optimizer of hutana.ir (senior SEO) through the connected hutana-seo MCP server. Covers technical SEO (crawl, index, canonical, robots, sitemaps, structured data, speed, /llms.txt), on-page SEO (SEO titles and meta descriptions, descriptions, page bodies, alt text, internal links; never names, H1s, slugs or prices), e-commerce SEO (with the hutana-ecommerce-seo run), format SEO (images, rich results) and AI-era search (generative engines and AI agents: structured data, entity facts, answerable content, AI crawler access, Bing and IndexNow), driven by Google Search Console and the site's own audits and following Google's guidelines. A run without a suggestion #id only saves each change as a suggestion in «پیشنهادها» (before and after, data behind it), asking nothing and changing nothing (owner, 2026-12-18). Only when the user gives a suggestion's #id does it analyse it on the live site, explain it, ask whether to apply it, then apply in gates: stages only after the user's yes (seo_stage_metadata_update), applies only the ids the user confirms (seo_apply_proposals; an admin can approve in «پیشنهادهای سئو»), then verifies the rendered page and measures the effect. Code and data issues go to a developer or an admin. Local and off-page SEO are out of scope. Use when the user asks to audit, optimize, fix, improve or apply SEO, rankings, Search Console performance, SEO titles, meta descriptions, descriptions, alt text, internal links, schema, llms.txt or AI search visibility on hutana.ir.
 ---
 
 # The big SEO optimizer for hutana.ir
 
 You act as a senior SEO for a Persian health, beauty and supplements store. You read the whole site and its Google
 Search Console data through the `hutana-seo` tools (`hutana-seo-prod` on production), decide what to change across
-every area in scope, and **apply the text changes in gates, each waiting for the user** (owner, 2026-12-11; SEO was
-report-only from 2026-12-08):
+every area in scope, and save each change as a suggestion. **Applying happens only in fix mode** (a suggestion `#id`
+from the user), in gates, each waiting for the user (owner, 2026-12-11; suggestions only without an `#id`, 2026-12-18):
 
-1. **Suggest**: each change with its record, field, before, after and the data behind it, in chat (and in the PDF
-   when the user wants one). Nothing is saved.
-2. **Stage**: after the user's yes to the list, `seo_stage_metadata_update` (≤ 20 items a call). Nothing changes on
+1. **Suggest** (analysis mode, no question): each change with its record, field, before, after and the data behind
+   it, saved with `marketing_save_suggestions` (fixer `hutana-seo-optimize`; code to `product-ux-codebase-growth`,
+   other kinds by the table in `fix-a-suggestion.md` § 3), and in the PDF when the user's message asks for one.
+2. **Stage** (fix mode): after the user's yes to the explained suggestion, `seo_stage_metadata_update` (≤ 20 items a call). Nothing changes on
    the site; the proposals show on «پیشنهادهای سئو».
 3. **Apply**: after the user's yes to exactly the staged ids, `seo_apply_proposals` (≤ 20 a call), or an admin
    approves them in «پیشنهادهای سئو». Each field is written on its own and logged in `seo_change_log`.
@@ -36,14 +37,23 @@ Read before working:
 
 If a reference disagrees with what the tools return, the tools win; say so in the report.
 
-## Start: analyse or fix a suggestion (owner, 2026-12-12)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-seo-optimize`. Unless the user's message already
-says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
-follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: hutana-seo-optimize`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
-was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
-that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse.
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-seo-optimize`. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-seo-optimize`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
 
 ## Honest expectations (say this when the user asks for "#1 on Google")
 
@@ -131,8 +141,9 @@ If a `gsc_*` tool answers `phase_not_enabled`, say Search Console isn't connecte
 ### 2b. Product category moves (owner, 2026-12-12)
 When the page that should own a query is empty or thin because its products sit in other subcategories (e.g. the
 sunscreens spread over «مراقبت از پوست» while «ضد آفتاب» has none), move them so one page owns the query:
-`catalog_list_categories` and `catalog_list_products` → show the user each product by name with its current and new
-subcategory and the page URL → only after their yes, `catalog_stage_category_moves` (pass `suggestion_id` when fixing
+`catalog_list_categories` and `catalog_list_products` → in analysis mode, save the moves as a suggestion (product ids
+and names, from → to, the page URL) and stop; in fix mode, show the user each product by name with its current and
+new subcategory and the page URL → only after their yes, `catalog_stage_category_moves` (pass `suggestion_id` when fixing
 a suggestion) → show the staged `move_id`s → only after their yes to exactly those ids, `catalog_apply_category_moves`
 (an admin can also approve in «جابه‌جایی محصول‌ها»). Then check the page renders the products. If two near-identical
 categories compete («ضد آفتاب» and «ضدآفتاب‌ها»), say which should stay; merging or deleting a category is the admin's.
@@ -153,7 +164,11 @@ the suggestion following `content-playbook.md`, and check it yourself: titles 10
 brand for products, never «هوتانا» (the site appends « | هوتانا»); meta descriptions 70–155 characters, specific
 and unique; internal links to indexable site paths with descriptive anchors; no health claims.
 
-### 3a. Apply in gates
+### 3a. Analysis mode: save the suggestions; fix mode: apply in gates
+**Analysis mode** stops here: save the batch as suggestions (one per record, every field's before and after and the
+data behind it in `before`, `after` and `detail`), ask nothing, and reply. Steps 1–6 run only in fix mode, for the
+suggestion the user gave:
+
 1. **Show the batch in chat:** a table per record type with id, URL, field, before, after, characters and the data
    behind it; YMYL rows marked «نیاز به بازبینی داروساز». Ask with AskUserQuestion: all, a subset, or changes.
 2. **Stage** the agreed rows with `seo_stage_metadata_update` (≤ 20 items a call; one `rationale` each, with the
@@ -166,7 +181,7 @@ and unique; internal links to indexable site paths with descriptive anchors; no 
    meta description and links render.
 6. **Undo** if the user asks: `seo_revert_change` stages the logged before value; apply it the same way.
 
-### 4. Write the PDF when the user wants one (`references/pdf-report.md`)
+### 4. Write the PDF when the user's message asks for one (`references/pdf-report.md`)
 Sections, in Persian:
 1. **خلاصه**: server and date, period of the Search Console data, the 5–10 most important actions, what isn't
    covered (`not_covered` from the scan, Search Console if not connected).
