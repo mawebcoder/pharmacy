@@ -23,6 +23,10 @@ return [
     // patterns and this threshold can be set in the admin («تنظیمات پیامک»), which wins over .env.
     'low_credit_below' => (int) env('SMS_LOW_CREDIT_BELOW', 1_000_000),
 
+    // «ارسال سفارش» also carries a link to the customer's order page, where the invoice is (owner, 2026-12-19), as its
+    // fourth variable. Turn it on only once the provider's pattern has that variable, or the send is refused.
+    'order_link_in_shipped' => (bool) env('SMS_ORDER_LINK_IN_SHIPPED', false),
+
     'providers' => [
         'melipayamak' => [
             'username' => env('MELIPAYAMAK_USERNAME'),

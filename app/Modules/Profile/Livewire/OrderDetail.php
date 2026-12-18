@@ -23,6 +23,7 @@ use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Exceptions\ParcelCheckTooSoon;
 use App\Modules\Shipping\Exceptions\TipaxRequestFailed;
+use App\Modules\Shipping\Queries\OrderParcels;
 use App\Modules\Shipping\Queries\ParcelTrackingStatus;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -202,9 +203,9 @@ final class OrderDetail extends Component
 
     /**
      * «استعلام از سرویس ارسال» (owner, 2026-11-19): asks the carrier now, an hour after its last successful answer at
-     * the soonest; the answer shows in the parcel box.
+     * the soonest; the answer shows in the parcel box. An order in several boxes asks for each box (owner, 2026-12-18).
      */
-    public function inquireParcel(ParcelTrackingStatus $parcels): void
+    public function inquireParcel(ParcelTrackingStatus $parcels, OrderParcels $orderParcels): void
     {
         $order = $this->ownOrder($this->orderId);
 
@@ -212,29 +213,43 @@ final class OrderDetail extends Component
             return;
         }
 
-        try {
-            $parcels->checkIfDue($order->getId(), (string) $order->getTrackingCode());
-            $this->parcelNotice = 'آخرین وضعیت مرسوله از سرویس ارسال دریافت شد.';
-        } catch (ParcelCheckTooSoon $tooSoon) {
-            $this->parcelNotice = 'وضعیت مرسوله کمتر از یک ساعت پیش به‌روز شده است؛ '.PersianDigits::toPersian((string) $tooSoon->minutesLeft).' دقیقه دیگر دوباره امتحان کنید.';
-        } catch (TipaxRequestFailed) {
-            $this->parcelNotice = 'سرویس ارسال پاسخ نداد؛ کمی بعد دوباره امتحان کنید.';
+        $asked = 0;
+        $minutesLeft = null;
+        $failed = false;
+
+        foreach ($orderParcels->trackingCodes($order->getId(), $order->getTrackingCode()) as $code) {
+            try {
+                $parcels->checkIfDue($order->getId(), $code);
+                $asked++;
+            } catch (ParcelCheckTooSoon $tooSoon) {
+                $minutesLeft = min($minutesLeft ?? $tooSoon->minutesLeft, $tooSoon->minutesLeft);
+            } catch (TipaxRequestFailed) {
+                $failed = true;
+            }
         }
+
+        $this->parcelNotice = match (true) {
+            $failed => 'سرویس ارسال پاسخ نداد؛ کمی بعد دوباره امتحان کنید.',
+            $asked > 0 => 'آخرین وضعیت مرسوله از سرویس ارسال دریافت شد.',
+            $minutesLeft !== null => 'وضعیت مرسوله کمتر از یک ساعت پیش به‌روز شده است؛ '.PersianDigits::toPersian((string) $minutesLeft).' دقیقه دیگر دوباره امتحان کنید.',
+            default => null,
+        };
     }
 
-    public function render(OrderPayments $payments, ParcelTrackingStatus $parcels, OrderReturns $returns, CustomerAddresses $addresses): View
+    public function render(OrderPayments $payments, ParcelTrackingStatus $parcels, OrderParcels $orderParcels, OrderReturns $returns, CustomerAddresses $addresses): View
     {
         $order = $this->ownOrder($this->orderId)->load(['items', 'statusLogs']);
-        // Tipax's parcel status while the order is on its way (S37); Tipax is asked at most once an hour.
-        $parcel = $order->getStatus() === OrderStatus::OnTheWay && filled($order->getTrackingCode())
-            ? $parcels->for($order->getId(), (string) $order->getTrackingCode())
-            : null;
+        // Tipax's status of each box while the order is on its way (S37); Tipax is asked at most once an hour per box.
+        $trackingCodes = $orderParcels->trackingCodes($order->getId(), $order->getTrackingCode());
+        $trackedParcels = $order->getStatus() === OrderStatus::OnTheWay
+            ? $parcels->forAll($order->getId(), $trackingCodes)
+            : array_map(fn (string $code): array => ['tracking_code' => $code, 'parcel' => null], $trackingCodes);
 
         return view('profile::livewire.order-detail', [
             'order' => $order,
             'checkpoints' => OrderCheckpoints::for($order),
             'reference' => $payments->paidReference($order->getId()),
-            'parcel' => $parcel,
+            'trackedParcels' => $trackedParcels,
             // Returns (S27): the request form within 24 hours of delivery, and the order's returns.
             'mayRequestReturn' => $returns->customerMayRequest($order),
             'returnUntil' => $returns->customerRequestUntil($order),

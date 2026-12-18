@@ -10,6 +10,7 @@ use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Exceptions\OrderRefused;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Shipping\Exceptions\TipaxRequestFailed;
+use App\Modules\Shipping\Queries\OrderParcels;
 use App\Modules\Shipping\Queries\ParcelTrackingStatus;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -26,7 +27,7 @@ final class MarkDeliveredOrders implements ShouldQueue
 
     public int $timeout = 1800;
 
-    public function handle(ParcelTrackingStatus $parcels, ChangeOrderStatus $changeStatus): void
+    public function handle(ParcelTrackingStatus $parcels, OrderParcels $orderParcels, ChangeOrderStatus $changeStatus): void
     {
         $orders = Order::query()
             ->where(Order::COLUMN_STATUS, OrderStatus::OnTheWay)
@@ -37,15 +38,24 @@ final class MarkDeliveredOrders implements ShouldQueue
 
         foreach ($orders as $order) {
             /** @var Order $order */
-            try {
-                $parcel = $parcels->checkNow($order->getId(), (string) $order->getTrackingCode());
-            } catch (TipaxRequestFailed $failed) {
-                Log::warning('Tipax tracking failed for an order on its way.', ['order_id' => $order->getId(), 'reason' => $failed->getMessage()]);
+            // An order in several boxes is delivered once every box is (owner, 2026-12-18).
+            $parcel = null;
 
-                continue;
+            foreach ($orderParcels->trackingCodes($order->getId(), $order->getTrackingCode()) as $code) {
+                try {
+                    $parcel = $parcels->checkNow($order->getId(), $code);
+                } catch (TipaxRequestFailed $failed) {
+                    Log::warning('Tipax tracking failed for an order on its way.', ['order_id' => $order->getId(), 'tracking_code' => $code, 'reason' => $failed->getMessage()]);
+
+                    continue 2;
+                }
+
+                if (! $parcel->isDelivered()) {
+                    continue 2;
+                }
             }
 
-            if (! $parcel->isDelivered()) {
+            if ($parcel === null) {
                 continue;
             }
 

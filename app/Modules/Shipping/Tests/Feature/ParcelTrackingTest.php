@@ -10,6 +10,8 @@ use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Profile\Livewire\OrderDetail;
+use App\Modules\Shipping\Enums\ParcelContent;
+use App\Modules\Shipping\Models\OrderParcel;
 use App\Modules\Shipping\Queries\ParcelTrackingStatus;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -33,12 +35,13 @@ beforeEach(function (): void {
     $this->tipaxDown = false;
     $this->notReceived = false;
     $this->status = 'در حال توزیع';
+    $this->statuses = []; // per tracking code, else $this->status
     Http::fake(fn (Request $request) => match (true) {
         str_ends_with($request->url(), 'Account/token') => Http::response(['accessToken' => 'token-123', 'expiresIn' => 3600]),
         $this->tipaxDown => Http::response('error', 500),
         $this->notReceived => Http::response('null'),
         default => Http::response([
-            'contractCode' => '940512345678901234', 'contractStatusName' => $this->status, 'receiverCityName' => 'اصفهان',
+            'contractCode' => basename($request->url()), 'contractStatusName' => $this->statuses[basename($request->url())] ?? $this->status, 'receiverCityName' => 'اصفهان',
             'terminateBranch' => null, 'assignedAgencyName' => 'نمایندگی اصفهان مرکزی', 'terminateTime' => null,
         ]),
     });
@@ -171,4 +174,31 @@ it('shows the parcel as awaiting pickup while Tipax has no events for it yet', f
         ->call('inquireParcel')
         ->assertDontSee('سرویس ارسال پاسخ نداد')
         ->assertSee('در انتظار دریافت مرسوله در شعبه');
+});
+
+it('shows every box of an order sent in several, each with its own code and status, to the customer and the admin', function (): void {
+    foreach (['940512345678901234', '940512345678909999'] as $index => $code) {
+        (new OrderParcel)->setOrderId($this->order->getId())->setSequence($index + 1)->setTrackingCode($code)
+            ->setItems([])->setItemsWeightG(500)->setTotalWeightG(600)->setDeclaredValue(1_000_000)
+            ->setContentType(ParcelContent::General)->setIsEstimate(false)->save();
+    }
+    $this->statuses = ['940512345678909999' => 'در انتظار جمع‌آوری'];
+    $this->actingAs($this->customer, 'customer');
+
+    livewire(OrderDetail::class, ['order' => $this->order->getId()])
+        ->assertSee(['940512345678901234', '940512345678909999', 'بسته ۲', 'در حال توزیع', 'در انتظار جمع‌آوری']);
+
+    expect(trackingCalls())->toBe(2);
+
+    Filament\Facades\Filament::setCurrentPanel('admin');
+    $this->seed(RolesSeeder::class);
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::Operator)->create(), 'admin');
+
+    livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
+        ->assertSee(['940512345678909999', 'در حال توزیع', 'در انتظار جمع‌آوری'])
+        ->assertSeeHtml('fi-color-info') // each box's badge is coloured by its own status
+        ->callAction('trackParcel')
+        ->assertNotified('وضعیت ۲ بسته از تیپاکس دریافت شد.');
+
+    expect(trackingCalls())->toBe(4);
 });

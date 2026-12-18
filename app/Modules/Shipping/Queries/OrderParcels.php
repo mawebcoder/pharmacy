@@ -16,7 +16,7 @@ use App\Modules\Shipping\Packing\BoxPacker;
 final readonly class OrderParcels
 {
     /**
-     * @return list<array{sequence: int, box: string|null, sizes: string|null, box_weight_g: int, items: list<array{title: string, quantity: int}>, items_weight_g: int, total_weight_g: int, content: string, is_estimate: bool}>
+     * @return list<array{sequence: int, tracking_code: string|null, box: string|null, sizes: string|null, box_weight_g: int, items: list<array{title: string, quantity: int}>, items_weight_g: int, total_weight_g: int, content: string, is_estimate: bool}>
      */
     public function for(int $orderId): array
     {
@@ -29,6 +29,7 @@ final readonly class OrderParcels
 
                 return [
                     'sequence' => $parcel->getSequence(),
+                    'tracking_code' => $parcel->getTrackingCode(),
                     'box' => $box['name'] ?? null,
                     'sizes' => $box === null ? null : ShippingBox::formatSizes((int) $box['length_cm'], (int) $box['width_cm'], (int) $box['height_cm']),
                     'box_weight_g' => (int) ($box['empty_weight_g'] ?? 0),
@@ -40,6 +41,30 @@ final readonly class OrderParcels
                 ];
             })
             ->all());
+    }
+
+    /**
+     * The codes to follow an order by (owner, 2026-12-18): each parcel's Tipax code, by sequence, once Tipax registered
+     * the order; else the code staff typed on the order («تحویل به حمل»), if any.
+     *
+     * @return list<string>
+     */
+    public function trackingCodes(int $orderId, ?string $orderTrackingCode): array
+    {
+        $codes = array_values(OrderParcel::query()
+            ->where(OrderParcel::COLUMN_ORDER_ID, $orderId)
+            ->whereNotNull(OrderParcel::COLUMN_TRACKING_CODE)
+            ->orderBy(OrderParcel::COLUMN_SEQUENCE)
+            ->pluck(OrderParcel::COLUMN_TRACKING_CODE)
+            ->map(fn (mixed $code): string => (string) $code)
+            ->filter(fn (string $code): bool => $code !== '')
+            ->all());
+
+        if ($codes !== []) {
+            return $codes;
+        }
+
+        return filled($orderTrackingCode) ? [trim((string) $orderTrackingCode)] : [];
     }
 
     /**

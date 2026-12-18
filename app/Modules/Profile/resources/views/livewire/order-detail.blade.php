@@ -96,8 +96,10 @@
             <h2 id="order-progress" class="font-bold text-ink-900">روند سفارش</h2>
             <x-orders::checkpoints :checkpoints="$checkpoints" class="mt-4" />
 
-            {{-- The carrier's tracking code once the order is on its way (owner, 2026-11-16): the admin types it on «تحویل به حمل» until Tipax fills it (S35). --}}
+            {{-- The carrier's tracking code once the order is on its way (owner, 2026-11-16): the admin types it on «تحویل به حمل» until Tipax fills it (S35).
+                 An order in several boxes has one code per box (owner, 2026-12-18). --}}
             @if (in_array($status, [OrderStatus::OnTheWay, OrderStatus::Delivered], true))
+                @php($isSeveral = count($trackedParcels) > 1)
                 <div class="mt-5 rounded-card border border-primary-700/20 bg-primary-50 p-3 md:p-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex min-w-0 items-center gap-3">
@@ -105,22 +107,26 @@
                                 <x-heroicon-s-truck class="size-5" />
                             </span>
                             <div class="min-w-0">
-                                <p class="text-xs text-primary-800">کد رهگیری مرسوله</p>
-                                @if ($order->getTrackingCode())
-                                    <p class="mt-0.5 text-lg font-bold tracking-wider text-ink-900 select-all" dir="ltr">{{ $order->getTrackingCode() }}</p>
-                                @else
+                                @if ($trackedParcels === [])
+                                    <p class="text-xs text-primary-800">کد رهگیری مرسوله</p>
                                     <p class="mt-0.5 text-sm text-ink-500">کد رهگیری به‌زودی ثبت می‌شود.</p>
+                                @elseif ($isSeveral)
+                                    <p class="text-xs text-primary-800">کدهای رهگیری مرسوله</p>
+                                    <p class="mt-0.5 text-sm text-ink-900">این سفارش در {{ PersianDigits::toPersian(count($trackedParcels)) }} بسته ارسال شده و هر بسته کد رهگیری خودش را دارد.</p>
+                                @else
+                                    <p class="text-xs text-primary-800">کد رهگیری مرسوله</p>
+                                    <p class="mt-0.5 text-lg font-bold tracking-wider text-ink-900 select-all" dir="ltr">{{ $trackedParcels[0]['tracking_code'] }}</p>
                                 @endif
                             </div>
                         </div>
                     </div>
 
-                    {{-- The parcel's progress from the carrier while on its way (S37, owner 2026-11-19): shown from the last answer;
+                    {{-- Each box's progress from the carrier while on its way (S37, owner 2026-11-19): shown from the last answer;
                          «استعلام از سرویس ارسال» asks again, an hour after the last successful answer at the soonest. --}}
-                    @if ($status === OrderStatus::OnTheWay && $order->getTrackingCode())
+                    @if ($status === OrderStatus::OnTheWay && $trackedParcels !== [])
                         <div class="mt-3 border-t border-primary-700/15 pt-3 text-sm" data-test="parcel-status">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-primary-800">وضعیت مرسوله: <span class="font-bold text-ink-900">{{ $parcel?->status ?? 'هنوز استعلام نشده' }}</span></p>
+                                <p class="text-primary-800">وضعیت مرسوله</p>
                                 <button type="button" wire:click="inquireParcel" wire:loading.attr="disabled" wire:target="inquireParcel" class="inline-flex min-h-11 items-center gap-1 rounded-card bg-card px-3 text-sm font-medium text-primary-700 ring-1 ring-primary-700/20 hover:bg-surface-50 focus-visible:outline-2 focus-visible:outline-primary-700 disabled:opacity-60">
                                     <x-heroicon-s-arrow-path class="size-5" wire:loading.class="animate-spin" wire:target="inquireParcel" />
                                     استعلام از سرویس ارسال
@@ -129,23 +135,40 @@
                             @if ($parcelNotice)
                                 <p class="mt-2 text-xs text-ink-500" role="status">{{ $parcelNotice }}</p>
                             @endif
-                            @if ($parcel)
-                                <dl class="mt-2 grid gap-2 sm:grid-cols-2">
-                                    @if ($parcel->destinationCity)
-                                        <div class="flex justify-between gap-3"><dt class="text-ink-500">مقصد</dt><dd class="text-ink-900">{{ $parcel->destinationCity }}</dd></div>
-                                    @endif
-                                    @if ($parcel->branch)
-                                        <div class="flex justify-between gap-3"><dt class="text-ink-500">نمایندگی</dt><dd class="text-ink-900">{{ $parcel->branch }}</dd></div>
-                                    @endif
-                                    @if ($parcel->deliveredAt)
-                                        <div class="flex justify-between gap-3"><dt class="text-ink-500">زمان تحویل</dt><dd class="text-ink-900" dir="ltr">{{ PersianDigits::toPersian($parcel->deliveredAt) }}</dd></div>
-                                    @endif
-                                    @if ($parcel->syncedAt)
-                                        <p class="text-xs text-ink-500 sm:col-span-2">آخرین به‌روزرسانی: {{ JalaliDate::display($parcel->syncedAt, 'j F Y، H:i') }}</p>
-                                    @endif
-                                </dl>
-                            @endif
+                            <ul class="mt-2 space-y-2 {{ $isSeveral ? 'divide-y divide-primary-700/10' : '' }}">
+                                @foreach ($trackedParcels as $index => $tracked)
+                                    @php($parcel = $tracked['parcel'])
+                                    <li wire:key="tracked-parcel-{{ $tracked['tracking_code'] }}" class="{{ $isSeveral && ! $loop->first ? 'pt-2' : '' }}">
+                                        @if ($isSeveral)
+                                            <p class="text-xs text-primary-800">بسته {{ PersianDigits::toPersian($index + 1) }} · <span class="font-bold tracking-wider text-ink-900 select-all" dir="ltr">{{ $tracked['tracking_code'] }}</span></p>
+                                        @endif
+                                        <p class="{{ $isSeveral ? 'mt-1' : '' }} text-primary-800">وضعیت: <span class="font-bold text-ink-900">{{ $parcel?->status ?? 'هنوز استعلام نشده' }}</span></p>
+                                        @if ($parcel)
+                                            <dl class="mt-2 grid gap-2 sm:grid-cols-2">
+                                                @if ($parcel->destinationCity)
+                                                    <div class="flex justify-between gap-3"><dt class="text-ink-500">مقصد</dt><dd class="text-ink-900">{{ $parcel->destinationCity }}</dd></div>
+                                                @endif
+                                                @if ($parcel->branch)
+                                                    <div class="flex justify-between gap-3"><dt class="text-ink-500">نمایندگی</dt><dd class="text-ink-900">{{ $parcel->branch }}</dd></div>
+                                                @endif
+                                                @if ($parcel->deliveredAt)
+                                                    <div class="flex justify-between gap-3"><dt class="text-ink-500">زمان تحویل</dt><dd class="text-ink-900" dir="ltr">{{ PersianDigits::toPersian($parcel->deliveredAt) }}</dd></div>
+                                                @endif
+                                                @if ($parcel->syncedAt)
+                                                    <p class="text-xs text-ink-500 sm:col-span-2">آخرین به‌روزرسانی: {{ JalaliDate::display($parcel->syncedAt, 'j F Y، H:i') }}</p>
+                                                @endif
+                                            </dl>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
+                    @elseif ($isSeveral)
+                        <ul class="mt-3 space-y-1 border-t border-primary-700/15 pt-3 text-sm">
+                            @foreach ($trackedParcels as $index => $tracked)
+                                <li wire:key="tracked-parcel-{{ $tracked['tracking_code'] }}" class="text-primary-800">بسته {{ PersianDigits::toPersian($index + 1) }} · <span class="font-bold tracking-wider text-ink-900 select-all" dir="ltr">{{ $tracked['tracking_code'] }}</span></li>
+                            @endforeach
+                        </ul>
                     @endif
                 </div>
             @endif

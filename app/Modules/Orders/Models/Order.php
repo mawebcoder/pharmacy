@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Orders\Models;
 
+use App\Modules\Orders\Data\OfficialInvoiceData;
 use App\Modules\Orders\Database\Factories\OrderFactory;
 use App\Modules\Orders\Enums\OrderSource;
 use App\Modules\Orders\Enums\OrderStatus;
@@ -74,6 +75,8 @@ final class Order extends Model implements HasActivityLogLabel
     public const string COLUMN_SHIPPING_QUOTE_SNAPSHOT = 'shipping_quote_snapshot';
 
     public const string COLUMN_CUSTOMER_NOTE = 'customer_note';
+
+    public const string COLUMN_OFFICIAL_INVOICE = 'official_invoice';
 
     public const string COLUMN_ADMIN_NOTE = 'admin_note';
 
@@ -390,6 +393,21 @@ final class Order extends Model implements HasActivityLogLabel
     public function setCustomerNote(?string $value): static
     {
         return $this->setAttribute(self::COLUMN_CUSTOMER_NOTE, $value);
+    }
+
+    /**
+     * Who the official invoice is made out to, when the customer asked for one at checkout (owner, 2026-12-19).
+     */
+    public function getOfficialInvoice(): ?OfficialInvoiceData
+    {
+        $value = $this->getAttribute(self::COLUMN_OFFICIAL_INVOICE);
+
+        return is_array($value) ? OfficialInvoiceData::fromArray($value) : null;
+    }
+
+    public function setOfficialInvoice(?OfficialInvoiceData $value): static
+    {
+        return $this->setAttribute(self::COLUMN_OFFICIAL_INVOICE, $value?->toArray());
     }
 
     public function getAdminNote(): ?string
@@ -725,6 +743,7 @@ final class Order extends Model implements HasActivityLogLabel
             self::COLUMN_CUSTOMER_SNAPSHOT => 'array',
             self::COLUMN_COUPON_SNAPSHOT => 'array',
             self::COLUMN_SHIPPING_QUOTE_SNAPSHOT => 'array',
+            self::COLUMN_OFFICIAL_INVOICE => 'array',
             self::COLUMN_SUBTOTAL => 'integer',
             self::COLUMN_DISCOUNT_TOTAL => 'integer',
             self::COLUMN_SHIPPING_PRICE => 'integer',

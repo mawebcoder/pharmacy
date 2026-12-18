@@ -8,6 +8,7 @@ use App\Modules\Orders\Exceptions\OrderRefused;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Support\TipaxParties;
 use App\Modules\Shipping\Actions\RegisterTipaxShipment;
+use App\Modules\Shipping\Actions\SetParcelTrackingCodes;
 use App\Modules\Shipping\Data\TipaxRegistrationData;
 use App\Modules\Shipping\Enums\TipaxShipmentKind;
 use App\Modules\Shipping\Exceptions\TipaxRequestFailed;
@@ -24,6 +25,7 @@ final readonly class ShipOrderWithTipax
         private TipaxParties $parties,
         private OrderParcels $parcels,
         private RegisterTipaxShipment $register,
+        private SetParcelTrackingCodes $setParcelTrackingCodes,
         private SendOrderOnItsWay $sendOnItsWay,
     ) {}
 
@@ -60,6 +62,8 @@ final readonly class ShipOrderWithTipax
             throw OrderRefused::carrierRefused($failed->getMessage());
         }
 
+        // Every box keeps its own code; the order shows the first, as before.
+        ($this->setParcelTrackingCodes)($order->getId(), $codes);
         ($this->sendOnItsWay)($order, $codes[0], $adminId);
 
         return $codes;

@@ -12,7 +12,9 @@ use App\Modules\Settings\Queries\StoreSettings;
  * An order's sales invoice («فاکتور فروش», owner 2026-11-19) as a printable page, A4, right to left: the store, the
  * customer and address, every item with its price, discount and total, the totals, the payment reference and the
  * carrier's tracking code with its barcode. Read only from the order's own copies. «چاپ فاکتور» opens it in the
- * browser's print dialog (save as PDF from there); it goes with the parcel and to the customer.
+ * browser's print dialog (save as PDF from there). It is digital: the customer opens it from their order page and no
+ * paper goes in the parcel, except an official invoice a company asked for at checkout, made out to it, which staff
+ * print, stamp and send with the parcel (owner, 2026-12-19).
  */
 final readonly class OrderInvoice
 {

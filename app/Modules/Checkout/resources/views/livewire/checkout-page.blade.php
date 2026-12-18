@@ -123,6 +123,56 @@
                     </div>
                 @endif
 
+                {{-- The invoice (owner, 2026-12-19): digital by default, no paper in the parcel; a company or organisation can
+                     ask for an official one, which staff print, stamp and send with the parcel. --}}
+                <section class="rounded-card border border-line-200 bg-card p-4" aria-labelledby="checkout-invoice" data-test="checkout-invoice">
+                    <h2 id="checkout-invoice" class="flex items-center gap-2 font-bold text-ink-900">
+                        <x-heroicon-s-document-text class="size-5 text-primary-700" />
+                        فاکتور خرید
+                    </h2>
+                    <div role="note" class="mt-3 flex items-start gap-3 rounded-card border border-primary-700/30 bg-primary-50 p-3 text-sm leading-7 text-ink-900">
+                        <x-heroicon-s-information-circle class="mt-1 size-5 shrink-0 text-primary-700" />
+                        <p>
+                            <span class="font-bold text-primary-800">فاکتور شما دیجیتال است.</span>
+                            برای حفظ محیط زیست و درختان، فاکتور کاغذی همراه بسته نمی‌فرستیم. فاکتور همیشه در «حساب کاربری › سفارش‌ها» در دسترس است و هر وقت بخواهید می‌توانید آن را ببینید یا چاپ کنید.
+                        </p>
+                    </div>
+
+                    <label for="checkout-official-invoice" class="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-line-200 p-3 hover:bg-surface-50 has-checked:border-primary-700 has-checked:bg-primary-50/50">
+                        <input id="checkout-official-invoice" type="checkbox" wire:model.live="wantsOfficialInvoice" aria-controls="checkout-official-invoice-fields" class="mt-1 size-5 shrink-0 rounded border-line-300 text-primary-700 focus:ring-primary-700">
+                        <span class="text-sm leading-6">
+                            <span class="block font-medium text-ink-900">فاکتور رسمی می‌خواهم</span>
+                            <span class="block text-ink-500">برای شرکت‌ها، سازمان‌ها و داروخانه‌ها: فاکتور رسمی به نام شما چاپ و مهر می‌شود و همراه بسته ارسال می‌شود.</span>
+                        </span>
+                    </label>
+
+                    @if ($wantsOfficialInvoice)
+                        <div id="checkout-official-invoice-fields" class="mt-3 grid gap-3 sm:grid-cols-2">
+                            @foreach ([
+                                'legal_name' => ['نام شرکت یا سازمان', 'text', 'organization', 'rtl', true],
+                                'national_id' => ['شناسه ملی (۱۱ رقم)', 'text', 'off', 'ltr', true],
+                                'economic_code' => ['کد اقتصادی (اختیاری)', 'text', 'off', 'ltr', false],
+                                'phone' => ['شماره تماس (اختیاری)', 'tel', 'tel', 'ltr', false],
+                            ] as $field => [$label, $type, $autocomplete, $dir, $isRequired])
+                                <div @class(['sm:col-span-2' => $field === 'legal_name'])>
+                                    <label for="official-invoice-{{ $field }}" class="block text-sm font-medium text-ink-900">
+                                        {{ $label }}@if ($isRequired) <span class="text-danger-600" aria-hidden="true">*</span>@endif
+                                    </label>
+                                    <input id="official-invoice-{{ $field }}" type="{{ $type }}" wire:model="officialInvoice.{{ $field }}" dir="{{ $dir }}" autocomplete="{{ $autocomplete }}"
+                                        @if ($field !== 'legal_name') inputmode="numeric" @endif
+                                        @if ($isRequired) required aria-required="true" @endif
+                                        @error('officialInvoice.'.$field) aria-invalid="true" aria-describedby="official-invoice-{{ $field }}-error" @enderror
+                                        @class(['mt-1.5 h-11 w-full rounded-card border bg-card px-3 text-sm text-ink-900 focus:outline-2 focus:outline-primary-700', 'border-line-300' => ! $errors->has('officialInvoice.'.$field), 'border-danger-600' => $errors->has('officialInvoice.'.$field)])>
+                                    @error('officialInvoice.'.$field)
+                                        <p id="official-invoice-{{ $field }}-error" class="mt-1 text-sm text-danger-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            @endforeach
+                            <p class="text-xs leading-6 text-ink-500 sm:col-span-2">نشانی و کد پستی فاکتور همان آدرس ارسال بالاست.</p>
+                        </div>
+                    @endif
+                </section>
+
                 <section class="rounded-card border border-line-200 bg-card p-4">
                     <label for="checkout-note" class="block text-sm font-medium text-ink-900">یادداشت برای سفارش (اختیاری)</label>
                     <textarea id="checkout-note" wire:model="note" rows="2" maxlength="500" class="mt-1.5 w-full rounded-card border border-line-300 bg-card p-3 text-sm text-ink-900 focus:outline-2 focus:outline-primary-700"></textarea>

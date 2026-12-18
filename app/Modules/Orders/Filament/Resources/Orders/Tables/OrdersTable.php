@@ -41,6 +41,8 @@ final class OrdersTable
                 ->extraAttributes(['dir' => 'ltr'])
                 ->weight('bold')
                 ->copyable()
+                // An official invoice to print and send with the parcel (owner, 2026-12-19).
+                ->description(fn (Order $record): ?string => $record->getOfficialInvoice() === null ? null : 'فاکتور رسمی')
                 ->searchable(query: fn (Builder $query, string $search): Builder => self::search($query, $search)),
             TextColumn::make(Order::COLUMN_PAID_AT)
                 ->label('تاریخ پرداخت')

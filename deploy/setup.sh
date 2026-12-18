@@ -103,6 +103,7 @@ install -m 0644 "${REPO}/docker/php/conf.d/app.ini" "/etc/php/${PHP_VERSION}/fpm
 install -m 0644 "${REPO}/docker/php/conf.d/app.ini" "/etc/php/${PHP_VERSION}/cli/conf.d/98-hutana.ini"
 install -m 0644 "${REPO}/deploy/php/production.ini" "/etc/php/${PHP_VERSION}/fpm/conf.d/99-hutana-production.ini"
 install -m 0644 "${REPO}/deploy/php/production.ini" "/etc/php/${PHP_VERSION}/cli/conf.d/99-hutana-production.ini"
+install -m 0644 "${REPO}/deploy/php/fpm-no-jit.ini" "/etc/php/${PHP_VERSION}/fpm/conf.d/99-zz-hutana-fpm-no-jit.ini"
 install -m 0644 "${REPO}/deploy/php/hutana-fpm.conf" "/etc/php/${PHP_VERSION}/fpm/pool.d/hutana.conf"
 rm -f "/etc/php/${PHP_VERSION}/fpm/pool.d/www.conf"
 # Files PHP-FPM writes in storage stay writable by the deploy user (and the other way round).

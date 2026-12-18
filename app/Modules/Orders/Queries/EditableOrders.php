@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Orders\Queries;
 
+use App\Modules\Orders\Data\OfficialInvoiceData;
 use App\Modules\Orders\Enums\OrderSource;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
@@ -17,7 +18,7 @@ final readonly class EditableOrders
     /**
      * Call inside a transaction: the order row is locked until it commits.
      *
-     * @return array{order_id: int, number: string, customer_id: int, address_id: int|null, coupon_code: string|null, source: OrderSource, manual_discount: int, manual_discount_reason: string|null, customer_note: string|null, items: list<array{variant_id: int, quantity: int, flash_deal_id: int|null}>}|null
+     * @return array{order_id: int, number: string, customer_id: int, address_id: int|null, coupon_code: string|null, source: OrderSource, manual_discount: int, manual_discount_reason: string|null, customer_note: string|null, official_invoice: OfficialInvoiceData|null, items: list<array{variant_id: int, quantity: int, flash_deal_id: int|null}>}|null
      */
     public function lockFor(int $orderId): ?array
     {
@@ -37,6 +38,7 @@ final readonly class EditableOrders
             'manual_discount' => $order->getManualDiscount(),
             'manual_discount_reason' => $order->getManualDiscountReason(),
             'customer_note' => $order->getCustomerNote(),
+            'official_invoice' => $order->getOfficialInvoice(),
             'items' => array_values($order->items()->get()->map(fn (OrderItem $item): array => [
                 'variant_id' => (int) $item->getVariantId(),
                 'quantity' => $item->getQuantity(),

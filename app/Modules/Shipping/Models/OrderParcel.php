@@ -20,6 +20,8 @@ final class OrderParcel extends Model
 
     public const string COLUMN_SEQUENCE = 'sequence';
 
+    public const string COLUMN_TRACKING_CODE = 'tracking_code';
+
     public const string COLUMN_BOX_ID = 'box_id';
 
     public const string COLUMN_BOX_SNAPSHOT = 'box_snapshot';
@@ -61,6 +63,19 @@ final class OrderParcel extends Model
     public function setSequence(int $sequence): static
     {
         return $this->setAttribute(self::COLUMN_SEQUENCE, $sequence);
+    }
+
+    /**
+     * Tipax's tracking code for this parcel once the order is registered (owner, 2026-12-18).
+     */
+    public function getTrackingCode(): ?string
+    {
+        return $this->getAttribute(self::COLUMN_TRACKING_CODE);
+    }
+
+    public function setTrackingCode(?string $code): static
+    {
+        return $this->setAttribute(self::COLUMN_TRACKING_CODE, $code);
     }
 
     public function getBoxId(): ?int
