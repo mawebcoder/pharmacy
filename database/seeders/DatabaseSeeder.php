@@ -43,5 +43,10 @@ class DatabaseSeeder extends Seeder
             TipaxCartonsSeeder::class,
             ShippingFallbackRatesSeeder::class,
         ]);
+
+        // Sample products with their SKUs, on a local machine only.
+        if (app()->isLocal()) {
+            $this->call(ProductsDemoSeeder::class);
+        }
     }
 }

@@ -129,6 +129,8 @@ it('lists the boxes still out with their order, tracking code and Tipax status, 
     livewire(TipaxStatsWidget::class)->assertSee('در راه')->assertSee('آماده جمع‌آوری تیپاکس')->assertDontSee('کیف پول تیپاکس');
 
     expect(tipaxCalls('Tracking/ByTrackingCode'))->toBe(1);
+    // Tipax's pickup list takes the bare customer id as its JSON body.
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'GetReadyForPickupList') && $request->body() === '77');
 });
 
 it('leaves delivered and cancelled orders out without asking Tipax about them', function (): void {
