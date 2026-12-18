@@ -13,6 +13,7 @@ use App\Modules\Catalog\Queries\ProductNeighbours;
 use App\Modules\Media\Actions\AttachImage;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
 
 use function Pest\Livewire\livewire;
@@ -106,7 +107,7 @@ it('switches the buy box to the picked SKU and ignores SKUs of other products', 
         ->set('variantId', $large->getId())
         ->assertSee('۳۵٬۰۰۰ تومان')
         // No exact expiry date is promised (owner, 2026-11-16).
-        ->assertDontSee('تاریخ انقضا')
+        ->assertDontSee('تاریخ انقضا: <span', false)
         ->set('variantId', $other->getId())
         ->assertSet('variantId', $small->getId());
 });
@@ -119,6 +120,20 @@ it('shows the product\'s shelf-life guarantee in months, and nothing when it has
     $this->product->setMinShelfLifeMonths(6)->save();
 
     livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee(['تضمین اعتبار', 'حداقل ۶ ماه']);
+});
+
+it('promises at least six months to expiry, or the product\'s longer minimum, and not on a near-expiry SKU', function (): void {
+    $variant = ProductVariant::factory()->for($this->product)->create();
+
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee(['ضمانت تاریخ انقضا', 'کمتر از', '۶ ماه']);
+
+    $this->product->setMinShelfLifeMonths(12)->save();
+
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertSee('۱۲ ماه</strong> تا تاریخ انقضا', false);
+
+    $variant->setNearExpiry(true, CarbonImmutable::parse('2027-02-10'))->save();
+
+    livewire('catalog::product-page', ['slug' => 'urea-cream'])->assertDontSee('ضمانت تاریخ انقضا');
 });
 
 it('offers the IRC code as a copy button, and no button when the product has none', function (): void {
