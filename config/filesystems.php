@@ -24,13 +24,6 @@ return [
     'imports_disk' => env('IMPORTS_DISK', 'local'),
 
     /*
-    | Price import files (owner, 2026-12-18): every uploaded price CSV is kept for the record on PRICE_IMPORTS_DISK, or
-    | else the default disk (the object storage in production); written private, since the bucket itself is public.
-    | App\Modules\Pricing\Actions\KeepPriceImportFile.
-    */
-    'price_imports_disk' => env('PRICE_IMPORTS_DISK') ?: env('FILESYSTEM_DISK', 'local'),
-
-    /*
     | «فضای ذخیره‌سازی» in the admin panel's «محتوا» (owner, 2026-12-13): the image disk's size and object count, measured
     | hourly, and the ArvanCloud panel page of the bucket the card opens when set. App\Modules\Media\Queries\ObjectStorageUsage.
     */

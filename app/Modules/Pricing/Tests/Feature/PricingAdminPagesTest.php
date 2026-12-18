@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Data\ProductVariantData;
+use App\Modules\Catalog\Filament\Forms\BoxPriceCalculatorFields;
 use App\Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\PriceHistoryRelationManager;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
@@ -74,6 +75,29 @@ describe('as a super admin', function (): void {
             ->mountAction(TestAction::make(EditAction::class)->table($sku))
             ->fillForm([ProductVariant::COLUMN_OFFICIAL_PRICE => '1,000,000', ProductVariantData::FIELD_DISCOUNT_PERCENT => 12])
             ->assertSchemaStateSet([ProductVariantData::FIELD_SELLING_PRICE => 880_000]);
+    });
+
+    it('fills the box price in from the net price and margin %, rounded up to 1,000 toman, after which the discount % applies', function (): void {
+        $sku = skuForPricing();
+
+        livewire(VariantsRelationManager::class, ['ownerRecord' => $sku->getProduct(), 'pageClass' => EditProduct::class])
+            ->mountAction(TestAction::make(EditAction::class)->table($sku))
+            ->assertFormFieldReadOnly(ProductVariant::COLUMN_OFFICIAL_PRICE)
+            ->fillForm([BoxPriceCalculatorFields::NET_PRICE => '637,549', BoxPriceCalculatorFields::MARGIN_PERCENT => 15, ProductVariantData::FIELD_DISCOUNT_PERCENT => 10])
+            ->assertSchemaStateSet([ProductVariant::COLUMN_OFFICIAL_PRICE => 734_000, ProductVariantData::FIELD_SELLING_PRICE => 660_000]);
+    });
+
+    it('saves a box price changed by hand after the calculation, and not the net price or margin', function (): void {
+        $sku = skuForPricing();
+
+        livewire(VariantsRelationManager::class, ['ownerRecord' => $sku->getProduct(), 'pageClass' => EditProduct::class])
+            ->mountAction(TestAction::make(EditAction::class)->table($sku))
+            ->fillForm([BoxPriceCalculatorFields::NET_PRICE => '637,549', BoxPriceCalculatorFields::MARGIN_PERCENT => 15])
+            ->fillForm([ProductVariant::COLUMN_OFFICIAL_PRICE => '750,000', ProductVariantData::FIELD_SELLING_PRICE => null])
+            ->callMountedAction()
+            ->assertHasNoFormErrors();
+
+        expect(VariantPrice::query()->sole())->getCompareAtPrice()->toBe(7_500_000)->getPrice()->toBe(7_500_000);
     });
 
     it('refuses a selling price above the box price and writes no record', function (): void {

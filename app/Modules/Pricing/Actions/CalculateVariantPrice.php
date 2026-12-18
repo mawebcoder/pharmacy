@@ -97,6 +97,17 @@ final class CalculateVariantPrice
     }
 
     /**
+     * The box price from a supplier's net price plus a margin %, rounded up to 1,000 toman (owner, 2026-12-18).
+     * Rial in, Rial out.
+     */
+    public static function boxPriceFromNet(int $netPrice, float $marginPercent): int
+    {
+        $raw = (int) ceil(round($netPrice * (100 + $marginPercent) / 100, 2));
+
+        return intdiv($raw + self::ROUNDING_RIAL - 1, self::ROUNDING_RIAL) * self::ROUNDING_RIAL;
+    }
+
+    /**
      * The box price less the discount %, rounded down to 1,000 toman; exactly the box price without a discount.
      * Rial in, Rial out.
      */

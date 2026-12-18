@@ -13,6 +13,7 @@ use App\Modules\Catalog\Data\ProductVariantData;
 use App\Modules\Catalog\Enums\StockStatus;
 use App\Modules\Catalog\Exceptions\ProductChangeRefused;
 use App\Modules\Catalog\Filament\Forms\BoxCapacityFields;
+use App\Modules\Catalog\Filament\Forms\BoxPriceCalculatorFields;
 use App\Modules\Catalog\Http\Requests\StoreProductVariantRequest;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
@@ -104,12 +105,13 @@ final class VariantsRelationManager extends RelationManager
                     ->collapsible()
                     ->schema([
                         PricingGuide::skuForm()->columnSpanFull(),
-                        TextInput::make(ProductVariant::COLUMN_OFFICIAL_PRICE)
+                        ...BoxPriceCalculatorFields::fields(fn (Get $get, Set $set): mixed => self::fillSellingPrice($get, $set)),
+                        BoxPriceCalculatorFields::lockUntilCalculated(TextInput::make(ProductVariant::COLUMN_OFFICIAL_PRICE))
                             ->label('قیمت روی جعبه')
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn (Get $get, Set $set): mixed => self::fillSellingPrice($get, $set))
-                            ->helperText('قیمت خط‌خورده در سایت. برای دارو الزامی است.'),
+                            ->helperText('قیمت خط‌خورده در سایت. برای دارو الزامی است. اول از خالص و سود حساب می‌شود، بعد قابل تغییر است.'),
                         TextInput::make(ProductVariantData::FIELD_DISCOUNT_PERCENT)
                             ->label('تخفیف روی جعبه')
                             ->numeric()
