@@ -13,11 +13,11 @@ use Livewire\Component;
 
 /**
  * Product page (roadmap B5 /products/{slug}, B9.5; layout built ahead of S13 by the owner, 2026-11-14): gallery with
- * swipe, thumbnails, hover and full-screen zoom; info (brand, name, badges, key attributes); a buy box with the SKU
+ * swipe, thumbnails, hover and full-screen zoom; info (brand, name, badges, the first five attributes); a buy box with the SKU
  * picker (only when there is more than one SKU), price, shelf-life guarantee, stock, shipping and add to cart, sticky on desktop
  * and repeated as a bottom bar on phones and tablets once scrolled past; tabs that show one section at a time
- * (description, ingredients, usage, side effects, drug interactions, warnings, questions); «سؤال خود را اینجا
- * بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation). A SKU with its own photo
+ * (description, «مشخصات» with every attribute, ingredients, usage, side effects, drug interactions, warnings,
+ * questions); «سؤال خود را اینجا بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation). A SKU with its own photo
  * (S13) puts it first in the gallery while picked. Below, loaded as they come near the screen: «محصولات مرتبط» (same
  * subcategory), «از همین برند», then «بازدیدهای اخیر» (owner, 2026-11-29). Beside the name, share (its short link) and
  * the heart. Only active products and SKUs are shown.
@@ -103,10 +103,23 @@ new class extends Component
     $skuPhoto = $variant?->getPhoto();
     $images = array_values(array_filter([$skuPhoto, ...$product->images($product::IMAGE_GALLERY)]));
     $isRx = $product->requiresPrescription() || ! $product->isSellableType();
-    $keyAttributes = $product->getAttributeValues()
-        ->groupBy(fn ($value): string => $value->getAttributeModel()?->getNameFa() ?? '')
-        ->filter(fn ($values, string $name): bool => $name !== '')
-        ->map(fn ($values): string => $values->map->getValueFa()->join('، '));
+    // Every attribute not deleted: first those in the product's own order, then the rest in the attributes' order (values in theirs).
+    // The top box shows the first five, «مشخصات» all of them with the pack size of a single SKU and the brand's country
+    // (owner, 2026-12-18).
+    $attributeRank = array_flip($product->getAttributeOrder());
+    $sortKey = fn ($value): array => [$attributeRank[$value->getAttributeModel()->getId()] ?? PHP_INT_MAX, $value->getAttributeModel()->getSort(), $value->getAttributeModel()->getId(), $value->getSort(), $value->getId()];
+    $attributeRows = $product->getAttributeValues()
+        ->filter(fn ($value): bool => $value->getAttributeModel()?->trashed() === false)
+        ->sort(fn ($a, $b): int => $sortKey($a) <=> $sortKey($b))
+        ->groupBy(fn ($value): int => $value->getAttributeModel()->getId())
+        ->map(fn ($values): array => [$values->first()->getAttributeModel()->getNameFa(), $values->map->getValueFa()->join('، ')])
+        ->values();
+    $keyAttributes = $attributeRows->take(5);
+    $specs = array_values(array_filter([
+        ...$attributeRows->all(),
+        $variants->count() === 1 && filled($variant?->getTitleFa()) ? ['اندازه بسته', $variant->getTitleFa()] : null,
+        $product->getBrand()?->getCountryName() ? ['کشور برند', $product->getBrand()->getCountryName()] : null,
+    ]));
     $texts = array_filter([
         'description' => ['توضیحات', $product->getDescription()],
         'ingredients' => ['ترکیبات', $product->getIngredients()],
@@ -115,7 +128,11 @@ new class extends Component
         'interactions' => ['تداخلات دارویی', $product->getInteractions()],
         'warnings' => ['هشدارها', $product->getWarnings()],
     ], fn (array $tab): bool => filled($tab[1]));
-    $tabs = array_map(fn (array $tab): string => $tab[0], $texts) + ($product->getFaqs()->isNotEmpty() ? ['questions' => 'پرسش‌ها'] : []);
+    $textTabs = array_map(fn (array $tab): string => $tab[0], $texts);
+    $tabs = array_slice($textTabs, 0, isset($textTabs['description']) ? 1 : 0, true)
+        + ($specs !== [] ? ['specs' => 'مشخصات'] : [])
+        + $textTabs
+        + ($product->getFaqs()->isNotEmpty() ? ['questions' => 'پرسش‌ها'] : []);
     $firstTab = array_key_first($tabs);
 @endphp
 
@@ -276,7 +293,7 @@ new class extends Component
                 <section aria-labelledby="key-attributes">
                     <h2 id="key-attributes" class="mb-2 text-sm font-bold text-ink-900">ویژگی‌های اصلی</h2>
                     <dl class="divide-y divide-line-200 rounded-card border border-line-200 bg-card text-sm">
-                        @foreach ($keyAttributes->take(6) as $name => $value)
+                        @foreach ($keyAttributes as [$name, $value])
                             <div class="flex gap-3 px-3 py-2">
                                 <dt class="w-28 shrink-0 text-ink-500">{{ $name }}</dt>
                                 <dd class="text-ink-900">{{ $value }}</dd>
@@ -414,6 +431,20 @@ new class extends Component
                         @endif
                     </div>
                 @endforeach
+
+                @if ($specs !== [])
+                    <div id="panel-specs" role="tabpanel" aria-labelledby="tab-specs" tabindex="0" x-show="tab === 'specs'" @if ($firstTab !== 'specs') x-cloak @endif>
+                        <h2 class="mb-3 text-lg font-bold text-ink-900">مشخصات</h2>
+                        <dl class="max-w-3xl divide-y divide-line-200 rounded-card border border-line-200 text-sm">
+                            @foreach ($specs as [$name, $value])
+                                <div class="flex gap-3 px-3 py-2.5">
+                                    <dt class="w-32 shrink-0 text-ink-500 md:w-40">{{ $name }}</dt>
+                                    <dd class="leading-7 text-ink-900">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </div>
+                @endif
 
                 @if ($product->getFaqs()->isNotEmpty())
                     <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions" tabindex="0" x-show="tab === 'questions'" @if ($firstTab !== 'questions') x-cloak @endif>

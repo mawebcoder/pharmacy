@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Livewire\RecentlyViewed;
+use App\Modules\Catalog\Models\Attribute;
+use App\Modules\Catalog\Models\AttributeValue;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductFaq;
 use App\Modules\Catalog\Models\ProductVariant;
@@ -39,6 +41,58 @@ it('shows the buy box without the shipping line, and a tab for each section that
         ->assertSee(['قرمزی خفیف پوست.', 'همراه رتینول مصرف نشود.', 'برای پوست حساس مناسب است؟'])
         ->assertDontSee('id="tab-ingredients"', false)
         ->assertDontSee('انتخاب نوع');
+});
+
+describe('attributes', function (): void {
+    beforeEach(function (): void {
+        ProductVariant::factory()->for($this->product)->create();
+        $names = ['شکل محصول', 'مناسب برای', 'رده سنی', 'کاربرد', 'نوع پوست', 'دفعات مصرف', 'زمان مصرف', 'حجم'];
+        $this->attributes = collect($names)->map(fn (string $name, int $sort): Attribute => Attribute::factory()->create([Attribute::COLUMN_NAME_FA => $name, Attribute::COLUMN_SORT => $sort]));
+        // Attached in reverse, so the page cannot rely on the order the values were linked in.
+        foreach ($this->attributes->reverse() as $attribute) {
+            $this->product->attributeValues()->attach(AttributeValue::factory()->for($attribute)->create([AttributeValue::COLUMN_VALUE_FA => 'مقدار '.$attribute->getNameFa()]));
+        }
+    });
+
+    it('shows the first five in the top box and every one in «مشخصات», in the attributes\' order', function (): void {
+        $html = $this->get('/products/urea-cream')->assertOk()->assertSee('id="tab-specs"', false)->getContent();
+        [$top, $rest] = explode('id="panel-specs"', $html, 2);
+
+        expect($top)->toContain('مقدار شکل محصول', 'مقدار نوع پوست')
+            ->not->toContain('مقدار دفعات مصرف')
+            ->and($rest)->toContain('مقدار دفعات مصرف', 'مقدار حجم')
+            ->and(strpos($rest, 'مقدار شکل محصول'))->toBeLessThan(strpos($rest, 'مقدار زمان مصرف'))
+            ->and(strpos($rest, 'مقدار زمان مصرف'))->toBeLessThan(strpos($rest, 'مقدار حجم'));
+    });
+
+    it('puts the attributes of the product\'s own order first, then the rest in the attributes\' order', function (): void {
+        $this->product->setAttributeOrder([$this->attributes[7]->getId(), $this->attributes[6]->getId()])->save();
+
+        $this->get('/products/urea-cream')
+            ->assertSeeInOrder(['ویژگی‌های اصلی', 'مقدار حجم', 'مقدار زمان مصرف', 'مقدار شکل محصول', 'مقدار مناسب برای', 'مقدار رده سنی', 'id="tab-specs"'], false)
+            ->assertSeeInOrder(['id="panel-specs"', 'مقدار حجم', 'مقدار زمان مصرف', 'مقدار شکل محصول', 'مقدار دفعات مصرف'], false);
+    });
+
+    it('leaves out the values of a deleted attribute', function (): void {
+        $this->attributes[0]->delete();
+
+        $this->get('/products/urea-cream')->assertDontSee('مقدار شکل محصول')->assertSee('مقدار حجم');
+    });
+});
+
+it('adds the brand\'s country and a single SKU\'s pack size to «مشخصات», and no tab when there is nothing to show', function (): void {
+    $this->product->brand->setCountry(null)->save();
+    ProductVariant::factory()->for($this->product)->create([ProductVariant::COLUMN_TITLE_FA => '۳۰ عددی', ProductVariant::COLUMN_SORT => 1]);
+    $large = ProductVariant::factory()->for($this->product)->create([ProductVariant::COLUMN_TITLE_FA => '۶۰ عددی', ProductVariant::COLUMN_SORT => 2]);
+
+    // With several SKUs the picker shows the sizes, so «اندازه بسته» is left out.
+    $this->get('/products/urea-cream')->assertDontSee('id="tab-specs"', false);
+
+    $this->product->brand->setCountry('DE')->save();
+    $this->get('/products/urea-cream')->assertSeeInOrder(['id="panel-specs"', 'کشور برند', 'آلمان'], false)->assertDontSee('اندازه بسته');
+
+    $large->delete();
+    $this->get('/products/urea-cream')->assertSeeInOrder(['id="panel-specs"', 'اندازه بسته', '۳۰ عددی', 'کشور برند', 'آلمان'], false);
 });
 
 it('switches the buy box to the picked SKU and ignores SKUs of other products', function (): void {

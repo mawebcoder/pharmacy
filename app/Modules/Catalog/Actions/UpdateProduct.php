@@ -111,6 +111,7 @@ final class UpdateProduct
             ->setWarnings($data->warnings)
             ->setSideEffects($data->sideEffects)
             ->setInteractions($data->interactions)
+            ->setAttributeOrder($data->attributeOrder)
             ->setSeoTitle($data->seoTitle)
             ->setSeoDescription($data->seoDescription);
     }

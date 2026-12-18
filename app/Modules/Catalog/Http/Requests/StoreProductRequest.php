@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Http\Requests;
 use App\Modules\Catalog\Data\ProductData;
 use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Enums\ProductType;
+use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeValue;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Product;
@@ -42,6 +43,8 @@ final class StoreProductRequest extends FormRequest
             'subcategory_ids.*' => ['integer', Rule::exists(Subcategory::class, Subcategory::COLUMN_ID)->withoutTrashed()],
             'attribute_value_ids' => ['array'],
             'attribute_value_ids.*' => ['integer', Rule::exists(AttributeValue::class, AttributeValue::COLUMN_ID)],
+            Product::COLUMN_ATTRIBUTE_ORDER => ['nullable', 'array'],
+            Product::COLUMN_ATTRIBUTE_ORDER.'.*' => ['integer', Rule::exists(Attribute::class, Attribute::COLUMN_ID)->withoutTrashed()],
             'tag_ids' => ['array'],
             'tag_ids.*' => ['integer', Rule::exists(Tag::class, Tag::COLUMN_ID)->withoutTrashed()],
             Product::COLUMN_PRODUCT_TYPE => ['required', Rule::enum(ProductType::class)],
