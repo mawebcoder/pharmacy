@@ -52,7 +52,7 @@ it('starts with the links the header and footer had, leaving out pages still in 
         ->and(app(MenuLinks::class)->for(MenuLocation::Footer1)['title'])->toBe('راهنمای خرید')
         ->and(menuLabels(MenuLocation::Footer1))->toBe(['پرسش‌های متداول'])
         ->and(menuLabels(MenuLocation::Footer3))->toBe(['پیگیری سفارش'])
-        ->and(menuLabels(MenuLocation::Mobile))->toBe(['همه کالاها', 'برندها', 'خرید بر اساس نیاز', 'پیشنهادهای لحظه‌ای', 'پیگیری سفارش', 'پرسش‌های متداول', 'تماس با ما']);
+        ->and(menuLabels(MenuLocation::Mobile))->toBe(['همه کالاها', 'برندها', 'خرید بر اساس نیاز', 'پیگیری سفارش', 'پرسش‌های متداول', 'تماس با ما']);
 });
 
 it('renames the old «داروخانه» footer column to «فروشگاه», leaving a title the admin chose', function (): void {
@@ -71,6 +71,7 @@ it('renames the old «داروخانه» footer column to «فروشگاه», le
 });
 
 it('adds «خرید بر اساس نیاز» once after «برندها» to header and phone menus built before it, keeping one switched off', function (): void {
+    FlashDeal::factory()->create();
     MenuItem::query()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::NeedsList)->delete();
     MenuLinks::forget();
 
@@ -118,8 +119,24 @@ it('renders the menus on every page: header with icons, footer columns and the p
     $this->get(route('faq'))
         ->assertOk()
         ->assertSeeInOrder(['همه کالاها', 'برندها', 'تماس با ما'])
-        ->assertSee(['راهنمای خرید', 'فروشگاه', 'قوانین', 'پیشنهادهای لحظه‌ای', 'aria-controls="site-menu"'], false)
+        ->assertSee(['راهنمای خرید', 'فروشگاه', 'قوانین', 'aria-controls="site-menu"'], false)
         ->assertSeeInOrder(['href="https://instagram.com/hutana"', 'target="_blank" rel="noopener"', 'اینستاگرام'], false);
+});
+
+it('leaves «پیشنهادهای لحظه‌ای» out of the header and phone menus while no flash deal is live', function (): void {
+    MenuItem::factory()->create([MenuItem::COLUMN_TITLE => 'پیشنهادهای لحظه‌ای', MenuItem::COLUMN_LINK_TYPE => LinkType::Deals]);
+    FlashDeal::factory()->ended()->create();
+    FlashDeal::factory()->upcoming()->create();
+
+    expect(menuLabels(MenuLocation::Header))->not->toContain('پیشنهادهای لحظه‌ای')
+        ->and(menuLabels(MenuLocation::Mobile))->not->toContain('پیشنهادهای لحظه‌ای');
+    $this->get(route('faq'))->assertOk()->assertDontSee('پیشنهادهای لحظه‌ای');
+
+    // Cached menus show it as soon as a deal starts.
+    FlashDeal::factory()->create();
+
+    expect(menuLabels(MenuLocation::Header))->toContain('پیشنهادهای لحظه‌ای')
+        ->and(menuLabels(MenuLocation::Mobile))->toContain('پیشنهادهای لحظه‌ای');
 });
 
 it('shows the live deals\' countdown beside «پیشنهادهای لحظه‌ای» in the phone menu, only while a deal is live', function (): void {
