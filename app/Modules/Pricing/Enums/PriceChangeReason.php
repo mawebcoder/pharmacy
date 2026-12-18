@@ -9,8 +9,8 @@ use App\Modules\Shared\Enums\LabelledEnum;
 
 /**
  * Why a SKU price record was written (roadmap D3.2, S16). Since pricing by discount (owner, 2026-12-17) a record is
- * written for a new SKU, a change of its box price, discount or selling price, or a haraj change; the other cases stay
- * for older records.
+ * written for a new SKU, a change of its box price, discount or selling price, a haraj change, or a price Excel upload
+ * (Import, owner 2026-12-18); the other cases stay for older records.
  */
 enum PriceChangeReason: string implements HasLabel
 {
@@ -34,7 +34,7 @@ enum PriceChangeReason: string implements HasLabel
             self::HarajChanged => 'تغییر حراج',
             self::CommissionChanged => 'تغییر کمیسیون (قدیمی)',
             self::ProviderPriceChanged => 'تغییر قیمت یا وضعیت تأمین‌کننده (قدیمی)',
-            self::Import => 'ورود قیمت از اکسل (قدیمی)',
+            self::Import => 'ورود قیمت از اکسل',
             self::Recalculated => 'محاسبه دوباره',
         };
     }
