@@ -21,6 +21,7 @@ use App\Modules\Cart\Jobs\ReleaseExpiredCouponReservations;
 use App\Modules\Cart\Models\Cart;
 use App\Modules\Cart\Models\Coupon;
 use App\Modules\Cart\Models\CouponUsage;
+use App\Modules\Cart\Queries\CheckoutCart;
 use App\Modules\Cart\Queries\CurrentCart;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
@@ -374,5 +375,29 @@ describe('saving a coupon', function (): void {
 
         saveCouponLists($coupon);
         expect($coupon->includedIds('coupon_brands'))->toBe([]);
+    });
+});
+
+describe('the order\'s copy of a coupon', function (): void {
+    it('keeps the names of the brands, categories and products it covered, deleted ones too', function (): void {
+        $brand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'یوسرین']);
+        $category = Category::factory()->create([Category::COLUMN_NAME_FA => 'مراقبت پوست']);
+        $product = Product::factory()->create([Product::COLUMN_NAME_FA => 'کرم اوره']);
+        $coupon = app(SaveCoupon::class)(CouponData::fromArray([
+            Coupon::COLUMN_CODE => 'SKIN',
+            Coupon::COLUMN_TYPE => CouponType::Percent->value,
+            Coupon::COLUMN_VALUE => 10,
+            'brand_ids' => [$brand->getId()],
+            'category_ids' => [$category->getId()],
+            'product_ids' => [$product->getId()],
+        ]));
+        $product->delete();
+
+        expect(app(CheckoutCart::class)->couponSnapshot($coupon->getId()))->toMatchArray([
+            'brand_ids' => [$brand->getId()],
+            'brand_names' => [$brand->getId() => 'یوسرین'],
+            'category_names' => [$category->getId() => 'مراقبت پوست'],
+            'product_names' => [$product->getId() => 'کرم اوره'],
+        ]);
     });
 });

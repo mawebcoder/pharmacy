@@ -152,6 +152,35 @@ describe('as an operator', function (): void {
             ->assertSee(Toman::format(300_000));
     });
 
+    it('shows the coupon from the order\'s copy, not the coupon as it is now', function (): void {
+        $order = Order::factory()->paid()->create([
+            Order::COLUMN_COUPON_CODE => 'SKIN',
+            Order::COLUMN_DISCOUNT_TOTAL => 150_000,
+            Order::COLUMN_COUPON_SNAPSHOT => [
+                'code' => 'SKIN', 'type' => 'percent', 'value' => 15, 'max_discount' => 2_000_000, 'min_order_amount' => 5_000_000,
+                'applies_to_sale_items' => false, 'first_order_only' => true,
+                'category_ids' => [], 'brand_ids' => [7], 'product_ids' => [12, 13],
+                'brand_names' => [7 => 'یوسرین'], 'product_names' => [12 => 'کرم اوره'],
+            ],
+        ]);
+
+        // Product 13 was kept before names were: it shows by its id.
+        $this->get(OrderResource::getUrl('view', ['record' => $order]))
+            ->assertOk()
+            ->assertSee('کد تخفیف')
+            ->assertSee('۱۵٪')
+            ->assertSee(Toman::format(2_000_000))
+            ->assertSee(Toman::format(5_000_000))
+            ->assertSee('یوسرین')
+            ->assertSee('کرم اوره، #۱۳');
+    });
+
+    it('has no coupon section when the order used none', function (): void {
+        $order = Order::factory()->paid()->create([Order::COLUMN_COUPON_SNAPSHOT => null]);
+
+        $this->get(OrderResource::getUrl('view', ['record' => $order]))->assertOk()->assertDontSee('فقط اولین سفارش');
+    });
+
     it('labels the status and payment filters in Persian', function (): void {
         livewire(ListOrders::class)
             ->assertTableFilterExists(Order::COLUMN_STATUS, fn (SelectFilter $filter): bool => $filter->getOptions() === OrderStatus::options()

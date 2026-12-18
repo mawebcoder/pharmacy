@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Orders\Filament\Resources\Orders\Schemas;
 
+use App\Modules\Cart\Enums\CouponType;
 use App\Modules\Identity\Queries\AdminNames;
 use App\Modules\Identity\Support\AddressText;
 use App\Modules\Orders\Enums\OrderSource;
@@ -27,6 +28,7 @@ use App\Modules\Shipping\Actions\PackOrder;
 use App\Modules\Shipping\Data\ParcelStatusData;
 use App\Modules\Shipping\Queries\OrderParcels;
 use App\Modules\Shipping\Queries\ParcelTrackingStatus;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -226,6 +228,8 @@ final class OrderInfolist
                             ->placeholder('—'),
                     ]),
                 ]),
+
+            self::couponSection(),
 
             self::purchaseSection(),
 
@@ -550,6 +554,70 @@ final class OrderInfolist
         };
 
         return trim('قیمت ارسال '.Toman::format($record->getShippingPrice()).'، تخفیف '.Toman::format($record->getShippingDiscount()).' '.($reason ?? ''));
+    }
+
+    /**
+     * «کد تخفیف» (owner, 2026-12-18): the coupon's rules as the order kept them when it was used (coupon_snapshot),
+     * never the coupon as it is now. Shown only when the order used a coupon.
+     */
+    private static function couponSection(): Section
+    {
+        $snapshot = fn (Order $record): array => $record->getCouponSnapshot() ?? [];
+        $yesNo = fn (string $key): Closure => fn (Order $record): string => ($snapshot($record)[$key] ?? false) ? 'بله' : 'خیر';
+
+        return Section::make('کد تخفیف')
+            ->columnSpanFull()
+            ->columns(['default' => 1, 'md' => 2, 'xl' => 4])
+            ->visible(fn (Order $record): bool => $record->getCouponSnapshot() !== null)
+            ->schema([
+                TextEntry::make('coupon_code')
+                    ->label('کد')
+                    ->state(fn (Order $record): string => (string) ($snapshot($record)['code'] ?? $record->getCouponCode() ?? '—'))
+                    ->copyable()
+                    ->extraAttributes(['dir' => 'ltr']),
+                TextEntry::make('coupon_type')
+                    ->label('نوع')
+                    ->state(fn (Order $record): string => CouponType::tryFrom((string) ($snapshot($record)['type'] ?? ''))?->label() ?? '—'),
+                TextEntry::make('coupon_value')
+                    ->label('مقدار')
+                    ->state(fn (Order $record): string => match (CouponType::tryFrom((string) ($snapshot($record)['type'] ?? ''))) {
+                        CouponType::Percent => PersianDigits::toPersian((int) ($snapshot($record)['value'] ?? 0)).'٪',
+                        CouponType::Fixed => Toman::format((int) ($snapshot($record)['value'] ?? 0)),
+                        default => '—',
+                    }),
+                TextEntry::make('coupon_max_discount')
+                    ->label('سقف تخفیف')
+                    ->state(fn (Order $record): string => ($snapshot($record)['max_discount'] ?? null) === null ? '—' : Toman::format((int) $snapshot($record)['max_discount'])),
+                TextEntry::make('coupon_min_order_amount')
+                    ->label('حداقل مبلغ سفارش')
+                    ->state(fn (Order $record): string => (int) ($snapshot($record)['min_order_amount'] ?? 0) > 0 ? Toman::format((int) $snapshot($record)['min_order_amount']) : '—'),
+                TextEntry::make('coupon_applies_to_sale_items')->label('روی کالاهای حراج')->state($yesNo('applies_to_sale_items')),
+                TextEntry::make('coupon_first_order_only')->label('فقط اولین سفارش')->state($yesNo('first_order_only')),
+                TextEntry::make('coupon_discount_total')
+                    ->label('تخفیف این سفارش')
+                    ->state(fn (Order $record): string => $record->getDiscountTotal() > 0 ? Toman::format($record->getDiscountTotal()) : '—'),
+                TextEntry::make('coupon_categories')->label('دسته‌بندی‌ها')->state(fn (Order $record): string => self::couponLimit($snapshot($record), 'category'))->columnSpanFull(),
+                TextEntry::make('coupon_brands')->label('برندها')->state(fn (Order $record): string => self::couponLimit($snapshot($record), 'brand'))->columnSpanFull(),
+                TextEntry::make('coupon_products')->label('محصولات')->state(fn (Order $record): string => self::couponLimit($snapshot($record), 'product'))->columnSpanFull(),
+            ]);
+    }
+
+    /**
+     * The categories, brands or products a coupon was limited to, by the names kept on the order; «#۱۲» for an id
+     * kept before names were (owner, 2026-12-18), «همه» when it had no limit.
+     *
+     * @param  array<string, mixed>  $snapshot
+     */
+    private static function couponLimit(array $snapshot, string $kind): string
+    {
+        $ids = (array) ($snapshot[$kind.'_ids'] ?? []);
+        $names = (array) ($snapshot[$kind.'_names'] ?? []);
+
+        if ($ids === []) {
+            return 'همه';
+        }
+
+        return implode('، ', array_map(fn (mixed $id): string => (string) ($names[$id] ?? '#'.PersianDigits::toPersian((int) $id)), $ids));
     }
 
     private static function money(string $column, string $label): TextEntry
