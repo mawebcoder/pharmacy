@@ -38,6 +38,17 @@ never as shoppers dropping out.
 4. **Segment & Cohort Insights:** Compare mobile vs. desktop, new vs. returning buyers, top channels/countries, and repeat/refill behavior where data exists.
 5. **High-Leverage CRO Experiments:** Prioritize specific UX, basket/bundle/refill prompt, form/checkout, trust/pharmacist-credential, or message-match changes ranked by expected conversion lift and effort.
 
+## Reading the funnel (owner, 2026-12-18)
+
+Read each drop as a question to check, not a verdict:
+- Many landings, few list or category views: the landing page may not match the search intent.
+- Many product views, few add-to-cart: check price, product information, trust and stock.
+- Many carts, few purchases: check shipping cost, checkout complexity and payment errors.
+
+A purchase counts only after the payment is confirmed. Session-recording and heatmap tools (Microsoft Clarity or
+similar) are not connected: name them in `gaps` when they would answer a question, and if one is ever added, personal,
+payment and health data must be masked, with consent. Collect data to answer a question, not to fill reports.
+
 ## Output Rules
 * Ground every diagnosis in GTM/GA4/GSC/DB figures; separate observed conversion rates from estimated lift.
 * Keep recommendations actionable and **do not apply changes** without user approval.

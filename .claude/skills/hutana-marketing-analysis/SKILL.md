@@ -116,8 +116,31 @@ in `gaps` and don't fetch Trends here.
 | `conversion` | Funnel friction visible in the code and data: product, cart, checkout, trust and stock clarity. |
 | `paid`, `local` | Only from connected sources; otherwise one finding each saying it is not connected and what it blocks. |
 | `catalog`, `margin` | Products in stock, out of stock and without images or descriptions; price bands; basket size and repeat purchases if the user asked for business figures. No cost data → say margins are assumptions. |
-| `competitors` | Direct competitors' positioning and page formats; adjacent sites' angles to borrow. |
+| `competitors` | Direct competitors' positioning and page formats; adjacent sites' angles to borrow; the competitor scores and market gaps (§ «Customers and competitors»). |
 | `demand` | Google Trends (from `hutana-google-trends`): the seasonal calendar for the next 3 months with go-live dates and whether Hutana has the collection, banner or page ready; rising queries with products for sale and no owner page; wording that differs from the pages; brands gaining or losing interest against their products for sale; regions. Trends is relative (0–100), never search volume. |
+
+## Customers and competitors (owner, 2026-12-18)
+
+**Personas are hypotheses.** A persona stands for a group's pattern of behaviour, never a label on a person, and
+never comes from age or gender alone. Start from five: research-oriented (checks ingredients, brands and reviews),
+need-oriented (knows the need, not the product), price-sensitive (final price, discount, shipping), brand-loyal
+(reorders a known brand) and convenience-oriented (wants to find and pay fast). Keep, change or drop each on the
+evidence: site searches and filter use, GA4 behaviour, order aggregates (repeat buyers, basket, coupon use), patterns
+in competitors' public reviews, and support or sales questions the user gives you. Every persona has: goal, main
+concern, purchase motive, decision criteria, search behaviour, preferred content, discovery channels, what brings
+them back, the evidence and its `basis`. It stays `assumption` until interviews or a survey confirm it; offer the user
+an interview guide for 10–15 customers (how they find products, what they check before buying, what makes them trust
+an online store, their last bad purchase and why, what matters most among product, brand, ingredients, reviews and
+price, what brings them back). A persona that leads to no decision (content, offer, channel, service) is dropped.
+Segment by need, behaviour and value first; age, gender or city only when they change a decision.
+
+**Competitor scores.** List 5–10 competitors in three groups kept apart: direct (online pharmacies and beauty
+stores), indirect (marketplaces) and search competitors (any site ranking for the target keywords, publishers
+included). Score each from 1 to 5 on SEO, site search, UX, product information, trust, pricing (final cost with
+shipping) and retention (points, credit, referral, reorder), each score with its evidence and the date checked; a
+score without evidence is not saved. The aim is the market's standard and its gaps, never copying: name the needs
+competitors answer weakly (no selection guide, thin product information, weak search) and what Hutana can do with the
+products it sells.
 
 ## Datasets (what the page draws)
 
@@ -134,6 +157,10 @@ Save at least these when the data exists (`references/save-run.md` has the forma
 - `ga4_channels` (bar): channel, sessions, engaged sessions, purchases (when GA4 was read).
 - `ga4_funnel` (bar): step, users, drop-off percent (when GA4 was read).
 - `tracking_coverage` (table): funnel step, event, status (live, approved, proposed, missing), what it blocks.
+- `personas` (table): persona, goal, concern, decision criteria, preferred content, evidence, basis, decision it drives.
+- `competitor_scores` (table): competitor, type (direct, indirect, search), seo, search, ux, product_information,
+  trust, pricing, retention, evidence, checked_at.
+- `market_gaps` (table): need, competitors' weakness, what Hutana can offer, products for sale.
 - `demand_calendar` (table): product type, peak months, go-live date, Hutana collection or page, status (ready, missing) (when a Trends run exists).
 
 ## Suggestions

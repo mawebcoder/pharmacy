@@ -78,7 +78,9 @@ Every piece of marketing data may help here (`../hutana-marketing-pipeline/refer
 `marketing_get_context`, then `marketing_get_analysis` for the latest run of each of these (inside a pipeline pass,
 this pass's runs), and cite their ids in the table's **Why** column:
 - `hutana-keyword-strategy`: the concern and ingredient keywords its `keyword_map` gives a tag page (`page type` tag)
-  or no owner yet, with their scores and secondary keywords; a target keyword with no tag is a strong candidate.
+  or no owner yet, with their scores and secondary keywords; a target keyword with no tag is a strong candidate. Its
+  `customer_needs` table (need, problems, queries, ingredients, products for sale, evidence, priority) lists the
+  needs worth a need tag; a product joins a tag only from its own text, label or the manufacturer's specs.
 - `google-stack-data-gatherer` and `search-seo-strategist`: Search Console queries about a concern or ingredient
   («ضد ریزش مو», «سرم نیاسینامید»), their clicks, impressions and position, and which page owns them; a query with
   demand and no tag page, or landing on a weak owner, is a tag candidate.

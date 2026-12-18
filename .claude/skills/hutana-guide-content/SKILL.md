@@ -69,7 +69,8 @@ Read before working:
 ### 1. Context
 `marketing_get_context`: connected sources, the latest Search Console snapshot and the latest runs. Read with
 `marketing_get_analysis`, and cite in `sources`, the latest runs of `hutana-keyword-strategy` (its `keyword_map` rows
-with intent `informational` or page type guide: these lead), `search-seo-strategist` (informational queries, content
+with intent `informational` or page type guide: these lead, with search type problem, goal or comparison; its
+`customer_needs` rows give each guide's problems, queries and products), `search-seo-strategist` (informational queries, content
 gaps), `hutana-google-trends` (rising questions, seasons), `hutana-ai-visibility` (the questions AI assistants answer
 without Hutana), `hutana-landing-pages` (guide pages it proposed), `hutana-categories` (hub per topic),
 `profit-unit-economics` (margins) and the latest `hutana-guide-content` run (guides already suggested or written).
