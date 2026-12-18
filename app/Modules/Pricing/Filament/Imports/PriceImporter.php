@@ -23,8 +23,9 @@ use Throwable;
  * product name (for reading only), box price and selling price in toman. Rows are applied in the background in chunks
  * of 50 on the «pricing» queue (one process, so a SKU's price records stay in order), each through SaveVariantPrices
  * as a new price record. The columns' format is checked first; whatever needs the database (the SKU exists, the
- * pricing rules) is checked while the row is saved. A row that fails never stops the others: it is kept with its
- * reason for the failed-rows CSV, and the admin's database notification at the end gives the counts.
+ * pricing rules) is checked while the row is saved. A row whose SKU is not in the shop is skipped silently (owner,
+ * 2026-12-18): no failure, no mention in the notification. Any other row that fails never stops the others: it is
+ * kept with its reason for the failed-rows CSV, and the admin's database notification at the end gives the counts.
  *
  * resolveRecord() returns an unsaved price record only to satisfy Filament; nothing is written through it.
  */
@@ -75,8 +76,8 @@ final class PriceImporter extends Importer
     public function fillRecord(): void {}
 
     /**
-     * Finds the SKU and saves its new price record. A missing SKU, a broken pricing rule or a database error fails
-     * this row only.
+     * Finds the SKU and saves its new price record. A SKU not in the shop is skipped silently; a broken pricing rule
+     * or a database error fails this row only.
      *
      * @throws RowImportFailedException
      */
@@ -86,7 +87,7 @@ final class PriceImporter extends Importer
         $variantId = app(VariantLookup::class)->idsBySku([$sku])[mb_strtoupper($sku)] ?? null;
 
         if ($variantId === null) {
-            throw new RowImportFailedException("کد SKU «{$sku}» در فروشگاه پیدا نشد.");
+            return;
         }
 
         $sellingPrice = filled($this->data['price'] ?? null) ? (int) $this->data['price'] * 10 : null;
@@ -115,7 +116,7 @@ final class PriceImporter extends Importer
 
     public static function getCompletedNotificationBody(Import $import): string
     {
-        $body = 'قیمت '.PersianDigits::toPersian((string) $import->successful_rows).' ردیف از '.PersianDigits::toPersian((string) $import->total_rows).' ردیف فایل «'.$import->file_name.'» اعمال شد.';
+        $body = PersianDigits::toPersian((string) $import->successful_rows).' ردیف از '.PersianDigits::toPersian((string) $import->total_rows).' ردیف فایل «'.$import->file_name.'» بدون خطا پردازش شد.';
         $failed = $import->getFailedRowsCount();
 
         if ($failed > 0) {

@@ -89,14 +89,15 @@ it('refuses a row whose cells are not in the right format, before reaching the d
     'a selling price above the box' => [['price' => '500000'], 'price'],
 ]);
 
-it('fails only the row of an unknown SKU and goes on with the next one', function (): void {
+it('skips the row of an unknown SKU silently and goes on with the next one', function (): void {
     $sku = importedSku();
     $import = PriceImporter::test(import: priceImport($this->admin));
 
-    $import->import(priceRow(['sku' => 'NOPE-1']))->assertHasRowFailure('کد SKU «NOPE-1» در فروشگاه پیدا نشد.');
+    $import->import(priceRow(['sku' => 'NOPE-1']))->assertHasNoRowFailure();
     $import->import(priceRow())->assertImported();
 
-    expect($sku->refresh()->getPrice())->toBe(4_500_000);
+    expect(VariantPrice::query()->count())->toBe(1)
+        ->and($sku->refresh()->getPrice())->toBe(4_500_000);
 });
 
 it('keeps an uploaded price file on the price imports disk, private, and points the import to it', function (): void {
