@@ -114,7 +114,19 @@ or products Hutana doesn't sell.
 ### 3. Sort by intent and score
 Give each idea its intent (transactional, commercial investigation, informational, navigational) and its six scores
 and total (`references/keyword-scoring.md`). Classify by what the searcher wants, confirmed by what Google ranks, not
-by the words alone. Read Google's first page for the tier A and B candidates in the built-in browser
+by the words alone. Also give each idea its **search type**, which decides the kind of owner page (owner, 2026-12-18):
+
+| Search type | Example | Owner page |
+|---|---|---|
+| product | «کرم آبرسان سینره» | the product page |
+| brand | «محصولات سینره» | the brand page |
+| product type | «کرم آبرسان»، «شامپو ضد شوره» | the category, subcategory or collection |
+| need | «آبرسان پوست خشک» | the need tag page (or a subcategory when it has enough products of its own) |
+| problem or question | «چرا پوستم بعد از شستن خشک می‌شود» | a guide that explains it and links to the hub and products |
+| goal or routine | «روتین پوست چرب» | a routine guide with the products for each step |
+| comparison | «بهترین آبرسان صورت» | a selection guide, or the hub with a comparison block |
+
+Read Google's first page for the tier A and B candidates in the built-in browser
 (load the `anthropic-skills:built-in-browser` skill first) as that reference says; this sets `difficulty`,
 `content_advantage` and the page type.
 
@@ -128,8 +140,13 @@ inside the pipeline too.
 For every target and its supporting keywords, pick the owner page with the cheapest type that fits
 (`../hutana-landing-pages/references/landing-page-types.md`): fix the existing page, then a tag, a collection, a
 subcategory, a static guide page, and a code change last. Give each row:
-- the keyword (the page's primary keyword), its cluster, intent, scores and total, and its Search Console clicks,
-  impressions and position;
+- the keyword (the page's primary keyword), its cluster, intent, search type, scores and total, and its Search
+  Console clicks, impressions and position;
+- the entities it joins, kept apart: product type («کرم»), need («آبرسانی»), ingredient («هیالورونیک اسید»), concern
+  («خشکی و کشیدگی پوست») and goal («روتین مراقبت از پوست»). A need is not an ingredient: link a product to a need or
+  ingredient only from its own text, label or the manufacturer's specs, never because it contains an ingredient;
+- a `confidence` (high: Search Console queries, Google's results and the products' own text agree; medium; low) and
+  «نیاز به بازبینی» when it is low or the topic is health;
 - the secondary keywords (same intent, on the same page), the related topics the page should cover (H2 and H3
   subtopics, from «People also ask», related searches and the top results), and the target audience (skin or hair
   type, age, concern);
@@ -142,6 +159,16 @@ subcategory, a static guide page, and a code change last. Give each row:
 - who builds it (`hutana-seo-optimize` for text and links, `hutana-tags` for tag pages, `hutana-guide-content` for
   guide pages (an admin creates the draft page), an admin for collections and subcategories,
   `product-ux-codebase-growth` for code).
+
+### 5b. Customer needs table
+For every need and concern in the chosen clusters, one row of the `customer_needs` dataset joins the need to its
+evidence, wording and products, so the tag, guide and landing-page skills start from the same list:
+need, related problems, search queries (the top 3–5 with impressions), related ingredients (from the products' own
+text only), product types, products for sale in stock, demand (Search Console, Trends), customer evidence (site
+searches and GA4 search terms from the latest runs, support or sales questions the user gives you, patterns in
+competitors' reviews, never copied text), the content opportunity, the owner page and a priority. Prioritize by
+demand **and** products for sale, intent, competition, the quality of the evidence and whether Hutana can answer
+reliably; never by search volume alone. A need with no products is a sourcing idea.
 
 Informational keywords map to a guide page that links to the commercial hub, never to the hub itself. Save a guide page's
 suggestion with fixer `hutana-guide-content`; that skill (step 20 of the pipeline) plans its outline and writes it.
@@ -171,7 +198,9 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   - `keyword_map` (table): keyword, cluster, intent, demand, difficulty, intent_score, business_value, opportunity,
     content_advantage, total, tier, impressions, clicks, position, owner page, page type, page status, competitor
     type, content needed, builder, secondary_keywords, related_topics, audience, h1, seo_title, meta_description,
-    internal_links. **Measure mode reads this table**, so keep these column keys.
+    internal_links, search_type, entities, confidence. **Measure mode reads this table**, so keep these column keys.
+  - `customer_needs` (table): need, related_problems, queries, ingredients, product_types, products_for_sale, demand,
+    evidence, content_opportunity, owner_page, priority.
   - `clusters` (bar): cluster, keywords, impressions, products for sale, total score.
   - `serp_review` (table): keyword, dominant result type, marketplaces in top 10, Hutana's page and position, what top
     results lack.
