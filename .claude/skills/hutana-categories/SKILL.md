@@ -1,6 +1,6 @@
 ---
 name: hutana-categories
-description: Senior e-commerce manager, digital marketer and senior SEO engineer review of hutana.ir's category tree («دسته‌بندی»), through the connected hutana-seo MCP server. Reads the whole tree (catalog_list_categories: categories and subcategories with names, slugs, URLs, active flag and products for sale), the products in each (catalog_list_products: main and extra categories, brand, price, stock), staged category moves, the entity snapshots (SEO title, meta description, intro), the menus, Search Console (queries and positions per category page, cannibalization between category, subcategory, brand and tag pages), GA4 (category list views → item → cart → purchase, revenue per list), margins and Iranian demand (Google Trends, competitors' trees). Suggests which categories and subcategories to add, merge, split, rename, re-slug, hide or reorder, which products sit in the wrong main subcategory, which pages are thin or empty, which query each category page should own, and their SEO title, meta and intro. Saves the run on the server for «مدیریت دسته‌بندی» in the marketing panel and every suggestion in «پیشنهادها». Changes nothing on its own: product moves are staged and applied only after the user's yes at each gate (catalog_stage_category_moves → catalog_apply_category_moves), texts, names and slugs go through hutana-seo-optimize, new or merged categories and menu order to an admin. Runs as step 14 of the marketing pipeline. Use when the user asks about categories, subcategories, category tree, taxonomy, category structure, category pages, merchandising, miscategorized products, category SEO or category management on hutana.ir.
+description: Senior e-commerce manager, digital marketer and senior SEO engineer review of hutana.ir's category tree («دسته‌بندی»), through the connected hutana-seo MCP server. Reads the whole tree (catalog_list_categories: categories and subcategories with names, slugs, URLs, active flag and products for sale), the products in each (catalog_list_products: main and extra categories, brand, price, stock), staged category moves, the entity snapshots (SEO title, meta description, intro), the menus, Search Console (queries and positions per category page, cannibalization between category, subcategory, brand and tag pages), GA4 (category list views → item → cart → purchase, revenue per list), margins and Iranian demand (Google Trends, competitors' trees). Suggests which categories and subcategories to add, merge, split, rename, re-slug, hide or reorder, which products sit in the wrong main subcategory, which pages are thin or empty, which query each category page should own, and their SEO title, meta and intro. Saves the run on the server for «مدیریت دسته‌بندی» in the marketing panel and every suggestion in «پیشنهادها». Changes nothing and asks nothing in a run (owner, 2026-12-18): product moves are saved as suggestions and staged and applied only when the user gives a suggestion's #id, after it is explained and the user says yes at each gate (catalog_stage_category_moves → catalog_apply_category_moves), texts, names and slugs go through hutana-seo-optimize, new or merged categories and menu order to an admin. Runs as step 14 of the marketing pipeline. Use when the user asks about categories, subcategories, category tree, taxonomy, category structure, category pages, merchandising, miscategorized products, category SEO or category management on hutana.ir.
 ---
 
 # Category management for hutana.ir (senior e-commerce manager + digital marketer + senior SEO engineer)
@@ -30,17 +30,24 @@ Read before working:
 - `../hutana-marketing-analysis/references/fix-a-suggestion.md`: fixers and who is responsible.
 
 
-## Fix a suggestion by its #id (owner, 2026-12-17)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-categories`: new, merged, deactivated or reordered categories and subcategories, their menus and banners. Unless the
-user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
-suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
-`marketing_get_suggestion` (`for_skill: hutana-categories`), check it still applies, **explain it in very simple Persian first**
-(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
-the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
-click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
-database, the server or an account yourself, and never change the suggestion's status. Inside
-`hutana-marketing-pipeline`, always analyse.
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-categories`: new, merged, deactivated or reordered categories and subcategories, their menus and banners. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-categories`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
+
 ## How Hutana's categories work today (check the code, it may have changed)
 
 - Two levels: `Category` (top level, ordered by `sort`, `is_active`, icon for the desktop mega menu, desktop and
@@ -64,9 +71,9 @@ database, the server or an account yourself, and never change the suggestion's s
    `seo_list_entities`, `seo_get_entity_snapshot`, the `seo_audit_*` tools, `seo_map_keywords_to_urls`,
    `seo_detect_query_cannibalization`, `seo_find_striking_distance`, `gsc_*`, `ga4_run_report`, `ga4_funnel`, the
    `marketing_*` read tools, the live site in the app's browser, the codebase, and aggregated `SELECT`s on production
-   MySQL over SSH (never customer rows). Writes without asking: only `marketing_save_analysis` and
-   `marketing_save_suggestions`. `marketing_assign_suggestions`, `catalog_stage_category_moves` and
-   `catalog_apply_category_moves` each need the user's yes in chat. Never stage SEO texts, names or slugs here.
+   MySQL over SSH (never customer rows). Writes in analysis mode: only `marketing_save_analysis` and
+   `marketing_save_suggestions`, without asking. `catalog_stage_category_moves` and `catalog_apply_category_moves`
+   only in fix mode, each after the user's yes in chat. Never stage SEO texts, names or slugs here.
 2. **Shopper first, then Google.** A category earns its place when shoppers browse by it and it holds enough products
    for sale to be a real choice (about 8 or more; fewer is thin). Names are the words Iranian shoppers use and search
    («ضد آفتاب», not «محافظت در برابر اشعه»), the same idea never in two places, and every product's main subcategory
@@ -160,7 +167,7 @@ For each finding give the category or subcategory, what to change, why (the figu
 - `query_owners` (table): query, impressions, current ranking page, owner page, conflict, fix.
 - `new_subcategories` (table): proposed name, slug, parent, main query, demand evidence, products.
 
-### 7. Save the suggestions in «پیشنهادها» (every run), then the move gate
+### 7. Save the suggestions in «پیشنهادها» (every run)
 `marketing_save_suggestions` with the run's `analysis_id`, 1–50 per call, each linked to its finding (`finding_refs`):
 - `area` `catalog` (structure, moves, merchandising), `search` (query ownership, cannibalization), `content` (titles,
   meta, intros) or `technical` (breadcrumbs, schema, redirects);
@@ -177,19 +184,15 @@ For each finding give the category or subcategory, what to change, why (the figu
 
 One suggestion per category and change (all moves into one subcategory together) keeps «پیشنهادها» workable.
 
-**Move gate.** If the plan has product moves, show them grouped by target subcategory (product names, from → to, the
-page URL) and ask whether to stage them now. Only on a clear yes to exactly that list: `catalog_stage_category_moves`
-(with `suggestion_id` from the saved suggestions and the `rationale`), show the staged ids, and only after a second yes
-to exactly those ids, `catalog_apply_category_moves`; then open the target pages to check. No or later: they stay as
-suggestions for `hutana-seo-optimize`.
+Product moves stay suggestions (fixer `hutana-seo-optimize`, the product ids, names, from → to in `detail`); nothing
+is staged in a run and nothing is asked. They are staged and applied only in fix mode, when the user gives the
+suggestion's `#id` (`../hutana-seo-optimize/SKILL.md` → the move gate).
 
-Then, outside a pipeline pass, ask who is responsible for each fixer group and call `marketing_assign_suggestions`
-after their yes (`fix-a-suggestion.md` § 3). Inside the pipeline, step 23 asks once for the whole pass.
+Ask nothing and assign nothing (`fix-a-suggestion.md` § 3): the user hands the suggestions out in «پیشنهادها».
 
 ### 8. Reply
 The executive summary (how the tree serves shoppers and search, the biggest gaps, the first three moves), the
-`analysis_id`, the page link, how many suggestions were saved with their `#id`s and fixers, the moves staged or applied
-(or waiting), and what you could not check (GA4 without data, pages not opened, production MySQL not reachable).
+`analysis_id`, the page link, how many suggestions were saved with their `#id`s and fixers, the product moves waiting as suggestions, and what you could not check (GA4 without data, pages not opened, production MySQL not reachable).
 
-Inside `hutana-marketing-pipeline` (step 14, after `hutana-keyword-strategy`: start from its keyword map's owner pages and keywords with no owner page) read only what earlier steps did not cover, and stop at the move gate to
-ask (the pipeline's «Ask the user at every gate»).
+Inside `hutana-marketing-pipeline` (step 14, after `hutana-keyword-strategy`: start from its keyword map's owner pages and keywords with no owner page) read only what earlier steps did not cover. No move
+gate and no question in the pass.

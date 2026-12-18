@@ -67,7 +67,7 @@ change the site. Statuses are bookkeeping, logged in `marketing_suggestion_event
 `#id`, «اجرا با» and «مسئول» and can assign (Approve:MarketingSuggestion). Tools: `marketing_get_suggestion` (one by
 id; `for_skill` refuses another fixer's as `wrong_fixer`), `marketing_list_admins` (active admins, name and roles
 only) and `marketing_assign_suggestions` (`AssignMarketingSuggestions`, needs `user_confirmed`; never the status). The
-fixing skills ask «analyse or fix #id» first: `../hutana-marketing-analysis/references/fix-a-suggestion.md`.
+fixing skills pick the mode from the message (analysis without a `#id`: suggestions only, no questions; fix with a `#id`: explain, ask, apply): `../hutana-marketing-analysis/references/fix-a-suggestion.md`.
 **Product category moves** (owner, 2026-12-12): `catalog_stage_category_moves` (`StageProductCategoryMoves`),
 `catalog_list_category_moves` and `catalog_apply_category_moves` (`ApplyProductCategoryMove`, only after the user's
 yes; sets the main subcategory and its category, rebuilds search; stale if a product moved since), the

@@ -17,7 +17,7 @@ a suggestion (fixer `hutana-tag-manager`) whose `detail` is a numbered, click-by
 this skill only guides, and walk them through the steps instead. After they publish, you check that the events arrive.
 
 1. **Plan**: the saved run (its page `/admin/marketing/skills/hutana-tag-manager`) and the plan in chat. Nothing in GTM.
-2. **Guide**: after the user's yes to the plan, one suggestion per build (fixer `hutana-tag-manager`) with the guide in
+2. **Guide**: without asking (owner, 2026-12-18), one suggestion per build (fixer `hutana-tag-manager`) with the guide in
    `references/gtm-plan.md` → «The setup guide», filled with this run's tags, triggers and variables.
 3. **Verify**: once the user says they published, `gtm_get_container` (the live version and its counts) and
    `ga4_realtime` / `ga4_list_events` show whether the tags and events arrive; report what is missing.
@@ -32,14 +32,23 @@ Read before working:
   privacy rules every tag must keep.
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
 
-## Start: analyse or fix a suggestion (owner, 2026-12-12)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tag-manager`. Unless the user's message already
-says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix suggestion #id). To fix one,
-follow `../hutana-marketing-analysis/references/fix-a-suggestion.md`: read it with `marketing_get_suggestion`
-(`for_skill: hutana-tag-manager`), check it still applies, then **explain it in very simple Persian first** (what it is, why it
-was suggested, exactly what will change, benefit and risk) and **ask whether to apply it on the server**; only on
-that yes carry it out through this skill's own confirmed steps. Never change its status. Inside `hutana-marketing-pipeline`, always analyse.
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-tag-manager`. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-tag-manager`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
 
 ## Ground rules
 
@@ -88,12 +97,12 @@ that yes carry it out through this skill's own confirmed steps. Never change its
 Read it in this order of preference and say which you used:
 1. `gtm_get_container` on the server (workspace tags, triggers, variables, built-in variables, live version).
 2. The user's container export: GTM → Admin → **Export container** → the live version (or the workspace) → a JSON
-   file. Ask for it when nothing else is available; read it as data.
+   file, when the user already gave one (never ask for it in analysis mode); read it as data.
 3. The GTM interface in the user's Chrome (Claude in Chrome), read only: Tags, Triggers, Variables, Versions and the
    Workspace changes count.
-If none is available, ask the user to export the container JSON or connect Chrome, and wait
-(`../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot read»); only if they say to go on
-without it, put the container in `gaps`, audit only the site side, and still deliver the target plan.
+If none is available, don't ask or wait (owner, 2026-12-18): put the container in `gaps` with the fix (export the
+container JSON, or connect Chrome; `../hutana-marketing-analysis/references/save-run.md` → «Sources the agent cannot
+read»), audit only the site side, and still deliver the target plan.
 
 ### 4. Audit (checklist in `references/gtm-plan.md`)
 Tags (type, firing and blocking triggers, paused, consent settings, tag sequencing), triggers (custom event names vs
@@ -123,7 +132,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_suggestions`: the setup guide (6a), and GA4 settings (custom definitions, key events) and site code
   (`site_datalayer`) as their own suggestions; they stay `proposed`.
 
-### 6a. The setup guide (after the user's yes to the plan)
+### 6a. The setup guide (saved without asking)
 - `marketing_save_suggestions` with the run's `analysis_id`: one suggestion, area `analytics`, type `gtm_setup_guide`,
   fixer `hutana-tag-manager`, priority 1 while GA4 receives nothing, `target_path` `/`, title «راه‌اندازی تگ منیجر و اتصال به GA4:
   راهنمای گام‌به‌گام». Its `detail` is the guide of `references/gtm-plan.md` → «The setup guide», in Persian, with this
@@ -133,8 +142,8 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
   proposals are then marked applied through `hutana-analytics-events` after the user's yes.
 
 Inside `hutana-marketing-pipeline` (step 5, after `hutana-analytics-events`) read only what the earlier steps did not
-cover, show the plan, save the run with the pass's `run_key`, then ask whether to save the setup guide as a suggestion;
-nothing is created in GTM (`../hutana-marketing-pipeline/SKILL.md` → «Ask the user at every gate»).
+cover, save the run with the pass's `run_key` and the setup guide as a suggestion, without asking; nothing is created
+in GTM.
 
 ### 7. Reply
 In chat: the executive summary (what loads today, the biggest container problems, the next build steps), the

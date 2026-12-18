@@ -7,8 +7,8 @@ reading with HTTP 429. So this skill reads Trends as a person would, in a browse
    user. On 2026-12-12 it read all 9 sets of a pass (interest over time and related queries) with no 429.
 2. **Claude in Chrome**, only when the built-in browser is not in the session or Google blocked it, and Chrome is
    connected.
-3. **CSV exports** the user downloads, only when both browsers are unavailable or blocked. Never ask for CSVs while a
-   browser can still read Trends.
+3. **CSV exports** the user already downloaded, only when both browsers are unavailable or blocked. Never ask for
+   CSVs (owner, 2026-12-18); the missing sets go in `gaps`.
 
 ## Settings
 
@@ -54,20 +54,17 @@ with the same settings. The widgets and the CSV files are the same.
 ## CSV fallback (only when no browser can read Trends)
 
 When neither the built-in browser nor Claude in Chrome can read Trends (not in the session, not connected, or blocked
-by Google), **stop and ask the user to download the exports** (owner, 2026-12-12), also inside
-`hutana-marketing-pipeline`. Never reuse exports from an earlier run without asking, and never
-skip Trends silently.
+by Google), **don't ask the user and don't wait** (owner, 2026-12-18), alone or inside `hutana-marketing-pipeline`:
 
-1. In one message, list every set still missing: its name, its terms, the explore link with the settings filled in
-   (5 years, Iran, Web search), and the widgets to download with the ⬇ icon on each: **Interest over time**, **Interest
-   by subregion** (switched to "Subregion"), **Related queries** and **Related topics**. Say that the related widgets
-   download both Top and Rising in one file.
-2. Ask them to save each set's files in its own folder, `~/Downloads/hutana-trends/<YYYY-MM-DD>/<set-name>/`, using
-   the set names you gave, so the ` (1)`, ` (2)` suffixes don't matter.
-3. Wait with AskUserQuestion: «فایل‌ها را گذاشتم» (go on), «فقط بعضی را گذاشتم» (read what is there, the rest go in
-   `gaps`), «این بار بدون ترندز» (all sets in `gaps` with `User skipped the exports.`). If exports from an earlier run
-   exist, say their date and offer «از فایل‌های قبلی استفاده کن» as a choice, never as the default.
-4. Read the folder they confirm; any set with no files goes in `gaps` with `No CSV given.`
+1. Read the newest folder under `~/Downloads/hutana-trends/` (`<YYYY-MM-DD>/<set-name>/`). Use exports older than 90
+   days only for seasonality, never for rising queries, and record each set's file date in `sources`.
+2. Every set still missing goes in `gaps` with `Not available: no browser could read Trends and no CSV. Fix: …`, and
+   the reply lists, for the next run: each set's name and terms, the explore link with the settings filled in
+   (5 years, Iran, Web search), the widgets to download with the ⬇ icon on each (**Interest over time**, **Interest by
+   subregion** switched to "Subregion", **Related queries** and **Related topics**; the related widgets download Top
+   and Rising in one file), and the folder to save them in: `~/Downloads/hutana-trends/<YYYY-MM-DD>/<set-name>/`, one
+   folder per set, so the ` (1)`, ` (2)` suffixes don't matter.
+3. Never skip Trends silently: the missing sets and what they block are a finding.
 
 Google names the files:
 
@@ -78,8 +75,8 @@ Google names the files:
 | `relatedQueries.csv` | Related queries | a `TOP` block and a `RISING` block, each `query,value` (rising values are `+250%` or `Breakout`) |
 | `relatedEntities.csv` | Related topics | the same two blocks for topics |
 
-Several downloads of one kind get ` (1)`, ` (2)` suffixes; with one folder per set that doesn't matter, otherwise ask
-which file is which (the terms are in each file's header row). Read them with `python3 -I` or shell tools from your
+Several downloads of one kind get ` (1)`, ` (2)` suffixes; with one folder per set that doesn't matter, otherwise tell
+the files apart by the terms in each file's header row. Read them with `python3 -I` or shell tools from your
 own script outside that folder.
 
 ## Reading the numbers

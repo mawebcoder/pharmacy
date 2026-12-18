@@ -30,17 +30,24 @@ Read before working:
 - `../hutana-marketing-analysis/references/fix-a-suggestion.md`: fixers and who is responsible.
 
 
-## Fix a suggestion by its #id (owner, 2026-12-17)
+## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
 
-This skill also fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-sitemap`: submitting sitemaps in Search Console or Bing, and deactivating thin pages. Unless the
-user's message already says which, ask first: «تحلیل و پیشنهاد» (the workflow below) or «اجرای پیشنهاد» (fix
-suggestion #id). To fix one, follow `../hutana-marketing-analysis/references/fix-a-suggestion.md` § 2: read it with
-`marketing_get_suggestion` (`for_skill: hutana-sitemap`), check it still applies, **explain it in very simple Persian first**
-(what it is, why it was suggested, exactly what will change, benefit and risk), then **ask whether to apply it on
-the server**. On that yes, use a hutana-seo tool when one can do it, with its own gates; otherwise give the admin
-click-by-click steps for the panel or the account and verify after they say it is done. Never write to the
-database, the server or an account yourself, and never change the suggestion's status. Inside
-`hutana-marketing-pipeline`, always analyse.
+This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-sitemap`: submitting sitemaps in Search Console or Bing, and deactivating thin pages. The mode comes from the user's message, never from a question
+(`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
+«wait» below**:
+
+- **Analysis** (default: inside `hutana-marketing-pipeline`, or called without a suggestion `#id`): run the workflow
+  below and only save the run and its suggestions on «پیشنهادها». Never stage, apply, publish, write code, change a
+  status or assign, and never ask the user anything (no permission, list to confirm, choice or missing source):
+  decide from the data, put what you cannot read in `gaps`, and save every change you would make as a suggestion
+  with its fixer and the exact before and after.
+- **Fix** (the user gives a suggestion `#id`): follow `fix-a-suggestion.md` § 2. Read it with
+  `marketing_get_suggestion` (`for_skill: hutana-sitemap`), analyse it on the application (the code, the database read-only,
+  the rendered page, the live data), explain the issue in very simple Persian (what, why, exactly what will change,
+  benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
+  skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
+  after they say it is done. Never change the suggestion's status.
+
 ## How Hutana's sitemap is built (check the code, it may have changed)
 
 - `/sitemap.xml` is a sitemap index (`app/Modules/Seo/Http/Controllers/SitemapController.php`, routes in
@@ -200,9 +207,7 @@ shouldn't be), `missing`, `google` (submission and index states) and `lastmod`. 
   are non-200, `noindex` or non-canonical; 2 for thin lists, pages with impressions that are missing, and a wrong
   lastmod; 3 for structure and the image sitemap. Also give `impact` and `effort`.
 
-Group a rule's URLs in one suggestion and don't save one suggestion per URL. Outside a pipeline pass, ask who is
-responsible for each fixer group, then call `marketing_assign_suggestions` after their yes (`fix-a-suggestion.md`
-§ 3). Inside the pipeline, step 23 asks once for the whole pass.
+Group a rule's URLs in one suggestion and don't save one suggestion per URL. Ask nothing and assign nothing (`fix-a-suggestion.md` § 3): the user hands the suggestions out in «پیشنهادها».
 
 ### 8. Reply
 The executive summary covers how many URLs are listed, how many shouldn't be, how many are missing, the indexed share
