@@ -16,30 +16,27 @@ use App\Modules\Catalog\Filament\Forms\BoxCapacityFields;
 use App\Modules\Catalog\Http\Requests\StoreProductVariantRequest;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
-use App\Modules\Catalog\Queries\FlashDealSuppliers;
 use App\Modules\Media\Filament\Forms\ImageUpload;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
 use App\Modules\Pricing\Actions\CalculateVariantPrice;
-use App\Modules\Pricing\Filament\Pages\SkuSuppliers;
 use App\Modules\Pricing\Filament\Support\PricingGuide;
-use App\Modules\Pricing\Queries\ActiveSuppliers;
-use App\Modules\Pricing\Queries\SupplierOptions;
-use App\Modules\Pricing\Queries\SupplierPrices;
+use App\Modules\Pricing\Livewire\PriceHistoryTable;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
@@ -48,11 +45,11 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 /**
- * Variants of a product (roadmap D3.1): sizes in mm, weight in grams. The printed price and haraj are typed in toman
- * (saved as rial); the selling price is calculated by Pricing from the active supplier and the commission (D3.2) and
- * only shown here. Saving goes through SaveProductVariant; refusals are shown as notifications. Admins who can see
- * suppliers get each SKU's active supplier and a link to its suppliers page. A SKU may have its own photo (S13), shown
- * first on the product page while that SKU is picked.
+ * Variants of a product (roadmap D3.1): sizes in mm, weight in grams. The price (D3.2, owner 2026-12-17) is typed in
+ * toman and saved as a new price record: the box price and the selling price, or a discount % that fills the selling
+ * price in (and the other way round); the edit form lists the SKU's price records. Saving goes through
+ * SaveProductVariant; refusals are shown as notifications. A SKU may have its own photo (S13), shown first on the
+ * product page while that SKU is picked.
  */
 final class VariantsRelationManager extends RelationManager
 {
@@ -65,12 +62,6 @@ final class VariantsRelationManager extends RelationManager
     protected static ?string $modelLabel = 'تنوع';
 
     protected static ?string $pluralModelLabel = 'تنوع‌ها';
-
-    /** @var array<int, string>|null */
-    private ?array $activeSupplierNames = null;
-
-    /** @var array<int, bool>|null */
-    private ?array $variantsWithSuppliers = null;
 
     public function form(Schema $schema): Schema
     {
@@ -114,28 +105,38 @@ final class VariantsRelationManager extends RelationManager
                     ->schema([
                         PricingGuide::skuForm()->columnSpanFull(),
                         TextInput::make(ProductVariant::COLUMN_OFFICIAL_PRICE)
-                            ->label('قیمت مصرف‌کننده (روی جعبه)')
+                            ->label('قیمت روی جعبه')
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
                             ->live(onBlur: true)
-                            ->helperText('سقف قیمت فروش و قیمت خط‌خورده در سایت. برای دارو الزامی است.'),
-                        TextEntry::make('calculated_price')
-                            ->label('قیمت فروش (محاسبه خودکار)')
-                            ->state(fn (Get $get, ?ProductVariant $record): string => $this->expectedPrice($record, Toman::rialFromInput($get(ProductVariant::COLUMN_OFFICIAL_PRICE))))
-                            ->helperText('قابل ویرایش نیست: قیمت خرید تأمین‌کننده فعال × (۱ + کمیسیون).'),
+                            ->afterStateUpdated(fn (Get $get, Set $set): mixed => self::fillSellingPrice($get, $set))
+                            ->helperText('قیمت خط‌خورده در سایت. برای دارو الزامی است.'),
+                        TextInput::make(ProductVariantData::FIELD_DISCOUNT_PERCENT)
+                            ->label('تخفیف روی جعبه')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(99)
+                            ->suffix('٪')
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (Get $get, Set $set): mixed => self::fillSellingPrice($get, $set))
+                            ->dehydrateStateUsing(fn (mixed $state): float => blank($state) ? 0.0 : (float) $state)
+                            ->helperText('اختیاری؛ قیمت فروش را از روی آن پر می‌کند (گرد به پایین تا ۱٬۰۰۰ تومان).'),
+                        TextInput::make(ProductVariantData::FIELD_SELLING_PRICE)
+                            ->label('قیمت فروش')
+                            ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (Get $get, Set $set): mixed => self::fillDiscount($get, $set))
+                            ->helperText('خالی: همان قیمت روی جعبه. تخفیف = روی جعبه منهای قیمت فروش.'),
                         TextInput::make(ProductVariant::COLUMN_HARAJ_PERCENT)
                             ->label('تخفیف حراج')
                             ->numeric()
                             ->suffix('٪')
                             ->live(onBlur: true)
                             ->placeholder(fn (): string => $this->product()->getHarajPercent() === null ? 'بدون حراج' : 'از محصول: '.PersianDigits::toPersian(self::percentText($this->product()->getHarajPercent())).'٪')
-                            ->disabled(fn (?ProductVariant $record): bool => ($record?->getPrice() ?? 0) === 0)
-                            ->helperText(fn (Get $get, ?ProductVariant $record): string => $this->harajPreview($record, $get(ProductVariant::COLUMN_HARAJ_PERCENT))),
-                        Callout::make('حراج زیر قیمت خرید')
-                            ->key('haraj_loss')
-                            ->warning()
-                            ->columnSpanFull()
-                            ->description('با این درصد، قیمت حراج از قیمت خرید تأمین‌کننده فعال کمتر می‌شود و این تنوع با ضرر فروخته می‌شود.')
-                            ->visible(fn (Get $get, ?ProductVariant $record): bool => $this->harajBelowCost($record, $get(ProductVariant::COLUMN_HARAJ_PERCENT))),
+                            ->helperText(fn (Get $get): string => $this->harajPreview($get)),
+                        Livewire::make(PriceHistoryTable::class, fn (ProductVariant $record): array => ['variant' => $record->getId()])
+                            ->key('price-history')
+                            ->visibleOn('edit')
+                            ->columnSpanFull(),
                     ]),
                 Section::make('موجودی و تاریخ انقضا')
                     ->columns(3)
@@ -146,8 +147,18 @@ final class VariantsRelationManager extends RelationManager
                             ->default(StockStatus::OutOfStock->value)
                             ->disabled()
                             ->dehydrated()
-                            ->helperText('خودکار: با تأمین‌کننده فعال یا قیمت روی جعبه «موجود»، بدون هیچ‌کدام «ناموجود».')
+                            ->helperText('خودکار: با قیمت روی جعبه «موجود»، بدون آن «ناموجود». «ناموجود (دستی)» از جدول تنوع‌ها.')
                             ->required(),
+                        Toggle::make(ProductVariant::COLUMN_IS_NEAR_EXPIRY)
+                            ->label('زودمصرف')
+                            ->live()
+                            ->inline(false)
+                            ->helperText('نشان «زودمصرف» و تاریخ انقضا روی سایت.'),
+                        DatePicker::make(ProductVariant::COLUMN_EXPIRY_DATE)
+                            ->label('تاریخ انقضا')
+                            ->jalali() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
+                            ->visible(fn (Get $get): bool => (bool) $get(ProductVariant::COLUMN_IS_NEAR_EXPIRY))
+                            ->required(fn (Get $get): bool => (bool) $get(ProductVariant::COLUMN_IS_NEAR_EXPIRY)),
                     ]),
                 Section::make('ارسال')
                     ->description('وزن الزامی است و همراه «جا در کارتن‌ها» کارتن و هزینه ارسال را تعیین می‌کند؛ ابعاد اختیاری است.')
@@ -208,11 +219,6 @@ final class VariantsRelationManager extends RelationManager
                     ->toman() // @phpstan-ignore method.notFound (macro)
                     ->description(fn (ProductVariant $record): ?string => $this->harajLabel($record))
                     ->placeholder('—'),
-                TextColumn::make('active_supplier')
-                    ->label('تأمین‌کننده فعال')
-                    ->visible(fn (): bool => $this->canSeeSuppliers())
-                    ->state(fn (ProductVariant $record): ?string => $this->activeSuppliers()[$record->getId()] ?? null)
-                    ->placeholder(fn (ProductVariant $record): string => $this->hasSuppliers()[$record->getId()] ?? false ? 'ندارد: قیمت روی جعبه' : 'بدون تأمین‌کننده: قیمت روی جعبه'),
                 TextColumn::make(ProductVariant::COLUMN_STOCK_STATUS)
                     ->label('موجودی')
                     ->badge()
@@ -226,20 +232,14 @@ final class VariantsRelationManager extends RelationManager
                     ->using(fn (array $data): ProductVariant => $this->save($data)),
             ])
             ->recordActions([
-                Action::make('suppliers')
-                    ->label('تأمین‌کنندگان')
-                    ->icon(Heroicon::OutlinedTruck)
-                    ->color('gray')
-                    ->visible(fn (): bool => $this->canSeeSuppliers())
-                    ->url(fn (ProductVariant $record): string => SkuSuppliers::getUrl(['variant' => $record->getId()])),
-                // «ناموجود (دستی)» (owner, 2026-12-02): out of stock whatever the suppliers have, until released.
+                // «ناموجود (دستی)» (owner, 2026-12-02): out of stock whatever its price, until released.
                 Action::make('holdOutOfStock')
                     ->label('ناموجود کن')
                     ->icon(Heroicon::OutlinedNoSymbol)
                     ->color('warning')
                     ->visible(fn (ProductVariant $record): bool => $this->canChange() && ! $record->isHeldOutOfStock())
                     ->requiresConfirmation()
-                    ->modalDescription('این تنوع تا وقتی «بازگرداندن موجودی» را بزنید ناموجود می‌ماند، حتی اگر تأمین‌کننده‌اش موجودی داشته باشد.')
+                    ->modalDescription('این تنوع تا وقتی «بازگرداندن موجودی» را بزنید ناموجود می‌ماند، حتی با قیمت روی جعبه.')
                     ->action(function (ProductVariant $record, SetStockHold $hold): void {
                         $hold([$record->getId()], true, (int) auth('admin')->id());
                         Notification::make()->success()->title('تنوع ناموجود شد.')->send();
@@ -251,7 +251,7 @@ final class VariantsRelationManager extends RelationManager
                     ->visible(fn (ProductVariant $record): bool => $this->canChange() && $record->isHeldOutOfStock())
                     ->action(function (ProductVariant $record, SetStockHold $hold): void {
                         $hold([$record->getId()], false, (int) auth('admin')->id());
-                        Notification::make()->success()->title('موجودی دوباره از تأمین‌کنندگان خوانده می‌شود.')->send();
+                        Notification::make()->success()->title('موجودی دوباره از قیمت تنوع تعیین می‌شود.')->send();
                     }),
                 Action::make('makeDefault')
                     ->label('پیش‌فرض کن')
@@ -270,7 +270,12 @@ final class VariantsRelationManager extends RelationManager
                     }),
                 EditAction::make()
                     ->visible(fn (): bool => $this->canChange())
-                    ->mutateRecordDataUsing(fn (ProductVariant $record, array $data): array => [...$data, BoxCapacityFields::STATE => BoxCapacityFields::state($record->getId())])
+                    ->mutateRecordDataUsing(fn (ProductVariant $record, array $data): array => [
+                        ...$data,
+                        BoxCapacityFields::STATE => BoxCapacityFields::state($record->getId()),
+                        ProductVariantData::FIELD_SELLING_PRICE => $record->getPrice() > 0 ? $record->getPrice() : null,
+                        ProductVariantData::FIELD_DISCOUNT_PERCENT => self::discountOf($record->getOfficialPrice(), $record->getPrice()),
+                    ])
                     ->using(fn (ProductVariant $record, array $data): ProductVariant => $this->save($data, $record)),
                 DeleteAction::make()
                     ->visible(fn (): bool => $this->canChange())
@@ -302,26 +307,6 @@ final class VariantsRelationManager extends RelationManager
     }
 
     /**
-     * The selling price the SKU would have with this printed price: the active supplier's cost × (1 + commission),
-     * rounded, capped by the printed price; or why there is none yet.
-     */
-    private function expectedPrice(?ProductVariant $variant, ?int $officialPrice): string
-    {
-        $chosen = $variant instanceof ProductVariant ? (app(ActiveSuppliers::class)->forVariants([$variant->getId()])[$variant->getId()] ?? null) : null;
-
-        if ($chosen === null) {
-            return $officialPrice !== null && $officialPrice > 0
-                ? Toman::format($officialPrice).' (بدون تأمین‌کننده فعال: قیمت روی جعبه)'
-                : 'بدون تأمین‌کننده فعال و قیمت روی جعبه، تنوع ناموجود است';
-        }
-
-        $price = CalculateVariantPrice::sellingPrice($chosen->offer->price->getCost(), (float) $chosen->offer->commissionPercent);
-        $capped = $officialPrice !== null && $officialPrice > 0 && $price > $officialPrice;
-
-        return Toman::format($capped ? $officialPrice : $price).($capped ? ' (سقف روی جعبه)' : '');
-    }
-
-    /**
      * «۱۵٪ (از محصول)» / «۱۰٪ (اختصاصی)» under the haraj price; null without a haraj.
      */
     private function harajLabel(ProductVariant $variant): ?string
@@ -337,32 +322,57 @@ final class VariantsRelationManager extends RelationManager
     }
 
     /**
-     * What the haraj price will be with the typed (or inherited) percentage, at today's selling price.
+     * What the haraj price will be with the typed (or inherited) percentage, at the typed selling price.
      */
-    private function harajPreview(?ProductVariant $variant, mixed $typed): string
+    private function harajPreview(Get $get): string
     {
-        $price = $variant?->getPrice() ?? 0;
+        $price = Toman::rialFromInput($get(ProductVariantData::FIELD_SELLING_PRICE)) ?? Toman::rialFromInput($get(ProductVariant::COLUMN_OFFICIAL_PRICE)) ?? 0;
 
         if ($price === 0) {
-            return 'بعد از محاسبه قیمت فروش (افزودن تأمین‌کننده) قابل وارد کردن است.';
+            return 'بعد از وارد کردن قیمت روی جعبه.';
         }
 
-        $percent = $this->typedOrInheritedHaraj($typed);
+        $percent = $this->typedOrInheritedHaraj($get(ProductVariant::COLUMN_HARAJ_PERCENT));
 
         $preview = $percent === null
             ? 'بدون حراج.'
             : 'قیمت حراج: '.Toman::format(CalculateVariantPrice::harajPrice($price, $percent)).' (از قیمت فروش '.Toman::format($price).').';
 
-        return $preview.' خالی: درصد محصول؛ ۰: بدون حراج برای همین تنوع. با تغییر قیمت خرید یا کمیسیون خودکار دوباره حساب می‌شود.';
+        return $preview.' خالی: درصد محصول؛ ۰: بدون حراج برای همین تنوع.';
     }
 
-    private function harajBelowCost(?ProductVariant $variant, mixed $typed): bool
+    /**
+     * The typed discount % fills the selling price in: the box price less it, rounded down to 1,000 toman.
+     */
+    private static function fillSellingPrice(Get $get, Set $set): null
     {
-        $percent = $this->typedOrInheritedHaraj($typed);
-        $chosen = $variant instanceof ProductVariant ? (app(ActiveSuppliers::class)->forVariants([$variant->getId()])[$variant->getId()] ?? null) : null;
+        $box = Toman::rialFromInput($get(ProductVariant::COLUMN_OFFICIAL_PRICE));
+        $discount = $get(ProductVariantData::FIELD_DISCOUNT_PERCENT);
 
-        return $percent !== null && $chosen !== null && $variant->getPrice() > 0
-            && CalculateVariantPrice::harajPrice($variant->getPrice(), $percent) < $chosen->offer->price->getCost();
+        if ($box !== null && $box > 0 && ! blank($discount)) {
+            $set(ProductVariantData::FIELD_SELLING_PRICE, Toman::fromRial(CalculateVariantPrice::sellingPrice($box, (float) $discount)));
+        }
+
+        return null;
+    }
+
+    /**
+     * The typed selling price fills the discount % in.
+     */
+    private static function fillDiscount(Get $get, Set $set): null
+    {
+        $set(ProductVariantData::FIELD_DISCOUNT_PERCENT, self::discountOf(Toman::rialFromInput($get(ProductVariant::COLUMN_OFFICIAL_PRICE)), Toman::rialFromInput($get(ProductVariantData::FIELD_SELLING_PRICE)) ?? 0));
+
+        return null;
+    }
+
+    /**
+     * The discount % of a selling price off a box price, to two decimals; null without a box price, or when the
+     * selling price is above it (saving then says so).
+     */
+    private static function discountOf(?int $boxPrice, int $price): ?float
+    {
+        return $boxPrice === null || $boxPrice <= 0 || $price <= 0 || $price > $boxPrice ? null : round(($boxPrice - $price) / $boxPrice * 100, 2);
     }
 
     private function typedOrInheritedHaraj(mixed $typed): ?float
@@ -375,42 +385,6 @@ final class VariantsRelationManager extends RelationManager
     private static function percentText(float $percent): string
     {
         return rtrim(rtrim(number_format($percent, 2, '.', ''), '0'), '.');
-    }
-
-    private function canSeeSuppliers(): bool
-    {
-        return auth('admin')->user()?->can('ViewAny:Provider') ?? false;
-    }
-
-    /**
-     * @return array<int, string> variant id => active supplier name
-     */
-    private function activeSuppliers(): array
-    {
-        // A live flash deal's supplier replaces the default one (S28, owner 2026-11-17).
-        return $this->activeSupplierNames ??= array_replace(
-            app(ActiveSuppliers::class)->names($this->variantIds()),
-            array_map(
-                fn (int $providerId): string => (app(SupplierOptions::class)->name($providerId) ?? '').' (پیشنهاد لحظه‌ای)',
-                app(FlashDealSuppliers::class)->forVariants($this->variantIds()),
-            ),
-        );
-    }
-
-    /**
-     * @return array<int, bool>
-     */
-    private function hasSuppliers(): array
-    {
-        return $this->variantsWithSuppliers ??= app(SupplierPrices::class)->hasSuppliers($this->variantIds());
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function variantIds(): array
-    {
-        return array_values(array_map(intval(...), $this->product()->variants()->pluck(ProductVariant::COLUMN_ID)->all()));
     }
 
     /**

@@ -7,43 +7,48 @@ namespace App\Modules\Orders\Support;
 use App\Modules\Orders\Enums\PurchaseStatus;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
-use App\Modules\Orders\Models\OrderPurchaseItem;
+use App\Modules\Shared\Support\PersianDigits;
 
 /**
- * The final margin (roadmap S25, owner 2026-11-16): what the customer paid for the order's items less what the
- * purchase document's rows cost. Final only once the document covers every unit («ثبت‌شده» or later); until then the
- * order shows the checkout estimate (order_items.unit_cost), which is never overwritten.
+ * The final margin (roadmap S25, owner 2026-11-16; commission owner 2026-12-17): per SKU and per order, the profit and
+ * commission % that PurchaseProgress records from the purchase document's rows (what the customer paid for the
+ * counted units less what they cost). Final only once the document covers every unit («ثبت‌شده» or later); until then
+ * the order shows the checkout estimate (order_items.unit_cost), which is never overwritten.
  */
 final class PurchaseMargin
 {
     /**
-     * What the rows for this item cost (rial), or null when it has none.
-     */
-    public static function itemCost(OrderItem $item): ?int
-    {
-        $rows = $item->purchaseItems;
-
-        return $rows->isEmpty() ? null : (int) $rows->sum(fn (OrderPurchaseItem $row): int => $row->getTotalCost());
-    }
-
-    /**
-     * Paid for the item less its rows' cost, once the document is final; null before.
+     * The item's recorded profit, once the document is final; null before.
      */
     public static function itemMargin(Order $order, OrderItem $item): ?int
     {
-        $cost = self::itemCost($item);
-
-        return self::isFinal($order) && $cost !== null ? $item->getPaidTotal() - $cost : null;
+        return self::isFinal($order) ? $item->getRevenue() : null;
     }
 
     /**
-     * Paid for the items less the document's total cost, once the document is final; null before.
+     * The order's recorded profit, once the document is final; null before.
      */
     public static function orderMargin(Order $order): ?int
     {
         $purchase = $order->getPurchase();
 
-        return self::isFinal($order) && $purchase !== null ? $order->getItemsPaidTotal() - $purchase->getTotalCost() : null;
+        return self::isFinal($order) && $purchase !== null ? $purchase->getRevenue() : null;
+    }
+
+    /**
+     * Commission %: profit ÷ cost × 100, to two decimals; null without a cost.
+     */
+    public static function percent(int $profit, int $cost): ?float
+    {
+        return $cost > 0 ? round($profit / $cost * 100, 2) : null;
+    }
+
+    /**
+     * «۱۰٫۹٪ کمیسیون», or «—» without a cost.
+     */
+    public static function percentLabel(?float $percent): string
+    {
+        return $percent === null ? '—' : PersianDigits::toPersian(rtrim(rtrim(number_format($percent, 2, '٫', ''), '0'), '٫')).'٪ کمیسیون';
     }
 
     public static function isFinal(Order $order): bool

@@ -16,9 +16,7 @@ use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Support\OrderNumber;
 use App\Modules\Pricing\Data\PriceRecordData;
-use App\Modules\Pricing\Enums\ProviderChoice;
 use App\Modules\Pricing\Queries\CurrentPriceRecords;
-use App\Modules\Pricing\Queries\SupplierOptions;
 use Illuminate\Support\Carbon;
 
 /**
@@ -32,7 +30,6 @@ final readonly class CreateOrder
     public function __construct(
         private CurrentPriceRecords $priceRecords,
         private OrderItemSnapshots $itemSnapshots,
-        private SupplierOptions $suppliers,
     ) {}
 
     public function __invoke(NewOrderData $data): CreatedOrderData
@@ -193,11 +190,7 @@ final readonly class CreateOrder
         $harajUnit = max(0, $listPrice - $variant->price);
         $paidTotal = $line->lineTotal - $discount;
         $paidUnit = intdiv($paidTotal, max(1, $line->quantity));
-        // Bought under a flash deal from a chosen supplier (S28, owner 2026-11-17): that supplier and its cost.
-        $dealProviderId = $variant->flashDealProviderId;
-        $providerId = $dealProviderId ?? $price?->providerId;
-        $providerName = $dealProviderId === null ? $price?->providerName : $this->suppliers->name($dealProviderId);
-        $unitCost = $dealProviderId === null ? $price?->providerCost : $this->suppliers->cost($dealProviderId, $variant->variantId);
+        // The supplier and what we paid are set on the order's purchase document (owner, 2026-12-17), not here.
 
         $item = (new OrderItem)
             ->setOrderId($order->getId())
@@ -214,12 +207,6 @@ final readonly class CreateOrder
             ->setFlashDealId($variant->flashDealId)
             ->setQuantity($line->quantity)
             ->setProductSnapshot($snapshot)
-            ->setProviderId($providerId)
-            ->setProviderName($providerName)
-            ->setUnitCost($unitCost)
-            ->setCommissionPercent($price?->commissionPercent)
-            ->setCommissionSource($price?->commissionSource)
-            ->setProviderChoice($dealProviderId === null ? $price?->providerChoice : ProviderChoice::FlashDeal->value)
             ->setOfficialPrice($price?->officialPrice)
             ->setListPrice($listPrice)
             ->setSalePrice($price?->salePrice)

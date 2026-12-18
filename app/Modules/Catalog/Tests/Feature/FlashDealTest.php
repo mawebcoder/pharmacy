@@ -16,8 +16,6 @@ use App\Modules\Catalog\Models\FlashDeal;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Queries\FlashDealProducts;
-use App\Modules\Catalog\Queries\FlashDealSuppliers;
-use App\Modules\Catalog\Queries\PurchasableVariants;
 use App\Modules\Content\Actions\SaveHomeWidget;
 use App\Modules\Content\Actions\SetFlashDealWidget;
 use App\Modules\Content\Data\HomeWidgetData;
@@ -30,9 +28,6 @@ use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Media\Actions\AttachImage;
 use App\Modules\Media\Models\Media;
-use App\Modules\Pricing\Filament\Pages\SkuSuppliers;
-use App\Modules\Pricing\Models\Provider;
-use App\Modules\Pricing\Models\ProviderPrice;
 use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Storage;
@@ -43,9 +38,6 @@ beforeEach(function (): void {
     // A SKU sold at 1,000,000 rial.
     $this->product = Product::factory()->active()->create();
     $this->variant = ProductVariant::factory()->for($this->product)->create([ProductVariant::COLUMN_PRICE => 1_000_000, ProductVariant::COLUMN_OFFICIAL_PRICE => null]);
-    // A supplier carrying the SKU; every deal names its supplier (owner, 2026-11-17).
-    $this->supplier = Provider::factory()->create();
-    ProviderPrice::factory()->create([ProviderPrice::COLUMN_PROVIDER_ID => $this->supplier->getId(), ProviderPrice::COLUMN_VARIANT_ID => $this->variant->getId(), ProviderPrice::COLUMN_COST => 700_000]);
 });
 
 function dealFor(ProductVariant $variant, array $attributes = []): FlashDeal
@@ -85,7 +77,6 @@ it('checks for started and ended deals every minute', function (): void {
 it('refuses a deal that is not cheaper, overlaps another or drops below what sold', function (): void {
     $save = fn (array $overrides = [], ?FlashDeal $deal = null): FlashDeal => app(SaveFlashDeal::class)(FlashDealData::fromArray([
         FlashDeal::COLUMN_VARIANT_ID => $this->variant->getId(),
-        FlashDeal::COLUMN_PROVIDER_ID => $this->supplier->getId(),
         FlashDeal::COLUMN_DEAL_PRICE => 800_000,
         FlashDeal::COLUMN_STARTS_AT => now()->toDateTimeString(),
         FlashDeal::COLUMN_ENDS_AT => now()->addDay()->toDateTimeString(),
@@ -93,8 +84,7 @@ it('refuses a deal that is not cheaper, overlaps another or drops below what sol
         ...$overrides,
     ]), $deal);
 
-    expect(fn () => $save([FlashDeal::COLUMN_DEAL_PRICE => 1_000_000]))->toThrow(FlashDealRefused::class)
-        ->and(fn () => $save([FlashDeal::COLUMN_PROVIDER_ID => null]))->toThrow(FlashDealRefused::class, 'تأمین‌کننده');
+    expect(fn () => $save([FlashDeal::COLUMN_DEAL_PRICE => 1_000_000]))->toThrow(FlashDealRefused::class);
 
     $deal = $save();
     $deal->setSoldCount(4)->save();
@@ -171,34 +161,6 @@ it('shares /deals as its biggest live deal: the product\'s photo and «تا ۲۰
         ->assertSee('<meta property="og:description" content="پیشنهاد لحظه‌ای تا ۲۰٪ تخفیف؛', false);
 });
 
-it('sells a deal from a chosen supplier that carries the SKU', function (): void {
-    $sina = Provider::factory()->create([Provider::COLUMN_NAME => 'پخش سینا']);
-    $other = Provider::factory()->create();
-    ProviderPrice::factory()->create([ProviderPrice::COLUMN_PROVIDER_ID => $sina->getId(), ProviderPrice::COLUMN_VARIANT_ID => $this->variant->getId(), ProviderPrice::COLUMN_COST => 600_000]);
-    $data = fn (int $providerId): FlashDealData => FlashDealData::fromArray([
-        FlashDeal::COLUMN_VARIANT_ID => $this->variant->getId(),
-        FlashDeal::COLUMN_PROVIDER_ID => $providerId,
-        FlashDeal::COLUMN_DEAL_PRICE => 800_000,
-        FlashDeal::COLUMN_STARTS_AT => now()->subMinute()->toDateTimeString(),
-        FlashDeal::COLUMN_ENDS_AT => now()->addDay()->toDateTimeString(),
-    ]);
-
-    expect(fn () => app(SaveFlashDeal::class)($data($other->getId())))->toThrow(FlashDealRefused::class)
-        ->and(app(SaveFlashDeal::class)($data($sina->getId()))->getProviderId())->toBe($sina->getId())
-        ->and(app(PurchasableVariants::class)->one($this->variant->getId())?->flashDealProviderId)->toBe($sina->getId());
-});
-
-it('puts a live deal\'s supplier first wherever the admin sees who the site sells from', function (): void {
-    Filament::setCurrentPanel('admin');
-    $this->seed(RolesSeeder::class);
-    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
-    dealFor($this->variant, [FlashDeal::COLUMN_PROVIDER_ID => $this->supplier->getId()]);
-
-    expect(app(FlashDealSuppliers::class)->forVariants([$this->variant->getId()]))->toBe([$this->variant->getId() => $this->supplier->getId()]);
-
-    livewire(SkuSuppliers::class, ['variant' => $this->variant->getId()])->assertSee('فعال: پیشنهاد لحظه‌ای');
-});
-
 it('has one «پیشنهاد لحظه‌ای» home row, turned on and off from the deals list', function (): void {
     Filament::setCurrentPanel('admin');
     $this->seed(RolesSeeder::class);
@@ -230,7 +192,7 @@ it('says when the SKU\'s current price is a live deal\'s price', function (): vo
     Filament::setCurrentPanel('admin');
     $this->seed(RolesSeeder::class);
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
-    dealFor($this->variant, [FlashDeal::COLUMN_PROVIDER_ID => $this->supplier->getId()]);
+    dealFor($this->variant);
 
     livewire(CreateFlashDeal::class)
         ->fillForm([FlashDeal::COLUMN_VARIANT_ID => $this->variant->getId()])
@@ -245,7 +207,6 @@ it('lets a super admin set up a deal, and keeps it from operators', function ():
     livewire(CreateFlashDeal::class)
         ->fillForm([
             FlashDeal::COLUMN_VARIANT_ID => $this->variant->getId(),
-            FlashDeal::COLUMN_PROVIDER_ID => $this->supplier->getId(),
             FlashDeal::COLUMN_DEAL_PRICE => '85,000',
             FlashDeal::COLUMN_STARTS_AT => now()->subMinute()->toDateTimeString(),
             FlashDeal::COLUMN_ENDS_AT => now()->addDay()->toDateTimeString(),
@@ -254,7 +215,7 @@ it('lets a super admin set up a deal, and keeps it from operators', function ():
         ->call('create')
         ->assertHasNoFormErrors();
 
-    expect(FlashDeal::query()->sole())->getDealPrice()->toBe(850_000)->getQuantityLimit()->toBe(5)->getProviderId()->toBe($this->supplier->getId())
+    expect(FlashDeal::query()->sole())->getDealPrice()->toBe(850_000)->getQuantityLimit()->toBe(5)
         ->and($this->variant->fresh()->currentPrice())->toBe(850_000);
 
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::Operator)->create(), 'admin');

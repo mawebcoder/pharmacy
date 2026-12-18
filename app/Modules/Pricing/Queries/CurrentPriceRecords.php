@@ -30,20 +30,12 @@ final readonly class CurrentPriceRecords
 
         $records = [];
 
-        foreach (VariantPrice::query()->with('provider')->whereKey($latestIds)->get() as $price) {
+        foreach (VariantPrice::query()->whereKey($latestIds)->get() as $price) {
             $records[$price->getVariantId()] = new PriceRecordData(
                 variantPriceId: $price->getId(),
-                providerId: $price->getProviderId(),
-                providerName: $price->getProvider()?->getName(),
-                providerCost: $price->getProviderCost(),
-                providerChoice: $price->getProviderChoice()?->value,
-                commissionPercent: $price->getCommissionPercent(),
-                commissionSource: $price->getCommissionSource()?->value,
-                officialPrice: $price->getOfficialPrice(),
+                officialPrice: $price->getCompareAtPrice(),
                 listPrice: $price->getPrice(),
                 salePrice: $price->getSalePrice(),
-                isNearExpiry: $price->isNearExpiry(),
-                expiryDate: $price->getExpiryDate(),
             );
         }
 

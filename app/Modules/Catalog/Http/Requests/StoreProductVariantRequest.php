@@ -14,7 +14,7 @@ use Illuminate\Validation\Rules\Unique;
 
 /**
  * Validation for a product variant (roadmap C5). Prices are rial here (the admin form converts from toman).
- * There is no selling price (Pricing calculates it, roadmap D3.2); rules that depend on the product (commission,
+ * There is no selling price (Pricing calculates it, roadmap D3.2); rules that depend on the product (discount,
  * haraj below the current price, medicines need a printed price) are checked by the actions.
  */
 final class StoreProductVariantRequest extends FormRequest

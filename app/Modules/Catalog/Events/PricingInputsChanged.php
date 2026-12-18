@@ -7,7 +7,7 @@ namespace App\Modules\Catalog\Events;
 use App\Modules\Catalog\Enums\PricingInputChange;
 
 /**
- * A printed price, haraj or commission changed for these SKUs (roadmap D3.2, C3 rule 2): Pricing listens and
+ * A printed price, haraj or discount changed for these SKUs (roadmap D3.2, C3 rule 2): Pricing listens and
  * recalculates their prices in the background.
  */
 final readonly class PricingInputsChanged

@@ -149,19 +149,15 @@ class AdminPanelProvider extends PanelProvider
 
     private function configurePanel(Panel $panel): Panel
     {
-        return $panel
+        $panel = $panel
             ->default()
             ->id('admin')
             // Its own subdomain when ADMIN_DOMAIN is set (admin.hutana.ir, owner 2026-11-17), else /admin.
             ->domain(config('app.admin_domain'))
             ->path(config('app.admin_domain') === null ? 'admin' : '')
-            // Staff only, with a mandatory authenticator app (TOTP) and recovery codes (roadmap D16).
             ->authGuard('admin')
             ->login()
             ->profile(EditAdminProfile::class)
-            ->multiFactorAuthentication([
-                AppAuthentication::make()->recoverable(),
-            ], isRequired: true)
             ->spa()
             // Staff alerts under the bell, e.g. low SMS credit (S37).
             ->databaseNotifications()
@@ -219,5 +215,15 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
                 LogOutIdleAdmins::class,
             ], isPersistent: true);
+
+        // Staff only, with a mandatory authenticator app (TOTP) and recovery codes (roadmap D16); a local machine may
+        // turn it off with ADMIN_MFA=false (owner, 2026-12-18), never another environment.
+        if (! app()->isLocal() || config('auth.admin_mfa')) {
+            $panel->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+            ], isRequired: true);
+        }
+
+        return $panel;
     }
 }

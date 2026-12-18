@@ -18,7 +18,6 @@ use App\Modules\Identity\Filament\Resources\Roles\RoleResource;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Locations\Filament\Resources\Cities\CityResource;
 use App\Modules\Notifications\Filament\Resources\SmsLogs\SmsLogResource;
-use App\Modules\Pricing\Filament\Resources\PriceImports\PriceImportResource;
 use App\Modules\Pricing\Filament\Resources\Providers\ProviderResource;
 use App\Modules\Search\Filament\Resources\SearchSynonyms\SearchSynonymResource;
 use App\Modules\System\Filament\Resources\ActivityLogs\ActivityLogResource;
@@ -286,12 +285,6 @@ return [
                 'update',
                 'delete',
                 'restore',
-            ],
-            PriceImportResource::class => [
-                'viewAny',
-                'view',
-                'create',
-                'update',
             ],
             ProviderResource::class => [
                 'viewAny',

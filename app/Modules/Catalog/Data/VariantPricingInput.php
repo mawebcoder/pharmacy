@@ -7,9 +7,8 @@ namespace App\Modules\Catalog\Data;
 use App\Modules\Catalog\Enums\StockStatus;
 
 /**
- * What Pricing needs to price one SKU (roadmap D3.2): the admin's printed price and haraj, the current selling price
- * and record, the general commission % (the product's, else the brand's) with its source, and both on their own
- * with the brand id, for the per-supplier levels (S17). Money in Rial.
+ * What Pricing needs to price one SKU (roadmap D3.2): the box price copy (used until the SKU has a price record), the
+ * current selling and haraj prices and record, the stock, and the haraj percentages. Money in Rial.
  */
 final readonly class VariantPricingInput
 {
@@ -20,12 +19,7 @@ final readonly class VariantPricingInput
         public ?int $salePrice,
         public int $price,
         public ?int $currentPriceId,
-        public ?float $commissionPercent,
-        public ?string $commissionSource,
         public StockStatus $stockStatus,
-        public ?int $brandId = null,
-        public ?float $productCommission = null,
-        public ?float $brandCommission = null,
         public ?float $harajPercent = null,
         public ?float $productHarajPercent = null,
     ) {}

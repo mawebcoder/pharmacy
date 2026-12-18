@@ -18,16 +18,6 @@ final class FlashDealRefused extends RuntimeException
         return new self('قیمت پیشنهاد باید کمتر از قیمت فعلی این تنوع ('.Toman::format($regularPrice).') باشد.');
     }
 
-    public static function supplierRequired(): self
-    {
-        return new self('تأمین‌کننده این پیشنهاد را انتخاب کنید.');
-    }
-
-    public static function supplierLacksSku(): self
-    {
-        return new self('این تأمین‌کننده این تنوع را ندارد؛ از تأمین‌کنندگان همین تنوع انتخاب کنید.');
-    }
-
     public static function overlaps(): self
     {
         return new self('این تنوع در همین بازه یک پیشنهاد لحظه‌ای فعال دیگر دارد.');

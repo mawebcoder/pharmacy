@@ -39,14 +39,9 @@ final class ProductChangeRefused extends RuntimeException
         return new self('این تنها تنوع فعال یک محصول فعال است. ابتدا محصول را غیرفعال کنید یا تنوع فعال دیگری اضافه کنید.');
     }
 
-    public static function commissionMissing(): self
-    {
-        return new self('برای این محصول کمیسیون تعیین نشده است: کمیسیون را روی محصول یا برند آن وارد کنید، سپس تنوع را ذخیره کنید.');
-    }
-
     public static function harajNeedsPrice(): self
     {
-        return new self('قیمت فروش این تنوع هنوز محاسبه نشده است؛ حراج را بعد از افزودن تأمین‌کننده وارد کنید.');
+        return new self('حراج روی قیمت فروش اعمال می‌شود؛ اول قیمت روی جعبه این تنوع را وارد کنید.');
     }
 
     public static function lastVariant(): self

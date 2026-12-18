@@ -39,11 +39,7 @@ use App\Modules\Payments\Actions\HandlePaymentCallback;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Exceptions\GatewayUnavailable;
 use App\Modules\Payments\Models\Payment;
-use App\Modules\Pricing\Enums\CommissionSource;
 use App\Modules\Pricing\Enums\PriceChangeReason;
-use App\Modules\Pricing\Enums\ProviderChoice;
-use App\Modules\Pricing\Models\Provider;
-use App\Modules\Pricing\Models\ProviderPrice;
 use App\Modules\Pricing\Models\VariantPrice;
 use App\Modules\Profile\Livewire\OrderDetail;
 use App\Modules\Profile\Livewire\OrderList;
@@ -68,7 +64,7 @@ beforeEach(function (): void {
 });
 
 /**
- * An in-stock SKU at a price (rial) with a price record from a supplier.
+ * An in-stock SKU at a price (rial) with its price record.
  */
 function checkoutSku(int $price, string $name = 'کرم اوره'): ProductVariant
 {
@@ -78,11 +74,6 @@ function checkoutSku(int $price, string $name = 'کرم اوره'): ProductVaria
 
     VariantPrice::factory()->create([
         VariantPrice::COLUMN_VARIANT_ID => $variant->getId(),
-        VariantPrice::COLUMN_PROVIDER_ID => Provider::factory()->create([Provider::COLUMN_NAME => 'پخش البرز'])->getId(),
-        VariantPrice::COLUMN_PROVIDER_COST => (int) ($price * 0.8),
-        VariantPrice::COLUMN_PROVIDER_CHOICE => ProviderChoice::Cheapest,
-        VariantPrice::COLUMN_COMMISSION_PERCENT => 25,
-        VariantPrice::COLUMN_COMMISSION_SOURCE => CommissionSource::Brand,
         VariantPrice::COLUMN_PRICE => $price,
         VariantPrice::COLUMN_REASON => PriceChangeReason::Initial,
     ]);
@@ -382,11 +373,9 @@ describe('placing the order', function (): void {
             ->and($item->getProductName())->toBe('کرم اوره')
             ->and($item->getQuantity())->toBe(2)
             ->and($item->getUnitPrice())->toBe(1_000_000)
-            ->and($item->getProviderName())->toBe('پخش البرز')
-            ->and($item->getUnitCost())->toBe(800_000)
-            ->and($item->getCommissionPercent())->toBe(25.0)
-            ->and($item->getCommissionSource())->toBe('brand')
-            ->and($item->getProviderChoice())->toBe('cheapest')
+            // The supplier and what we paid come from the purchase document, not checkout (owner, 2026-12-17).
+            ->and($item->getProviderId())->toBeNull()
+            ->and($item->getUnitCost())->toBeNull()
             ->and($item->getVariantPriceId())->not->toBeNull()
             ->and($item->getProductSnapshot()['product']['name_fa'] ?? null)->toBe('کرم اوره')
             ->and($item->getProductSnapshot()['sku']['sku'] ?? null)->toBe($cream->getSku());
@@ -609,24 +598,6 @@ describe('paying', function (): void {
         expect(Order::query()->findOrFail($placed->orderId)->getStatus())->toBe(OrderStatus::Expired)
             ->and($deal->fresh()->getSoldCount())->toBe(0)
             ->and($variant->fresh()->currentPrice())->toBe(800_000);
-    });
-
-    it('records the deal\'s supplier and its cost on items bought under a flash deal', function (): void {
-        $variant = checkoutSku(1_000_000);
-        $sina = Provider::factory()->create([Provider::COLUMN_NAME => 'پخش سینا']);
-        ProviderPrice::factory()->create([ProviderPrice::COLUMN_PROVIDER_ID => $sina->getId(), ProviderPrice::COLUMN_VARIANT_ID => $variant->getId(), ProviderPrice::COLUMN_COST => 600_000]);
-        FlashDeal::factory()->create([FlashDeal::COLUMN_VARIANT_ID => $variant->getId(), FlashDeal::COLUMN_PROVIDER_ID => $sina->getId(), FlashDeal::COLUMN_DEAL_PRICE => 800_000]);
-        app(SyncFlashDealPrices::class)();
-        fillCart($this->customer, [$variant->getId() => 1]);
-        homeAddress($this->customer);
-
-        placeOrder($this->customer, 800_000 + 500_000);
-
-        expect(OrderItem::query()->sole())
-            ->getProviderId()->toBe($sina->getId())
-            ->getProviderName()->toBe('پخش سینا')
-            ->getUnitCost()->toBe(600_000)
-            ->getUnitPrice()->toBe(800_000);
     });
 
     it('refuses the order when the deal sold out since the page was shown', function (): void {

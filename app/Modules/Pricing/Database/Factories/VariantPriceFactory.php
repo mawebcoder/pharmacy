@@ -23,7 +23,8 @@ final class VariantPriceFactory extends Factory
     {
         return [
             VariantPrice::COLUMN_VARIANT_ID => fn (): int => (int) ProductVariantFactory::new()->createOne()->getKey(),
-            VariantPrice::COLUMN_PRICE => fake()->numberBetween(20, 900) * 10_000,
+            VariantPrice::COLUMN_COMPARE_AT_PRICE => $official = fake()->numberBetween(20, 900) * 10_000,
+            VariantPrice::COLUMN_PRICE => $official,
             VariantPrice::COLUMN_REASON => PriceChangeReason::Initial,
         ];
     }

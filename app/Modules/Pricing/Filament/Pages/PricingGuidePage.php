@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Pricing\Filament\Pages;
 
-use App\Modules\Catalog\Filament\Pages\VariantsWithoutSuppliers;
-use App\Modules\Pricing\Filament\Resources\PriceImports\PriceImportResource;
 use App\Modules\Pricing\Filament\Resources\Providers\ProviderResource;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -13,9 +11,9 @@ use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
 /**
- * «راهنمای قیمت‌گذاری» (owner, 2026-11-15): one page that teaches how suppliers, commission and the pricing engine
- * work (roadmap D3.2), with definitions, worked examples, where each thing is set and common questions. Open to
- * every admin: it shows no costs or data.
+ * «راهنمای قیمت‌گذاری» (owner, 2026-11-15): one page that teaches how prices, the discount, the purchase document and
+ * commission work (roadmap D3.2, owner 2026-12-17), with definitions, worked examples, where each thing is set and
+ * common questions. Open to every admin: it shows no costs or data.
  */
 final class PricingGuidePage extends Page
 {
@@ -49,8 +47,6 @@ final class PricingGuidePage extends Page
 
         return [
             'providersUrl' => $can('ViewAny:Provider') ? ProviderResource::getUrl() : null,
-            'importsUrl' => $can('ViewAny:PriceImport') ? PriceImportResource::getUrl() : null,
-            'withoutSuppliersUrl' => $can('ViewAny:Provider') ? VariantsWithoutSuppliers::getUrl() : null,
         ];
     }
 }

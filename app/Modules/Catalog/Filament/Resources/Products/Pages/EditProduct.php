@@ -34,7 +34,7 @@ final class EditProduct extends EditRecord
                 ->color('warning')
                 ->visible(fn (Product $record): bool => (auth('admin')->user()?->can('update', $record) ?? false) && $record->variants()->where(ProductVariant::COLUMN_IS_HELD_OUT_OF_STOCK, false)->exists())
                 ->requiresConfirmation()
-                ->modalDescription('همه تنوع‌های این محصول تا وقتی «بازگرداندن موجودی» را بزنید ناموجود می‌مانند، حتی اگر تأمین‌کننده موجودی داشته باشد.')
+                ->modalDescription('همه تنوع‌های این محصول تا وقتی «بازگرداندن موجودی» را بزنید ناموجود می‌مانند، حتی با قیمت روی جعبه.')
                 ->action(function (Product $record, SetStockHold $hold): void {
                     $hold(self::variantIds($record), true, (int) auth('admin')->id());
                     Notification::make()->success()->title('محصول ناموجود شد.')->send();
@@ -46,7 +46,7 @@ final class EditProduct extends EditRecord
                 ->visible(fn (Product $record): bool => (auth('admin')->user()?->can('update', $record) ?? false) && $record->variants()->where(ProductVariant::COLUMN_IS_HELD_OUT_OF_STOCK, true)->exists())
                 ->action(function (Product $record, SetStockHold $hold): void {
                     $hold(self::variantIds($record), false, (int) auth('admin')->id());
-                    Notification::make()->success()->title('موجودی دوباره از تأمین‌کنندگان خوانده می‌شود.')->send();
+                    Notification::make()->success()->title('موجودی دوباره از قیمت تنوع‌ها تعیین می‌شود.')->send();
                 }),
             ProductResource::deleteAction(),
             ProductResource::restoreAction(),

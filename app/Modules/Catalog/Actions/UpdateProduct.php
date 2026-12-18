@@ -34,7 +34,6 @@ final class UpdateProduct
     {
         return DB::transaction(function () use ($product, $data): Product {
             self::fill($product, $data)->setStatus($data->status);
-            $commissionMayChange = $product->isDirty([Product::COLUMN_COMMISSION_PERCENT, Product::COLUMN_BRAND_ID]);
             $harajChanged = $product->exists && $product->isDirty(Product::COLUMN_HARAJ_PERCENT);
 
             if ($data->status === ProductStatus::Active) {
@@ -48,9 +47,7 @@ final class UpdateProduct
             // After the commit, so the rebuilt document has the links saved above.
             ProductsSearchFieldsChanged::dispatch([$product->getId()]);
 
-            if ($commissionMayChange) {
-                event(new PricingInputsChanged(app(VariantPricingInputs::class)->variantIdsOfProduct($product->getId()), PricingInputChange::Commission, self::adminId()));
-            } elseif ($harajChanged) {
+            if ($harajChanged) {
                 // The product's haraj percentage reprices its SKUs that inherit it (owner, 2026-11-17).
                 event(new PricingInputsChanged(app(VariantPricingInputs::class)->variantIdsOfProduct($product->getId()), PricingInputChange::Haraj, self::adminId()));
             }
@@ -95,7 +92,6 @@ final class UpdateProduct
             ->setNameEn($data->nameEn)
             ->setSlug($slug)
             ->setBrandId($data->brandId)
-            ->setCommissionPercent($data->commissionPercent)
             ->setPrimaryCategoryId($categoryId === null ? null : (int) $categoryId)
             ->setPrimarySubcategoryId($data->primarySubcategoryId)
             ->setProductType($data->productType)

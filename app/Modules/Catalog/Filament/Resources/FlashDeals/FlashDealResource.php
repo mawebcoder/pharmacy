@@ -13,8 +13,6 @@ use App\Modules\Catalog\Filament\Resources\FlashDeals\Pages\ListFlashDeals;
 use App\Modules\Catalog\Http\Requests\StoreFlashDealRequest;
 use App\Modules\Catalog\Models\FlashDeal;
 use App\Modules\Catalog\Models\ProductVariant;
-use App\Modules\Pricing\Queries\CurrentPriceRecords;
-use App\Modules\Pricing\Queries\SupplierOptions;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
@@ -30,7 +28,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -76,8 +73,6 @@ final class FlashDealResource extends Resource
                         ->label('تنوع (SKU)')
                         ->required()
                         ->live()
-                        // The supplier the site sells this SKU from now (S17) unless the admin picks another.
-                        ->afterStateUpdated(fn (Set $set, mixed $state) => $set(FlashDeal::COLUMN_PROVIDER_ID, blank($state) ? null : self::sellingSupplierId((int) $state)))
                         ->rules($rules[FlashDeal::COLUMN_VARIANT_ID])
                         ->columnSpanFull(),
                     // The SKU's prices now, to set the deal price against (owner, 2026-11-17).
@@ -92,14 +87,6 @@ final class FlashDealResource extends Resource
                                 ->helperText(fn (Get $get): ?string => self::liveDealNote($get))
                                 ->color(fn (Get $get): ?string => self::liveDealNote($get) === null ? null : 'warning'),
                         ]),
-                    Select::make(FlashDeal::COLUMN_PROVIDER_ID)
-                        ->label('تأمین‌کننده')
-                        ->options(fn (Get $get): array => self::supplierOptions($get))
-                        ->required()
-                        ->rules($rules[FlashDeal::COLUMN_PROVIDER_ID])
-                        ->live()
-                        ->helperText('برای هر پیشنهاد جداگانه انتخاب می‌شود (مثلاً تأمین‌کننده‌ای که تخفیف ویژه داده یا کالایش نزدیک انقضاست)؛ سفارش‌های این پیشنهاد از او ثبت می‌شوند.')
-                        ->columnSpanFull(),
                     TextInput::make(FlashDeal::COLUMN_DEAL_PRICE)
                         ->label('قیمت پیشنهاد')
                         ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
@@ -123,12 +110,6 @@ final class FlashDealResource extends Resource
                         ->required()
                         ->after(FlashDeal::COLUMN_STARTS_AT),
                     Toggle::make(FlashDeal::COLUMN_IS_ACTIVE)->label('فعال')->default(true),
-                    Callout::make('بدون سود')
-                        ->key('loss_warning')
-                        ->warning()
-                        ->columnSpanFull()
-                        ->description(fn (Get $get): string => 'قیمت پیشنهاد برابر یا کمتر از قیمت خرید این تأمین‌کننده ('.Toman::format((int) self::supplierCost($get)).') است.')
-                        ->visible(fn (Get $get): bool => self::atLoss($get)),
                 ]),
         ]);
     }
@@ -147,7 +128,7 @@ final class FlashDealResource extends Resource
                 TextColumn::make(FlashDeal::COLUMN_DEAL_PRICE)
                     ->label('قیمت پیشنهاد')
                     ->formatStateUsing(fn (int $state): string => Toman::format($state))
-                    ->description(fn (FlashDeal $record): ?string => $record->getVariant() === null ? null : 'عادی: '.Toman::format($record->getVariant()->regularPrice())),
+                    ->description(fn (FlashDeal $record): ?string => $record->getVariant() === null ? null : 'عادی: '.Toman::format($record->getVariant()->regularPrice()).' · روی جعبه: '.($record->getVariant()->getOfficialPrice() === null ? 'ثبت نشده' : Toman::format($record->getVariant()->getOfficialPrice()))),
                 TextColumn::make(FlashDeal::COLUMN_STARTS_AT)
                     ->label('از')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
@@ -179,37 +160,6 @@ final class FlashDealResource extends Resource
                         return true;
                     }),
             ]);
-    }
-
-    /**
-     * The SKU's suppliers with their cost, the one the site sells from now marked «تأمین‌کننده فعلی سایت».
-     *
-     * @return array<int, string>
-     */
-    private static function supplierOptions(Get $get): array
-    {
-        $variantId = $get(FlashDeal::COLUMN_VARIANT_ID);
-
-        if (blank($variantId)) {
-            return [];
-        }
-
-        $options = app(SupplierOptions::class)->forVariant((int) $variantId);
-        $current = self::sellingSupplierId((int) $variantId);
-
-        if ($current !== null && isset($options[$current])) {
-            $options[$current] .= ' (تأمین‌کننده فعلی سایت)';
-        }
-
-        return $options;
-    }
-
-    /**
-     * The supplier the site sells the SKU from now (its latest price record, S17); null at the printed price.
-     */
-    private static function sellingSupplierId(int $variantId): ?int
-    {
-        return app(CurrentPriceRecords::class)->for([$variantId])[$variantId]->providerId ?? null;
     }
 
     private static function variant(Get $get): ?ProductVariant
@@ -246,32 +196,6 @@ final class FlashDealResource extends Resource
         return $deal instanceof FlashDeal
             ? 'با پیشنهاد لحظه‌ای فعال تا '.JalaliDate::display($deal->getEndsAt(), 'j F، H:i').'؛ قیمت عادی: '.Toman::format($variant->regularPrice())
             : null;
-    }
-
-    /**
-     * The chosen supplier's cost of the SKU, or the usual one's when none is chosen (rial).
-     */
-    private static function supplierCost(Get $get): ?int
-    {
-        $variant = self::variant($get);
-
-        if (! $variant instanceof ProductVariant) {
-            return null;
-        }
-
-        $providerId = $get(FlashDeal::COLUMN_PROVIDER_ID);
-
-        return blank($providerId)
-            ? app(CurrentPriceRecords::class)->for([$variant->getId()])[$variant->getId()]->providerCost ?? null
-            : app(SupplierOptions::class)->cost((int) $providerId, $variant->getId());
-    }
-
-    private static function atLoss(Get $get): bool
-    {
-        $typed = Toman::rialFromInput(is_scalar($get(FlashDeal::COLUMN_DEAL_PRICE)) ? (string) $get(FlashDeal::COLUMN_DEAL_PRICE) : null);
-        $cost = self::supplierCost($get);
-
-        return $typed !== null && $cost !== null && $typed <= $cost;
     }
 
     /**

@@ -179,6 +179,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin Two-Factor Authentication
+    |--------------------------------------------------------------------------
+    |
+    | The panel asks every admin for an authenticator app code (TOTP, roadmap
+    | D16). ADMIN_MFA=false turns that off on a local machine only (owner,
+    | 2026-12-18); every other environment ignores it and keeps TOTP.
+    |
+    */
+
+    'admin_mfa' => (bool) env('ADMIN_MFA', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Super Admin
     |--------------------------------------------------------------------------
     |

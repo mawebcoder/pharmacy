@@ -21,8 +21,6 @@ use App\Modules\Catalog\Models\Tag;
 use App\Modules\Catalog\Queries\AdminOptions;
 use App\Modules\Catalog\Support\ProductVisibility;
 use App\Modules\Media\Filament\Forms\ImageUpload;
-use App\Modules\Pricing\Filament\Support\PricingGuide;
-use App\Modules\Pricing\Livewire\ProductProvidersTable;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
@@ -33,11 +31,9 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Callout;
-use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
@@ -87,23 +83,12 @@ final class ProductForm
                                     ->label('برند')
                                     ->required()
                                     ->rules(fn (?Product $record): array => $rules($record, Product::COLUMN_BRAND_ID)),
-                                TextInput::make(Product::COLUMN_COMMISSION_PERCENT)
-                                    ->label('کمیسیون')
-                                    ->numeric()
-                                    ->suffix('٪')
-                                    ->placeholder(fn (Get $get): string => self::brandCommissionHint($get(Product::COLUMN_BRAND_ID)))
-                                    ->rules(fn (?Product $record): array => $rules($record, Product::COLUMN_COMMISSION_PERCENT)),
                                 TextInput::make(Product::COLUMN_HARAJ_PERCENT)
                                     ->label('تخفیف حراج')
                                     ->numeric()
                                     ->suffix('٪')
                                     ->rules(fn (?Product $record): array => $rules($record, Product::COLUMN_HARAJ_PERCENT))
-                                    ->helperText('برای همه تنوع‌ها، از قیمت فروش؛ با تغییر قیمت خرید یا کمیسیون خودکار دوباره حساب می‌شود. هر تنوع می‌تواند درصد خودش را داشته باشد.'),
-                                PricingGuide::productCommission()->columnSpanFull(),
-                                Livewire::make(ProductProvidersTable::class, fn (?Product $record): array => ['product' => $record?->getId()])
-                                    ->key('product-providers')
-                                    ->visible(fn (?Product $record): bool => $record instanceof Product && (auth('admin')->user()?->can('ViewAny:Provider') ?? false))
-                                    ->columnSpanFull(),
+                                    ->helperText('برای همه تنوع‌ها، از قیمت فروش هر تنوع. هر تنوع می‌تواند درصد خودش را داشته باشد.'),
                                 TextInput::make(Product::COLUMN_SLUG)
                                     ->label('نامک (آدرس)')
                                     ->prefix('/products/')
@@ -277,15 +262,15 @@ final class ProductForm
 
     /**
      * The first SKU, asked for on create so every product has one (S14). More SKUs, sizes, shipping details and the
-     * suppliers (which give it a selling price, roadmap D3.2) are added on the edit page («تنوع‌ها»). Saved under
-     * FIRST_VARIANT; the printed price is typed in toman. The SKU starts out of stock until it has a supplier.
+     * discount or selling price (roadmap D3.2) is set on the edit page («تنوع‌ها»). Saved under FIRST_VARIANT; the box
+     * price is typed in toman and becomes the SKU's first price record.
      */
     private static function firstVariantSection(): Section
     {
         $rules = StoreProductVariantRequest::baseRules();
 
         return Section::make('اولین تنوع (SKU)')
-            ->description('هر محصول دست‌کم یک تنوع دارد. قیمت فروش وارد نمی‌شود: بعد از ذخیره، در «تنوع‌ها» برای این تنوع تأمین‌کننده اضافه کنید تا قیمت فروش از قیمت خرید و کمیسیون ساخته شود. تا آن موقع تنوع «ناموجود» است.')
+            ->description('هر محصول دست‌کم یک تنوع دارد. با قیمت روی جعبه، تنوع با همان قیمت «موجود» می‌شود؛ تخفیف یا قیمت فروش را بعد از ذخیره در «تنوع‌ها» وارد کنید. بدون قیمت روی جعبه، تنوع «ناموجود» است.')
             ->statePath(self::FIRST_VARIANT)
             ->visibleOn('create')
             ->columnSpanFull()
@@ -302,9 +287,9 @@ final class ProductForm
                     ->helperText('خالی بگذارید تا خودکار ساخته شود.')
                     ->rules($rules[ProductVariant::COLUMN_SKU]),
                 TextInput::make(ProductVariant::COLUMN_OFFICIAL_PRICE)
-                    ->label('قیمت مصرف‌کننده (روی جعبه)')
+                    ->label('قیمت روی جعبه')
                     ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
-                    ->helperText('سقف قیمت فروش. برای دارو الزامی است.'),
+                    ->helperText('قیمت خط‌خورده در سایت. برای دارو الزامی است.'),
                 TextInput::make(ProductVariant::COLUMN_WEIGHT_G)
                     ->label('وزن')
                     ->numeric()
@@ -314,16 +299,6 @@ final class ProductForm
                     ->rules($rules[ProductVariant::COLUMN_WEIGHT_G]),
                 BoxCapacityFields::section()->columnSpanFull(),
             ]);
-    }
-
-    /**
-     * Placeholder of the product commission: what applies when it is left empty.
-     */
-    private static function brandCommissionHint(mixed $brandId): string
-    {
-        $commission = blank($brandId) ? null : Brand::query()->find((int) $brandId)?->getCommissionPercent();
-
-        return $commission === null ? 'برند کمیسیون ندارد؛ وارد کنید' : 'خالی = کمیسیون برند ('.PersianDigits::toPersian(rtrim(rtrim(number_format($commission, 2), '0'), '.')).'٪)';
     }
 
     /**

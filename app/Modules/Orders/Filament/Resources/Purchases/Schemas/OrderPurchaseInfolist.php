@@ -67,7 +67,14 @@ final class OrderPurchaseInfolist
                         ->color(fn (?int $state): string => $state !== null && $state < 0 ? 'danger' : 'success')
                         ->weight('bold')
                         ->placeholder('پس از ثبت همه ردیف‌ها')
-                        ->helperText('پرداختی مشتری برای کالاها منهای هزینه ردیف‌های خرید'),
+                        ->helperText('پرداختی مشتری برای کالاها منهای هزینه ردیف‌های خرید (بدون کسری)'),
+                    TextEntry::make(OrderPurchase::COLUMN_COMMISSION_PERCENT)
+                        ->label('کمیسیون سفارش')
+                        ->state(fn (OrderPurchase $record): ?string => PurchaseMargin::orderMargin($record->getOrder()) === null ? null : PurchaseMargin::percentLabel($record->getCommissionPercent()))
+                        ->color(fn (OrderPurchase $record): string => $record->getRevenue() < 0 ? 'danger' : 'success')
+                        ->weight('bold')
+                        ->placeholder('پس از ثبت همه ردیف‌ها')
+                        ->helperText('سود نهایی ÷ هزینه خرید کالاهای حساب‌شده'),
                     TextEntry::make('editable_until')
                         ->label('ویرایش ردیف‌ها تا')
                         ->state(fn (OrderPurchase $record): ?string => $record->getEditableUntil() === null ? null : JalaliDate::display($record->getEditableUntil(), 'j F Y، H:i'))

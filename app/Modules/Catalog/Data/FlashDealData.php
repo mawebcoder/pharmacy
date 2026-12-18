@@ -8,8 +8,7 @@ use App\Modules\Catalog\Models\FlashDeal;
 use Illuminate\Support\Carbon;
 
 /**
- * A flash deal as the admin typed it (roadmap S28): SKU, the supplier it sells from (always chosen; null only before
- * validation), deal price (rial), window, optional unit limit, on or off.
+ * A flash deal as the admin typed it (roadmap S28): SKU, deal price (rial), window, optional unit limit, on or off.
  */
 final readonly class FlashDealData
 {
@@ -20,7 +19,6 @@ final readonly class FlashDealData
         public Carbon $endsAt,
         public ?int $quantityLimit,
         public bool $isActive,
-        public ?int $providerId = null,
     ) {}
 
     /**
@@ -39,7 +37,6 @@ final readonly class FlashDealData
             endsAt: Carbon::parse((string) ($data[FlashDeal::COLUMN_ENDS_AT] ?? 'now')),
             quantityLimit: blank($limit) ? null : (int) $limit,
             isActive: (bool) ($data[FlashDeal::COLUMN_IS_ACTIVE] ?? true),
-            providerId: blank($data[FlashDeal::COLUMN_PROVIDER_ID] ?? null) ? null : (int) $data[FlashDeal::COLUMN_PROVIDER_ID],
         );
     }
 }

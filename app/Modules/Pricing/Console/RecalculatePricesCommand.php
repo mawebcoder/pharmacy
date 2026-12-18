@@ -10,8 +10,9 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Queues a re-price of every SKU on the «pricing» queue (roadmap D3.2, D9): once after the S15/S16 deploy, so SKUs
- * priced by hand before follow the engine (active supplier, else the printed price), and nightly as a safety net.
+ * Queues a re-price of every SKU on the «pricing» queue (roadmap D3.2, D9) from its latest price record (box price,
+ * discount, selling price; a SKU without one from its box price), nightly as a safety net: haraj prices and stock are
+ * worked out again, and only real changes are recorded.
  */
 final class RecalculatePricesCommand extends Command
 {
@@ -19,7 +20,7 @@ final class RecalculatePricesCommand extends Command
 
     protected $signature = 'pricing:recalculate';
 
-    protected $description = 'Queue a price recalculation of every SKU (supplier price + commission, else the printed price)';
+    protected $description = 'Queue a price recalculation of every SKU from its latest price record (box price less discount)';
 
     public function handle(): int
     {

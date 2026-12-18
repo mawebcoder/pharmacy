@@ -7,14 +7,23 @@ namespace App\Modules\Catalog\Data;
 use App\Modules\Catalog\Enums\StockStatus;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Shared\Support\PersianNormalizer;
+use Carbon\CarbonImmutable;
 
 /**
  * Input for creating or updating a variant. Prices in rial, weight in grams, sizes in millimetres. A null SKU is
- * generated. There is no selling price: Pricing calculates it from the suppliers and the commission (roadmap D3.2);
- * the admin gives the printed price and the haraj.
+ * generated. The price goes to the SKU's price records (roadmap D3.2, owner 2026-12-17): the box price and either the
+ * discount % or the selling price (the form sends both; an importer sends neither, which keeps the current discount);
+ * plus the haraj and the SKU's «زودمصرف» flag with its expiry date.
  */
 final readonly class ProductVariantData
 {
+    /**
+     * Form keys of the price inputs that are not SKU columns.
+     */
+    public const string FIELD_DISCOUNT_PERCENT = 'discount_percent';
+
+    public const string FIELD_SELLING_PRICE = 'selling_price';
+
     public function __construct(
         public string $titleFa,
         public ?string $sku,
@@ -31,6 +40,10 @@ final readonly class ProductVariantData
         public bool $requiresColdChain,
         public ?int $maxPerOrder,
         public bool $isActive,
+        public ?float $discountPercent = null,
+        public ?int $sellingPrice = null,
+        public bool $isNearExpiry = false,
+        public ?CarbonImmutable $expiryDate = null,
     ) {}
 
     /**
@@ -58,6 +71,10 @@ final readonly class ProductVariantData
             requiresColdChain: (bool) ($data[ProductVariant::COLUMN_REQUIRES_COLD_CHAIN] ?? false),
             maxPerOrder: self::number($data[ProductVariant::COLUMN_MAX_PER_ORDER] ?? null),
             isActive: (bool) ($data[ProductVariant::COLUMN_IS_ACTIVE] ?? true),
+            discountPercent: blank($data[self::FIELD_DISCOUNT_PERCENT] ?? null) ? null : (float) PersianNormalizer::digits((string) $data[self::FIELD_DISCOUNT_PERCENT]),
+            sellingPrice: self::number($data[self::FIELD_SELLING_PRICE] ?? null),
+            isNearExpiry: (bool) ($data[ProductVariant::COLUMN_IS_NEAR_EXPIRY] ?? false),
+            expiryDate: blank($data[ProductVariant::COLUMN_EXPIRY_DATE] ?? null) ? null : CarbonImmutable::parse((string) $data[ProductVariant::COLUMN_EXPIRY_DATE]),
         );
     }
 

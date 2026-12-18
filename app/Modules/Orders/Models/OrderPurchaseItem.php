@@ -35,6 +35,14 @@ final class OrderPurchaseItem extends Model implements HasActivityLogLabel
 
     public const string COLUMN_UNIT_COST = 'unit_cost';
 
+    public const string COLUMN_UNIT_COMMISSION = 'unit_commission';
+
+    public const string COLUMN_COMMISSION_PERCENT = 'commission_percent';
+
+    public const string COLUMN_COUNTED_QUANTITY = 'counted_quantity';
+
+    public const string COLUMN_REVENUE = 'revenue';
+
     public const string COLUMN_EXPIRY_DATE = 'expiry_date';
 
     public const string COLUMN_RECEIVED_QUANTITY = 'received_quantity';
@@ -108,6 +116,61 @@ final class OrderPurchaseItem extends Model implements HasActivityLogLabel
     public function setUnitCost(int $value): static
     {
         return $this->setAttribute(self::COLUMN_UNIT_COST, $value);
+    }
+
+    /**
+     * Commission per unit (rial, owner 2026-12-17): what the customer paid for one unit less the unit cost; negative at
+     * a loss. Recorded by PurchaseProgress.
+     */
+    public function getUnitCommission(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_UNIT_COMMISSION);
+    }
+
+    public function setUnitCommission(int $value): static
+    {
+        return $this->setAttribute(self::COLUMN_UNIT_COMMISSION, $value);
+    }
+
+    /**
+     * Commission per unit as a % of the unit cost.
+     */
+    public function getCommissionPercent(): ?float
+    {
+        $value = $this->getAttribute(self::COLUMN_COMMISSION_PERCENT);
+
+        return $value === null ? null : (float) $value;
+    }
+
+    public function setCommissionPercent(?float $value): static
+    {
+        return $this->setAttribute(self::COLUMN_COMMISSION_PERCENT, $value);
+    }
+
+    /**
+     * Units the profit counts: the row's units less those marked missing (never bought, never sold).
+     */
+    public function getCountedQuantity(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_COUNTED_QUANTITY);
+    }
+
+    public function setCountedQuantity(int $value): static
+    {
+        return $this->setAttribute(self::COLUMN_COUNTED_QUANTITY, $value);
+    }
+
+    /**
+     * Profit on the row (rial): commission per unit × counted units.
+     */
+    public function getRevenue(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_REVENUE);
+    }
+
+    public function setRevenue(int $value): static
+    {
+        return $this->setAttribute(self::COLUMN_REVENUE, $value);
     }
 
     /**
@@ -216,6 +279,10 @@ final class OrderPurchaseItem extends Model implements HasActivityLogLabel
             self::COLUMN_PROVIDER_ID => 'integer',
             self::COLUMN_QUANTITY => 'integer',
             self::COLUMN_UNIT_COST => 'integer',
+            self::COLUMN_UNIT_COMMISSION => 'integer',
+            self::COLUMN_COMMISSION_PERCENT => 'decimal:2',
+            self::COLUMN_COUNTED_QUANTITY => 'integer',
+            self::COLUMN_REVENUE => 'integer',
             self::COLUMN_EXPIRY_DATE => 'date',
             self::COLUMN_RECEIVED_QUANTITY => 'integer',
             self::COLUMN_MISSING_QUANTITY => 'integer',

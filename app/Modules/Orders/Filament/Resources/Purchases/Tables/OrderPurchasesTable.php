@@ -50,6 +50,7 @@ final class OrderPurchasesTable
                     ->state(fn (OrderPurchase $record): ?int => PurchaseMargin::orderMargin($record->getOrder()))
                     ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : Toman::format($state))
                     ->color(fn (?int $state): ?string => $state !== null && $state < 0 ? 'danger' : null)
+                    ->description(fn (OrderPurchase $record): ?string => PurchaseMargin::orderMargin($record->getOrder()) === null ? null : PurchaseMargin::percentLabel($record->getCommissionPercent()))
                     ->placeholder('—'),
                 TextColumn::make(OrderPurchase::COLUMN_CREATED_AT)
                     ->label('ثبت')
