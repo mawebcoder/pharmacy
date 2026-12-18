@@ -79,7 +79,8 @@ new class extends Component
             'pharmacist' => $pharmacists->responsible(),
             // «خبرم کن» on an out-of-stock product while the admin offers it (owner, 2026-12-02).
             'offersStockAlerts' => $settings->offersStockAlerts(),
-            'expiryGuaranteeMonths' => $settings->expiryGuaranteeMonths(),
+            // The product's own months replace the store's, lower or higher; 0 means it has no expiry (owner, 2026-12-19).
+            'expiryGuaranteeMonths' => $this->product->getMinShelfLifeMonths() ?? $settings->expiryGuaranteeMonths(),
             'chatMessage' => $settings->productChatMessage(
                 $this->product->getNameFa(),
                 $this->product->getVariants()->count() > 1 ? $this->selectedVariant?->getTitleFa() : null,
@@ -304,15 +305,15 @@ new class extends Component
                 </section>
             @endif
 
-            {{-- Store-wide expiry guarantee (owner, 2026-12-19): nothing is sent with fewer months to its expiry date than
-                 «تنظیمات فروشگاه» sets (6 by default), or the product's own longer minimum. Not on a «زودمصرف» SKU, which is
-                 sold short-dated on purpose. --}}
-            @if ($variant && ! $variant->isNearExpiry())
+            {{-- Expiry guarantee (owner, 2026-12-19): nothing is sent with fewer months to its expiry date than the product's
+                 «تضمین اعتبار», else what «تنظیمات فروشگاه» sets (6 by default). Not on a product set to 0 (no expiry date) or a
+                 «زودمصرف» SKU, which is sold short-dated on purpose. --}}
+            @if ($variant && ! $variant->isNearExpiry() && $expiryGuaranteeMonths > 0)
                 <section aria-labelledby="expiry-guarantee" class="flex items-start gap-3 rounded-card border border-primary-700/30 bg-primary-50 p-3 text-sm leading-7 text-ink-900">
                     <x-heroicon-s-shield-check class="mt-1 size-6 shrink-0 text-primary-700" />
                     <div>
                         <h2 id="expiry-guarantee" class="font-bold text-primary-700">ضمانت تاریخ انقضا</h2>
-                        <p>این کالا با دست‌کم <strong>{{ PersianDigits::toPersian(max($expiryGuaranteeMonths, $product->getMinShelfLifeMonths() ?? 0)) }} ماه</strong> تا تاریخ انقضا ارسال می‌شود. اگر تاریخ انقضای کالایی که به دستتان رسید کمتر بود، تا ۷ روز پس از تحویل با عکس تاریخ انقضا به ما خبر دهید؛ کالا را پس می‌گیریم و به انتخاب شما، کالای تازه می‌فرستیم یا کل مبلغش را برمی‌گردانیم. پس فرستادن کالا هم برای شما رایگان است. کالاهای «زودمصرف» شامل این ضمانت نیستند؛ اگر کالایی زودمصرف باشد، همین‌جا در صفحه کالا با تاریخ انقضایش مشخص شده است.</p>
+                        <p>این کالا با دست‌کم <strong>{{ PersianDigits::toPersian($expiryGuaranteeMonths) }} ماه</strong> تا تاریخ انقضا ارسال می‌شود. اگر تاریخ انقضای کالایی که به دستتان رسید کمتر بود، تا ۷ روز پس از تحویل با عکس تاریخ انقضا به ما خبر دهید؛ کالا را پس می‌گیریم و به انتخاب شما، کالای تازه می‌فرستیم یا کل مبلغش را برمی‌گردانیم. پس فرستادن کالا هم برای شما رایگان است. کالاهای «زودمصرف» شامل این ضمانت نیستند؛ اگر کالایی زودمصرف باشد، همین‌جا در صفحه کالا با تاریخ انقضایش مشخص شده است.</p>
                     </div>
                 </section>
             @endif
@@ -348,16 +349,11 @@ new class extends Component
                         <x-ui.price :price="$variant->currentPrice()" :old="$variant->compareAtPrice()" size="lg" />
                     </div>
                     {{-- «زودمصرف»: that supplier's stock has a known expiry date, shown (owner, 2026-11-17). Otherwise goods are bought
-                         after the order, so no exact date is promised: only a minimum (owner, 2026-11-16). --}}
+                         after the order, so no exact date is promised: only the minimum in «ضمانت تاریخ انقضا» (owner, 2026-12-19). --}}
                     @if ($variant->isNearExpiry() && $variant->getExpiryDate())
                         <p class="inline-flex items-center gap-1.5 text-sm text-ink-500">
                             <x-heroicon-s-calendar-days class="size-5 text-warning-500" />
                             تاریخ انقضا: <span class="font-bold text-ink-900">@jalali($variant->getExpiryDate())</span>
-                        </p>
-                    @elseif ($product->getMinShelfLifeMonths())
-                        <p class="inline-flex items-center gap-1.5 text-sm text-ink-500">
-                            <x-heroicon-s-calendar-days class="size-5 text-primary-700" />
-                            تضمین اعتبار: <span class="font-medium text-ink-900">حداقل {{ PersianDigits::toPersian($product->getMinShelfLifeMonths()) }} ماه</span>
                         </p>
                     @endif
 
