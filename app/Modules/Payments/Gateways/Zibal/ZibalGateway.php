@@ -19,7 +19,8 @@ use Illuminate\Support\Str;
  * invoice number (the order's number and a suffix of its own) and the customer is sent to Zibal's start page. Nothing
  * Zibal sends back is trusted: whenever the customer returns, Zibal posts its webhook, reconciliation runs or an admin
  * asks, the payment is checked with inquiry first, and verified only when Zibal reports it paid with the payment's own
- * amount and invoice number. A payment that fails a check is never verified, so Zibal returns the money to the card
+ * amount and invoice number: status 2, or −1 with «pspStatus» true, which is how Zibal reports a lazy payment the
+ * customer has paid and we have not verified yet. A payment that fails a check is never verified, so Zibal returns the money to the card
  * after 20 minutes. When Zibal cannot be reached, or says the payment is still waiting, verify throws
  * GatewayUnavailable and the payment stays pending for ReconcileZibalPayments.
  */
@@ -91,7 +92,8 @@ final readonly class ZibalGateway implements PaymentGateway
         }
 
         return match (ZibalStatus::tryFrom($inquiry['status'])) {
-            ZibalStatus::Waiting => throw GatewayUnavailable::because(self::NOT_PAID_YET),
+            // Lazy: still −1 after the customer paid, until we verify; pspStatus says whether the bank took the money.
+            ZibalStatus::Waiting => $inquiry['psp_paid'] ? $this->verifyPaid($payment, $trackId, $inquiry) : throw GatewayUnavailable::because(self::NOT_PAID_YET),
             ZibalStatus::Verified => $this->paid($inquiry),
             ZibalStatus::PaidNotVerified => $this->verifyPaid($payment, $trackId, $inquiry),
             default => new PaymentVerificationData(paid: false, failureReason: ZibalStatus::messageFor($inquiry['status'])),
@@ -101,7 +103,7 @@ final readonly class ZibalGateway implements PaymentGateway
     /**
      * Zibal's own report on a payment, for «استعلام از زیبال» on the admin order page.
      *
-     * @return array{status: int, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
+     * @return array{status: int, psp_paid: bool, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
      *
      * @throws ZibalRequestFailed
      */
@@ -120,7 +122,7 @@ final readonly class ZibalGateway implements PaymentGateway
     }
 
     /**
-     * @param  array{status: int, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}  $inquiry
+     * @param  array{status: int, psp_paid: bool, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}  $inquiry
      */
     private function verifyPaid(Payment $payment, string $trackId, array $inquiry): PaymentVerificationData
     {

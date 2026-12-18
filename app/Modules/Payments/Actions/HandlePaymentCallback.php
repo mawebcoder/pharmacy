@@ -27,6 +27,9 @@ use Illuminate\Support\Facades\DB;
  * finds the payment settled, and the gateway is never asked to verify one payment twice at once. A caller that cannot
  * get the lock in time leaves the payment as it is for the holder to settle. The authority is «Authority» (Zarinpal,
  * the fake gateway) or «trackId» (Zibal).
+ *
+ * The gateways take no deadline with a request (owner, 2026-12-18), so the deadline is kept here: a payment whose
+ * window has passed is expired, never verified, and the gateway returns the money to the card.
  */
 final readonly class HandlePaymentCallback
 {
@@ -79,6 +82,12 @@ final readonly class HandlePaymentCallback
             $payment = $attempts->first(fn (Payment $attempt): bool => $attempt->getAuthority() === $authority);
 
             if ($payment->getStatus() !== PaymentAttemptStatus::Pending) {
+                return $payment->getOrderId();
+            }
+
+            if (! $payment->getExpiresAt()->isFuture()) {
+                $payment->setStatus(PaymentAttemptStatus::Expired)->save();
+
                 return $payment->getOrderId();
             }
 

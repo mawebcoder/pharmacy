@@ -69,7 +69,7 @@ function pendingZibalPayment(string $trackId, int $amount = 2_300_000): Payment
         ->setInvoiceNumber($trackId === '3002' ? '140509-000008-WAIT01' : ($trackId === '3003' ? '140509-000009-FAIL01' : ZIBAL_INVOICE))
         ->setUrl('https://gateway.zibal.test/start/'.$trackId)
         ->setStatus(PaymentAttemptStatus::Pending)
-        ->setExpiresAt(now()->addMinutes(30));
+        ->setExpiresAt(now()->addMinutes((int) config('payments.pending_expiry_minutes')));
     $payment->save();
 
     return $payment;
@@ -220,6 +220,19 @@ describe('the customer coming back', function (): void {
         'down' => ['Bad Gateway', 502],
         'server IP not registered' => [['result' => 115, 'message' => 'ip'], 200],
     ]);
+
+    it('expires a payment that comes back after its window without asking Zibal, so Zibal returns the money', function (): void {
+        Event::fake([PaymentSucceeded::class]);
+        Http::fake();
+        $payment = pendingZibalPayment('1008');
+        $this->travel((int) config('payments.pending_expiry_minutes') + 1)->minutes();
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '1008']);
+
+        expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Expired);
+        Http::assertNothingSent();
+        Event::assertNotDispatched(PaymentSucceeded::class);
+    });
 });
 
 describe('the lazy webhook', function (): void {
