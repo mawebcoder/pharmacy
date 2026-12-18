@@ -169,6 +169,17 @@ describe('the customer coming back', function (): void {
         expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Paid);
     });
 
+    it('sets no session cookie on the callback, so the customer\'s login survives Zibal\'s cross-site post', function (): void {
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(2)),
+            'gateway.zibal.test/verify' => Http::response(zibalVerified()),
+        ]);
+        pendingZibalPayment('1012');
+
+        $this->post('/payment/callback', ['trackId' => '1012', 'success' => '1', 'orderId' => ZIBAL_INVOICE])
+            ->assertCookieMissing(config('session.cookie'));
+    });
+
     it('asks Zibal instead of trusting the callback\'s success and status', function (): void {
         Event::fake([PaymentSucceeded::class]);
         Http::fake(['gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(3))]);
