@@ -87,10 +87,10 @@
 
     @php($lastStep = array_key_last(Addresses::FORM_STEPS))
     <x-ts-modal wire="showForm" handle size="2xl" :title="$editingId === null ? 'افزودن آدرس' : 'ویرایش آدرس'">
-        {{-- The form is three steps with a progress bar (owner, 2026-12-19): done steps can be opened again, and every step when editing. --}}
+        {{-- The form is four short steps with a progress bar (owner, 2026-12-19): done steps can be opened again, and every step when editing. --}}
         <nav aria-label="مراحل ثبت آدرس" class="mb-5">
             <p class="mb-2 text-xs text-ink-500" aria-live="polite">مرحله {{ PersianDigits::toPersian($formStep) }} از {{ PersianDigits::toPersian($lastStep) }}: {{ Addresses::FORM_STEPS[$formStep]['title'] }}</p>
-            <ol class="grid grid-cols-3 gap-2">
+            <ol class="grid grid-cols-4 gap-2">
                 @foreach (Addresses::FORM_STEPS as $step => $stepInfo)
                     @php($reachable = $step !== $formStep && ($step < $formStep || $editingId !== null))
                     <li>
@@ -178,33 +178,33 @@
                         @endforeach
                     </div>
                 @elseif ($formStep === 2)
-                    <div wire:key="address-step-2" class="grid gap-4">
-                        <div class="grid grid-cols-2 gap-3">
-                            @foreach ([
-                                $field(Address::COLUMN_MAIN_STREET, 'خیابان اصلی', ['maxlength' => 120, 'placeholder' => 'مثلاً ولیعصر']),
-                                $field(Address::COLUMN_SIDE_STREET, 'خیابان فرعی (اختیاری)', ['maxlength' => 120, 'placeholder' => 'مثلاً شهید رضایی']),
-                                $field(Address::COLUMN_ALLEY, 'کوچه (اختیاری)', ['maxlength' => 120, 'placeholder' => 'مثلاً یاس']),
-                                $field(Address::COLUMN_BLOCK, 'بلوک (اختیاری)', ['maxlength' => 20, 'placeholder' => 'مثلاً B']),
-                            ] as $input)
-                            <div class="space-y-1.5">
+                    <div wire:key="address-step-2" class="grid grid-cols-2 gap-4">
+                        @foreach ([
+                            $field(Address::COLUMN_MAIN_STREET, 'خیابان اصلی', ['maxlength' => 120, 'placeholder' => 'مثلاً ولیعصر']),
+                            $field(Address::COLUMN_SIDE_STREET, 'خیابان فرعی (اختیاری)', ['maxlength' => 120, 'placeholder' => 'مثلاً شهید رضایی']),
+                            $field(Address::COLUMN_ALLEY, 'کوچه (اختیاری)', ['maxlength' => 120, 'placeholder' => 'مثلاً یاس']),
+                        ] as $input)
+                            <div class="space-y-1.5{{ $input['key'] === Address::COLUMN_MAIN_STREET ? ' col-span-2' : '' }}">
                                 <label for="address-{{ $input['key'] }}" class="block text-sm font-medium text-ink-900">{{ $input['label'] }}@if ($input['required'])<span class="ms-1 align-middle text-lg leading-none font-bold text-danger-600" aria-hidden="true">*</span>@endif</label>
                                 <input id="address-{{ $input['key'] }}" wire:model="form.{{ $input['key'] }}" {{ new \Illuminate\View\ComponentAttributeBag($input['attributes']) }} class="{{ $input['class'] }}" @error('form.'.$input['key']) aria-invalid="true" aria-describedby="address-{{ $input['key'] }}-error" @enderror>
                                 @error('form.'.$input['key']) <p id="address-{{ $input['key'] }}-error" class="text-sm text-danger-600">{{ $message }}</p> @enderror
                             </div>
-                            @endforeach
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-3">
+                        @endforeach
+                    </div>
+                @elseif ($formStep === 3)
+                    <div wire:key="address-step-3" class="grid gap-4">
+                        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
                             @foreach ([
                                 $field(Address::COLUMN_PLAQUE, 'پلاک', ['inputmode' => 'numeric', 'maxlength' => 10, 'placeholder' => 'مثلاً ۱۲']),
                                 $field(Address::COLUMN_UNIT, 'واحد', ['inputmode' => 'numeric', 'maxlength' => 10, 'placeholder' => 'مثلاً ۴']),
                                 $field(Address::COLUMN_FLOOR, 'طبقه', ['maxlength' => 10, 'placeholder' => 'مثلاً ۲ یا همکف']),
+                                $field(Address::COLUMN_BLOCK, 'بلوک', ['maxlength' => 20, 'placeholder' => 'مثلاً B']),
                             ] as $input)
-                            <div class="space-y-1.5">
-                                <label for="address-{{ $input['key'] }}" class="block text-sm font-medium text-ink-900">{{ $input['label'] }}@if ($input['required'])<span class="ms-1 align-middle text-lg leading-none font-bold text-danger-600" aria-hidden="true">*</span>@endif</label>
-                                <input id="address-{{ $input['key'] }}" wire:model="form.{{ $input['key'] }}" {{ new \Illuminate\View\ComponentAttributeBag($input['attributes']) }} class="{{ $input['class'] }}" @error('form.'.$input['key']) aria-invalid="true" aria-describedby="address-{{ $input['key'] }}-error" @enderror>
-                                @error('form.'.$input['key']) <p id="address-{{ $input['key'] }}-error" class="text-sm text-danger-600">{{ $message }}</p> @enderror
-                            </div>
+                                <div class="space-y-1.5">
+                                    <label for="address-{{ $input['key'] }}" class="block text-sm font-medium text-ink-900">{{ $input['label'] }}@if ($input['required'])<span class="ms-1 align-middle text-lg leading-none font-bold text-danger-600" aria-hidden="true">*</span>@endif</label>
+                                    <input id="address-{{ $input['key'] }}" wire:model="form.{{ $input['key'] }}" {{ new \Illuminate\View\ComponentAttributeBag($input['attributes']) }} class="{{ $input['class'] }}" @error('form.'.$input['key']) aria-invalid="true" aria-describedby="address-{{ $input['key'] }}-error" @enderror>
+                                    @error('form.'.$input['key']) <p id="address-{{ $input['key'] }}-error" class="text-sm text-danger-600">{{ $message }}</p> @enderror
+                                </div>
                             @endforeach
                         </div>
 
@@ -215,14 +215,21 @@
                             @error('form.'.$postal['key']) <p id="address-postal-error" class="text-sm text-danger-600">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label for="address-{{ Address::COLUMN_FULL_ADDRESS }}" class="block text-sm font-medium text-ink-900">توضیحات تکمیلی (اختیاری)</label>
-                            <textarea id="address-{{ Address::COLUMN_FULL_ADDRESS }}" wire:model="form.{{ Address::COLUMN_FULL_ADDRESS }}" rows="2" maxlength="500" placeholder="مثلاً روبه‌روی پارک، زنگ دوم" @class(['w-full rounded-card border bg-card p-3 text-sm leading-7 text-ink-900 focus:outline-2 focus:outline-primary-700', 'border-danger-600' => $errors->has('form.'.Address::COLUMN_FULL_ADDRESS), 'border-line-300' => ! $errors->has('form.'.Address::COLUMN_FULL_ADDRESS)]) @error('form.'.Address::COLUMN_FULL_ADDRESS) aria-invalid="true" aria-describedby="address-full-error" @enderror></textarea>
-                            @error('form.'.Address::COLUMN_FULL_ADDRESS) <p id="address-full-error" class="text-sm text-danger-600">{{ $message }}</p> @enderror
+                        {{-- The optional notes stay behind a link until they are wanted, filled or wrong (owner, 2026-12-19). --}}
+                        <div class="space-y-1.5" x-data="{ open: @js(filled($form[Address::COLUMN_FULL_ADDRESS] ?? null) || $errors->has('form.'.Address::COLUMN_FULL_ADDRESS)) }">
+                            <button type="button" x-show="! open" x-on:click="open = true; $nextTick(() => $refs.notes.focus())" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary-700 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-primary-700">
+                                <x-heroicon-s-plus class="size-4" aria-hidden="true" />
+                                افزودن توضیحات برای پیک (اختیاری)
+                            </button>
+                            <div x-show="open" x-cloak class="space-y-1.5">
+                                <label for="address-{{ Address::COLUMN_FULL_ADDRESS }}" class="block text-sm font-medium text-ink-900">توضیحات تکمیلی (اختیاری)</label>
+                                <textarea id="address-{{ Address::COLUMN_FULL_ADDRESS }}" x-ref="notes" wire:model="form.{{ Address::COLUMN_FULL_ADDRESS }}" rows="2" maxlength="500" placeholder="مثلاً روبه‌روی پارک، زنگ دوم" @class(['w-full rounded-card border bg-card p-3 text-sm leading-7 text-ink-900 focus:outline-2 focus:outline-primary-700', 'border-danger-600' => $errors->has('form.'.Address::COLUMN_FULL_ADDRESS), 'border-line-300' => ! $errors->has('form.'.Address::COLUMN_FULL_ADDRESS)]) @error('form.'.Address::COLUMN_FULL_ADDRESS) aria-invalid="true" aria-describedby="address-full-error" @enderror></textarea>
+                                @error('form.'.Address::COLUMN_FULL_ADDRESS) <p id="address-full-error" class="text-sm text-danger-600">{{ $message }}</p> @enderror
+                            </div>
                         </div>
                     </div>
                 @else
-                    <div wire:key="address-step-3" class="grid gap-4 md:grid-cols-2">
+                    <div wire:key="address-step-4" class="grid gap-4 md:grid-cols-2">
                         @foreach ([
                             $field(Address::COLUMN_TITLE, 'عنوان آدرس', ['placeholder' => 'مثلاً خانه یا محل کار', 'maxlength' => 40]),
                             $field(Address::COLUMN_RECEIVER_NAME, 'نام و نام خانوادگی گیرنده', ['autocomplete' => 'name', 'maxlength' => 80, 'placeholder' => 'مثلاً مریم احمدی']),

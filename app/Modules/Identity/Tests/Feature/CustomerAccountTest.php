@@ -109,7 +109,7 @@ describe('addresses', function (): void {
     it('walks the form step by step, checking only the step on screen', function (): void {
         $component = livewire(Addresses::class)->call('create')
             ->set('form', addressForm([Address::COLUMN_MAIN_STREET => '', Address::COLUMN_RECEIVER_NAME => '']))
-            ->call('goToStep', 3)
+            ->call('goToStep', 4)
             ->assertSet('formStep', 1)
             ->call('nextStep')
             ->assertHasNoErrors()
@@ -128,7 +128,7 @@ describe('addresses', function (): void {
             ->set('form', addressForm([Address::COLUMN_POSTAL_CODE => '131695478', Address::COLUMN_RECEIVER_MOBILE => '021445566']))
             ->call('save')
             ->assertHasErrors(['form.'.Address::COLUMN_POSTAL_CODE, 'form.'.Address::COLUMN_RECEIVER_MOBILE])
-            ->assertSet('formStep', 2);
+            ->assertSet('formStep', 3);
 
         expect(Address::query()->count())->toBe(0);
     });
@@ -136,7 +136,7 @@ describe('addresses', function (): void {
     it('opens any step of an address being edited', function (): void {
         $address = Address::factory()->for($this->customer)->create();
 
-        livewire(Addresses::class)->call('edit', $address->getId())->call('goToStep', 3)->assertSet('formStep', 3);
+        livewire(Addresses::class)->call('edit', $address->getId())->call('goToStep', 4)->assertSet('formStep', 4);
     });
 
     it('moves the default to the chosen address and back to the newest when the default is deleted', function (): void {

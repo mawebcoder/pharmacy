@@ -28,7 +28,7 @@ use TallStackUi\Traits\Interactions;
  * as cards (at most 10) with add / edit in a modal, «پیش‌فرض شود» and delete. Provinces and cities are Tipax's, limited to cities with delivery on (admin «شهرها»).
  * Writes go through the address actions. With forCheckout it is the checkout address step (S23): each card offers
  * «ارسال به این آدرس», which tells the page through the «address-picked» event.
- * The form is three steps with a progress bar (owner, 2026-12-19): city, then the street address, then the receiver.
+ * The form is four short steps with a progress bar (owner, 2026-12-19): city, street, plaque and postal code, receiver.
  * «بعدی» checks only the step's fields; «ذخیره آدرس» checks all and goes back to the first step with an error.
  *
  * @property-read Collection<int, Address> $addresses
@@ -47,11 +47,11 @@ final class Addresses extends Component
      */
     public const array FORM_STEPS = [
         1 => ['title' => 'شهر', 'fields' => [Address::COLUMN_PROVINCE_ID, Address::COLUMN_CITY_ID]],
-        2 => ['title' => 'نشانی', 'fields' => [
-            Address::COLUMN_MAIN_STREET, Address::COLUMN_SIDE_STREET, Address::COLUMN_ALLEY, Address::COLUMN_BLOCK,
-            Address::COLUMN_PLAQUE, Address::COLUMN_UNIT, Address::COLUMN_FLOOR, Address::COLUMN_FULL_ADDRESS, Address::COLUMN_POSTAL_CODE,
+        2 => ['title' => 'خیابان', 'fields' => [Address::COLUMN_MAIN_STREET, Address::COLUMN_SIDE_STREET, Address::COLUMN_ALLEY]],
+        3 => ['title' => 'پلاک و کد پستی', 'fields' => [
+            Address::COLUMN_PLAQUE, Address::COLUMN_UNIT, Address::COLUMN_FLOOR, Address::COLUMN_BLOCK, Address::COLUMN_POSTAL_CODE, Address::COLUMN_FULL_ADDRESS,
         ]],
-        3 => ['title' => 'گیرنده', 'fields' => [Address::COLUMN_TITLE, Address::COLUMN_RECEIVER_NAME, Address::COLUMN_RECEIVER_MOBILE, Address::COLUMN_IS_DEFAULT]],
+        4 => ['title' => 'گیرنده', 'fields' => [Address::COLUMN_TITLE, Address::COLUMN_RECEIVER_NAME, Address::COLUMN_RECEIVER_MOBILE, Address::COLUMN_IS_DEFAULT]],
     ];
 
     public bool $showForm = false;
