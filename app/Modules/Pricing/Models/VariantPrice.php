@@ -174,6 +174,20 @@ final class VariantPrice extends Model
         return in_array($flag, $this->getFlags(), true);
     }
 
+    /**
+     * The admin label of a self::FLAG_* value.
+     */
+    public static function flagLabel(string $flag): string
+    {
+        return match ($flag) {
+            self::FLAG_SOLD_AT_PRINTED => 'فروش با قیمت روی جعبه (رکورد قدیمی)',
+            self::FLAG_CAPPED_BY_PRINTED => 'سقف روی جعبه (رکورد قدیمی، قیمت‌گذاری با کمیسیون)',
+            self::FLAG_HARAJ_REMOVED => 'حراج حذف شد',
+            self::FLAG_CHANGE_OVER_15_PERCENT => 'تغییر بیش از ۱۵٪',
+            default => $flag,
+        };
+    }
+
     public function getChangedBy(): ?int
     {
         $value = $this->getAttribute(self::COLUMN_CHANGED_BY);

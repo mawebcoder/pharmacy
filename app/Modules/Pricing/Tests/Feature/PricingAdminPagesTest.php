@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Catalog\Data\ProductVariantData;
 use App\Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
+use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\PriceHistoryRelationManager;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
@@ -94,6 +95,24 @@ describe('as a super admin', function (): void {
         $record = VariantPrice::factory()->create([VariantPrice::COLUMN_VARIANT_ID => $sku->getId()]);
 
         livewire(PriceHistoryTable::class, ['variant' => $sku->getId()])->assertCanSeeTableRecords([$record]);
+    });
+
+    it('lists the price records of every SKU of the product, deleted SKUs included, on the product page', function (): void {
+        $sku = skuForPricing();
+        $deletedSku = ProductVariant::factory()->for($sku->getProduct())->create();
+        $otherProductSku = skuForPricing();
+        $record = VariantPrice::factory()->create([VariantPrice::COLUMN_VARIANT_ID => $sku->getId()]);
+        $deletedSkuRecord = VariantPrice::factory()->create([VariantPrice::COLUMN_VARIANT_ID => $deletedSku->getId()]);
+        $otherProductRecord = VariantPrice::factory()->create([VariantPrice::COLUMN_VARIANT_ID => $otherProductSku->getId()]);
+        $deletedSku->delete();
+
+        livewire(PriceHistoryRelationManager::class, ['ownerRecord' => $sku->getProduct(), 'pageClass' => EditProduct::class])
+            ->assertSuccessful()
+            ->assertCanSeeTableRecords([$deletedSkuRecord, $record], inOrder: true)
+            ->assertCanNotSeeTableRecords([$otherProductRecord])
+            ->filterTable(VariantPrice::COLUMN_VARIANT_ID, $sku->getId())
+            ->assertCanSeeTableRecords([$record])
+            ->assertCanNotSeeTableRecords([$deletedSkuRecord]);
     });
 });
 

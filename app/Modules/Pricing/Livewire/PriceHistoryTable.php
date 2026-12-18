@@ -65,7 +65,7 @@ final class PriceHistoryTable extends Component implements HasActions, HasSchema
                     ->label('نکته')
                     ->badge()
                     ->color('warning')
-                    ->state(fn (VariantPrice $record): array => array_map($this->flagLabel(...), $record->getFlags()))
+                    ->state(fn (VariantPrice $record): array => array_map(VariantPrice::flagLabel(...), $record->getFlags()))
                     ->placeholder('—'),
                 TextColumn::make(VariantPrice::COLUMN_CHANGED_BY)
                     ->label('توسط')
@@ -80,17 +80,6 @@ final class PriceHistoryTable extends Component implements HasActions, HasSchema
     public function render(): View
     {
         return view('pricing::livewire.table');
-    }
-
-    private function flagLabel(string $flag): string
-    {
-        return match ($flag) {
-            VariantPrice::FLAG_SOLD_AT_PRINTED => 'فروش با قیمت روی جعبه (رکورد قدیمی)',
-            VariantPrice::FLAG_CAPPED_BY_PRINTED => 'سقف روی جعبه (رکورد قدیمی، قیمت‌گذاری با کمیسیون)',
-            VariantPrice::FLAG_HARAJ_REMOVED => 'حراج حذف شد',
-            VariantPrice::FLAG_CHANGE_OVER_15_PERCENT => 'تغییر بیش از ۱۵٪',
-            default => $flag,
-        };
     }
 
     private function adminName(int $adminId): ?string
