@@ -41,6 +41,7 @@
         <env name="GOOGLE_RECAPTCHA_SITE_KEY" value=""/>
         <env name="GOOGLE_RECAPTCHA_SECRET_KEY" value=""/>
         <env name="ZARINPAL_MERCHANT_ID" value=""/>
+        <env name="ZIBAL_MERCHANT" value="zibal"/>
         <env name="PAYMENT_FAKE_ENABLED" value="true"/>
         <env name="CHECKOUT_ENABLED" value="true"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

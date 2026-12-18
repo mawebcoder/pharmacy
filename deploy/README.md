@@ -51,7 +51,7 @@ Server layout: `/var/www/hutana/releases/<commit>/` (the last 5), `current` → 
    made when the server has none. The script writes the database, Redis and Meilisearch passwords and `APP_KEY` into
    `/var/www/hutana/shared/.env` itself; it never prints them.
 5. **Fill in the rest of** `/var/www/hutana/shared/.env`: `SUPERADMIN_PASSWORD` (required: the first deploy creates
-   the super admin), `SUPERADMIN_EMAIL`, SMS, Tipax, Zarinpal (`ZARINPAL_SANDBOX=false` when the merchant is live)
+   the super admin), `SUPERADMIN_EMAIL`, SMS, Tipax, Zibal (`PAYMENT_GATEWAY=zibal` and the panel's `ZIBAL_MERCHANT`; the test merchant `zibal` is refused in production)
    and mail.
 6. **GitHub** (repository → Settings):
    - Environments → New environment `production` (no required reviewers, so a merge into main deploys by itself).

@@ -46,6 +46,7 @@ final readonly class OpenPaymentLink
                 ->setGateway($this->gateway->name())
                 ->setAmount($request->amount)
                 ->setAuthority($link->authority)
+                ->setInvoiceNumber($link->invoiceNumber)
                 ->setUrl($link->url)
                 ->setStatus(PaymentAttemptStatus::Pending)
                 ->setExpiresAt($request->expiresAt);

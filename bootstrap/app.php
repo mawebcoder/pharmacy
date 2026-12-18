@@ -18,8 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Carriers post their results here from outside; each webhook checks its own secret (S35).
-        $middleware->validateCsrfTokens(except: ['webhooks/*']);
+        // Carriers post their results here from outside; each webhook checks its own secret (S35). Zibal posts its lazy
+        // webhook to the payment callback, which trusts nothing it is sent and asks Zibal (owner, 2026-12-18).
+        $middleware->validateCsrfTokens(except: ['webhooks/*', 'payment/callback']);
 
         // Production sits behind the ArvanCloud CDN, which reaches Nginx over plain HTTP: its X-Forwarded-For and
         // X-Forwarded-Proto give the visitor's IP and whether they came over HTTPS. Trusted from any address, so only

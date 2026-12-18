@@ -11,6 +11,8 @@ use App\Modules\Payments\Events\DifferencePaymentSucceeded;
 use App\Modules\Payments\Events\PaymentSucceeded;
 use App\Modules\Payments\Exceptions\GatewayUnavailable;
 use App\Modules\Payments\Models\Payment;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,10 +21,23 @@ use Illuminate\Support\Facades\DB;
  * repeats); otherwise it fails and the order stays payable until it expires. An order has at most one successful
  * payment (owner, 2026-11-15): when another attempt is already paid this one is not verified, so the gateway returns
  * the money, and it is marked failed. Returns the order id, or null for an unknown authority.
+ *
+ * The customer's return, Zibal's webhook, reconciliation and an admin's inquiry can arrive together (owner,
+ * 2026-12-18), so each authority is settled under an idempotency lock: the second caller waits for the first and then
+ * finds the payment settled, and the gateway is never asked to verify one payment twice at once. A caller that cannot
+ * get the lock in time leaves the payment as it is for the holder to settle. The authority is «Authority» (Zarinpal,
+ * the fake gateway) or «trackId» (Zibal).
  */
 final readonly class HandlePaymentCallback
 {
     public const string ALREADY_PAID = 'سفارش قبلاً پرداخت شده است.';
+
+    /**
+     * How long one settlement may hold an authority's lock, and how long another caller waits for it (seconds).
+     */
+    private const int LOCK_SECONDS = 60;
+
+    private const int LOCK_WAIT_SECONDS = 20;
 
     public function __construct(private PaymentGateway $gateway) {}
 
@@ -32,7 +47,7 @@ final readonly class HandlePaymentCallback
     #[\NoDiscard]
     public function __invoke(array $query): ?int
     {
-        $authority = (string) ($query['Authority'] ?? '');
+        $authority = (string) ($query['Authority'] ?? $query['trackId'] ?? '');
 
         if ($authority === '') {
             return null;
@@ -44,6 +59,19 @@ final readonly class HandlePaymentCallback
             return null;
         }
 
+        try {
+            return Cache::lock('payment-settle:'.$authority, self::LOCK_SECONDS)
+                ->block(self::LOCK_WAIT_SECONDS, fn (): int => $this->settle($authority, $query, (int) $orderId));
+        } catch (LockTimeoutException) {
+            return (int) $orderId;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     */
+    private function settle(string $authority, array $query, int $orderId): int
+    {
         return DB::transaction(function () use ($authority, $query, $orderId): int {
             // Every attempt of the order, locked in one go, so two callbacks of one order never both succeed.
             $attempts = Payment::query()->where(Payment::COLUMN_ORDER_ID, $orderId)->orderBy(Payment::COLUMN_ID)->lockForUpdate()->get();

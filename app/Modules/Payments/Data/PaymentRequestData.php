@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * What a payment link is opened for (roadmap D7, S23): the order, the amount in rial, a description and the payer's
- * mobile for the gateway, and when the order stops accepting payment.
+ * mobile for the gateway, when the order stops accepting payment, and the order's number for the invoice number.
  */
 final readonly class PaymentRequestData
 {
@@ -20,5 +20,6 @@ final readonly class PaymentRequestData
         public string $mobile,
         public Carbon $expiresAt,
         public PaymentKind $kind = PaymentKind::Order,
+        public ?string $orderNumber = null,
     ) {}
 }

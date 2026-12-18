@@ -15,6 +15,10 @@ declare(strict_types=1);
 | hutana.ir server, whose callback domain is the one registered with Zarinpal (else error −14). The merchant id and
 | every address live only in .env.
 |
+| Zibal (owner, 2026-12-18) replaces Zarinpal, in lazy mode: Zibal holds the money until we verify it and returns it
+| to the card when we do not within 20 minutes. Locally the merchant «zibal» is Zibal's test account; production must
+| set its own (ZIBAL_MERCHANT), and its callback domain is the one registered in the Zibal panel (else result 106).
+|
 */
 
 return [
@@ -23,6 +27,7 @@ return [
     // still work. Closed unless CHECKOUT_ENABLED=true is set (owner, 2026-12-12).
     'checkout_enabled' => (bool) env('CHECKOUT_ENABLED', false),
 
+    // «zibal», «zarinpal» or «fake».
     'gateway' => env('PAYMENT_GATEWAY', 'fake'),
 
     'fake_enabled' => (bool) env('PAYMENT_FAKE_ENABLED', false),
@@ -43,5 +48,14 @@ return [
         // Pending payments Zarinpal took money for but nobody verified (the customer closed the browser), asked for
         // every this many minutes.
         'reconcile_every_minutes' => 10,
+    ],
+
+    'zibal' => [
+        'merchant' => env('ZIBAL_MERCHANT', 'zibal'),
+        'base_url' => env('ZIBAL_BASE_URL', 'https://gateway.zibal.ir'),
+        // Where Zibal sends the customer back (GET) and posts its lazy webhook (POST); null means this site's
+        // «payments.callback» route.
+        'callback_url' => env('ZIBAL_CALLBACK_URL'),
+        'timeout_seconds' => (int) env('ZIBAL_TIMEOUT_SECONDS', 15),
     ],
 ];

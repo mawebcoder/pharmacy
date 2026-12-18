@@ -80,6 +80,7 @@ final readonly class PlaceOrder
                 description: 'سفارش '.$order->number,
                 mobile: (string) ($this->contacts->for($data->customerId)['mobile'] ?? ''),
                 expiresAt: $order->expiresAt,
+                orderNumber: $order->number,
             ));
         } catch (GatewayUnavailable $unavailable) {
             report($unavailable);

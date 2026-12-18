@@ -34,6 +34,8 @@ final class Payment extends Model
 
     public const string COLUMN_AUTHORITY = 'authority';
 
+    public const string COLUMN_INVOICE_NUMBER = 'invoice_number';
+
     public const string COLUMN_URL = 'url';
 
     public const string COLUMN_STATUS = 'status';
@@ -291,6 +293,19 @@ final class Payment extends Model
         return $this->setAttribute(self::COLUMN_CARD_PAN, $cardPan);
     }
 
+    /**
+     * The invoice number the gateway was sent (Zibal's «orderId»), or null for gateways without one.
+     */
+    public function getInvoiceNumber(): ?string
+    {
+        return $this->getAttribute(self::COLUMN_INVOICE_NUMBER);
+    }
+
+    public function setInvoiceNumber(?string $invoiceNumber): static
+    {
+        return $this->setAttribute(self::COLUMN_INVOICE_NUMBER, $invoiceNumber);
+    }
+
     public function getCardHash(): ?string
     {
         return $this->getAttribute(self::COLUMN_CARD_HASH);
@@ -312,7 +327,7 @@ final class Payment extends Model
     }
 
     /**
-     * Zarinpal's fee for this payment (rial), when it reported one.
+     * The gateway's fee for this payment (rial), when it reported one.
      */
     public function getFee(): ?int
     {
