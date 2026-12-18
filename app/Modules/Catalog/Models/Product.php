@@ -11,6 +11,7 @@ use App\Modules\Catalog\Search\ProductDocument;
 use App\Modules\Media\Concerns\InteractsWithImagePresets;
 use App\Modules\Media\Contracts\HasImagePresets;
 use App\Modules\Media\Contracts\StoredImage;
+use App\Modules\Pricing\Models\VariantPrice;
 use App\Modules\Shared\Contracts\HasActivityLogLabel;
 use App\Modules\Shared\Contracts\HasSlugAddresses;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as BaseCollection;
@@ -714,6 +716,16 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
             ->first();
 
         return $bestSelling ?? $chosen ?? $active->first();
+    }
+
+    /**
+     * Every price record of the product's SKUs, deleted SKUs included (the price history on its admin page).
+     *
+     * @return HasManyThrough<VariantPrice, ProductVariant, $this>
+     */
+    public function priceRecords(): HasManyThrough
+    {
+        return $this->hasManyThrough(VariantPrice::class, ProductVariant::class, ProductVariant::COLUMN_PRODUCT_ID, VariantPrice::COLUMN_VARIANT_ID)->withTrashedParents();
     }
 
     /**

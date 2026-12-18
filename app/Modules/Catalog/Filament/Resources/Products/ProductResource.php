@@ -10,6 +10,7 @@ use App\Modules\Catalog\Filament\Resources\Products\Pages\CreateProduct;
 use App\Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use App\Modules\Catalog\Filament\Resources\Products\Pages\ListProducts;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\FaqsRelationManager;
+use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\PriceHistoryRelationManager;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\ProductRelationsRelationManager;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
 use App\Modules\Catalog\Filament\Resources\Products\Schemas\ProductForm;
@@ -102,6 +103,7 @@ final class ProductResource extends Resource
     {
         return [
             VariantsRelationManager::class,
+            PriceHistoryRelationManager::class,
             FaqsRelationManager::class,
             ProductRelationsRelationManager::class,
         ];
