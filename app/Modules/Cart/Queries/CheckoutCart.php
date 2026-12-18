@@ -14,6 +14,7 @@ use App\Modules\Cart\Data\CheckoutCartData;
 use App\Modules\Cart\Exceptions\CouponRefused;
 use App\Modules\Cart\Models\Cart;
 use App\Modules\Cart\Models\Coupon;
+use App\Modules\Catalog\Queries\CouponCatalog;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,6 +26,7 @@ final readonly class CheckoutCart
     public function __construct(
         private CurrentCart $carts,
         private ValidateCoupon $validateCoupon,
+        private CouponCatalog $catalog,
     ) {}
 
     public function forCustomer(int $customerId): ?CheckoutCartData
@@ -88,7 +90,8 @@ final readonly class CheckoutCart
     }
 
     /**
-     * The coupon's rules as an order keeps them (D3.4 coupon_snapshot), so later edits never change the order.
+     * The coupon's rules as an order keeps them (D3.4 coupon_snapshot), so later edits never change the order, with the
+     * names of the categories, brands and products it covered (owner, 2026-12-18) for the admin's order page.
      *
      * @return array<string, mixed>|null
      */
@@ -100,6 +103,11 @@ final readonly class CheckoutCart
             return null;
         }
 
+        $categoryIds = $coupon->includedIds('coupon_categories');
+        $brandIds = $coupon->includedIds('coupon_brands');
+        $productIds = $coupon->includedIds('coupon_products');
+        $names = $this->catalog->names($categoryIds, $brandIds, $productIds);
+
         return [
             'code' => $coupon->getCode(),
             'type' => $coupon->getType()->value,
@@ -108,9 +116,12 @@ final readonly class CheckoutCart
             'min_order_amount' => $coupon->getMinOrderAmount(),
             'applies_to_sale_items' => $coupon->appliesToSaleItems(),
             'first_order_only' => $coupon->isFirstOrderOnly(),
-            'category_ids' => $coupon->includedIds('coupon_categories'),
-            'brand_ids' => $coupon->includedIds('coupon_brands'),
-            'product_ids' => $coupon->includedIds('coupon_products'),
+            'category_ids' => $categoryIds,
+            'brand_ids' => $brandIds,
+            'product_ids' => $productIds,
+            'category_names' => $names['categories'],
+            'brand_names' => $names['brands'],
+            'product_names' => $names['products'],
         ];
     }
 }

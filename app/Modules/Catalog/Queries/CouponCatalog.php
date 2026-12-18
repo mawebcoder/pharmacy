@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Queries;
 
+use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\Subcategory;
@@ -52,5 +53,23 @@ final readonly class CouponCatalog
     public function withSubcategories(array $categoryIds): array
     {
         return array_values(array_unique($categoryIds));
+    }
+
+    /**
+     * Persian names of a coupon's categories, brands and products, deleted ones too, so an order's coupon snapshot
+     * keeps what the coupon covered when it was used (owner, 2026-12-18).
+     *
+     * @param  list<int>  $categoryIds
+     * @param  list<int>  $brandIds
+     * @param  list<int>  $productIds
+     * @return array{categories: array<int, string>, brands: array<int, string>, products: array<int, string>}
+     */
+    public function names(array $categoryIds, array $brandIds, array $productIds): array
+    {
+        return [
+            'categories' => $categoryIds === [] ? [] : Category::query()->withTrashed()->whereKey($categoryIds)->pluck(Category::COLUMN_NAME_FA, 'id')->all(),
+            'brands' => $brandIds === [] ? [] : Brand::query()->withTrashed()->whereKey($brandIds)->pluck(Brand::COLUMN_NAME_FA, 'id')->all(),
+            'products' => $productIds === [] ? [] : Product::query()->withTrashed()->whereKey($productIds)->pluck(Product::COLUMN_NAME_FA, 'id')->all(),
+        ];
     }
 }
