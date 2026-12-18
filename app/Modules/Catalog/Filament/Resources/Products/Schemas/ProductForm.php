@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Filament\Resources\Products\Schemas;
 use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Enums\ProductType;
 use App\Modules\Catalog\Filament\Forms\BoxCapacityFields;
+use App\Modules\Catalog\Filament\Forms\BoxPriceCalculatorFields;
 use App\Modules\Catalog\Filament\Forms\DescriptionEditor;
 use App\Modules\Catalog\Filament\Forms\ImageSelect;
 use App\Modules\Catalog\Http\Requests\StoreProductRequest;
@@ -302,10 +303,12 @@ final class ProductForm
                     ->extraInputAttributes(['dir' => 'ltr'])
                     ->helperText('خالی بگذارید تا خودکار ساخته شود.')
                     ->rules($rules[ProductVariant::COLUMN_SKU]),
-                TextInput::make(ProductVariant::COLUMN_OFFICIAL_PRICE)
+                ...BoxPriceCalculatorFields::fields(),
+                BoxPriceCalculatorFields::lockUntilCalculated(TextInput::make(ProductVariant::COLUMN_OFFICIAL_PRICE))
                     ->label('قیمت روی جعبه')
                     ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
-                    ->helperText('قیمت خط‌خورده در سایت. برای دارو الزامی است.'),
+                    ->live(onBlur: true)
+                    ->helperText('قیمت خط‌خورده در سایت. برای دارو الزامی است. اول از خالص و سود حساب می‌شود، بعد قابل تغییر است.'),
                 TextInput::make(ProductVariant::COLUMN_WEIGHT_G)
                     ->label('وزن')
                     ->numeric()

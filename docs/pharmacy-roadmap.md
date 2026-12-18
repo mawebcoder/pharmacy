@@ -909,12 +909,15 @@ Conventions: every table has `id` (bigint), `created_at`, `updated_at`. `slug` c
 
 **Pricing** (`Pricing\Actions\SaveVariantPrices`, `CalculateVariantPrice`):
 ```
+box price      = typed, or from the calculator: round_up(net price × (1 + margin %), 1,000 toman)
 input          = box price + selling price (or a discount % → selling = round_down(box × (1 − %), 1,000 toman))
 selling price  = typed selling price, else box less the discount %, else the box price; never above the box price
 discount       = box price − selling price (generated column)
 haraj price    = selling price × (1 − haraj %), rounded down to whole toman; haraj % = the SKU's own, else the product's
 stock          = in stock with a box price, out of stock without; «ناموجود (دستی)» always wins
 ```
+**Box price calculator (owner, 2026-12-18).** Both SKU forms («اولین تنوع» on create, «تنوع‌ها» → قیمت) have «قیمت خالص» (the supplier list's net price) and «سود» (margin %) above the box price: together they fill the box price with net + margin, rounded up to 1,000 toman (`CalculateVariantPrice::boxPriceFromNet`, `BoxPriceCalculatorFields`), then a typed discount % refreshes the selling price. Neither is saved. The box price is read-only while it is empty, so a new price is calculated first; once it has a value (calculated, or an existing SKU's) the admin can change it by hand. Example: net 637,549 + 15 % = 733,181 → box 734,000 toman.
+
 Example: box 1,000,000 toman, selling 880,000 → discount 120,000 (12 %); with a 5 % haraj the customer pays 836,000. Saving the SKU form writes the record in the same request (`SaveProductVariant` → `SaveVariantPrices`); a new record is written only when the box, selling or haraj price changes. A product's haraj change and the nightly `pricing:recalculate` (03:00 Tehran) re-price SKUs on the **`pricing`** queue from their latest records. An import that sends a box price without a selling price or discount keeps the SKU's current discount %. Medicines need a box price. The SKU's edit form lists its price records (time, reason, box, selling, discount, haraj, notes, who). **«زودمصرف»** is set on the SKU itself with its expiry date. The storefront shows the box price struck through and the selling (or haraj, or flash deal) price. Provider costs never reach Meilisearch or any storefront view. A **«راهنمای قیمت‌گذاری»** page in the admin teaches the model with examples.
 
 ### D3.3 Customers

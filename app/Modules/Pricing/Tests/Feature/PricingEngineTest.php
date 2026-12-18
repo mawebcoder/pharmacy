@@ -171,4 +171,9 @@ describe('haraj', function (): void {
     it('rounds the haraj price down to whole toman', function (): void {
         expect(CalculateVariantPrice::harajPrice(1_234_565, 12.5))->toBe(1_080_240);
     });
+
+    it('rounds the box price from a net price and margin up to 1,000 toman, and keeps an exact one', function (): void {
+        expect(CalculateVariantPrice::boxPriceFromNet(6_375_490, 15))->toBe(7_340_000)
+            ->and(CalculateVariantPrice::boxPriceFromNet(10_000_000, 10))->toBe(11_000_000);
+    });
 });
