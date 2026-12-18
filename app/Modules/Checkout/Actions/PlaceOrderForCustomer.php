@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  * «ثبت سفارش» in the panel (owner, 2026-11-19): staff place an order for an existing customer, to one of their saved
  * addresses, with SKUs at the site's prices (limits, availability and flash deals as on the site), shipping priced as
  * checkout prices it, and an optional discount with its reason, shared over the items. The order waits for payment as
- * long as a site order (15 to 30 minutes) and records which admin placed it; its payment link is texted to the customer.
+ * long as a site order (15 minutes) and records which admin placed it; its payment link is texted to the customer.
  */
 final readonly class PlaceOrderForCustomer
 {

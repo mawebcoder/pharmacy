@@ -365,7 +365,7 @@ describe('placing the order', function (): void {
             ->and($order->getDiscountTotal())->toBe(500_000)
             ->and($order->getShippingTotal())->toBe(500_000)
             ->and($order->getTotal())->toBe(5_000_005)
-            ->and($order->getExpiresAt()?->timestamp)->toBe(now()->addMinutes((int) config('payments.pending_expiry_minutes'))->timestamp)
+            ->and($order->getExpiresAt()?->timestamp)->toBe(now()->addMinutes(15)->timestamp)
             ->and($order->getAddressSnapshot())->toMatchArray(['address_id' => $address->getId(), 'province' => 'تهران', 'city' => 'تهران', 'main_street' => 'ولیعصر', 'plaque' => '12', 'postal_code' => '1234567890'])
             ->and($order->getCustomerSnapshot())->toBe(['name' => 'سارا رضایی', 'mobile' => '09123456789'])
             ->and($order->getCouponCode())->toBe('TEN')

@@ -104,7 +104,7 @@ it('places an order at the site\'s prices with the discount shared over the item
         ->getShippingTotal()->toBe(500_000)
         ->getTotal()->toBe(4_100_000)
         ->getCustomerNote()->toBe('تماس تلفنی')
-        ->and((int) round($order->getExpiresAt()->diffInMinutes(now(), true)))->toBe(30)
+        ->and((int) round($order->getExpiresAt()->diffInMinutes(now(), true)))->toBe(15)
         ->and($order->items->sum(fn (OrderItem $item): int => $item->getPaidTotal()))->toBe(3_600_000)
         ->and($order->items->sum(fn (OrderItem $item): int => $item->getCouponDiscountTotal()))->toBe(400_000);
 

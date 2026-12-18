@@ -67,9 +67,10 @@ final readonly class ZibalClient
     }
 
     /**
-     * What Zibal knows about a payment, at any stage.
+     * What Zibal knows about a payment, at any stage. A lazy payment stays at status −1 until we verify it, even once
+     * the customer has paid; «pspStatus» true (psp_paid) is what says the bank took the money.
      *
-     * @return array{status: int, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
+     * @return array{status: int, psp_paid: bool, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
      *
      * @throws ZibalRequestFailed
      */
@@ -82,7 +83,7 @@ final readonly class ZibalClient
      * Confirms a lazy payment, which takes the money Zibal holds. Result 100 (verified now) comes with the payment;
      * 201 (verified before) has no defined fields, so the caller asks inquiry for them.
      *
-     * @return array{result: int, status: int, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
+     * @return array{result: int, status: int, psp_paid: bool, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
      *
      * @throws ZibalRequestFailed for any other result
      */
@@ -95,12 +96,13 @@ final readonly class ZibalClient
 
     /**
      * @param  array<string, mixed>  $body
-     * @return array{status: int, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
+     * @return array{status: int, psp_paid: bool, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
      */
     private function payment(array $body): array
     {
         return [
             'status' => is_numeric($body['status'] ?? null) ? (int) $body['status'] : ZibalStatus::Waiting->value,
+            'psp_paid' => ($body['pspStatus'] ?? false) === true,
             'amount' => (int) ($body['amount'] ?? 0),
             'order_id' => isset($body['orderId']) ? (string) $body['orderId'] : null,
             'ref_number' => isset($body['refNumber']) ? (string) $body['refNumber'] : null,

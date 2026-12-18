@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Pending orders of 1,000,000 rial that expire in 30 minutes. States: paid(), expired().
+ * Pending orders of 1,000,000 rial that expire in 15 minutes. States: paid(), expired().
  *
  * @extends Factory<Order>
  */
@@ -36,7 +36,7 @@ final class OrderFactory extends Factory
             Order::COLUMN_SHIPPING_METHOD => 'flat',
             Order::COLUMN_SHIPPING_QUOTE_SNAPSHOT => ['label' => 'ارسال', 'price' => 0],
             Order::COLUMN_PLACED_AT => now(),
-            Order::COLUMN_EXPIRES_AT => now()->addMinutes(30),
+            Order::COLUMN_EXPIRES_AT => now()->addMinutes(15),
         ];
     }
 
