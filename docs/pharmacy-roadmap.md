@@ -10,7 +10,7 @@
 - Part B: Product, design system, design standards, screen specifications and competitor insights (B1–B13)
 - Part C: Architecture, stack and standards
 - Part D: Data model, flows, routes, integrations, images, security, testing, DevOps, search engine (D21), reporting & warehouse (D22)
-- Part E: Implementation steps (S00–S45), AI working agreement, entity → step index (E5) and the implementation skill (E6)
+- Part E: Implementation steps (S00–S46), AI working agreement, entity → step index (E5) and the implementation skill (E6)
 - Appendix: glossaries, env template, sources
 
 ---
@@ -2848,6 +2848,7 @@ Never: commit or push without explicit approval; call real Tipax/Zarinpal produc
 | 6 Content and trust | S28–S30 |
 | 7 Shipping and external integrations | S31, S32 (shipping foundation and own courier zones; owner 2026-11-14), S33–S37 (Tapin/Tipax, Zarinpal, SMS; owner 2026-11-09/17) |
 | 8 SEO, search tuning, hardening & reporting, then launch | S38–S44 (moved after the main functionality, owner 2026-11-17; S39 site search tuning added the same day), then S45 |
+| 9 Marketing integrations (after launch) | S46 (owner, 2026-12-12) |
 
 **Renumbered in build order (owner, 2026-11-17; Tipax shipment registration S35 before Zarinpal S36).** Commits made before that day use the old numbers:
 
@@ -3246,6 +3247,26 @@ Each step lists: **Refs** (sections to read), **Build**, **Tests**, **Done when*
 - **Build:** production credentials (Tipax, Zarinpal, Melli Payamak), reporting warehouse first run verified, go-live checklist, demo data removed, soft-launch feedback fixes, browser smoke tests on mobile/tablet/desktop.
 - **Tests:** full Pest browser smoke suite green against staging.
 
+### S46 Marketing integrations
+- **Added (owner, 2026-12-12):** the Google and other marketing services the marketing skills read, through the hutana-seo MCP server and the «بازاریابی» panel. Google Ads, Business Profile and Merchant Center are out of scope (owner, 2026-12-11/12: Iran is not a Merchant Center country, Hutana sells online, no paid ads).
+- **Refs:** S38, S41, D11, `.claude/skills/hutana-marketing-pipeline`
+- **Integrated:**
+
+| Service | What we use | Status (2026-12-12) |
+|---|---|---|
+| Search Console | performance, URL inspection, sitemaps (4 read-only tools, service account) | ✅ working |
+| Google Analytics 4 (G-QKEX48M80L) | reports, funnel, events, realtime (Data and Admin APIs, 4 read-only tools) | ✅ connected; figures stay 0 until the GTM container has its tags |
+| Google Tag Manager (GTM-MSTTDHZP) | read the container; stage → user's yes → apply → publish (6 tools) | ✅ connected; container empty until `/hutana-tag-manager` builds it |
+| PageSpeed Insights and Chrome UX Report | Core Web Vitals, weekly trend, Lighthouse tests (3 read-only tools, `PAGESPEED_API_KEY`) | ⚠️ built; Google answers 403 until both APIs are enabled and the key restriction fixed in project 654395419290 |
+| Google Trends | seasonality, rising searches | 🟡 no API: the user's Chrome or CSV exports |
+
+- **Owner to do first:** build and publish the GTM container (`/hutana-tag-manager`) so GA4 receives data; fix the page-speed key.
+- **Build next (in this order):**
+  1. **Bing Webmaster Tools and IndexNow** (free): verify hutana.ir in Bing, read its search performance and crawl issues through read-only MCP tools, and ping IndexNow when a product, category, brand, tag, collection or page changes. ChatGPT search and Copilot use Bing's index, so hutana-ai-visibility reads it.
+  2. **Microsoft Clarity** (free): heatmaps and session recordings through GTM (with personal fields masked), and its data export through read-only MCP tools for analytics-attribution-cro and product-ux-codebase-growth, to see why shoppers drop off.
+  3. **GA4 export to BigQuery** (later, once GA4 has a few months of data): raw events for deeper funnel, cohort and repeat-purchase analysis.
+- **Tests:** each new MCP tool answers `phase_not_enabled` until configured, sends no stray requests (Google and Microsoft faked), refuses addresses outside hutana.ir, and never returns credentials; IndexNow pings only for indexable pages, on the queue.
+
 ## E4. Using the `implement-roadmap-section` skill
 - Run it with a step id or entity: `S07`, `S36`, or `Brands`.
 - Entity names map to steps in **E5**; the full skill text is in **E6**.
@@ -3303,6 +3324,7 @@ Each step lists: **Refs** (sections to read), **Build**, **Tests**, **Done when*
 | Dashboard and reports R1–R27 | S44 | Reporting |
 | Site search tuning (relevance, typos, stop words, zero-result fixes) | S39 | Search |
 | Launch | S45 | — |
+| Marketing integrations (Google, Bing, Clarity) | S46 | Seo |
 
 ## E6. The `implement-roadmap-section` skill (full instructions)
 
@@ -3319,7 +3341,7 @@ description: Implement one step or entity (e.g. S07, Brands) of the online pharm
 
 # Implement a roadmap section
 
-Use this skill when the user asks to implement a step (`S00`–`S45`) or an entity/module (e.g. "Brands", "Coupons", "Zarinpal", "Checkout") of the online pharmacy project (Laravel + Filament 5 admin + Livewire 4/TallStackUI v4 storefront, MySQL, Redis, Horizon/Supervisor).
+Use this skill when the user asks to implement a step (`S00`–`S46`) or an entity/module (e.g. "Brands", "Coupons", "Zarinpal", "Checkout") of the online pharmacy project (Laravel + Filament 5 admin + Livewire 4/TallStackUI v4 storefront, MySQL, Redis, Horizon/Supervisor).
 
 The argument is a step id or entity name. If none is given, ask which step to implement and suggest the next unfinished one from `ROADMAP_PROGRESS.md`.
 
