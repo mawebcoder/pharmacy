@@ -73,6 +73,7 @@ final class StoreSettingsPage extends Page
             'free_shipping_threshold' => $settings->freeShippingThreshold(),
             'removal_delay_seconds' => $settings->removalDelaySeconds(),
             'new_badge_days' => $settings->newBadgeDays(),
+            'expiry_guarantee_months' => $settings->expiryGuaranteeMonths(),
             'show_out_of_stock' => $settings->showsOutOfStock(),
             'stock_alert_sms' => $settings->sendsStockAlertSms(),
             'stock_alert_button' => $settings->offersStockAlerts(),
@@ -144,6 +145,15 @@ final class StoreSettingsPage extends Page
                             ->required()
                             ->suffix('روز')
                             ->helperText('برچسب «جدید» که روی محصولی روشن شود، این تعداد روز بعد، ساعت ۰۰:۰۰، خودکار خاموش می‌شود.'),
+                        TextInput::make('expiry_guarantee_months')
+                            ->label('ضمانت تاریخ انقضا (ماه)')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(StoreSettings::MAX_EXPIRY_GUARANTEE_MONTHS)
+                            ->required()
+                            ->suffix('ماه')
+                            ->helperText('در صفحه هر محصول: «هیچ کالایی با کمتر از N ماه تا تاریخ انقضا برای شما ارسال نمی‌شود.» اگر «تضمین اعتبار» خود محصول بیشتر باشد، همان نمایش داده می‌شود؛ روی کالای زودمصرف نمایش داده نمی‌شود.'),
                         Toggle::make('show_out_of_stock')
                             ->label('نمایش کالاهای ناموجود')
                             ->inline(false)
@@ -343,6 +353,7 @@ final class StoreSettingsPage extends Page
             StoreSettings::FREE_SHIPPING_THRESHOLD => (int) $data['free_shipping_threshold'],
             StoreSettings::REMOVAL_DELAY_SECONDS => (int) $data['removal_delay_seconds'],
             StoreSettings::NEW_BADGE_DAYS => (int) $data['new_badge_days'],
+            StoreSettings::EXPIRY_GUARANTEE_MONTHS => (int) $data['expiry_guarantee_months'],
             StoreSettings::SHOW_OUT_OF_STOCK => (bool) ($data['show_out_of_stock'] ?? false),
             StoreSettings::STOCK_ALERT_SMS => (bool) ($data['stock_alert_sms'] ?? false),
             StoreSettings::STOCK_ALERT_BUTTON => (bool) ($data['stock_alert_button'] ?? false),

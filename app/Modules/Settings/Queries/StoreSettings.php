@@ -34,6 +34,11 @@ final readonly class StoreSettings
 
     public const int MAX_NEW_BADGE_DAYS = 365;
 
+    /** The fewest months to expiry anything is sent with, promised on every product page (owner, 2026-12-19). */
+    public const string EXPIRY_GUARANTEE_MONTHS = 'catalog.expiry_guarantee_months';
+
+    public const int MAX_EXPIRY_GUARANTEE_MONTHS = 60;
+
     /** Whether lists, search and home widgets show out-of-stock products (owner, 2026-12-02); their page always opens. */
     public const string SHOW_OUT_OF_STOCK = 'catalog.show_out_of_stock';
 
@@ -150,6 +155,7 @@ final readonly class StoreSettings
         self::FREE_SHIPPING_THRESHOLD => 5_000_000,
         self::REMOVAL_DELAY_SECONDS => 3,
         self::NEW_BADGE_DAYS => 14,
+        self::EXPIRY_GUARANTEE_MONTHS => 6,
         self::SHOW_OUT_OF_STOCK => true,
         self::STOCK_ALERT_SMS => true,
         self::STOCK_ALERT_BUTTON => true,
@@ -216,6 +222,11 @@ final readonly class StoreSettings
     public function newBadgeDays(): int
     {
         return min(self::MAX_NEW_BADGE_DAYS, max(1, (int) $this->get(self::NEW_BADGE_DAYS)));
+    }
+
+    public function expiryGuaranteeMonths(): int
+    {
+        return min(self::MAX_EXPIRY_GUARANTEE_MONTHS, max(1, (int) $this->get(self::EXPIRY_GUARANTEE_MONTHS)));
     }
 
     /**

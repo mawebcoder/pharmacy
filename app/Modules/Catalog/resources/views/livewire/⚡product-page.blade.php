@@ -79,6 +79,7 @@ new class extends Component
             'pharmacist' => $pharmacists->responsible(),
             // «خبرم کن» on an out-of-stock product while the admin offers it (owner, 2026-12-02).
             'offersStockAlerts' => $settings->offersStockAlerts(),
+            'expiryGuaranteeMonths' => $settings->expiryGuaranteeMonths(),
             'chatMessage' => $settings->productChatMessage(
                 $this->product->getNameFa(),
                 $this->product->getVariants()->count() > 1 ? $this->selectedVariant?->getTitleFa() : null,
@@ -303,14 +304,15 @@ new class extends Component
                 </section>
             @endif
 
-            {{-- Store-wide expiry guarantee (owner, 2026-12-19): nothing is sent with less than six months to its expiry
-                 date, or the product's own longer minimum. Not on a «زودمصرف» SKU, which is sold short-dated on purpose. --}}
+            {{-- Store-wide expiry guarantee (owner, 2026-12-19): nothing is sent with fewer months to its expiry date than
+                 «تنظیمات فروشگاه» sets (6 by default), or the product's own longer minimum. Not on a «زودمصرف» SKU, which is
+                 sold short-dated on purpose. --}}
             @if ($variant && ! $variant->isNearExpiry())
                 <section aria-labelledby="expiry-guarantee" class="flex items-start gap-3 rounded-card border border-primary-700/30 bg-primary-50 p-3 text-sm leading-7 text-ink-900">
                     <x-heroicon-s-shield-check class="mt-1 size-6 shrink-0 text-primary-700" />
                     <div>
                         <h2 id="expiry-guarantee" class="font-bold text-primary-700">ضمانت تاریخ انقضا</h2>
-                        <p>هیچ کالایی با کمتر از <strong>{{ PersianDigits::toPersian(max(6, $product->getMinShelfLifeMonths() ?? 0)) }} ماه</strong> تا تاریخ انقضا برای شما ارسال نمی‌شود.</p>
+                        <p>هیچ کالایی با کمتر از <strong>{{ PersianDigits::toPersian(max($expiryGuaranteeMonths, $product->getMinShelfLifeMonths() ?? 0)) }} ماه</strong> تا تاریخ انقضا برای شما ارسال نمی‌شود.</p>
                     </div>
                 </section>
             @endif
