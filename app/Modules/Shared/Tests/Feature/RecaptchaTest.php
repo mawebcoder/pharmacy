@@ -219,7 +219,7 @@ it('saves no contact message and finds no order when the score is low', function
     fakeRecaptcha(['score' => 0.1, 'action' => Recaptcha::ACTION_TRACK_ORDER]);
 
     livewire(TrackOrder::class)
-        ->set('number', 'PH-140508-000123')
+        ->set('number', 'HUT-140508-000123')
         ->set('mobile', '09123456789')
         ->set('recaptchaToken', 'bot-token')
         ->call('track')

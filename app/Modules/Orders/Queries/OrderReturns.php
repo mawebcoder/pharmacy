@@ -76,7 +76,7 @@ final readonly class OrderReturns
     }
 
     /**
-     * A return's number (PH-…-R2) for links from other modules, or null when it is gone.
+     * A return's number (HUT-…-R2) for links from other modules, or null when it is gone.
      */
     public function numberOf(int $orderReturnId): ?string
     {

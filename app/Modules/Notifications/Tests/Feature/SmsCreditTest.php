@@ -50,7 +50,7 @@ function adminAlertTitles(): array
 it('alerts active super admins once an hour when sends are refused for lack of credit', function (): void {
     AdminUser::factory()->superAdmin()->inactive()->create();
     Http::fake(['*' => Http::response(['Value' => '2', 'RetStatus' => 0])]);
-    $message = new SmsMessageData('09123456789', SmsTemplate::OrderPaid, ['سارا', 'PH-140508-000123']);
+    $message = new SmsMessageData('09123456789', SmsTemplate::OrderPaid, ['سارا', 'HUT-140508-000123']);
 
     $first = app(SendTemplatedSms::class)($message);
     $second = app(SendTemplatedSms::class)($message);
@@ -64,7 +64,7 @@ it('alerts active super admins once an hour when sends are refused for lack of c
 it('does not alert for other refusals', function (): void {
     Http::fake(['*' => Http::response(['Value' => '-5', 'RetStatus' => 0])]);
 
-    $result = app(SendTemplatedSms::class)(new SmsMessageData('09123456789', SmsTemplate::OrderPaid, ['سارا', 'PH-140508-000123']));
+    $result = app(SendTemplatedSms::class)(new SmsMessageData('09123456789', SmsTemplate::OrderPaid, ['سارا', 'HUT-140508-000123']));
 
     expect($result->outOfCredit)->toBeFalse()
         ->and(adminAlertTitles())->toBe([]);

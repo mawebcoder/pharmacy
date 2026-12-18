@@ -64,9 +64,9 @@ final readonly class CreateOrder
             ->setManualDiscount($data->manualDiscount)
             ->setManualDiscountReason($data->manualDiscountReason)
             ->setPlacedAt($now)
-            ->setExpiresAt($now->copy()->addMinutes((int) config('payments.pending_expiry_minutes')));
+            ->setExpiresAt($now->copy()->addMinutes((int) config('payments.pending_expiry_minutes')))
+            ->setNumber(OrderNumber::for($now));
         $order->save();
-        $order->setNumber(OrderNumber::for($order->getId(), $now))->save();
 
         $data->createdByAdminId === null
             ? ChangeOrderStatus::log($order->getId(), null, OrderStatus::Pending, OrderActor::Customer, $data->customerId)

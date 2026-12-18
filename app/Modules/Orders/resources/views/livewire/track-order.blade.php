@@ -19,7 +19,7 @@
             <form x-data="{ checking: false }" x-init="$recaptcha.load()" x-on:submit.prevent="if (checking) return; checking = true; $wire.recaptchaToken = await $recaptcha('track_order'); checking = false; $wire.track()" class="mt-6 space-y-4" novalidate>
                 <div class="space-y-1.5">
                     <label for="track-number" class="block text-sm font-medium text-ink-900">شماره سفارش</label>
-                    <input id="track-number" wire:model="number" dir="ltr" maxlength="30" autocomplete="off" placeholder="PH-140508-000123"
+                    <input id="track-number" wire:model="number" dir="ltr" maxlength="30" autocomplete="off" placeholder="HUT-140508-000123"
                         @error('number') aria-invalid="true" aria-describedby="track-number-error" @enderror
                         @class([$input, 'border-line-300' => ! $errors->has('number'), 'border-danger-600' => $errors->has('number')])>
                     @error('number')

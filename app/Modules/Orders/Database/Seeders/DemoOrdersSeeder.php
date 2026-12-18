@@ -188,9 +188,9 @@ final class DemoOrdersSeeder extends Seeder
             ])
             ->setAdminNote(self::DEMO_NOTE)
             ->setPlacedAt($placedAt)
-            ->setExpiresAt($placedAt->copy()->addMinutes((int) config('payments.pending_expiry_minutes')));
+            ->setExpiresAt($placedAt->copy()->addMinutes((int) config('payments.pending_expiry_minutes')))
+            ->setNumber(OrderNumber::for($placedAt));
         $order->save();
-        $order->setNumber(OrderNumber::for($order->getId(), $placedAt))->save();
         ChangeOrderStatus::log($order->getId(), null, OrderStatus::Pending, OrderActor::System);
 
         foreach ($lines as $variant) {

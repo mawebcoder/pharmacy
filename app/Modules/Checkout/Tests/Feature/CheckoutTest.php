@@ -360,7 +360,7 @@ describe('placing the order', function (): void {
         $item = $order->items->first(fn (OrderItem $item): bool => $item->getVariantId() === $cream->getId());
         expect($order->getStatus())->toBe(OrderStatus::Pending)
             ->and($order->getPaymentStatus())->toBe(PaymentStatus::Pending)
-            ->and($order->getNumber())->toMatch('/^PH-\d{6}-\d{6}$/')
+            ->and($order->getNumber())->toMatch('/^HUT-\d{6}-\d{6}$/')
             ->and($order->getSubtotal())->toBe(5_000_005)
             ->and($order->getDiscountTotal())->toBe(500_000)
             ->and($order->getShippingTotal())->toBe(500_000)
@@ -699,14 +699,14 @@ describe('paying', function (): void {
 describe('the customer\'s orders', function (): void {
     it('shows only their orders, with «پرداخت» on pending ones and «جزئیات سفارش» on each, but no «لغو سفارش»', function (): void {
         $this->actingAs($this->customer, 'customer');
-        Order::factory()->create([Order::COLUMN_CUSTOMER_ID => $this->customer->getId(), Order::COLUMN_NUMBER => 'PH-140508-000001']);
-        Order::factory()->paid()->create([Order::COLUMN_CUSTOMER_ID => $this->customer->getId(), Order::COLUMN_NUMBER => 'PH-140508-000002']);
-        Order::factory()->create([Order::COLUMN_NUMBER => 'PH-140508-000003']);
+        Order::factory()->create([Order::COLUMN_CUSTOMER_ID => $this->customer->getId(), Order::COLUMN_NUMBER => 'HUT-140508-000001']);
+        Order::factory()->paid()->create([Order::COLUMN_CUSTOMER_ID => $this->customer->getId(), Order::COLUMN_NUMBER => 'HUT-140508-000002']);
+        Order::factory()->create([Order::COLUMN_NUMBER => 'HUT-140508-000003']);
 
         livewire(OrderList::class)
-            ->assertSee('PH-140508-000001')
-            ->assertSee('PH-140508-000002')
-            ->assertDontSee('PH-140508-000003')
+            ->assertSee('HUT-140508-000001')
+            ->assertSee('HUT-140508-000002')
+            ->assertDontSee('HUT-140508-000003')
             ->assertSeeHtml('wire:click="pay(')
             ->assertSee('جزئیات سفارش')
             ->assertDontSee('لغو سفارش');
@@ -791,7 +791,7 @@ describe('the customer\'s orders', function (): void {
         $this->actingAs($this->customer, 'customer');
         $order = Order::factory()->paid()->create([
             Order::COLUMN_CUSTOMER_ID => $this->customer->getId(),
-            Order::COLUMN_NUMBER => 'PH-140508-000777',
+            Order::COLUMN_NUMBER => 'HUT-140508-000777',
             Order::COLUMN_ADDRESS_SNAPSHOT => ['title' => 'خانه', 'province' => 'تهران', 'city' => 'تهران', 'main_street' => 'ولیعصر', 'plaque' => '12', 'receiver_name' => 'سارا رضایی', 'receiver_mobile' => '09123456789', 'postal_code' => '1415934571'],
         ]);
         (new OrderItem)->setOrderId($order->getId())->setProductName('کرم اوره قدیمی')->setSku('SKU-1')->setQuantity(2)
@@ -801,7 +801,7 @@ describe('the customer\'s orders', function (): void {
         livewire(OrderDetail::class, ['order' => $order->getId()])
             ->assertSee('همه سفارش‌ها')
             ->assertDontSee('حساب من')
-            ->assertSee(['PH-140508-000777', 'کرم اوره قدیمی', 'تهران، تهران، خیابان ولیعصر، پلاک ۱۲', 'سارا رضایی', 'لغو سفارش']);
+            ->assertSee(['HUT-140508-000777', 'کرم اوره قدیمی', 'تهران، تهران، خیابان ولیعصر، پلاک ۱۲', 'سارا رضایی', 'لغو سفارش']);
     });
 
     it('never opens another customer\'s order', function (): void {

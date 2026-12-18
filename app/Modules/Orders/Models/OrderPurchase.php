@@ -185,7 +185,7 @@ final class OrderPurchase extends Model implements HasActivityLogLabel
     }
 
     /**
-     * «PO-» and the order's number: PO-PH-140508-000123.
+     * «PO-» and the order's number: PO-HUT-140508-000123.
      */
     public function getNumber(): string
     {

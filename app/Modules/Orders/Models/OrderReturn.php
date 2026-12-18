@@ -435,7 +435,7 @@ final class OrderReturn extends Model implements HasActivityLogLabel
     }
 
     /**
-     * The order's number and «-R» with the return's place: PH-140508-000123-R2. Also its trace code at Tipax.
+     * The order's number and «-R» with the return's place: HUT-140508-000123-R2. Also its trace code at Tipax.
      */
     public function getNumber(): string
     {
