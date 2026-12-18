@@ -6,6 +6,7 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Content\Database\Seeders\MenusSeeder;
 
 use function Pest\Livewire\livewire;
 
@@ -96,6 +97,24 @@ it('puts the category menu in the header of every storefront page, with only sub
         ->toContain(route('subcategory.show', ['supplements', 'vitamins']))
         ->not->toContain(route('subcategory.show', ['supplements', 'empty']))
         ->not->toContain(route('category.show', 'beauty'));
+});
+
+it('puts the categories in the phone menu as nested slides, each with its subcategories for sale and a back button', function (): void {
+    $this->seed(MenusSeeder::class);
+    $supplements = Category::factory()->create([Category::COLUMN_NAME_FA => 'مکمل‌ها', Category::COLUMN_SLUG => 'supplements']);
+    productForSaleIn(Subcategory::factory()->of($supplements)->create([Subcategory::COLUMN_NAME_FA => 'ویتامین‌ها', Subcategory::COLUMN_SLUG => 'vitamins']));
+    Subcategory::factory()->of($supplements)->create([Subcategory::COLUMN_SLUG => 'empty']);
+    $beauty = Category::factory()->create([Category::COLUMN_NAME_FA => 'آرایشی', Category::COLUMN_SLUG => 'beauty']);
+    Subcategory::factory()->of($beauty)->create();
+
+    $menu = view('components.layout.mobile-menu')->render();
+    $categories = str($menu)->after('id="site-menu-categories"')->before('id="site-menu-category-')->toString();
+    $subcategories = str($menu)->after('id="site-menu-category-'.$supplements->getId().'"')->toString();
+
+    expect($menu)->toContain("\$tsui.open.slide('site-menu-categories')")
+        ->and($categories)->toContain('مکمل‌ها', "\$tsui.open.slide('site-menu-category-{$supplements->getId()}')", 'بازگشت')->not->toContain('آرایشی')
+        ->and($subcategories)->toContain(route('category.show', 'supplements'), route('subcategory.show', ['supplements', 'vitamins']), "\$tsui.close.slide('site-menu-category-{$supplements->getId()}')")
+        ->not->toContain(route('subcategory.show', ['supplements', 'empty']));
 });
 
 it('shows the category description with its rich-editor formatting and without scripts', function (): void {

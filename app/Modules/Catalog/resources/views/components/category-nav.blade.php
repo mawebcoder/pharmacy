@@ -14,22 +14,15 @@
 --}}
 @props(['links' => []])
 
-@use('App\Modules\Catalog\Data\CategoryNode')
-@use('App\Modules\Catalog\Models\Subcategory')
 @use('App\Modules\Catalog\Queries\BrandMenu')
 @use('App\Modules\Catalog\Queries\CategoryTree')
 
 @php
     $tree = app(CategoryTree::class);
     $roots = $tree->roots();
-    // The desktop panel lists only subcategories with a product for sale, and only categories that have one (owner,
-    // 2026-11-15); the tablet bar keeps every category. One small query (the tree cache holds no stock). Categories
-    // show no images (owner, 2026-12-03).
-    $subcategoriesForSale = $roots === [] ? [] : array_flip(Subcategory::query()->whereKey($tree->visibleSubcategoryIds())->withProductsForSale()->pluck(Subcategory::COLUMN_ID)->all());
-    $menuRoots = array_values(array_filter(array_map(
-        fn (CategoryNode $root): CategoryNode => new CategoryNode($root->id, $root->nameFa, $root->slug, array_values(array_filter($root->children, fn (CategoryNode $child): bool => array_key_exists($child->id, $subcategoriesForSale)))),
-        $roots,
-    ), fn (CategoryNode $root): bool => $root->children !== []));
+    // The desktop panel lists only subcategories with a product for sale, and only categories that have one; the
+    // tablet bar keeps every category. Categories show no images (owner, 2026-12-03).
+    $menuRoots = $tree->menuRoots();
     $brandLinks = collect($links)->contains(fn (array $link): bool => $link['brands'] ?? false) ? app(BrandMenu::class)->links() : [];
     $linkClass = 'flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm text-ink-900 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700';
 @endphp

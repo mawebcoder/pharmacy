@@ -50,6 +50,29 @@ final class CategoryTree
     }
 
     /**
+     * The categories of the menus (the desktop mega menu, the phone menu): each with only its subcategories that have a
+     * product for sale, and only the categories left with one (owner, 2026-11-15). One small query, since the tree
+     * cache holds no stock.
+     *
+     * @return list<CategoryNode>
+     */
+    public function menuRoots(): array
+    {
+        $roots = $this->roots();
+
+        if ($roots === []) {
+            return [];
+        }
+
+        $forSale = array_flip(Subcategory::query()->whereKey($this->visibleSubcategoryIds())->withProductsForSale()->pluck(Subcategory::COLUMN_ID)->all());
+
+        return array_values(array_filter(array_map(
+            fn (CategoryNode $root): CategoryNode => new CategoryNode($root->id, $root->nameFa, $root->slug, array_values(array_filter($root->children, fn (CategoryNode $child): bool => array_key_exists($child->id, $forSale)))),
+            $roots,
+        ), fn (CategoryNode $root): bool => $root->children !== []));
+    }
+
+    /**
      * Ids of the categories the storefront shows.
      *
      * @return list<int>
