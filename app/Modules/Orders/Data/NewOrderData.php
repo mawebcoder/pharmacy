@@ -42,6 +42,7 @@ final readonly class NewOrderData
         public ?int $createdByAdminId = null,
         public int $manualDiscount = 0,
         public ?string $manualDiscountReason = null,
+        public ?OfficialInvoiceData $officialInvoice = null,
     ) {}
 
     public function discountTotal(): int

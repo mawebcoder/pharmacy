@@ -90,12 +90,12 @@ final class TipaxParcelsWidget extends TableWidget
                     ->formatStateUsing(fn (?string $state): string => $state === null ? '—' : JalaliDate::display(Carbon::parse($state), 'j F، H:i')),
             ])
             ->recordActions([
-                // Tipax's BriefTracking for the order's code now, kept for the order pages too (owner, 2026-12-13).
+                // Tipax's BriefTracking for each of the order's codes now, kept for the order pages too (owner, 2026-12-13, 2026-12-18).
                 Action::make('inquire')
                     ->label('استعلام')
                     ->icon(Heroicon::OutlinedMapPin)
                     ->visible(fn (array $record): bool => $record['kind'] === TipaxShipmentKind::Outbound->value)
-                    ->action(fn (array $record) => $this->inquire((int) $record['order_id'], (string) ($record['order_tracking_code'] ?? ''))),
+                    ->action(fn (array $record) => $this->inquire((int) $record['order_id'], array_values($record['tracking_codes']))),
                 Action::make('priceDetail')
                     ->label('جزئیات هزینه')
                     ->icon(Heroicon::OutlinedReceiptPercent)
@@ -131,9 +131,14 @@ final class TipaxParcelsWidget extends TableWidget
                 continue;
             }
 
-            $answer = $answers[$parcel['order_id']] ?? null;
-            $isThisParcel = $answer !== null && $parcel['kind'] === TipaxShipmentKind::Outbound->value && in_array($answer['tracking_code'], $parcel['tracking_codes'], true);
-            $records[$parcel['id']] = [...$parcel, 'inquiry' => $isThisParcel ? $this->inquiryHtml($answer['parcel']) : null];
+            // One answer per box of this registration (owner, 2026-12-18).
+            $ownAnswers = $parcel['kind'] === TipaxShipmentKind::Outbound->value
+                ? array_values(array_filter($answers[$parcel['order_id']] ?? [], fn (array $answer): bool => in_array($answer['tracking_code'], $parcel['tracking_codes'], true)))
+                : [];
+            $records[$parcel['id']] = [...$parcel, 'inquiry' => $ownAnswers === [] ? null : implode('', array_map(
+                fn (array $answer): string => $this->inquiryHtml($answer['parcel'], count($parcel['tracking_codes']) > 1 ? $answer['tracking_code'] : null),
+                $ownAnswers,
+            ))];
         }
 
         return $records;
@@ -160,27 +165,34 @@ final class TipaxParcelsWidget extends TableWidget
         return $details;
     }
 
-    private function inquire(int $orderId, string $code): void
+    /**
+     * @param  list<string>  $codes
+     */
+    private function inquire(int $orderId, array $codes): void
     {
-        if ($code === '') {
+        if ($codes === []) {
             Notification::make()->warning()->title('این سفارش کد رهگیری ندارد.')->send();
 
             return;
         }
 
-        try {
-            $parcel = app(ParcelTrackingStatus::class)->checkNow($orderId, $code);
-        } catch (TipaxRequestFailed $failed) {
-            Notification::make()->danger()->title('تیپاکس پاسخ نداد.')->body($failed->getMessage())->send();
+        $statuses = [];
 
-            return;
+        foreach ($codes as $code) {
+            try {
+                $statuses[] = app(ParcelTrackingStatus::class)->checkNow($orderId, $code)->status ?? 'نامشخص';
+            } catch (TipaxRequestFailed $failed) {
+                Notification::make()->danger()->title('تیپاکس پاسخ نداد.')->body($failed->getMessage())->send();
+
+                return;
+            }
         }
 
         $this->flushCachedTableRecords();
-        Notification::make()->success()->title('وضعیت مرسوله: '.($parcel->status ?? 'نامشخص'))->send();
+        Notification::make()->success()->title('وضعیت مرسوله: '.implode('، ', array_unique($statuses)))->send();
     }
 
-    private function inquiryHtml(ParcelStatusData $parcel): string
+    private function inquiryHtml(ParcelStatusData $parcel, ?string $trackingCode = null): string
     {
         $details = array_filter([
             $parcel->destinationCity === null ? null : 'مقصد: '.e($parcel->destinationCity),
@@ -188,7 +200,8 @@ final class TipaxParcelsWidget extends TableWidget
             $parcel->deliveredAt === null ? null : 'تحویل: <bdi dir="ltr">'.e(PersianDigits::toPersian($parcel->deliveredAt)).'</bdi>',
         ]);
 
-        return '<div class="font-medium">'.e($parcel->status ?? 'نامشخص').'</div>'
+        return ($trackingCode === null ? '' : '<div class="text-xs text-gray-500" dir="ltr">'.e($trackingCode).'</div>')
+            .'<div class="font-medium">'.e($parcel->status ?? 'نامشخص').'</div>'
             .($details === [] ? '' : '<div class="text-xs text-gray-500">'.implode(' · ', $details).'</div>')
             .($parcel->syncedAt === null ? '' : '<div class="text-xs text-gray-500">'.e(JalaliDate::display($parcel->syncedAt, 'j F، H:i')).'</div>');
     }

@@ -13,8 +13,10 @@ use App\Modules\Checkout\Actions\PlaceOrder;
 use App\Modules\Checkout\Data\CheckoutQuoteData;
 use App\Modules\Checkout\Data\PlaceOrderData;
 use App\Modules\Checkout\Exceptions\CheckoutRefused;
+use App\Modules\Checkout\Http\Requests\OfficialInvoiceRequest;
 use App\Modules\Checkout\Queries\CheckoutQuote;
 use App\Modules\Identity\Data\AddressSnapshotData;
+use App\Modules\Orders\Data\OfficialInvoiceData;
 use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
 use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use Illuminate\Contracts\View\View;
@@ -38,6 +40,12 @@ final class CheckoutPage extends Component
     public string $couponInput = '';
 
     public string $note = '';
+
+    /** «فاکتور رسمی می‌خواهم» (owner, 2026-12-19): the invoice is digital unless a company asks for an official one. */
+    public bool $wantsOfficialInvoice = false;
+
+    /** @var array{legal_name: string, national_id: string, economic_code: string, phone: string} */
+    public array $officialInvoice = ['legal_name' => '', 'national_id' => '', 'economic_code' => '', 'phone' => ''];
 
     /** Why the last «پرداخت» did not go through (prices, stock, coupon or address changed). */
     #[Locked]
@@ -106,6 +114,7 @@ final class CheckoutPage extends Component
     {
         $this->notice = null;
         $this->validate(['note' => ['nullable', 'string', 'max:500']]);
+        $officialInvoice = $this->validatedOfficialInvoice();
         $quote = $quotes->forCustomer($this->customerId(), $this->couponCode());
 
         try {
@@ -114,6 +123,7 @@ final class CheckoutPage extends Component
                 couponCode: $this->couponCode(),
                 shownTotal: $this->shownTotal,
                 customerNote: trim($this->note) === '' ? null : trim($this->note),
+                officialInvoice: $officialInvoice,
             ));
         } catch (CheckoutRefused $refused) {
             $this->notice = $refused->getMessage();
@@ -150,6 +160,32 @@ final class CheckoutPage extends Component
             'quote' => $quote,
             'assignedCoupons' => $quote?->coupon === null ? $carts->assignedCoupons($this->customerId()) : [],
         ])->title('بازبینی و پرداخت');
+    }
+
+    /**
+     * The official invoice's details when asked for, checked with the same rules as OfficialInvoiceRequest.
+     */
+    private function validatedOfficialInvoice(): ?OfficialInvoiceData
+    {
+        if (! $this->wantsOfficialInvoice) {
+            return null;
+        }
+
+        $this->officialInvoice = array_map(fn (?string $value): string => (string) $value, OfficialInvoiceRequest::normalized($this->officialInvoice));
+        $rules = [];
+        $messages = [];
+
+        foreach (OfficialInvoiceRequest::baseRules() as $field => $fieldRules) {
+            $rules['officialInvoice.'.$field] = $fieldRules;
+        }
+
+        foreach (OfficialInvoiceRequest::validationMessages() as $rule => $message) {
+            $messages['officialInvoice.'.$rule] = $message;
+        }
+
+        $this->validate($rules, $messages);
+
+        return OfficialInvoiceData::fromArray($this->officialInvoice);
     }
 
     private function couponCode(): ?string

@@ -7,6 +7,8 @@ use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Jobs\MarkDeliveredOrders;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderStatusLog;
+use App\Modules\Shipping\Enums\ParcelContent;
+use App\Modules\Shipping\Models\OrderParcel;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -67,4 +69,19 @@ it('marks delivered only the orders Tipax delivered, leaving the rest on their w
     expect($log?->getActorType())->toBe(OrderActor::Carrier)
         ->and($log?->getNote())->toBe('تیپاکس: تحویل شده');
     Http::assertSentCount(5); // sign-in and one tracking call per order on its way
+});
+
+it('marks an order sent in several boxes delivered only once Tipax delivered every box', function (): void {
+    $order = orderOnItsWay('9400000000000001');
+
+    foreach (['9400000000000001', '9400000000000002'] as $index => $code) {
+        (new OrderParcel)->setOrderId($order->getId())->setSequence($index + 1)->setTrackingCode($code)
+            ->setItems([])->setItemsWeightG(500)->setTotalWeightG(600)->setDeclaredValue(1_000_000)
+            ->setContentType(ParcelContent::General)->setIsEstimate(false)->save();
+    }
+
+    app()->call([new MarkDeliveredOrders, 'handle']);
+
+    expect($order->refresh()->getStatus())->toBe(OrderStatus::OnTheWay);
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/9400000000000002'));
 });

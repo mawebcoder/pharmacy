@@ -8,6 +8,7 @@ use App\Modules\Identity\Filament\Resources\Customers\Pages\ViewCustomer;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Orders\Actions\CancelOrderByAdmin;
+use App\Modules\Orders\Data\OfficialInvoiceData;
 use App\Modules\Orders\Enums\OrderActor;
 use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Enums\PaymentStatus;
@@ -208,6 +209,17 @@ describe('as an operator', function (): void {
         $this->get(OrderResource::getUrl('view', ['record' => $order]))
             ->assertOk()
             ->assertSee(['وضعیت در تیپاکس', 'TPX-778812', 'کد پیگیری پرداخت', '88231044']);
+    });
+
+    it('tells staff on the order page that an order needs an official invoice', function (): void {
+        $order = Order::factory()->paid()->create();
+        $order->setOfficialInvoice(new OfficialInvoiceData('داروخانه دکتر رضایی', '10100572983', null, '02188776655'))->save();
+        $plain = Order::factory()->paid()->create();
+
+        $this->get(OrderResource::getUrl('view', ['record' => $order]))
+            ->assertOk()
+            ->assertSee(['فاکتور رسمی درخواست شده', 'داروخانه دکتر رضایی', '10100572983', '02188776655']);
+        $this->get(OrderResource::getUrl('view', ['record' => $plain]))->assertOk()->assertDontSee('فاکتور رسمی درخواست شده');
     });
 
     it('offers only the moves allowed now and logs them with the admin', function (): void {

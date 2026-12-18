@@ -37,6 +37,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -229,6 +230,8 @@ final class OrderInfolist
                     ]),
                 ]),
 
+            self::officialInvoiceSection(),
+
             self::couponSection(),
 
             self::purchaseSection(),
@@ -290,54 +293,107 @@ final class OrderInfolist
         ]);
     }
 
-    private static function parcelStatus(Order $record): ?ParcelStatusData
+    /**
+     * «فاکتور رسمی» (owner, 2026-12-19): the customer asked for an official invoice at checkout; staff print it with
+     * «چاپ فاکتور» (made out to this buyer), stamp it and send it with the parcel. Every other invoice is digital only.
+     */
+    private static function officialInvoiceSection(): Section
+    {
+        return Section::make('فاکتور رسمی درخواست شده')
+            ->key('official_invoice')
+            ->icon(Heroicon::OutlinedDocumentText)
+            ->iconColor('warning')
+            ->description('فاکتور را با «چاپ فاکتور» چاپ کنید، مهر بزنید و همراه بسته بفرستید.')
+            ->columnSpanFull()
+            ->columns(['default' => 1, 'md' => 4])
+            ->visible(fn (Order $record): bool => $record->getOfficialInvoice() !== null)
+            ->schema([
+                TextEntry::make('official_legal_name')
+                    ->label('نام شرکت یا سازمان')
+                    ->state(fn (Order $record): ?string => $record->getOfficialInvoice()?->legalName),
+                TextEntry::make('official_national_id')
+                    ->label('شناسه ملی')
+                    ->copyable()
+                    ->state(fn (Order $record): ?string => $record->getOfficialInvoice()?->nationalId)
+                    ->extraAttributes(['dir' => 'ltr']),
+                TextEntry::make('official_economic_code')
+                    ->label('کد اقتصادی')
+                    ->copyable()
+                    ->state(fn (Order $record): ?string => $record->getOfficialInvoice()?->economicCode)
+                    ->placeholder('—')
+                    ->extraAttributes(['dir' => 'ltr']),
+                TextEntry::make('official_phone')
+                    ->label('شماره تماس')
+                    ->state(fn (Order $record): ?string => $record->getOfficialInvoice()?->phone)
+                    ->placeholder('—')
+                    ->extraAttributes(['dir' => 'ltr']),
+            ]);
+    }
+
+    /**
+     * Each box's code and Tipax's last answer for it (owner, 2026-12-18): asked at most once an hour while on its way,
+     * else the last answer.
+     *
+     * @return list<array{tracking_code: string, label: string, status: string, status_color: string, destination: string|null, branch: string|null, delivered_at: string|null, synced_at: string|null}>
+     */
+    private static function trackedParcels(Order $record): array
     {
         $parcels = app(ParcelTrackingStatus::class);
-        $code = (string) $record->getTrackingCode();
+        $codes = app(OrderParcels::class)->trackingCodes($record->getId(), $record->getTrackingCode());
+        $tracked = $record->getStatus() === OrderStatus::OnTheWay
+            ? $parcels->forAll($record->getId(), $codes)
+            : $parcels->savedAll($record->getId(), $codes);
 
-        return $record->getStatus() === OrderStatus::OnTheWay
-            ? $parcels->for($record->getId(), $code)
-            : $parcels->saved($record->getId(), $code);
+        return array_map(fn (array $row, int $index): array => [
+            'tracking_code' => $row['tracking_code'],
+            'label' => count($tracked) > 1 ? 'بسته '.PersianDigits::toPersian($index + 1) : 'کد رهگیری',
+            'status' => $row['parcel']->status ?? 'هنوز استعلام نشده',
+            'status_color' => match (true) {
+                ($parcel = $row['parcel']) === null => 'gray',
+                $parcel->isDelivered() => 'success',
+                $parcel->deliveredAt !== null => 'danger',
+                $parcel->status === ParcelStatusData::AWAITING_PICKUP => 'warning',
+                default => 'info',
+            },
+            'destination' => $row['parcel']?->destinationCity,
+            'branch' => $row['parcel']?->branch,
+            'delivered_at' => $row['parcel']?->deliveredAt === null ? null : PersianDigits::toPersian($row['parcel']->deliveredAt),
+            'synced_at' => $row['parcel']?->syncedAt === null ? null : JalaliDate::display($row['parcel']->syncedAt, 'j F Y، H:i'),
+        ], $tracked, array_keys($tracked));
     }
 
     /**
      * «مرسوله» (owner, 2026-12-13): the tracking code and Tipax's state of the parcel, as on the customer's order page;
-     * asked at most once an hour while on its way, else the last answer; «استعلام از تیپاکس» asks at once.
+     * one row per box when the order went in several (owner, 2026-12-18); «استعلام از تیپاکس» asks at once.
      */
     private static function parcelStatusSection(): Section
     {
-        $detail = fn (string $name, string $label, callable $value): TextEntry => TextEntry::make($name)
-            ->label($label)
-            ->state(fn (Order $record): ?string => ($parcel = self::parcelStatus($record)) === null ? null : $value($parcel))
-            ->placeholder('—');
-
         return Section::make('مرسوله')
             ->key('parcel_status')
             ->icon(Heroicon::OutlinedTruck)
             ->columnSpanFull()
-            ->columns(['default' => 1, 'md' => 3, 'xl' => 6])
             ->visible(fn (Order $record): bool => filled($record->getTrackingCode()))
             ->schema([
-                TextEntry::make(Order::COLUMN_TRACKING_CODE)
-                    ->label('کد رهگیری')
-                    ->copyable()
-                    ->weight('bold')
-                    ->extraAttributes(['dir' => 'ltr']),
-                TextEntry::make('parcel_status')
-                    ->label('وضعیت در تیپاکس')
-                    ->badge()
-                    ->state(fn (Order $record): string => self::parcelStatus($record)->status ?? 'هنوز استعلام نشده')
-                    ->color(fn (Order $record): string => match (true) {
-                        ($parcel = self::parcelStatus($record)) === null => 'gray',
-                        $parcel->isDelivered() => 'success',
-                        $parcel->deliveredAt !== null => 'danger',
-                        $parcel->status === ParcelStatusData::AWAITING_PICKUP => 'warning',
-                        default => 'info',
-                    }),
-                $detail('parcel_destination', 'مقصد', fn (ParcelStatusData $parcel): ?string => $parcel->destinationCity),
-                $detail('parcel_branch', 'نمایندگی', fn (ParcelStatusData $parcel): ?string => $parcel->branch),
-                $detail('parcel_delivered_at', 'زمان تحویل', fn (ParcelStatusData $parcel): ?string => $parcel->deliveredAt === null ? null : PersianDigits::toPersian($parcel->deliveredAt)),
-                $detail('parcel_synced_at', 'آخرین استعلام', fn (ParcelStatusData $parcel): ?string => $parcel->syncedAt === null ? null : JalaliDate::display($parcel->syncedAt, 'j F Y، H:i')),
+                RepeatableEntry::make('tracked_parcels')
+                    ->hiddenLabel()
+                    ->state(fn (Order $record): array => self::trackedParcels($record))
+                    ->contained(false)
+                    ->columns(['default' => 1, 'md' => 3, 'xl' => 6])
+                    ->schema([
+                        TextEntry::make('tracking_code')
+                            ->label(fn (Get $get): string => (string) $get('label'))
+                            ->copyable()
+                            ->weight('bold')
+                            ->extraAttributes(['dir' => 'ltr']),
+                        TextEntry::make('status')
+                            ->label('وضعیت در تیپاکس')
+                            ->badge()
+                            ->color(fn (Get $get): string => (string) $get('status_color')),
+                        TextEntry::make('destination')->label('مقصد')->placeholder('—'),
+                        TextEntry::make('branch')->label('نمایندگی')->placeholder('—'),
+                        TextEntry::make('delivered_at')->label('زمان تحویل')->placeholder('—'),
+                        TextEntry::make('synced_at')->label('آخرین استعلام')->placeholder('—'),
+                    ]),
             ]);
     }
 

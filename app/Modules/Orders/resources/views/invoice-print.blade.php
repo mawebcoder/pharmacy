@@ -33,7 +33,7 @@
         <tr>
             <td style="width: 34%;">
                 <div style="font-size: 18pt; font-weight: 800; color: #0b6b63;">{{ $storeName }}</div>
-                <div>فاکتور فروش کالا</div>
+                <div>{{ $order->getOfficialInvoice() ? 'فاکتور رسمی فروش کالا' : 'فاکتور فروش کالا' }}</div>
             </td>
             <td style="width: 33%; text-align: center;">
                 <div>شماره فاکتور: <b dir="ltr">{{ $order->getNumber() }}</b></div>
@@ -58,7 +58,16 @@
                 @if ($storePhone) تلفن: <span dir="ltr">{{ $digits($storePhone) }}</span> @endif
             </td>
             <td class="cell party" style="width: 50%;">
-                <b>خریدار:</b> {{ $address['receiver_name'] ?? $customer['name'] ?? '' }}<br>
+                {{-- An official invoice is made out to the company or organisation the customer named at checkout (owner, 2026-12-19). --}}
+                @if ($official = $order->getOfficialInvoice())
+                    <b>خریدار:</b> {{ $official->legalName }}<br>
+                    شناسه ملی: <span dir="ltr">{{ $digits($official->nationalId) }}</span>
+                    @if ($official->economicCode) · کد اقتصادی: <span dir="ltr">{{ $digits($official->economicCode) }}</span>@endif<br>
+                    @if ($official->phone) تلفن: <span dir="ltr">{{ $digits($official->phone) }}</span><br> @endif
+                    تحویل‌گیرنده: {{ $address['receiver_name'] ?? $customer['name'] ?? '' }} ·
+                @else
+                    <b>خریدار:</b> {{ $address['receiver_name'] ?? $customer['name'] ?? '' }}<br>
+                @endif
                 موبایل: <span dir="ltr">{{ $digits($address['receiver_mobile'] ?? $customer['mobile'] ?? '') }}</span><br>
                 آدرس: {{ AddressText::from($address)->line() }}<br>
                 @if (! empty($address['postal_code'])) کد پستی: {{ $digits($address['postal_code']) }} @endif

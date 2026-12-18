@@ -39,6 +39,18 @@ it('texts the name, order number and Tipax tracking code when the order is on it
         && $job->message->args === ['سارا رضایی', 'HUT-140508-000124', '940512345678901234']);
 });
 
+it('adds a link to the order page, where the invoice is, once the shipped pattern has it', function (): void {
+    config(['sms.order_link_in_shipped' => true]);
+    $order = Order::factory()->paid()->create([Order::COLUMN_NUMBER => 'HUT-140508-000125', Order::COLUMN_TRACKING_CODE => '940512345678901235']);
+
+    event(new OrderOnItsWay($order->getId()));
+
+    Queue::assertPushed(SendSmsJob::class, fn (SendSmsJob $job): bool => $job->message->template === SmsTemplate::OrderOnTheWay
+        && $job->message->args === ['سارا رضایی', 'HUT-140508-000125', '940512345678901235', route('account.orders.show', $order->getId())]);
+    expect(SmsTemplate::OrderOnTheWay->customerMessage(['سارا رضایی', 'HUT-140508-000125', '940512345678901235'])['body'] ?? '')
+        ->toContain('فاکتور کاغذی همراه بسته نمی‌فرستیم');
+});
+
 it('keeps trying order news for an hour, but a sign-in code only for a minute', function (): void {
     expect(SmsTemplate::OrderPaid->expiresAfterSeconds())->toBe(3600)
         ->and(SmsTemplate::Otp->expiresAfterSeconds())->toBe(60)

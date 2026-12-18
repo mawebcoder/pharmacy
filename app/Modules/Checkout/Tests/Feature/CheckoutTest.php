@@ -35,6 +35,7 @@ use App\Modules\Orders\Jobs\ExpirePendingOrders;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderStatusLog;
+use App\Modules\Orders\Queries\OrderInvoice;
 use App\Modules\Payments\Actions\HandlePaymentCallback;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Exceptions\GatewayUnavailable;
@@ -242,12 +243,64 @@ describe('the checkout page', function (): void {
         fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
         homeAddress($this->customer);
 
-        livewire(CheckoutPage::class)
-            ->assertDontSeeHtml('type="checkbox"')
-            ->call('pay')
+        $page = livewire(CheckoutPage::class);
+
+        // The only checkbox is «فاکتور رسمی می‌خواهم» (owner, 2026-12-19).
+        expect(substr_count($page->html(), 'type="checkbox"'))->toBe(1);
+        $page->call('pay')
             ->assertHasNoErrors()
             ->assertRedirect(Payment::query()->first()?->getUrl() ?? 'missing');
         expect(Order::query()->count())->toBe(1);
+    });
+});
+
+describe('the invoice', function (): void {
+    beforeEach(function (): void {
+        $this->actingAs($this->customer, 'customer');
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+    });
+
+    it('tells the customer the invoice is digital and keeps orders without an official one by default', function (): void {
+        livewire(CheckoutPage::class)
+            ->assertSee(['فاکتور شما دیجیتال است.', 'حساب کاربری › سفارش‌ها', 'فاکتور رسمی می‌خواهم'])
+            ->assertDontSee('شناسه ملی')
+            ->call('pay')
+            ->assertHasNoErrors();
+
+        expect(Order::query()->sole()->getOfficialInvoice())->toBeNull();
+    });
+
+    it('keeps who the official invoice is for, with Latin digits, and prints the invoice in their name', function (): void {
+        livewire(CheckoutPage::class)
+            ->set('wantsOfficialInvoice', true)
+            ->assertSee(['نام شرکت یا سازمان', 'شناسه ملی'])
+            ->set('officialInvoice.legal_name', 'داروخانه دکتر رضایی')
+            ->set('officialInvoice.national_id', '۱۰۱۰۰۵۷۲۹۸۳')
+            ->set('officialInvoice.economic_code', '411111111111')
+            ->call('pay')
+            ->assertHasNoErrors();
+
+        $order = Order::query()->sole();
+        expect($order->getOfficialInvoice()?->toArray())->toBe([
+            'legal_name' => 'داروخانه دکتر رضایی',
+            'national_id' => '10100572983',
+            'economic_code' => '411111111111',
+            'phone' => null,
+        ])
+            ->and(app(OrderInvoice::class)->html($order))->toContain('فاکتور رسمی فروش کالا', 'داروخانه دکتر رضایی', '۱۰۱۰۰۵۷۲۹۸۳');
+    });
+
+    it('asks for a valid national id before placing an order with an official invoice', function (): void {
+        livewire(CheckoutPage::class)
+            ->set('wantsOfficialInvoice', true)
+            ->set('officialInvoice.legal_name', 'شرکت نمونه')
+            ->set('officialInvoice.national_id', '12345')
+            ->call('pay')
+            ->assertHasErrors(['officialInvoice.national_id'])
+            ->assertSee('شناسه ملی ۱۱ رقم است.');
+
+        expect(Order::query()->count())->toBe(0);
     });
 });
 

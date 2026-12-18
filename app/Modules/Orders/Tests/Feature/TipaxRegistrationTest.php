@@ -49,10 +49,14 @@ beforeEach(function (): void {
     ]);
     $this->refuse = false;
     $this->nextCode = 'TIPAX-0001';
+    $this->extraCodes = [];
     Http::fake(fn (Request $request) => match (true) {
         str_ends_with($request->url(), 'Account/token') => Http::response(['accessToken' => 'token-123', 'expiresIn' => 3600]),
         $this->refuse => Http::response(['isSuccess' => false, 'statusCode' => 'ServiceNotAvailable', 'message' => 'سرویس در این مسیر فعال نیست'], 400),
-        default => Http::response(['trackingCodesWithTitles' => [['trackingCode' => $this->nextCode, 'customTitle' => 'x']], 'correlationId' => 'corr-123']),
+        default => Http::response(['trackingCodesWithTitles' => array_map(
+            fn (string $code): array => ['trackingCode' => $code, 'customTitle' => 'x'],
+            [$this->nextCode, ...$this->extraCodes],
+        ), 'correlationId' => 'corr-123']),
     });
     $this->order = Order::factory()->paid()->create([
         Order::COLUMN_NUMBER => 'HUT-140508-000200',
@@ -89,6 +93,23 @@ it('registers the packed parcels with Tipax and sends the order on its way with 
         && $request['packages'][0]['origin']['cityId'] === 1199
         && $request['packages'][0]['destination']['beneficiary'] === ['fullName' => 'سارا رضایی', 'mobile' => '09123456789']
         && str_contains($request['successCallbackUrl'], '/webhooks/tipax/order/success?secret=hook-secret'));
+});
+
+it('keeps each box\'s own Tipax code on its parcel when the order went in several boxes', function (): void {
+    (new OrderParcel)->setOrderId($this->order->getId())->setSequence(2)->setBoxId(1)
+        ->setBoxSnapshot(['name' => 'کارتن سایز 1', 'length_cm' => 15, 'width_cm' => 10, 'height_cm' => 10, 'empty_weight_g' => 80, 'tipax_size' => 1])
+        ->setItems([])->setItemsWeightG(400)->setTotalWeightG(480)->setDeclaredValue(500_000)
+        ->setContentType(ParcelContent::General)->setIsEstimate(false)->save();
+    $this->extraCodes = ['TIPAX-0002'];
+
+    $codes = app(ShipOrderWithTipax::class)($this->order, 1);
+
+    $parcelCodes = OrderParcel::query()->where(OrderParcel::COLUMN_ORDER_ID, $this->order->getId())->orderBy(OrderParcel::COLUMN_SEQUENCE)
+        ->get()->map(fn (OrderParcel $parcel): ?string => $parcel->getTrackingCode())->all();
+    expect($codes)->toBe(['TIPAX-0001', 'TIPAX-0002'])
+        ->and($parcelCodes)->toBe(['TIPAX-0001', 'TIPAX-0002'])
+        ->and($this->order->refresh()->getTrackingCode())->toBe('TIPAX-0001');
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/api/OM/v4/OmOrder') && count($request['packages']) === 2);
 });
 
 it('leaves the order as it is when Tipax refuses, and lets staff try again', function (): void {

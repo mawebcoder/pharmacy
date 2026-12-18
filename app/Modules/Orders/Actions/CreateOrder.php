@@ -59,6 +59,7 @@ final readonly class CreateOrder
             ->setShippingMethod($data->shippingMethod)
             ->setShippingQuoteSnapshot($data->shippingQuoteSnapshot)
             ->setCustomerNote($data->customerNote)
+            ->setOfficialInvoice($data->officialInvoice)
             ->setSource($data->source)
             ->setCreatedByAdminId($data->createdByAdminId)
             ->setManualDiscount($data->manualDiscount)

@@ -35,8 +35,10 @@ use App\Modules\Orders\Queries\OrderInvoice;
 use App\Modules\Orders\Queries\OrderReturns;
 use App\Modules\Orders\Queries\PaidEditableOrders;
 use App\Modules\Orders\Support\PrintFrame;
+use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Exceptions\TipaxRequestFailed;
+use App\Modules\Shipping\Queries\OrderParcels;
 use App\Modules\Shipping\Queries\ParcelTrackingStatus;
 use Closure;
 use Filament\Actions\Action;
@@ -255,23 +257,46 @@ final class ViewOrder extends ViewRecord
                         ->color('gray')
                         ->visible(fn (): bool => filled($this->order()->getTrackingCode())
                             && (auth('admin')->user()?->can('view', $this->order()) ?? false))
-                        ->action(function (ParcelTrackingStatus $parcels): void {
-                            try {
-                                $parcel = $parcels->checkNow($this->order()->getId(), (string) $this->order()->getTrackingCode());
-                            } catch (TipaxRequestFailed $failed) {
-                                Notification::make()->danger()->title('تیپاکس پاسخ نداد.')->body($failed->getMessage())->send();
+                        ->action(function (ParcelTrackingStatus $parcels, OrderParcels $orderParcels): void {
+                            // Every box of the order, each with its own code (owner, 2026-12-18).
+                            $codes = $orderParcels->trackingCodes($this->order()->getId(), $this->order()->getTrackingCode());
+                            $lines = [];
+
+                            foreach ($codes as $code) {
+                                try {
+                                    $parcel = $parcels->checkNow($this->order()->getId(), $code);
+                                } catch (TipaxRequestFailed $failed) {
+                                    Notification::make()->danger()->title('تیپاکس پاسخ نداد.')->body($failed->getMessage())->send();
+
+                                    return;
+                                }
+
+                                $lines[] = [$code, $parcel];
+                            }
+
+                            if (count($lines) === 1) {
+                                $parcel = $lines[0][1];
+                                Notification::make()
+                                    ->success()
+                                    ->title('وضعیت مرسوله: '.($parcel->status ?? 'نامشخص'))
+                                    ->body(implode(' · ', array_filter([
+                                        $parcel->destinationCity === null ? null : 'مقصد: '.$parcel->destinationCity,
+                                        $parcel->branch === null ? null : 'نمایندگی: '.$parcel->branch,
+                                        $parcel->deliveredAt === null ? null : 'تحویل: '.$parcel->deliveredAt,
+                                    ])) ?: null)
+                                    ->persistent()
+                                    ->send();
 
                                 return;
                             }
 
                             Notification::make()
                                 ->success()
-                                ->title('وضعیت مرسوله: '.($parcel->status ?? 'نامشخص'))
-                                ->body(implode(' · ', array_filter([
-                                    $parcel->destinationCity === null ? null : 'مقصد: '.$parcel->destinationCity,
-                                    $parcel->branch === null ? null : 'نمایندگی: '.$parcel->branch,
-                                    $parcel->deliveredAt === null ? null : 'تحویل: '.$parcel->deliveredAt,
-                                ])) ?: null)
+                                ->title('وضعیت '.PersianDigits::toPersian(count($lines)).' بسته از تیپاکس دریافت شد.')
+                                ->body(implode("\n", array_map(
+                                    fn (array $line): string => $line[0].': '.($line[1]->status ?? 'نامشخص'),
+                                    $lines,
+                                )))
                                 ->persistent()
                                 ->send();
                         }),

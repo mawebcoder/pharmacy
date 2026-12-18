@@ -18,7 +18,8 @@ enum SmsTemplate: string implements HasLabel
     case Otp = 'otp';
     // The order was paid: [customer name, order number] (owner, 2026-11-19).
     case OrderPaid = 'order_paid';
-    // Handed to Tipax: [customer name, order number, tracking code]; the latest status is in the account (owner, 2026-11-19).
+    // Handed to Tipax: [customer name, order number, tracking code, order page link when sms.order_link_in_shipped is on];
+    // the latest status and the invoice are in the account (owner, 2026-11-19, 2026-12-19).
     case OrderOnTheWay = 'order_on_the_way';
     // Cancelled by the customer or an admin: [customer name, order number] (owner, 2026-11-19).
     case OrderCancelled = 'order_cancelled';
@@ -62,7 +63,7 @@ enum SmsTemplate: string implements HasLabel
         return match ($this) {
             self::Otp, self::ReturnRequested => null,
             self::OrderPaid => ['title' => 'سفارش پرداخت شد', 'body' => "{$name} عزیز، سفارش {$number} پرداخت و ثبت شد. آخرین وضعیت آن را در «سفارش‌ها» ببینید."],
-            self::OrderOnTheWay => ['title' => 'سفارش ارسال شد', 'body' => "سفارش {$number} به سرویس ارسال تحویل شد. کد رهگیری: {$third}"],
+            self::OrderOnTheWay => ['title' => 'سفارش ارسال شد', 'body' => "سفارش {$number} به سرویس ارسال تحویل شد. کد رهگیری: {$third}. فاکتور سفارش همیشه در جزئیات همین سفارش در دسترس است؛ برای حفظ محیط زیست فاکتور کاغذی همراه بسته نمی‌فرستیم."],
             self::OrderCancelled => ['title' => 'سفارش لغو شد', 'body' => "سفارش {$number} لغو شد. اگر پرداخت کرده بودید، مبلغ پس از تأیید بازگردانده می‌شود."],
             self::OrderReturn => ['title' => 'مرجوعی ثبت شد', 'body' => "مرجوعی سفارش {$number} ثبت شد و کالاها از آدرس شما جمع‌آوری می‌شوند. کد رهگیری: {$third}"],
             self::OrderPaymentLink => ['title' => 'پرداخت سفارش', 'body' => "سفارش {$number} در انتظار پرداخت است؛ از صفحه سفارش، «پرداخت» را بزنید."],

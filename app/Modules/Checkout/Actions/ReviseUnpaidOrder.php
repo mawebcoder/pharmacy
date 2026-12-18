@@ -147,6 +147,7 @@ final readonly class ReviseUnpaidOrder
                 source: $order['source'],
                 manualDiscount: $manual,
                 manualDiscountReason: $manual > 0 && $manualReason !== '' ? $manualReason : null,
+                officialInvoice: $order['official_invoice'],
             ));
 
             foreach ($lines as $line) {

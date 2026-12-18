@@ -125,6 +125,7 @@ final readonly class PlaceOrder
             customerNote: $data->customerNote,
             lines: $lines,
             discounts: $this->shareDiscount($quote->coupon, $lines),
+            officialInvoice: $data->officialInvoice,
         ));
 
         // Flash deal units are counted now, locked, so the last units are never sold twice (owner, 2026-11-16).
