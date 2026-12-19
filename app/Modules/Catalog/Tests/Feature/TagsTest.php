@@ -128,3 +128,23 @@ it('offers the concern tags of a category\'s products for sale under its product
         ->assertDontSee('کافئین')
         ->assertDontSee('شوره سر');
 });
+
+it('lists in the sitemap and lets search engines index only tags with at least three products for sale', function (): void {
+    $forSale = array_map(function (): Product {
+        $product = Product::factory()->active()->create();
+        ProductVariant::factory()->for($product)->create();
+
+        return $product;
+    }, range(1, Tag::MIN_INDEXABLE_PRODUCTS));
+    $enough = Tag::factory()->create([Tag::COLUMN_SLUG => 'iron']);
+    $enough->products()->attach(array_map(fn (Product $product): int => $product->getId(), $forSale));
+    $thin = Tag::factory()->create([Tag::COLUMN_SLUG => 'anemia']);
+    $thin->products()->attach([$forSale[0]->getId(), $forSale[1]->getId(), Product::factory()->create()->getId()]);
+
+    $this->get('/sitemaps/tags.xml')
+        ->assertOk()
+        ->assertSee(route('tags.show', 'iron'), false)
+        ->assertDontSee(route('tags.show', 'anemia'), false);
+    $this->get(route('tags.show', 'iron'))->assertSee('<meta name="robots" content="index, follow', escape: false);
+    $this->get(route('tags.show', 'anemia'))->assertSee('<meta name="robots" content="noindex, follow', escape: false);
+});

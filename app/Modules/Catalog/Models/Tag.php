@@ -38,6 +38,12 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
     use Searchable;
     use SoftDeletes;
 
+    /**
+     * Fewer products for sale than this and the tag page is thin: out of the sitemap and noindex (owner, 2026-12-19,
+     * marketing suggestion #107; the same minimum hutana-tags uses to create a tag).
+     */
+    public const int MIN_INDEXABLE_PRODUCTS = 3;
+
     public const string COLUMN_ID = 'id';
 
     public const string COLUMN_NAME_FA = 'name_fa';
@@ -237,6 +243,17 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
             ->whereHas('products', fn (Builder $tagged) => $products($tagged->sellable()))
             ->orderBy(self::COLUMN_SORT)
             ->orderBy(self::COLUMN_ID);
+    }
+
+    /**
+     * Tags whose page search engines should find: at least MIN_INDEXABLE_PRODUCTS products for sale.
+     *
+     * @param  Builder<Tag>  $query
+     * @return Builder<Tag>
+     */
+    public function scopeIndexable(Builder $query): Builder
+    {
+        return $query->whereHas('products', fn (Builder $products) => $products->sellable(), '>=', self::MIN_INDEXABLE_PRODUCTS);
     }
 
     public function getRouteKeyName(): string

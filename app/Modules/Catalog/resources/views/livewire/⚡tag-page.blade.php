@@ -11,7 +11,8 @@ use Livewire\Component;
  * Tag page (roadmap B5 /t/{slug}, B9.3): the products of a nutrient or need tag, and under them its intro, folded, ending
  * in the other featured tags (owner, 2026-12-10), then a «راهنماها» line of the guides whose hub it is (owner,
  * 2026-12-15), with its own SEO title and description when an admin wrote them.
- * A tag with no product for sale stays out of search results. A need tag's trail goes through «خرید بر اساس نیاز» (/needs;
+ * A tag with fewer than Tag::MIN_INDEXABLE_PRODUCTS products for sale stays out of search results and the sitemap
+ * (owner, 2026-12-19). A need tag's trail goes through «خرید بر اساس نیاز» (/needs;
  * owner, 2026-12-14).
  */
 new class extends Component
@@ -35,7 +36,7 @@ new class extends Component
         ])->title($this->tag->getSeoTitle() ?? $this->tag->getNameFa())
             ->layoutData(['seo' => new SeoMeta(
                 description: SeoText::description($this->tag->getSeoDescription(), $this->tag->getDescription(), 'خرید آنلاین محصولات '.$this->tag->getNameFa().' در هوتانا.'),
-                noindex: ! $this->tag->products()->sellable()->exists(),
+                noindex: $this->tag->products()->sellable()->count() < Tag::MIN_INDEXABLE_PRODUCTS,
                 structuredData: [StructuredData::breadcrumbs(array_values(array_filter([
                     ['name' => (string) config('app.display_name'), 'url' => route('home')],
                     $this->isNeed() ? ['name' => 'خرید بر اساس نیاز', 'url' => route('needs.index')] : null,

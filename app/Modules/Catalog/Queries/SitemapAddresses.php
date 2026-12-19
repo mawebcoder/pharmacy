@@ -26,7 +26,7 @@ use Psr\Http\Client\ClientExceptionInterface;
  * answer, from the database with the same rules. Collections and tags have no index and come from the database.
  * A brand, category or subcategory with no product for sale is left out: an empty list is thin content to Google.
  * Collections follow ProductCollection::scopeIndexable(): no temporary or «don't index» ones, and none with fewer than
- * six products for sale.
+ * six products for sale, and tags Tag::scopeIndexable(): none with fewer than three.
  */
 final readonly class SitemapAddresses
 {
@@ -82,7 +82,7 @@ final readonly class SitemapAddresses
         return match ($section) {
             'categories' => $this->categories(),
             'brands' => $this->brands(),
-            'tags' => $this->of(Tag::query()->whereHas('products', fn (Builder $products) => $products->sellable()), fn (Tag $tag): string => route('tags.show', $tag->getSlug())),
+            'tags' => $this->of(Tag::query()->indexable(), fn (Tag $tag): string => route('tags.show', $tag->getSlug())),
             'collections' => $this->of(ProductCollection::query()->indexable(), fn (ProductCollection $collection): string => route('collections.show', $collection->getSlug())),
             default => [],
         };
