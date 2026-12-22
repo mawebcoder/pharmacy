@@ -14,8 +14,7 @@ use App\Modules\Orders\Actions\ChangeOrderStatus;
 use App\Modules\Orders\Actions\MarkOrderSeen;
 use App\Modules\Orders\Actions\OpenOrderPurchase;
 use App\Modules\Orders\Actions\SaveAdminNote;
-use App\Modules\Orders\Actions\SendOrderOnItsWay;
-use App\Modules\Orders\Actions\ShipOrderWithTipax;
+use App\Modules\Orders\Actions\ShipOrderWithTrackingCodes;
 use App\Modules\Orders\Enums\OrderActor;
 use App\Modules\Orders\Enums\OrderSource;
 use App\Modules\Orders\Enums\OrderStatus;
@@ -78,7 +77,8 @@ final class ViewOrder extends ViewRecord
             // Status changes stay separate buttons, each confirmed (owner, 2026-11-19).
             $this->move('startProcessing', 'شروع آماده‌سازی', OrderStatus::Processing, Heroicon::OutlinedArchiveBox)
                 ->color('primary'),
-            // Registered with Tipax, which gives the tracking code (S35, owner 2026-11-19); typing it by hand is in the menu.
+            // Staff register the parcels in Tipax's panel and type each box's tracking code here (owner, 2026-12-22: Tipax
+            // only prices shipping); one field per packed box, by sequence, or one for an order with none.
             Action::make('sendOnItsWay')
                 ->label('تحویل به حمل')
                 ->icon(Heroicon::OutlinedTruck)
@@ -86,20 +86,23 @@ final class ViewOrder extends ViewRecord
                 ->visible(fn (): bool => $this->mayMoveTo(OrderStatus::OnTheWay))
                 ->disabled(fn (): bool => $this->order()->getSourcingStatus() !== SourcingStatus::ReadyToPack)
                 ->tooltip(fn (): ?string => $this->order()->getSourcingStatus() !== SourcingStatus::ReadyToPack ? 'پس از دریافت کامل سند خرید فعال می‌شود.' : null)
-                ->requiresConfirmation()
-                ->modalHeading('ثبت در تیپاکس و تحویل به حمل')
-                ->modalDescription('بسته‌های این سفارش در تیپاکس ثبت می‌شوند و کد رهگیری برای مشتری پیامک می‌شود.')
-                ->action(function (ShipOrderWithTipax $ship): void {
-                    try {
-                        $codes = $ship($this->order(), $this->adminId());
-                    } catch (OrderRefused $refused) {
-                        Notification::make()->danger()->title($refused->getMessage())->send();
+                ->modalHeading('تحویل به حمل')
+                ->modalDescription('بسته‌ها را در پنل تیپاکس ثبت کنید و کد رهگیری هر بسته را اینجا وارد کنید؛ کد برای مشتری پیامک می‌شود.')
+                ->schema(function (OrderParcels $orderParcels): array {
+                    $parcels = $orderParcels->for($this->order()->getId()) ?: [['sequence' => 1, 'box' => null]];
 
-                        return;
-                    }
-
-                    Notification::make()->success()->title('در تیپاکس ثبت شد.')->body('کد رهگیری: '.implode('، ', $codes))->persistent()->send();
-                }),
+                    return array_map(
+                        fn (array $parcel): TextInput => TextInput::make('tracking_codes.'.$parcel['sequence'])
+                            ->label(count($parcels) === 1
+                                ? 'کد رهگیری'
+                                : 'کد رهگیری بسته '.PersianDigits::toPersian($parcel['sequence']).' ('.($parcel['box'] ?? 'بدون کارتن').')')
+                            ->required()
+                            ->maxLength(64)
+                            ->extraInputAttributes(['dir' => 'ltr']),
+                        $parcels,
+                    );
+                })
+                ->action(fn (array $data, ShipOrderWithTrackingCodes $ship) => $this->attempt(fn () => $ship($this->order(), array_map(strval(...), array_values($data['tracking_codes'] ?? [])), $this->adminId()))),
             $this->move('markDelivered', 'تحویل شد', OrderStatus::Delivered, Heroicon::OutlinedCheckBadge)
                 ->color('success')
                 ->requiresConfirmation(),
@@ -117,23 +120,6 @@ final class ViewOrder extends ViewRecord
             // Everything else in one menu behind three dots (owner, 2026-11-19), in sections: shipping, purchase, other.
             ActionGroup::make([
                 ActionGroup::make([
-                    Action::make('sendOnItsWayManually')
-                        ->label('ثبت دستی کد رهگیری')
-                        ->icon(Heroicon::OutlinedTruck)
-                        ->color('gray')
-                        ->visible(fn (): bool => $this->mayMoveTo(OrderStatus::OnTheWay))
-                        ->disabled(fn (): bool => $this->order()->getSourcingStatus() !== SourcingStatus::ReadyToPack)
-                        ->tooltip(fn (): ?string => $this->order()->getSourcingStatus() !== SourcingStatus::ReadyToPack ? 'پس از دریافت کامل سند خرید فعال می‌شود.' : null)
-                        ->modalHeading('تحویل به حمل با کد رهگیری دستی')
-                        ->schema([
-                            TextInput::make('tracking_code')
-                                ->label('کد رهگیری')
-                                ->required()
-                                ->maxLength(64)
-                                ->extraInputAttributes(['dir' => 'ltr'])
-                                ->helperText('مشتری این کد را در صفحه سفارش و «پیگیری سفارش» می‌بیند.'),
-                        ])
-                        ->action(fn (array $data, SendOrderOnItsWay $send) => $this->attempt(fn () => $send($this->order(), (string) $data['tracking_code'], $this->adminId()))),
                     // «مرجوعی‌ها» (S27, owner 2026-11-19): opens a new return for this order; the items and units are picked there.
                     Action::make('createReturn')
                         ->label('ثبت مرجوعی')

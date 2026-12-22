@@ -25,7 +25,7 @@ final class FaqFactory extends Factory
         return [
             Faq::COLUMN_GROUP => FaqGroup::OrderAndShipping,
             Faq::COLUMN_QUESTION => 'سفارش من چند روزه می‌رسد؟ '.fake()->unique()->numberBetween(1, 999_999),
-            Faq::COLUMN_ANSWER => 'سفارش‌های تهران یک تا دو روز کاری و شهرهای دیگر دو تا پنج روز کاری می‌رسند.',
+            Faq::COLUMN_ANSWER => 'سفارش‌های تهران و کرج دو تا سه روز کاری و شهرهای دیگر سه تا چهار روز کاری می‌رسند.',
             Faq::COLUMN_SORT => fake()->numberBetween(1, 100),
             Faq::COLUMN_IS_ACTIVE => true,
         ];

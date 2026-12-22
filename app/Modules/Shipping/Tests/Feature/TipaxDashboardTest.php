@@ -7,6 +7,7 @@ use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Shipping\Actions\RecordTipaxShipment;
 use App\Modules\Shipping\Enums\TipaxShipmentKind;
 use App\Modules\Shipping\Enums\TipaxShipmentStatus;
 use App\Modules\Shipping\Filament\Pages\TipaxPage;
@@ -95,6 +96,7 @@ function tipaxOrder(string $number, string $trackingCode, OrderStatus $status, i
         ->setStatus(TipaxShipmentStatus::Registered)
         ->setTraceCode($number)
         ->setTrackingCodes([$trackingCode])
+        ->setRequest(['traceCode' => $number])
         ->setRegisteredAt(now()->subDays($registeredDaysAgo))
         ->save();
 
@@ -216,7 +218,9 @@ it('shows a parcel\'s cost lines at Tipax to super admins', function (): void {
 
 it('lists Tipax\'s support tickets and the orders that are on one side only', function (): void {
     actingAsOrderStaff();
-    $this->travel(1)->hours();
+    // Typed from Tipax's panel (owner, 2026-12-22): not under our trace code at Tipax, so never «site only».
+    app(RecordTipaxShipment::class)(Order::factory()->paid()->create()->getId(), TipaxShipmentKind::Outbound, 'PH-1003', ['TPX-TYPED']);
+    $this->travel(3)->hours();
 
     livewire(TipaxTicketsWidget::class)->assertSee('تأخیر در جمع‌آوری')->assertSee('در حال بررسی');
     livewire(TipaxMismatchesWidget::class)
@@ -224,7 +228,8 @@ it('lists Tipax\'s support tickets and the orders that are on one side only', fu
         ->assertSee('در تیپاکس هست، در سایت ثبت نشده')
         ->assertSee('PH-1002')
         ->assertSee('در سایت ثبت شده، در تیپاکس پیدا نشد')
-        ->assertDontSee('PH-1001');
+        ->assertDontSee('PH-1001')
+        ->assertDontSee('PH-1003');
 });
 
 it('alerts super admins each morning when the Tipax wallet is low, with the charge link, and not when it is enough', function (): void {

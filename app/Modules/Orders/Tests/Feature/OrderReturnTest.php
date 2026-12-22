@@ -40,7 +40,10 @@ use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shipping\Database\Seeders\TipaxCartonsSeeder;
 use App\Modules\Shipping\Enums\TipaxParcelStage;
+use App\Modules\Shipping\Enums\TipaxShipmentKind;
+use App\Modules\Shipping\Enums\TipaxShipmentStatus;
 use App\Modules\Shipping\Models\ShippingBox;
+use App\Modules\Shipping\Models\TipaxShipment;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Http\Client\Request;
@@ -54,7 +57,7 @@ use function Pest\Livewire\livewire;
 
 /*
 | Order returns («مرجوعی‌ها», roadmap S27, owner 2026-11-19): several per order over the units left, rows with reasons,
-| full or partial; draft → approved (Tipax pickup, SMS) → picked up → received at the warehouse (counted per row) →
+| full or partial; draft → approved (pickup typed from Tipax's panel, SMS) → picked up → received at the warehouse (counted per row) →
 | refunded, or cancelled before pickup; refunds from what the customer paid per received unit. Tipax answers as its OM
 | API v4 does.
 */
@@ -152,7 +155,7 @@ function openReturn(Order $order, array $quantities): OrderReturn
  */
 function deliverReturn(OrderReturn $return, object $test): OrderReturn
 {
-    app(ApproveOrderReturn::class)($return->refresh(), 1);
+    app(ApproveOrderReturn::class)($return->refresh(), 1, ['TIPAX-RET-1']);
     $test->parcelStatusId = 38;
     app(InquireOrderReturn::class)($return->refresh());
     $test->parcelStatusId = 50;
@@ -236,37 +239,32 @@ it('opens no return for a cancelled order (refunded on the order), an unpaid one
     }
 });
 
-it('books the pickup with Tipax on approval, traced as the return\'s number, and texts the customer the code', function (): void {
+it('approves with the pickup\'s code from Tipax\'s panel, keeps it as the return\'s Tipax shipment and texts the customer, without asking Tipax', function (): void {
     Event::fake([OrderReturnRegistered::class]);
     $first = openReturn($this->order, [$this->cream->getId() => 1]);
     $second = openReturn($this->order, [$this->serum->getId() => 1]);
-    $this->nextCode = 'TIPAX-RET-2';
 
-    expect(app(ApproveOrderReturn::class)($second, 1))->toBe(['TIPAX-RET-2'])
-        ->and($second->refresh())->getStatus()->toBe(OrderReturnStatus::Approved)->getTrackingCodes()->toBe(['TIPAX-RET-2'])
-        ->and(fn () => app(ApproveOrderReturn::class)($second, 1))->toThrow(OrderRefused::class, 'پیش‌نویس');
+    expect(app(ApproveOrderReturn::class)($second, 1, [' TIPAX-RET-2 ']))->toBe(['TIPAX-RET-2'])
+        ->and($second->refresh())->getStatus()->toBe(OrderReturnStatus::Approved)->getTrackingCodes()->toBe(['TIPAX-RET-2'])->getTipaxStage()->toBe(TipaxParcelStage::AwaitingPickup)
+        ->and(TipaxShipment::query()->where(TipaxShipment::COLUMN_TRACE_CODE, 'HUT-140508-000300-R2')->sole())
+        ->getKind()->toBe(TipaxShipmentKind::Return)->getStatus()->toBe(TipaxShipmentStatus::Registered)->getTrackingCodes()->toBe(['TIPAX-RET-2'])
+        ->and(fn () => app(ApproveOrderReturn::class)($second, 1, ['TIPAX-RET-2']))->toThrow(OrderRefused::class, 'پیش‌نویس');
     Event::assertDispatched(OrderReturnRegistered::class, fn (OrderReturnRegistered $event): bool => $event->trackingCode === 'TIPAX-RET-2');
-    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/api/OM/v4/OmOrder')
-        && $request['traceCode'] === 'HUT-140508-000300-R2'
-        && count($request['packages']) === 1
-        && $request['packages'][0]['packageValue'] === 2_000_000
-        && $request['packages'][0]['pickupType'] === 10
-        && $request['packages'][0]['origin']['cityId'] === 1101
-        && $request['packages'][0]['destination']['cityId'] === 1199);
+    Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), '/api/OM/v4/OmOrder'));
     expect($first->refresh()->getStatus())->toBe(OrderReturnStatus::Draft);
 });
 
-it('keeps the return a draft when Tipax refuses it', function (): void {
+it('keeps the return a draft without a pickup code', function (): void {
     $return = openReturn($this->order, [$this->cream->getId() => 1]);
-    $this->refuse = true;
 
-    expect(fn () => app(ApproveOrderReturn::class)($return, 1))->toThrow(OrderRefused::class, 'بسته جمع‌آوری شده است');
-    expect($return->refresh()->getStatus())->toBe(OrderReturnStatus::Draft);
+    expect(fn () => app(ApproveOrderReturn::class)($return, 1, [' ']))->toThrow(OrderRefused::class, 'کد رهگیری جمع‌آوری');
+    expect($return->refresh()->getStatus())->toBe(OrderReturnStatus::Draft)
+        ->and(TipaxShipment::query()->count())->toBe(0);
 });
 
 it('follows Tipax: picked up, then delivered to us, which lets staff count what arrived', function (): void {
     $return = openReturn($this->order, [$this->cream->getId() => 1]);
-    app(ApproveOrderReturn::class)($return, 1);
+    app(ApproveOrderReturn::class)($return, 1, ['TIPAX-RET-1']);
 
     app(InquireOrderReturn::class)($return->refresh());
     expect($return)->getStatus()->toBe(OrderReturnStatus::Approved)->getTipaxStage()->toBe(TipaxParcelStage::AwaitingPickup)->getPickedUpAt()->toBeNull();
@@ -286,7 +284,7 @@ it('follows Tipax: picked up, then delivered to us, which lets staff count what 
 
 it('will not cancel a return Tipax has picked up, and never asks Tipax to cancel it', function (): void {
     $return = openReturn($this->order, [$this->cream->getId() => 1]);
-    app(ApproveOrderReturn::class)($return, 1);
+    app(ApproveOrderReturn::class)($return, 1, ['TIPAX-RET-1']);
     $this->parcelStatusId = 38;
 
     expect(fn () => app(CancelOrderReturn::class)($return->refresh(), null, 1))->toThrow(OrderRefused::class, 'جمع‌آوری کرده');
@@ -296,7 +294,7 @@ it('will not cancel a return Tipax has picked up, and never asks Tipax to cancel
 
 it('cancels an approved return at Tipax too before pickup, and its units may come back again', function (): void {
     $return = openReturn($this->order, [$this->cream->getId() => 3, $this->serum->getId() => 1]);
-    app(ApproveOrderReturn::class)($return, 1);
+    app(ApproveOrderReturn::class)($return, 1, ['TIPAX-RET-1']);
 
     app(CancelOrderReturn::class)($return->refresh(), 'مشتری منصرف شد', 1);
 
@@ -308,7 +306,7 @@ it('cancels an approved return at Tipax too before pickup, and its units may com
 
 it('keeps an approved return when Tipax will not cancel it', function (): void {
     $return = openReturn($this->order, [$this->cream->getId() => 1]);
-    app(ApproveOrderReturn::class)($return, 1);
+    app(ApproveOrderReturn::class)($return, 1, ['TIPAX-RET-1']);
     $this->refuse = true;
 
     expect(fn () => app(CancelOrderReturn::class)($return->refresh(), null, 1))->toThrow(OrderRefused::class, 'بسته جمع‌آوری شده است');
@@ -488,8 +486,8 @@ describe('in the admin', function (): void {
         livewire(ViewOrderReturn::class, ['record' => $return->getRouteKey()])
             ->assertSee('مرجوعی جزئی')
             ->assertSee('۲۵٬۰۰۰ تومان')
-            ->callAction('approve')
-            ->assertNotified('مرجوعی در تیپاکس ثبت شد.');
+            ->callAction('approve', ['tracking_codes' => [1 => 'TIPAX-RET-1']])
+            ->assertNotified('مرجوعی تأیید شد.');
         expect($return->refresh()->getStatus())->toBe(OrderReturnStatus::Approved);
 
         livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])->assertSee('مرجوعی جزئی');

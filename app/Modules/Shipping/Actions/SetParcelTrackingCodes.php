@@ -8,8 +8,8 @@ use App\Modules\Shipping\Models\OrderParcel;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Keeps Tipax's tracking codes on the order's parcels (owner, 2026-12-18): Tipax answers a registration with one code
- * per package, in the order the packages were sent, and the packages are the parcels by sequence.
+ * Keeps Tipax's tracking codes on the order's parcels (owner, 2026-12-18): one code per parcel, by sequence, as staff
+ * typed them on «تحویل به حمل» (owner, 2026-12-22) or as a Tipax registration answered.
  */
 final readonly class SetParcelTrackingCodes
 {

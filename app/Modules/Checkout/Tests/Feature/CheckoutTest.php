@@ -50,6 +50,7 @@ use App\Modules\Shipping\Actions\RecordShippingBoxPurchase;
 use App\Modules\Shipping\Database\Seeders\TipaxCartonsSeeder;
 use App\Modules\Shipping\Models\ShippingBox;
 use App\Modules\Shipping\Models\VariantBoxCapacity;
+use App\Modules\Shipping\Support\DeliveryTime;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -167,6 +168,21 @@ describe('the checkout page', function (): void {
 
         app(SaveStoreSettings::class)([StoreSettings::FREE_SHIPPING_THRESHOLD => 1_000_000]);
         livewire(CheckoutPage::class)->assertSet('shownTotal', 1_000_000)->assertSee('رایگان');
+    });
+
+    it('tells Tehran and Karaj two to three working days for delivery and other cities three to four', function (): void {
+        $this->actingAs($this->customer, 'customer');
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        $address = homeAddress($this->customer);
+
+        livewire(CheckoutPage::class)->assertSee('زمان تحویل: ۳ تا ۴ روز کاری');
+
+        foreach ([DeliveryTime::TEHRAN_CITY_ID => 'تهران', DeliveryTime::KARAJ_CITY_ID => 'کرج'] as $cityId => $name) {
+            City::factory()->for($this->province)->deliveryEnabled()->create([City::COLUMN_ID => $cityId, City::COLUMN_NAME_FA => $name]);
+            $address->setCityId($cityId)->save();
+
+            livewire(CheckoutPage::class)->assertSee('زمان تحویل: ۲ تا ۳ روز کاری')->assertDontSee('۳ تا ۴ روز کاری');
+        }
     });
 
     it('names the items that can no longer be bought and holds the payment button', function (): void {

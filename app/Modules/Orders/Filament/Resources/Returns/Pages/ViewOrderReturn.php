@@ -18,6 +18,7 @@ use App\Modules\Orders\Models\OrderReturnItem;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Exceptions\TipaxRequestFailed;
+use App\Modules\Shipping\Queries\ReturnShipping;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -26,10 +27,10 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * A return's page (S27): «تأیید» registers the pickup with Tipax and texts the customer the code; «استعلام از تیپاکس»
- * follows the pickup; «ثبت دریافت در انبار» counts what arrived per row once Tipax reports it delivered to us; «ثبت
- * بازگشت وجه» records the refund staff transferred, only after that (items never sent: once approved); «لغو مرجوعی»
- * only before pickup, also at Tipax.
+ * A return's page (S27): «تأیید» takes the pickup's codes from Tipax's panel and texts the customer the first;
+ * «استعلام از تیپاکس» follows the pickup; «ثبت دریافت در انبار» counts what arrived per row once Tipax reports it
+ * delivered to us; «ثبت بازگشت وجه» records the refund staff transferred, only after that (items never sent: once
+ * approved); «لغو مرجوعی» only before pickup, also at Tipax.
  */
 final class ViewOrderReturn extends ViewRecord
 {
@@ -48,18 +49,44 @@ final class ViewOrderReturn extends ViewRecord
                 ->icon(Heroicon::OutlinedShoppingBag)
                 ->color('gray')
                 ->url(fn (): string => OrderResource::getUrl('view', ['record' => $this->orderReturn()->getOrderId()])),
+            // Staff book the pickup in Tipax's panel and type its codes, one per parcel (owner, 2026-12-22).
             Action::make('approve')
-                ->label(fn (): string => $this->orderReturn()->needsPickup() ? 'تأیید و ثبت در تیپاکس' : 'تأیید')
+                ->label('تأیید')
                 ->icon(Heroicon::OutlinedCheckCircle)
                 ->color('success')
                 ->visible(fn (): bool => $this->mayUpdate() && $this->orderReturn()->getStatus() === OrderReturnStatus::Draft)
-                ->requiresConfirmation()
+                ->requiresConfirmation(fn (): bool => ! $this->orderReturn()->needsPickup())
+                ->modalHeading('تأیید مرجوعی')
                 ->modalDescription(fn (): string => $this->orderReturn()->needsPickup()
-                    ? 'تیپاکس بسته‌ها را از آدرس مشتری جمع‌آوری و به انبار می‌آورد؛ کد رهگیری مرجوعی برای مشتری پیامک می‌شود. بازگشت وجه پس از جمع‌آوری ثبت می‌شود.'
+                    ? 'جمع‌آوری از آدرس مشتری تا انبار را در پنل تیپاکس ثبت کنید و کد رهگیری هر بسته را اینجا وارد کنید؛ کد برای مشتری پیامک می‌شود. بازگشت وجه پس از جمع‌آوری ثبت می‌شود.'
                     : 'این کالاها ارسال نشده بودند؛ پس از تأیید، بازگشت وجه را ثبت کنید.')
-                ->action(function (ApproveOrderReturn $approve): void {
+                ->schema(function (ReturnShipping $shipping): array {
+                    $return = $this->orderReturn();
+
+                    if (! $return->needsPickup()) {
+                        return [];
+                    }
+
+                    $quantities = [];
+
+                    foreach ($return->items as $item) {
+                        $quantities[$item->getOrderItemId()] = $item->getQuantity();
+                    }
+
+                    $count = max(1, count($shipping->parcels($return->getOrderId(), $quantities)));
+
+                    return array_map(
+                        fn (int $sequence): TextInput => TextInput::make('tracking_codes.'.$sequence)
+                            ->label($count === 1 ? 'کد رهگیری جمع‌آوری' : 'کد رهگیری بسته '.PersianDigits::toPersian($sequence))
+                            ->required()
+                            ->maxLength(64)
+                            ->extraInputAttributes(['dir' => 'ltr']),
+                        range(1, $count),
+                    );
+                })
+                ->action(function (array $data, ApproveOrderReturn $approve): void {
                     try {
-                        $codes = $approve($this->orderReturn(), $this->adminId());
+                        $codes = $approve($this->orderReturn(), $this->adminId(), array_map(strval(...), array_values($data['tracking_codes'] ?? [])));
                     } catch (OrderRefused $refused) {
                         Notification::make()->danger()->title($refused->getMessage())->persistent()->send();
 
@@ -67,14 +94,7 @@ final class ViewOrderReturn extends ViewRecord
                     }
 
                     $this->record = $this->orderReturn()->refresh();
-
-                    if ($codes === []) {
-                        Notification::make()->success()->title('مرجوعی تأیید شد.')->send();
-
-                        return;
-                    }
-
-                    Notification::make()->success()->title('مرجوعی در تیپاکس ثبت شد.')->body('کد رهگیری: '.implode('، ', $codes))->persistent()->send();
+                    Notification::make()->success()->title('مرجوعی تأیید شد.')->body($codes === [] ? null : 'کد رهگیری: '.implode('، ', $codes))->send();
                 }),
             Action::make('inquire')
                 ->label('استعلام از تیپاکس')

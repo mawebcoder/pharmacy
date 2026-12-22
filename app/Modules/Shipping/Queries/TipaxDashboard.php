@@ -302,8 +302,9 @@ final readonly class TipaxDashboard
             }
         }
 
+        // Shipments typed from Tipax's panel (owner, 2026-12-22) are not under our trace code there: never «site only».
         foreach ($ours as $shipment) {
-            if (! array_key_exists((string) $shipment->getTraceCode(), $tipaxOrders) && $shipment->getRegisteredAt()?->isBefore($graceUntil)) {
+            if ($shipment->isRegisteredThroughApi() && ! array_key_exists((string) $shipment->getTraceCode(), $tipaxOrders) && $shipment->getRegisteredAt()?->isBefore($graceUntil)) {
                 $mismatches[] = ['trace_code' => (string) $shipment->getTraceCode(), 'order_id' => $shipment->getOrderId(), 'side' => 'site_only', 'tipax_status' => null];
             }
         }

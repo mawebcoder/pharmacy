@@ -129,6 +129,11 @@ final class OrderRefused extends BaseException
         return new self('لغو در تیپاکس انجام نشد: '.$reason, 'order_carrier_cancel_refused', Response::HTTP_BAD_GATEWAY);
     }
 
+    public static function returnTrackingCodeMissing(): self
+    {
+        return new self('کد رهگیری جمع‌آوری را از پنل تیپاکس وارد کنید.', 'order_return_tracking_code_missing');
+    }
+
     public static function notSourced(): self
     {
         return new self('تحویل به حمل فقط پس از دریافت کامل سند خرید این سفارش ممکن است.', 'order_not_sourced');
