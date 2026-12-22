@@ -285,6 +285,34 @@ final class Media extends SpatieMedia implements StoredImage
     }
 
     /**
+     * The preset's files this image has not got yet, read from the record (no storage call); none for an SVG.
+     *
+     * @return list<string>
+     */
+    public function missingConversionNames(): array
+    {
+        $preset = $this->getPreset();
+
+        if (! $preset instanceof ImagePreset || $this->isSvg()) {
+            return [];
+        }
+
+        $names = [];
+
+        foreach ($preset->widths as $width) {
+            foreach (array_keys($preset->formats) as $format) {
+                $names[] = $preset->conversionName($width, $format);
+            }
+        }
+
+        if ($preset->share) {
+            $names[] = $preset->shareConversionName();
+        }
+
+        return array_values(array_filter($names, fn (string $name): bool => ! $this->hasGeneratedConversion($name)));
+    }
+
+    /**
      * Where the sanitized SVG is published on the conversions disk (relative path).
      */
     public function svgPath(): string
