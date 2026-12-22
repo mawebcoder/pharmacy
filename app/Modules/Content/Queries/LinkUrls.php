@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * The address a banner or menu item leads to now (roadmap S14, S29), or null when its target is gone or hidden (the
- * banner or item is then not shown). «راهنماها» is hidden until a guide is published (owner, 2026-12-15).
+ * banner or item is then not shown). «مجلهٔ سلامت» is hidden until a guide is published (owner, 2026-12-15).
  */
 final readonly class LinkUrls
 {

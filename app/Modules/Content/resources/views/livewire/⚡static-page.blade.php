@@ -14,7 +14,7 @@ use Livewire\Component;
  * A static page (roadmap B5 /pages/{slug}, S29): breadcrumb, title and the body, cleaned again before it is shown
  * (PageContent). Inactive, deleted or unknown pages are 404. Without an SEO description, the meta description comes
  * from the body, so no two pages share the site's default one; the page carries breadcrumb structured data.
- * An article (owner, 2026-12-15) goes through «راهنماها» in its trail, shows its publish and update dates and its
+ * An article (owner, 2026-12-15) goes through «مجلهٔ سلامت» in its trail, shows its publish and update dates and its
  * reviewer under the title, its featured products for sale as cards (where the text says [[products]], else after it)
  * and a link to its hub, and carries Article structured data.
  */
@@ -38,7 +38,7 @@ new class extends Component
         $description = SeoText::description($this->page->getSeoDescription(), $text, $this->page->getTitle().' در هوتانا.');
         $trail = array_values(array_filter([
             ['name' => (string) config('app.display_name'), 'url' => route('home')],
-            $isArticle ? ['name' => 'راهنماها', 'url' => route('guides.index')] : null,
+            $isArticle ? ['name' => 'مجلهٔ سلامت', 'url' => route('guides.index')] : null,
             ['name' => $this->page->getTitle(), 'url' => $this->page->url()],
         ]));
 
@@ -75,7 +75,7 @@ new class extends Component
             <li><a href="{{ route('home') }}" wire:navigate class="hover:text-primary-700 hover:underline">خانه</a></li>
             <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
             @if ($isArticle)
-                <li><a href="{{ route('guides.index') }}" wire:navigate class="hover:text-primary-700 hover:underline">راهنماها</a></li>
+                <li><a href="{{ route('guides.index') }}" wire:navigate class="hover:text-primary-700 hover:underline">مجلهٔ سلامت</a></li>
                 <li aria-hidden="true"><x-heroicon-s-chevron-left class="size-3" /></li>
             @endif
             <li aria-current="page" class="text-ink-900">{{ $page->getTitle() }}</li>

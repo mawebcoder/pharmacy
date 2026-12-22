@@ -33,7 +33,7 @@ Read before working:
   exactly.**
 - `../hutana-keyword-strategy/references/keyword-scoring.md`: intent and scores; a guide keyword is `informational`.
 - `../hutana-landing-pages/references/landing-page-types.md`: a guide is a static page of type «مقاله / راهنما»
-  (`/pages/{slug}`, listed at `/guides`); a concern or ingredient that has products for sale is a tag first, and the
+  (`/pages/{slug}`, listed at `/mag` («مجلهٔ سلامت»)); a concern or ingredient that has products for sale is a tag first, and the
   guide supports it (its hub).
 - `../hutana-seo-optimize/references/content-playbook.md` («Static pages», «Internal linking plan», «Persian», «YMYL
   wording») and `../hutana-seo-optimize/references/google-guidelines.md` (§ 2 and 3: helpful content, E-E-A-T, YMYL).
@@ -117,7 +117,7 @@ skill first) as `keyword-scoring.md` says; note the result types and what the to
   (10–51) and meta (70–155) suggestions;
 - main keyword and supporting keywords, with Search Console impressions and position where they exist;
 - the hub it supports (a category, subcategory or tag: its type, name and path; the page links it and the hub lists
-  the guide under «راهنماها») and 3–6 products for sale to feature (ids and names);
+  the guide under «مجلهٔ سلامت») and 3–6 products for sale to feature (ids and names);
 - the outline (H2s, and H3s where needed), 3–5 FAQ questions, the links out (hub, tag, brand, products) and in (the
   hub and product pages that should link to it once it is live);
 - competitor type on Google's first page and what Hutana's guide adds (comparison by ingredient or skin or hair type,
@@ -189,7 +189,7 @@ JSON in the scratchpad and give its path; never claim it was saved.
    it). An admin can also approve them in «پیشنهادهای سئو».
 7. **Publish and link.** Tell the user the admin now has the pharmacist review the page, fills «بازبین» with the
    reviewer's name or role, and turns it **active** in «صفحه‌های ثابت» (the publish date is set then). Once it is live
-   (the page answers 200 at `/pages/<slug>` and is listed at `/guides`), the hub's page links it under «راهنماها» by
+   (the page answers 200 at `/pages/<slug>` and is listed at `/mag`), the hub's page links it under «مجلهٔ سلامت» by
    itself; offer further links into it from the hub's description and the products' descriptions, staged and applied
    the same way through `hutana-seo-optimize`. Then `gsc_inspect_url` for the page.
 8. **Report** what was staged and applied (ids), the page URL, what is waiting (review, publishing, links in), and

@@ -16,8 +16,10 @@ Route::livewire('/', 'content::home-page')->name('home');
 // Static pages written in the admin («صفحه‌های ثابت», roadmap B5, S29).
 Route::livewire('/pages/{slug}', 'content::static-page')->name('pages.show');
 
-// The buying and comparison guides: static pages of type article (owner, 2026-12-15).
-Route::livewire('/guides', 'content::guides-page')->name('guides.index');
+// «مجلهٔ سلامت»: the guides, static pages of type article (owner, 2026-12-15); at /mag since 2026-12-23, the old
+// /guides address answers 301.
+Route::livewire('/mag', 'content::guides-page')->name('guides.index');
+Route::permanentRedirect('/guides', '/mag');
 
 // Frequently asked questions and the contact form (roadmap B5, S29).
 Route::livewire('/faq', 'content::faq-page')->name('faq');

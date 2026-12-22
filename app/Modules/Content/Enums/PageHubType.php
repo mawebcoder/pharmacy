@@ -9,7 +9,7 @@ use App\Modules\Shared\Enums\LabelledEnum;
 
 /**
  * The kind of catalog page an article leads to, its hub (owner, 2026-12-15). The hub's page lists the article under
- * «راهنماها».
+ * «مجلهٔ سلامت».
  */
 enum PageHubType: string implements HasLabel
 {
