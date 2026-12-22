@@ -113,4 +113,18 @@ describe('admin', function (): void {
 
         $this->get(route('faq'))->assertSeeInOrder(['ب', 'الف']);
     });
+
+    it('finds questions by the words of the question or of its answer, links included', function (): void {
+        $returns = Faq::factory()->create([Faq::COLUMN_QUESTION => 'چطور کالا را مرجوع کنم؟', Faq::COLUMN_ANSWER => 'از [سفارش‌های من](/account/orders) درخواست دهید.']);
+        $invoice = Faq::factory()->create([Faq::COLUMN_QUESTION => 'فاکتور سفارش را از کجا بگیرم؟', Faq::COLUMN_ANSWER => 'از جزئیات سفارش.']);
+
+        livewire(ManageFaqs::class)
+            ->assertSeeHtml('wire:model.live.debounce.500ms="tableSearch"')
+            ->searchTable('مرجوع')
+            ->assertCanSeeTableRecords([$returns])
+            ->assertCanNotSeeTableRecords([$invoice])
+            ->searchTable('/account/orders')
+            ->assertCanSeeTableRecords([$returns])
+            ->assertCanNotSeeTableRecords([$invoice]);
+    });
 });

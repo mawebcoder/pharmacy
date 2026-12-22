@@ -81,7 +81,7 @@ final class FaqResource extends Resource
             ->description('در هر گروه، ترتیب ردیف‌ها همان ترتیب صفحه «پرسش‌های متداول» است؛ با کشیدن جابه‌جا کنید.')
             ->columns([
                 IdColumn::make(searchable: true),
-                TextColumn::make(Faq::COLUMN_QUESTION)->label('پرسش')->searchable()->wrap(),
+                TextColumn::make(Faq::COLUMN_QUESTION)->label('پرسش')->searchable([Faq::COLUMN_QUESTION, Faq::COLUMN_ANSWER])->wrap(),
                 IconColumn::make(Faq::COLUMN_IS_ACTIVE)->label('نمایش')->boolean(),
             ])
             ->filters([
