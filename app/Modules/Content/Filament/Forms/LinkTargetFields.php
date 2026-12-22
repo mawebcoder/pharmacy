@@ -31,6 +31,7 @@ final class LinkTargetFields
      */
     public const array PICKERS = [
         'category' => 'link_category_id',
+        'subcategory' => 'link_subcategory_id',
         'collection' => 'link_collection_id',
         'brand' => 'link_brand_id',
         'tag' => 'link_tag_id',
