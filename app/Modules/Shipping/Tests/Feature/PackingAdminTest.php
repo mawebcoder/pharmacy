@@ -89,6 +89,7 @@ describe('the SKU form', function (): void {
             ->callAction(TestAction::make(CreateAction::class)->table(), [
                 ProductVariant::COLUMN_TITLE_FA => '۳۰ عددی',
                 ProductVariant::COLUMN_WEIGHT_G => 80,
+                ProductVariant::COLUMN_OFFICIAL_PRICE => 1_000_000,
                 'box_capacities.'.$this->small => 4,
                 'box_capacities.'.$this->medium => 10,
             ])
