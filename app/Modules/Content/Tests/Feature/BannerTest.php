@@ -176,13 +176,21 @@ describe('home page', function (): void {
         $this->get(route('home'))->assertDontSee('x-data="slider({ rewind: true })"', escape: false);
     });
 
-    it('shows several banners as a slider', function (): void {
-        placeBanners(slider(), Banner::factory()->count(2)->create()->all());
+    it('shows several banners as a slider, with one bullet per banner below instead of arrows', function (): void {
+        [$first, $second] = Banner::factory()->count(2)->create()->all();
+        placeBanners(slider(), [$first, $second]);
 
-        $this->get(route('home'))->assertSee('x-data="slider({ rewind: true, autoplay: { delay: 5000 } })"', escape: false);
+        $html = $this->get(route('home'))->getContent();
+
+        expect($html)->toContain('x-data="slider({ rewind: true, autoplay: { delay: 5000 } })"')
+            ->and(substr_count($html, 'x-on:click="goTo('))->toBe(2)
+            ->and($html)->toContain('aria-label="بنر ۱ از ۲: '.e($first->getTitle()).'"')
+            ->and($html)->toMatch('#x-on:click="goTo\\(0\\)"\\s+data-active="true"#')
+            ->and($html)->toMatch('#x-on:click="goTo\\(1\\)"\\s+data-active="false"#')
+            ->and($html)->not->toContain('aria-label="بنر قبلی"');
     });
 
-    it('preloads the first banner from the head, one art per screen width, and shows each art\'s own blur', function (): void {
+    it('preloads the first banner from the head, one art per screen width, and shows it decoded, without a blur first', function (): void {
         Storage::fake(originalsDisk());
         Storage::fake(variantsDisk());
         $banner = Banner::factory()->create();
@@ -198,10 +206,10 @@ describe('home page', function (): void {
             ->toContain('<link rel="preload" as="image" fetchpriority="high" media="(min-width: 1280px)" type="image/avif" imagesrcset="'.$desktop->url(1280, 'avif'))
             ->toContain('media="(min-width: 768px) and (max-width: 1279.98px)"')
             ->toContain('media="(max-width: 767.98px)" type="image/avif" imagesrcset="'.$mobile->url(480, 'avif'))
-            ->and($html)->toContain('--blur:url('.$mobile->thumbhashDataUrl().')')
-            ->and($html)->toContain('--blur-xl:url('.$desktop->thumbhashDataUrl().')')
-            ->and($html)->toContain('--blur-md:url('.$tablet->fresh()->thumbhashDataUrl().')')
-            ->and($html)->toContain('md:[background-image:var(--blur-md)]');
+            ->and($html)->toContain('decoding="sync"')
+            ->and($html)->not->toContain((string) $mobile->thumbhashDataUrl())
+            ->and($html)->not->toContain((string) $tablet->fresh()->thumbhashDataUrl())
+            ->and($html)->not->toContain('--blur');
     });
 });
 

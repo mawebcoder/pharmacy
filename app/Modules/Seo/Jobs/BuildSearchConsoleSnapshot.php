@@ -16,8 +16,9 @@ use Throwable;
 
 /**
  * Fills one «به‌روزرسانی از گوگل» of the marketing panel: asks Google for every dataset (SearchConsoleReport) and saves
- * it as ready, or saves why it failed, so the panel keeps showing the last ready snapshot. On the "reports" queue (the
- * slow-jobs worker): URL Inspection asks Google once per page.
+ * it, or saves why it failed, so the panel keeps showing the last ready snapshot. On the "reports" queue (the slow-jobs
+ * worker). URL Inspection asks Google once per page, so it is left to InspectSearchConsolePages, a page batch at a time,
+ * which marks the snapshot ready (owner, 2026-12-23: one 11-minute job held up every deploy and Horizon restart).
  */
 final class BuildSearchConsoleSnapshot implements ShouldQueue
 {
@@ -25,9 +26,11 @@ final class BuildSearchConsoleSnapshot implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
+    public const string UNEXPECTED_FAILURE = 'دریافت داده از گوگل با خطای پیش‌بینی‌نشده متوقف شد؛ گزارش خطا ثبت شد.';
+
     public int $tries = 1;
 
-    public int $timeout = 1500;
+    public int $timeout = 300;
 
     public function __construct(public readonly int $snapshotId)
     {
@@ -47,17 +50,21 @@ final class BuildSearchConsoleSnapshot implements ShouldQueue
         try {
             $data = $report->build($snapshot->getPeriod(), $snapshot->getBaseline());
         } catch (SeoProposalRefused $refused) {
-            $this->fail($snapshot, self::reason($refused));
+            self::markFailed($snapshot, self::reason($refused));
 
             return;
         }
 
-        $snapshot->setStatus(SearchConsoleSnapshotStatus::Ready)
-            ->setProperty((string) $data['property'])
-            ->setData($data)
-            ->setError(null)
-            ->setFinishedAt(now())
-            ->save();
+        $snapshot->setProperty((string) $data['property'])->setData($data)->setError(null);
+
+        if ($data['inspection_paths'] === []) {
+            $snapshot->setStatus(SearchConsoleSnapshotStatus::Ready)->setFinishedAt(now())->save();
+
+            return;
+        }
+
+        $snapshot->save();
+        InspectSearchConsolePages::dispatch($snapshot->getId());
     }
 
     /**
@@ -68,7 +75,7 @@ final class BuildSearchConsoleSnapshot implements ShouldQueue
         $snapshot = SearchConsoleSnapshot::query()->find($this->snapshotId);
 
         if ($snapshot !== null && ! $snapshot->getStatus()->isFinished()) {
-            $this->fail($snapshot, 'دریافت داده از گوگل با خطای پیش‌بینی‌نشده متوقف شد؛ گزارش خطا ثبت شد.');
+            self::markFailed($snapshot, self::UNEXPECTED_FAILURE);
         }
     }
 
@@ -84,7 +91,7 @@ final class BuildSearchConsoleSnapshot implements ShouldQueue
         };
     }
 
-    private function fail(SearchConsoleSnapshot $snapshot, string $error): void
+    public static function markFailed(SearchConsoleSnapshot $snapshot, string $error): void
     {
         $snapshot->setStatus(SearchConsoleSnapshotStatus::Failed)->setError($error)->setFinishedAt(now())->save();
     }

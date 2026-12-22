@@ -16,8 +16,17 @@ with a reason, and nothing untrue.
 Before anything else, read both references (owner, 2026-12-23):
 - `references/hutana-facts.md`: the business, its scope, its look, the hooks it can use and the promises it can
   never make («ارسال سریع» was one). Every word on a banner comes from this file or from today's catalog.
-- `references/design-criteria.md`: the rules, the three layout families, the checklist and the scorecard that gate
-  every banner.
+- `references/design-criteria.md`: the rules, the house style, the checklist and the scorecard that gate every banner.
+
+**House style (owner, 2026-12-23): every banner is built with `assets/template.html` in its split teal layout**, the
+design of banner #9 «مکمل روزانهٔ آقایان و بانوان»: a deep teal panel (`#0c5550`) on the right holding white text and a
+white button, the real products in depth on a light teal field (`#f3f8f7` → `#d9ebe7`) on the left. All slides then
+read as one Hutana set. Concepts differ in their copy, products and small accents, never in the layout or palette. The
+stage and texture families stay in the template only for when the user asks for one by name.
+
+**Always a button (owner, 2026-12-23):** every banner carries its button on all three sizes, a verb that says where
+the click goes («مشاهده محصولات»، «مشاهده کالکشن»، «خرید»), in the white pill on the teal panel. Never drop it to make
+room: shorten the supporting line or the hook instead.
 
 You draw the scene yourself (HTML, CSS gradients and SVG shapes) and place the catalog's real product photos and
 real Persian text on it. You don't generate photos and never draw products. The result is a clean graphic campaign
@@ -83,26 +92,26 @@ the user names which). Save the facts you used in `brief.md` in the work folder.
 ### 3. Concept (gate 3)
 Start from the insight, not the template: in one line, what the shopper wants («موهایم کم‌پشت شده و دنبال شامپوی
 مطمئن‌ام») and the one true reason Hutana gives them (a hook from `hutana-facts.md`). Then write two or three concepts
-in `brief.md`, before any HTML, each in a different layout family (`design-criteria.md`: stage, split, texture). Each:
-the family and the scene (the season or occasion only when there is one, otherwise the ingredient or texture, or a
-clean brand-colour field), the palette (two background tones, ink, accent; the button stays Hutana teal `#0b6b63`),
-the eyebrow (or none), headline (2–5 words), one supporting line, the hook and the button. Persian, natural, specific
+in `brief.md`, before any HTML, all in the house style (split teal). They differ in the message and the products'
+order: the eyebrow (or none), headline (2–5 words), one supporting line, the hook, the button, which product is the
+hero, and at most one small accent on the light field (a soft shape for the season, occasion or ingredient, only when
+there is one). Persian, natural, specific
 to these products; every phrase checked against `hutana-facts.md` («Never promise») and the health rules (criteria
-§ 9). Ask the user to pick one, each option with a `preview` holding its family, scene, palette and the exact Persian
-text; the user can change any line in their answer.
+§ 9). Ask the user to pick one, each option with a `preview` holding its hero, accent and the exact Persian text; the
+user can change any line in their answer.
 
 ### 4. Build
 Work folder: `storage/app/banners/<yyyy-mm-dd>-<slug>/` (git-ignored). Copy `assets/template.html` as `banner.html`
 and `assets/Vazirmatn-Variable.woff2` next to it; save the photos as `product-1.jpg` (hero), `product-2.jpg`, … after
-`cutout.py`. Set the family on `<body>` (`layout-stage`, `layout-split` or `layout-texture`), then change the palette
-variables, the scene (a few large soft shapes for the season, ingredient or texture, behind and around the products,
-off the text) and the text. Arrange the group with depth: the hero in the centre at full height, the others as
+`cutout.py`. Keep `<body class="layout-split">` and the template's palette (the house style); change only the
+products, the text and, when there is a reason, one soft accent shape on the light field, off the text and the
+panel. Arrange the group with depth: the hero in the centre at full height, the others as
 `<figure class="item">` with `--h` (height) and `--lift` (set back) staggered, never equal steps; mark the one product
 kept beside the hero on a phone with `phone` and drop extras on tablet with `desk-only`. Keep the three media-query
 layouts; adjust their numbers until each size is balanced.
 
-Build the chosen concept and, unless the user asked for one only, a second variant in another family with the same
-products and copy, so gate 4 compares two real designs.
+Build the chosen concept only. A second variant (another hero, another headline, or another family) only when the
+user asks for one.
 
 ### 5. Render and review
 `render.py banner.html out`, then look at all three PNGs with the Read tool. Go through the checklist in
@@ -114,10 +123,10 @@ into the text (its `--h`), a flat row (stagger `--h` and `--lift`), white rectan
 alone on a line (shorten the line), a busy scene (fewer, larger shapes), a weak headline (fewer, stronger words).
 
 ### 6. Show and ask (gate 4)
-Send the PNGs to the user (desktop first, each variant's three sizes together), with the link target, the products,
-any number on the banner and where it comes from, and each variant's scorecard with one honest line on its weakest
-point. Ask one question: what next? (options: upload variant A as a switched-off banner; upload variant B; change the
-text; change the design; not now; with one variant, the first two become one). On a change, fix, render, review and ask again. On «not now», change nothing; the files
+Send the PNGs to the user (desktop first, the three sizes together; each variant's together when there are two),
+with the link target, the products, any number on the banner and where it comes from, and the scorecard with one
+honest line on the weakest point. Ask one question: what next? (options: upload it as a switched-off banner; change
+the text; change the design; not now; with two variants, upload A or upload B). On a change, fix, render, review and ask again. On «not now», change nothing; the files
 stay in the work folder.
 
 ### 7. Upload (only after the user's yes in chat)
@@ -135,6 +144,7 @@ stay in the work folder.
 ## Never
 
 - Draw, generate or edit a product, or show one Hutana doesn't sell in stock.
+- Show a banner without its button on any size.
 - Put a number, deadline, badge or rating on a banner that the site doesn't show today.
 - Write a hook, claim or promise that `references/hutana-facts.md` doesn't back (speed, free shipping while it is
   off, a pharmacist, «بهترین قیمت»), or design for an area with nothing for sale.

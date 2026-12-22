@@ -137,8 +137,8 @@ In Persian or English as the user writes, short and plain:
    - dates: `starts_at` and `ends_at`;
    - 3–5 in-stock products (name, brand), the hero first; any real discount;
    - the insight: in one line, what the shopper wants («موهایم کم‌پشت شده و دنبال شامپوی مطمئن‌ام»);
-   - the angle: one line for the scene, the layout family that suits it (stage, split or texture, from
-     `../hutana-banners/references/design-criteria.md`), a draft headline (2–5 words) and the hook, which comes from
+   - the angle: the hero product and one line for the message (every banner is built in the house style, the split
+     teal layout of `../hutana-banners/references/design-criteria.md`), a draft headline (2–5 words) and the hook, which comes from
      `hutana-facts.md`; cosmetic and usage wording only;
    - the goal: what tells you it worked (clicks on it, sessions on the linked page from the home page, add-to-carts
      there) and the date to review it; say when banner clicks aren't measured yet (no `select_promotion`) and what
@@ -167,7 +167,7 @@ Products (hero first): <name> #<id> <URL>; <name> #<id> <URL>; …
 Real discount: <«تا ٪X» from the product pages today, or none>
 Insight: <what the shopper wants, in one line>
 Angle: <scene in one line>
-Layout family: <stage | split | texture>
+Layout family: split (house style)
 Draft headline: <2–5 words>
 Hook: <one true reason to click, from hutana-facts.md or today's catalog>
 Goal: <what to measure and the review date>

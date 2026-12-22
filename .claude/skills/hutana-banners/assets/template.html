@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   hutana-banners starting template. Copy it into the banner's work folder as banner.html, then pick a layout family on
-  <body> (layout-stage, layout-split or layout-texture; references/design-criteria.md), and change the palette,
-  scene, products and text. One file, three sizes: render.py opens it at 1920×600 (desktop), 1536×768 (tablet) and
+  <body>: layout-split, the house style (owner, 2026-12-23: every banner looks like banner #9); layout-stage and
+  layout-texture only when the user asks. Keep the palette; change the products and the text. One file, three sizes: render.py opens it at 1920×600 (desktop), 1536×768 (tablet) and
   800×400 (mobile) and the media queries pick the layout.
   Layout (RTL): the message on the right, the products on the left, empty space between. Nothing important within 6%
   of an edge (the slider's arrows and dots sit there). Text is real HTML text in Vazirmatn, never an image, and every
@@ -72,7 +72,7 @@
      Each product is a <figure class="item"> with its own contact shadow; --h sets its height (share of the group's
      height) and --lift sets it back (a little higher), so the group has depth instead of a flat row. */
   .products {
-    position: absolute; left: 6%; bottom: 14%; width: 46%; height: 72%;
+    position: absolute; left: 8%; bottom: 14%; width: 44%; height: 72%;
     display: flex; direction: ltr; align-items: flex-end; justify-content: center; gap: 2.2%;
   }
   /* No transform, z-index or opacity on .products or .item: each would start a stacking context and the photos' multiply
@@ -100,6 +100,7 @@
     font-weight: 700; font-size: 1.55vw; color: var(--accent);
     padding: .2em .8em; border-radius: 999px; background: rgba(255,255,255,.75);
   }
+  /* The button is on every banner and every size (owner, 2026-12-23): never hide it; shorten other lines instead. */
   .cta {
     margin-top: 1.4vh; display: inline-flex; align-items: center; gap: .6em;
     font-weight: 700; font-size: 1.35vw; padding: .75em 1.6em; border-radius: 999px;
@@ -125,7 +126,7 @@
   .layout-split .eyebrow { color: var(--panel-soft); }
   .layout-split .hook { color: var(--panel-ink); background: rgba(255,255,255,.14); }
   .layout-split .cta { background: var(--panel-ink); color: var(--panel); box-shadow: 0 10px 24px rgba(0,0,0,.18); }
-  .layout-split .products { left: 4%; width: 44%; }
+  .layout-split .products { left: 8%; width: 42%; }
 
   /* ---------- Family: texture (a large drawn texture; one hero product stands in it) ---------- */
   .layout-texture .scene .texture { display: block; inset: auto; left: -2%; top: -12%; width: 56%; height: 124%; }
@@ -147,7 +148,7 @@
 
   /* ---------- Mobile 800×400 (2:1): read at arm's length, so fewer words and bigger type ---------- */
   @media (max-width: 999px) {
-    .products { left: 3%; width: 50%; height: 76%; bottom: 10%; gap: 2%; }
+    .products { left: 8%; width: 42%; height: 62%; bottom: 12%; gap: 5%; }   /* off the arrows; photos never touch */
     .item:not(.hero):not(.phone) { display: none; }       /* the hero plus at most one product marked "phone" */
     .scene .arch { left: 8%; width: 38%; }
     .scene .podium { left: 2%; width: 52%; height: 14%; bottom: 5%; }
@@ -159,10 +160,11 @@
     .cta { font-size: 3.2vw; margin-top: 1vh; }
     .layout-split .scene .panel { width: 58%; }
     .layout-split .message { width: 46%; right: 5%; }
+    .layout-split .products { left: 7%; width: 34%; height: 60%; }   /* clear of the panel: a multiplied photo on teal turns dark */
   }
 </style>
 </head>
-<body class="layout-stage">
+<body class="layout-split">
   <div class="scene">
     <div class="panel"></div>
     <div class="arch"></div>
@@ -173,7 +175,6 @@
     </svg>
     <!-- Scene shapes for the season, occasion or ingredient: a few large soft ones, behind the products, off the text. -->
     <svg viewBox="0 0 1920 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <circle cx="120" cy="110" r="90" fill="var(--accent)" opacity=".06"/>
       <circle cx="1000" cy="540" r="150" fill="var(--accent)" opacity=".05"/>
     </svg>
     <div class="podium"></div>
@@ -182,18 +183,18 @@
   <!-- Left to right on screen. The hero sits in the group's centre; supporting products get --h (height) and --lift
        (set back: raised a little, as if further away). "desk-only" drops a product on tablet; "phone" keeps one product beside the hero on mobile. -->
   <div class="products">
-    <figure class="item desk-only" style="--h: 62%; --lift: 4%;"><img src="product-4.jpg" alt=""></figure>
-    <figure class="item" style="--h: 76%; --lift: 2%;"><img src="product-2.jpg" alt=""></figure>
+    <figure class="item desk-only" style="--h: 74%; --lift: 4%;"><img src="product-4.jpg" alt=""></figure>
+    <figure class="item" style="--h: 82%; --lift: 2%;"><img src="product-2.jpg" alt=""></figure>
     <figure class="item hero"><img src="product-1.jpg" alt=""></figure>
-    <figure class="item phone" style="--h: 70%; --lift: 3%;"><img src="product-3.jpg" alt=""></figure>
+    <figure class="item phone" style="--h: 66%; --lift: 3%;"><img src="product-3.jpg" alt=""></figure>
   </div>
 
   <div class="message">
-    <div class="eyebrow">کالکشن یلدا</div>
-    <h1 class="headline">پوست شاداب در شب یلدا</h1>
-    <p class="sub">کرم‌ها و سرم‌های آبرسان از شیلاندر و جولیتا اُستی</p>
-    <div class="hook">ضمانت اصالت کالا</div>
-    <div class="cta">مشاهده کالکشن</div>
+    <!-- Eyebrow only when it adds the occasion or the brand: <div class="eyebrow">…</div> -->
+    <h1 class="headline">مکمل روزانهٔ آقایان و بانوان</h1>
+    <p class="sub">پرفکت دایموند ویتان، آلکوژن و منیزیم نکستایل</p>
+    <div class="hook">مشاوره رایگان پیش از خرید</div>
+    <div class="cta">مشاهده محصولات</div>
   </div>
 </body>
 </html>

@@ -82,9 +82,10 @@ activate() {
     # PHP-FPM reload left that memory corrupted and product pages crashed). Requests while the workers boot (about
     # two seconds) get a 502.
     sudo supervisorctl restart hutana:hutana-octane > /dev/null
-    # Horizon finishes its running jobs and Supervisor starts it again from the new release; "start" also brings it
-    # up when a deploy stopped it, or on the first release (until then Supervisor has nothing to run).
-    artisan "${CURRENT}" horizon:terminate || true
+    # Horizon finishes its running jobs and exits, and Supervisor starts it again from the new release (it runs as
+    # www-data, so the deploy user signals it through Supervisor; "artisan horizon:terminate" could not). "start" also
+    # brings it up when a deploy stopped it, or on the first release (until then Supervisor has nothing to run).
+    sudo -n supervisorctl signal TERM hutana:hutana-horizon > /dev/null 2>&1 || true
     # The «فرمان‌ها» worker (hutana-commands, deploy user) exits after its current command; Supervisor starts it
     # again from the new release.
     artisan "${CURRENT}" queue:restart || true
@@ -94,17 +95,25 @@ activate() {
     log "Live: $(basename "${release}")"
 }
 
-# Horizon and the scheduler are stopped for the whole deploy, so no job or scheduled task runs against a half-migrated
-# database and their memory is free for the migrations; activate starts them from the new release. Meilisearch keeps
-# running: the live site's listing and search pages read it. If a step fails, start_services brings Horizon and the
-# scheduler back on the release still live.
+# Horizon is paused for the deploy (owner, 2026-12-23): it starts no new job, so none runs against a half-migrated
+# database, while the job it is running finishes. Stopping it made the deploy wait for that job (an 11-minute Search
+# Console snapshot held a deploy for 7 minutes, with Horizon down all along). The scheduler is stopped. activate
+# restarts both from the new release. Meilisearch keeps running: the live site's listing and search pages read it. If a
+# step fails, start_services lets Horizon carry on and starts the scheduler again on the release still live. A server
+# whose sudoers predates the "signal" rules (deploy/setup.sh) falls back to stopping Horizon.
 stop_services() {
-    log "Stopping Horizon and the scheduler for the deploy"
+    log "Pausing Horizon and stopping the scheduler for the deploy"
     trap start_services EXIT
-    sudo -n supervisorctl stop hutana:hutana-horizon hutana:hutana-scheduler > /dev/null
+    if sudo -n supervisorctl signal USR2 hutana:hutana-horizon > /dev/null 2>&1; then
+        sudo -n supervisorctl stop hutana:hutana-scheduler > /dev/null
+    else
+        log "Horizon cannot be paused here (sudoers): stopping it until its running jobs finish"
+        sudo -n supervisorctl stop hutana:hutana-horizon hutana:hutana-scheduler > /dev/null
+    fi
 }
 
 start_services() {
+    sudo -n supervisorctl signal CONT hutana:hutana-horizon > /dev/null 2>&1 || true
     sudo -n supervisorctl start hutana:hutana-horizon > /dev/null 2>&1 || true
     sudo -n supervisorctl restart hutana:hutana-scheduler > /dev/null 2>&1 || true
 }
