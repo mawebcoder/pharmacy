@@ -42,8 +42,9 @@
                 @if ($picture->width) width="{{ $picture->width }}" @endif
                 @if ($picture->height) height="{{ $picture->height }}" @endif
                 alt="{{ $altText }}"
-                decoding="async"
-                @if ($picture->placeholderStyle !== '') style="{{ $picture->placeholderStyle }}" data-placeholder @endif
+                {{-- The priority image is preloaded and shown once decoded, without a blur flashing first (owner, 2026-12-23). --}}
+                decoding="{{ $priority ? 'sync' : 'async' }}"
+                @if ($picture->placeholderStyle !== '' && ! $priority) style="{{ $picture->placeholderStyle }}" data-placeholder @endif
                 {{ $attributes->merge($loading) }}
             >
         </picture>

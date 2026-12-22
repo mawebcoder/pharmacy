@@ -38,12 +38,14 @@
 
         // Each artwork's own blur until it loads (owner, 2026-12-23): the narrow image's blur behind the wide art looked
         // like a glitch. Tailwind's md and xl are the 768px and 1280px the art switches at.
+        // A priority banner has none and is decoded before it is shown: it is preloaded, so a blur would only flash
+        // for the few frames the browser takes to decode it.
         $blurs = [$narrow->placeholderImage, ...array_map(fn (array $wide): ?string => $wide[0]->placeholderImage, $wides)];
-        $perScreen = ! in_array(null, $blurs, true);
+        $perScreen = ! $priority && ! in_array(null, $blurs, true);
         $atWidth = fn (string $query): ?string => collect($wides)->first(fn (array $wide): bool => $wide[1] === $query)[0]->placeholderImage ?? null;
         $placeholderStyle = $perScreen
             ? 'background-size:cover;--blur:url('.$narrow->placeholderImage.');--blur-md:url('.($atWidth('(min-width: 768px)') ?? $atWidth('(min-width: 1280px)')).');--blur-xl:url('.($atWidth('(min-width: 1280px)') ?? $atWidth('(min-width: 768px)')).')'
-            : $narrow->placeholderStyle;
+            : ($priority ? '' : $narrow->placeholderStyle);
 
         // A priority banner is preloaded from <head>, each screen width fetching only its own art, so it does not wait
         // for the rest of the HTML (owner, 2026-12-23).
@@ -81,8 +83,8 @@
             width="{{ $narrow->width }}"
             height="{{ $narrow->height }}"
             alt="{{ $alt }}"
-            decoding="async"
-            style="{{ $placeholderStyle }}"
+            decoding="{{ $priority ? 'sync' : 'async' }}"
+            @if ($placeholderStyle !== '') style="{{ $placeholderStyle }}" @endif
             {{ $attributes->class(['[background-image:var(--blur)] md:[background-image:var(--blur-md)] xl:[background-image:var(--blur-xl)]' => $perScreen])->merge($priority ? ['loading' => 'eager', 'fetchpriority' => 'high'] : ['loading' => 'lazy']) }}
         >
     </picture>
