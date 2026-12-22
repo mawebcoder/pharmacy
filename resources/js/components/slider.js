@@ -1,6 +1,5 @@
 import Swiper from 'swiper';
 import { Autoplay, Keyboard, Navigation } from 'swiper/modules';
-import 'swiper/css';
 
 /**
  * Alpine state for Swiper sliders: the home page banners (<x-content::banners>) and the collection rows. Swiper

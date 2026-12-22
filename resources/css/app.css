@@ -1,4 +1,8 @@
 @import '../../vendor/tallstackui/tallstackui/css/v4.css';
+/* Swiper's own styles in the components layer, under Tailwind's utilities (owner, 2026-12-23). Imported from the
+   JavaScript they were unlayered and beat every utility: «.swiper-slide { width: 100% }» stretched a rail's first card
+   across the row until Swiper set the widths itself, about 0.3 s after a refresh. */
+@import 'swiper/css' layer(components);
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
