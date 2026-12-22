@@ -6,6 +6,7 @@ use App\Modules\Catalog\Filament\Resources\Collections\Pages\ListCollections;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Content\Actions\SetPlaceBanners;
 use App\Modules\Content\Enums\BannerPlace;
 use App\Modules\Content\Enums\HomeWidgetType;
 use App\Modules\Content\Enums\LinkType;
@@ -20,6 +21,7 @@ use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Storage;
 
@@ -121,6 +123,21 @@ describe('as a content editor', function (): void {
 
         $slider = HomeWidget::query()->sole();
         expect(app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $slider->getId()))->toBe([$banner->getId()]);
+    });
+
+    it('shows a slider widget\'s banners by name when editing it and keeps them on save', function (): void {
+        [$first, $second] = Banner::factory()->count(2)->create()->all();
+        $slider = HomeWidget::factory()->create([HomeWidget::COLUMN_TYPE => HomeWidgetType::Slider->value]);
+        app(SetPlaceBanners::class)(BannerPlace::HomeWidget, $slider->getId(), [$second->getId(), $first->getId()]);
+
+        $page = livewire(ManageHomeWidgets::class)->mountTableAction(EditAction::class, $slider);
+
+        expect(array_values($page->instance()->mountedActions[0]['data']['banner_ids']))
+            ->toEqual([['banner_id' => $second->getId()], ['banner_id' => $first->getId()]]);
+
+        $page->callMountedTableAction()->assertHasNoFormErrors();
+
+        expect(app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $slider->getId()))->toBe([$second->getId(), $first->getId()]);
     });
 
     it('adds a single banner widget with exactly one banner', function (): void {
