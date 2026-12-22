@@ -1,8 +1,8 @@
 {{--
     The banners of a place (roadmap D3.6, B9.2, S14): nothing, one banner, or a Swiper slider of up to 6 (slider in
-    resources/js) that swipes with touch, pen and mouse, with a previous and a next arrow on the banner's sides
-    (owner, 2026-11-09: no dots below). It moves forward every 5 seconds until the shopper first swipes, uses an
-    arrow or hovers over it, then stays where they put it (owner, 2026-11-30). Each banner shows its desktop, tablet or mobile artwork for the screen.
+    resources/js) that swipes with touch, pen and mouse, with one bullet per banner below it instead of side arrows
+    (owner, 2026-12-23; arrows until then). It moves forward every 5 seconds until the shopper first swipes, presses a
+    bullet or hovers over it, then stays where they put it (owner, 2026-11-30). Each banner shows its desktop, tablet or mobile artwork for the screen.
     Phones show it at 2:1 (owner, 2026-11-15), so older 4:5 mobile artwork is cropped to its middle until replaced.
     <x-content::banners :place="BannerPlace::HomeWidget" :place-id="$widget->getId()" :priority="true" />
 --}}
@@ -15,6 +15,7 @@
 
 @use('App\Modules\Content\Enums\BannerPlace')
 @use('App\Modules\Content\Queries\PlaceBanners')
+@use('App\Modules\Shared\Support\PersianDigits')
 
 @php
     $banners ??= $place === null ? collect() : app(PlaceBanners::class)->for($place instanceof BannerPlace ? $place : BannerPlace::from($place), $placeId);
@@ -57,7 +58,23 @@
         </div>
 
         @if ($count > 1)
-            <x-content::slider-arrows previous="بنر قبلی" next="بنر بعدی" />
+            {{-- The dot is small; the button around it is a 24px target. --}}
+            <div class="mt-2 flex justify-center gap-1" role="group" aria-label="انتخاب بنر">
+                @foreach ($banners as $banner)
+                    <button
+                        type="button"
+                        class="group grid h-6 min-w-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-primary-700"
+                        x-on:click="goTo({{ $loop->index }})"
+                        data-active="{{ $loop->first ? 'true' : 'false' }}"
+                        x-bind:data-active="active === {{ $loop->index }}"
+                        x-bind:aria-current="active === {{ $loop->index }}"
+                        aria-label="بنر {{ PersianDigits::toPersian($loop->iteration) }} از {{ PersianDigits::toPersian($count) }}: {{ $banner->getTitle() }}"
+                        wire:key="banner-bullet-{{ $banner->getId() }}"
+                    >
+                        <span class="block h-2 w-2 rounded-full bg-line-300 transition-all duration-300 group-hover:bg-ink-500 group-data-[active=true]:w-6 group-data-[active=true]:bg-primary-700 motion-reduce:transition-none"></span>
+                    </button>
+                @endforeach
+            </div>
         @endif
     </section>
 @endif
