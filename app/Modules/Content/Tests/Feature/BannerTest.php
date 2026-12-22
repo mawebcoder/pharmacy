@@ -19,6 +19,8 @@ use App\Modules\Content\Models\Banner;
 use App\Modules\Content\Models\BannerPlacement;
 use App\Modules\Content\Models\HomeWidget;
 use App\Modules\Content\Queries\PlaceBanners;
+use App\Modules\Media\Actions\AttachImage;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @param  list<Banner>  $banners  in display order
@@ -178,6 +180,28 @@ describe('home page', function (): void {
         placeBanners(slider(), Banner::factory()->count(2)->create()->all());
 
         $this->get(route('home'))->assertSee('x-data="slider({ rewind: true, autoplay: { delay: 5000 } })"', escape: false);
+    });
+
+    it('preloads the first banner from the head, one art per screen width, and shows each art\'s own blur', function (): void {
+        Storage::fake(originalsDisk());
+        Storage::fake(variantsDisk());
+        $banner = Banner::factory()->create();
+        $desktop = app(AttachImage::class)($banner, Banner::IMAGE_DESKTOP, testImage(1920, 600, 'jpg'))->fresh();
+        $tablet = app(AttachImage::class)($banner, Banner::IMAGE_TABLET, testImage(1536, 768, 'jpg'));
+        $mobile = app(AttachImage::class)($banner, Banner::IMAGE_MOBILE, testImage(800, 400, 'jpg'))->fresh();
+        placeBanners(slider(), [$banner]);
+
+        $html = $this->get(route('home'))->getContent();
+        $head = substr($html, 0, (int) strpos($html, '</head>'));
+
+        expect($head)
+            ->toContain('<link rel="preload" as="image" fetchpriority="high" media="(min-width: 1280px)" type="image/avif" imagesrcset="'.$desktop->url(1280, 'avif'))
+            ->toContain('media="(min-width: 768px) and (max-width: 1279.98px)"')
+            ->toContain('media="(max-width: 767.98px)" type="image/avif" imagesrcset="'.$mobile->url(480, 'avif'))
+            ->and($html)->toContain('--blur:url('.$mobile->thumbhashDataUrl().')')
+            ->and($html)->toContain('--blur-xl:url('.$desktop->thumbhashDataUrl().')')
+            ->and($html)->toContain('--blur-md:url('.$tablet->fresh()->thumbhashDataUrl().')')
+            ->and($html)->toContain('md:[background-image:var(--blur-md)]');
     });
 });
 

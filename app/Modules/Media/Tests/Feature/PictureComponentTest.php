@@ -73,7 +73,7 @@ it('switches between desktop and mobile banner art at 768px', function (): void 
     expect($html)
         ->toContain('media="(min-width: 768px)" type="image/avif" srcset="'.$desktop->url(768, 'avif'))
         ->toContain('src="'.$mobile->url(800, 'jpg').'"')
-        ->toContain('background-image:url(data:image/png;base64,');
+        ->toContain('--blur:url(data:image/png;base64,')->toContain('md:[background-image:var(--blur-md)]');
 });
 
 it('never offers widths larger than the original, because copies are not enlarged', function (?int $originalWidth, array $expected): void {

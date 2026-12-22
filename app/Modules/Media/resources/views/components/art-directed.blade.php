@@ -32,10 +32,40 @@
 @endphp
 
 @if ($fallback !== null && $tiers !== [])
-    @php($narrow = Picture::for($fallback[0], ImageSlot::named($fallback[1])))
+    @php
+        $narrow = Picture::for($fallback[0], ImageSlot::named($fallback[1]));
+        $wides = array_map(fn (array $tier): array => [Picture::for($tier[0], ImageSlot::named($tier[1])), $tier[2]], $tiers);
+
+        // Each artwork's own blur until it loads (owner, 2026-12-23): the narrow image's blur behind the wide art looked
+        // like a glitch. Tailwind's md and xl are the 768px and 1280px the art switches at.
+        $blurs = [$narrow->placeholderImage, ...array_map(fn (array $wide): ?string => $wide[0]->placeholderImage, $wides)];
+        $perScreen = ! in_array(null, $blurs, true);
+        $atWidth = fn (string $query): ?string => collect($wides)->first(fn (array $wide): bool => $wide[1] === $query)[0]->placeholderImage ?? null;
+        $placeholderStyle = $perScreen
+            ? 'background-size:cover;--blur:url('.$narrow->placeholderImage.');--blur-md:url('.($atWidth('(min-width: 768px)') ?? $atWidth('(min-width: 1280px)')).');--blur-xl:url('.($atWidth('(min-width: 1280px)') ?? $atWidth('(min-width: 768px)')).')'
+            : $narrow->placeholderStyle;
+
+        // A priority banner is preloaded from <head>, each screen width fetching only its own art, so it does not wait
+        // for the rest of the HTML (owner, 2026-12-23).
+        $preloads = [];
+        $upper = null;
+        foreach ($wides as [$wide, $query]) {
+            $from = (int) preg_replace('/\D/', '', $query);
+            $preloads[] = [$wide, $upper === null ? $query : $query.' and (max-width: '.($upper - 0.02).'px)'];
+            $upper = $from;
+        }
+        $preloads[] = [$narrow, '(max-width: '.($upper - 0.02).'px)'];
+    @endphp
+    @if ($priority)
+        @push('head')
+            @foreach ($preloads as [$picture, $screen])
+                @php($best = $picture->sources[0] ?? null)
+                <link rel="preload" as="image" fetchpriority="high" media="{{ $screen }}"{!! $best === null ? '' : ' type="'.e($best['type']).'"' !!} imagesrcset="{{ $best['srcset'] ?? $picture->srcset }}" imagesizes="{{ $picture->sizes }}">
+            @endforeach
+        @endpush
+    @endif
     <picture>
-        @foreach ($tiers as [$media, $slotName, $query])
-            @php($wide = Picture::for($media, ImageSlot::named($slotName)))
+        @foreach ($wides as [$wide, $query])
             @foreach ($wide->sources as $source)
                 <source media="{{ $query }}" type="{{ $source['type'] }}" srcset="{{ $source['srcset'] }}" sizes="{{ $wide->sizes }}" width="{{ $wide->width }}" height="{{ $wide->height }}">
             @endforeach
@@ -52,8 +82,8 @@
             height="{{ $narrow->height }}"
             alt="{{ $alt }}"
             decoding="async"
-            style="{{ $narrow->placeholderStyle }}"
-            {{ $attributes->merge($priority ? ['loading' => 'eager', 'fetchpriority' => 'high'] : ['loading' => 'lazy']) }}
+            style="{{ $placeholderStyle }}"
+            {{ $attributes->class(['[background-image:var(--blur)] md:[background-image:var(--blur-md)] xl:[background-image:var(--blur-xl)]' => $perScreen])->merge($priority ? ['loading' => 'eager', 'fetchpriority' => 'high'] : ['loading' => 'lazy']) }}
         >
     </picture>
 @elseif ($fallback !== null)
