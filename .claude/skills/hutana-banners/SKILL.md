@@ -44,7 +44,13 @@ Don't ask what the user's message already settles, and wait for each answer befo
 go ahead without questions, skip gates 1–3 and use your recommendations; gate 6 and the upload's yes are never skipped.
 
 ### 1. Brief (gate 1)
-From the user's message (or the suggestion's #id): what the banner promotes and where it links, the season or
+If the user doesn't know what banner to make, or asks whether the current banners fit, run `hutana-banner-ideas`
+first. When the message holds a «Banner brief (hutana-banner-ideas …)» block that the user agreed to, gate 1 is
+settled: take the link, placement, dates, occasion and products from it, check the products are still `sellable` and
+`in_stock`, and ask at gate 2 only if one is not (offer a swap). Its angle, headline and hook become concept 1 at gate 3,
+next to one or two alternatives.
+
+Otherwise, from the user's message (or the suggestion's #id): what the banner promotes and where it links, the season or
 occasion, and where it goes (home slider, a category, brand, collection or tag page). Read the catalog for the
 candidate link targets, then ask what the message leaves open, in one `AskUserQuestion` call (up to three questions):
 - **Link target:** two to four collections, brands, categories or tags that fit the topic, with how many products
