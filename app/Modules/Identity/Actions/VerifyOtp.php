@@ -8,6 +8,7 @@ use App\Modules\Identity\Events\CustomerLoggedIn;
 use App\Modules\Identity\Exceptions\OtpRefused;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\OtpCode;
+use App\Modules\Identity\Support\CustomerDeviceToken;
 use App\Modules\Shared\Support\PersianNormalizer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -16,12 +17,14 @@ use Illuminate\Support\Facades\Log;
  * Checks a sign-in code and signs the customer in on the «customer» guard (roadmap D13.1, S19), creating the
  * account on first sign-in. A code allows 5 tries and is used once. On APP_ENV=local the bypass code
  * (OTP_BYPASS_CODE) is accepted in place of the sent one; in any environment, the fixed code (OTP_FIXED_CODE) is
- * accepted for its one number (OTP_FIXED_MOBILE), and logged. Blocked customers are refused. The caller
- * regenerates the session.
+ * accepted for its one number (OTP_FIXED_MOBILE), and logged. Blocked customers are refused. The device gets a token
+ * that keeps the customer signed in with no end (CustomerDeviceToken). The caller regenerates the session.
  */
 final readonly class VerifyOtp
 {
     public const int MAX_ATTEMPTS = 5;
+
+    public function __construct(private CustomerDeviceToken $deviceToken) {}
 
     /**
      * @throws OtpRefused
@@ -75,7 +78,8 @@ final readonly class VerifyOtp
 
         $customer->setLastLoginAt(now())->save();
 
-        Auth::guard('customer')->login($customer, remember: true);
+        Auth::guard('customer')->login($customer);
+        $this->deviceToken->issue($customer);
 
         event(new CustomerLoggedIn($customer->getId(), $isNewCustomer));
 

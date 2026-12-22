@@ -7,12 +7,12 @@ namespace App\Modules\Shipping\Data;
 /**
  * What a shipping price is made of, shown to the customer under «هزینه ارسال» at checkout, on the order page and on the
  * invoice (owner, 2026-12-22: be open about it, however small): the carrier's own price, the box, packing and the trip
- * to the Tipax branch, and the store's markup when there is one. Each part is in rial and rounded up on its own, so
+ * to the Tipax branch (one line, «بسته‌بندی»), and the store's markup when there is one. Each part is in rial and rounded up on its own, so
  * the lines add up to the price.
  */
 final readonly class ShippingPriceBreakdownData
 {
-    public const string PACKING_LABEL = 'کارتن، بسته‌بندی و تحویل به تیپاکس';
+    public const string PACKING_LABEL = 'بسته‌بندی';
 
     public const string OTHER_LABEL = 'سایر هزینه‌های ارسال';
 

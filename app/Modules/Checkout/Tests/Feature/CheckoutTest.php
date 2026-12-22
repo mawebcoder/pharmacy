@@ -401,17 +401,17 @@ describe('shipping through Tipax', function (): void {
         livewire(CheckoutPage::class)
             ->assertSet('shownTotal', 2_480_000)
             ->assertSeeHtml('data-test="shipping-breakdown"')
-            ->assertSeeInOrder(['کرایه تیپاکس', '۳۰٬۰۰۰ تومان', 'کارتن، بسته‌بندی و تحویل به تیپاکس', '۱۸٬۰۰۰ تومان']);
+            ->assertSeeInOrder(['کرایه تیپاکس', '۳۰٬۰۰۰ تومان', 'بسته‌بندی', '۱۸٬۰۰۰ تومان']);
 
         $order = Order::query()->findOrFail(app(PlaceOrder::class)(new PlaceOrderData($this->customer->getId(), null, 2_480_000))->orderId);
 
         expect($order->getShippingTotal())->toBe(480_000)
             ->and($order->shippingBreakdown()?->lines())->toBe([
                 ['label' => 'کرایه تیپاکس', 'amount' => 300_000],
-                ['label' => 'کارتن، بسته‌بندی و تحویل به تیپاکس', 'amount' => 180_000],
+                ['label' => 'بسته‌بندی', 'amount' => 180_000],
             ]);
         livewire(OrderDetail::class, ['order' => $order->getId()])
-            ->assertSeeInOrder(['کرایه تیپاکس', '۳۰٬۰۰۰ تومان', 'کارتن، بسته‌بندی و تحویل به تیپاکس', '۱۸٬۰۰۰ تومان']);
+            ->assertSeeInOrder(['کرایه تیپاکس', '۳۰٬۰۰۰ تومان', 'بسته‌بندی', '۱۸٬۰۰۰ تومان']);
     });
 
     it('shows no breakdown when shipping is free', function (): void {
