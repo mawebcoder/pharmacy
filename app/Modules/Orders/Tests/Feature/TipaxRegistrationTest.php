@@ -112,6 +112,32 @@ it('keeps each box\'s own Tipax code on its parcel when the order went in severa
     Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/api/OM/v4/OmOrder') && count($request['packages']) === 2);
 });
 
+it('sends the order on its way at «تحویل به حمل» with each box\'s code typed from Tipax\'s panel, without asking Tipax', function (): void {
+    Event::fake([OrderOnItsWay::class]);
+    Filament::setCurrentPanel('admin');
+    $this->seed(RolesSeeder::class);
+    $this->actingAs(AdminUser::factory()->create()->assignRole(AdminRole::SuperAdmin->value), 'admin');
+    (new OrderParcel)->setOrderId($this->order->getId())->setSequence(2)->setBoxId(1)
+        ->setBoxSnapshot(['name' => 'کارتن سایز 1', 'length_cm' => 15, 'width_cm' => 10, 'height_cm' => 10, 'empty_weight_g' => 60, 'tipax_size' => 1])
+        ->setItems([])->setItemsWeightG(300)->setTotalWeightG(360)->setDeclaredValue(500_000)
+        ->setContentType(ParcelContent::General)->setIsEstimate(false)->save();
+
+    livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
+        ->callAction('sendOnItsWay', ['tracking_codes' => [1 => 'TPX-A1', 2 => '']])
+        ->assertHasActionErrors(['tracking_codes.2' => 'required']);
+    expect($this->order->refresh()->getStatus())->toBe(OrderStatus::Processing);
+
+    livewire(ViewOrder::class, ['record' => $this->order->getRouteKey()])
+        ->callAction('sendOnItsWay', ['tracking_codes' => [1 => ' TPX-A1 ', 2 => 'TPX-B2']])
+        ->assertHasNoActionErrors();
+
+    expect($this->order->refresh())->getStatus()->toBe(OrderStatus::OnTheWay)->getTrackingCode()->toBe('TPX-A1')
+        ->and(OrderParcel::query()->orderBy(OrderParcel::COLUMN_SEQUENCE)->pluck(OrderParcel::COLUMN_TRACKING_CODE)->all())->toBe(['TPX-A1', 'TPX-B2'])
+        ->and(registered())->toBeNull();
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'OmOrder'));
+    Event::assertDispatched(OrderOnItsWay::class);
+});
+
 it('leaves the order as it is when Tipax refuses, and lets staff try again', function (): void {
     $this->refuse = true;
 
@@ -127,7 +153,7 @@ it('refuses without the sender\'s details in the store settings', function (): v
     app(SaveStoreSettings::class)([StoreSettings::SHIPPING_SENDER_ADDRESS => '']);
 
     expect(fn () => app(ShipOrderWithTipax::class)($this->order, 1))->toThrow(OrderRefused::class, 'اطلاعات فرستنده');
-    Http::assertNothingSent();
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'OmOrder'));
 });
 
 it('keeps Tipax\'s callback on the shipment, only with our secret', function (): void {

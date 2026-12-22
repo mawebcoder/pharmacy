@@ -44,8 +44,8 @@ final readonly class OrderParcels
     }
 
     /**
-     * The codes to follow an order by (owner, 2026-12-18): each parcel's Tipax code, by sequence, once Tipax registered
-     * the order; else the code staff typed on the order («تحویل به حمل»), if any.
+     * The codes to follow an order by (owner, 2026-12-18): each parcel's Tipax code, by sequence, as staff typed them on
+     * «تحویل به حمل» (owner, 2026-12-22); else the order's own code, for orders sent before, if any.
      *
      * @return list<string>
      */
