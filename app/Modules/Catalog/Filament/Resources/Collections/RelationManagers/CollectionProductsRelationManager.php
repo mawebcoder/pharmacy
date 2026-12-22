@@ -12,6 +12,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Queries\AdminOptions;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -56,6 +57,7 @@ final class CollectionProductsRelationManager extends RelationManager
                 ? 'جعبه جستجوی خالی ۶ محصول اول موجود را به همین ترتیب نشان می‌دهد. ترتیب را با کشیدن تغییر دهید.'
                 : 'ترتیب ردیف‌ها را با کشیدن تغییر دهید؛ ردیف صفحه اصلی و ترتیب «پیشنهادی» صفحه کالکشن از همین ترتیب پیروی می‌کنند.')
             ->columns([
+                IdColumn::make(),
                 ImageThumbnail::make(Product::IMAGE_GALLERY, 'product'),
                 TextColumn::make(Product::COLUMN_NAME_FA)->label('نام')->wrap(),
                 TextColumn::make('brand.name_fa')->label('برند'),

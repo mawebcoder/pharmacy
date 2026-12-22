@@ -81,6 +81,48 @@ final class GoogleTagManager
     }
 
     /**
+     * Every version of the container, newest first: id, name and its counts (version_headers).
+     *
+     * @return list<array{container_version_id: string, name: string, tags: int, triggers: int, variables: int, deleted: bool}>
+     *
+     * @throws SeoProposalRefused
+     */
+    public function versions(): array
+    {
+        $this->workspacePath();
+        $headers = (array) ($this->get($this->containerPath().'/version_headers')['containerVersionHeader'] ?? []);
+        $versions = array_map(fn (array $header): array => [
+            'container_version_id' => (string) ($header['containerVersionId'] ?? ''),
+            'name' => (string) ($header['name'] ?? ''),
+            'tags' => (int) ($header['numTags'] ?? 0),
+            'triggers' => (int) ($header['numTriggers'] ?? 0),
+            'variables' => (int) ($header['numVariables'] ?? 0),
+            'deleted' => (bool) ($header['deleted'] ?? false),
+        ], array_values($headers));
+        usort($versions, fn (array $a, array $b): int => (int) $b['container_version_id'] <=> (int) $a['container_version_id']);
+
+        return $versions;
+    }
+
+    /**
+     * The workspace's changes not yet published: each changed entity's kind, name and change (added, updated, deleted).
+     *
+     * @return list<array{kind: string, name: string, change: string}>
+     *
+     * @throws SeoProposalRefused
+     */
+    public function unpublishedChanges(): array
+    {
+        $changes = (array) ($this->get($this->workspacePath().'/status')['workspaceChange'] ?? []);
+
+        return array_values(array_map(function (array $change): array {
+            $kind = array_values(array_intersect(['tag', 'trigger', 'variable', 'folder', 'builtInVariable', 'client', 'template'], array_keys($change)))[0] ?? 'other';
+
+            return ['kind' => $kind, 'name' => (string) ($change[$kind]['name'] ?? $change[$kind]['type'] ?? ''), 'change' => (string) ($change['changeStatus'] ?? '')];
+        }, $changes));
+    }
+
+    /**
      * Creates one entity in the workspace and answers with its GTM id.
      *
      * @param  array<string, mixed>  $resource  the Tag Manager API body (with firingTriggerId for a tag)

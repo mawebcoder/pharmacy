@@ -12,6 +12,7 @@ use App\Modules\Payments\Filament\Resources\Refunds\Pages\ListRefunds;
 use App\Modules\Payments\Filament\Resources\Refunds\Pages\ViewRefund;
 use App\Modules\Payments\Filament\Resources\Refunds\Schemas\RefundInfolist;
 use App\Modules\Payments\Models\Payment;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\Toman;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -70,6 +71,7 @@ final class RefundResource extends Resource
         return $table
             ->defaultSort(Payment::COLUMN_ID, 'desc')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(Payment::COLUMN_CREATED_AT)
                     ->label('ثبت')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

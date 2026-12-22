@@ -13,6 +13,7 @@ use App\Modules\Catalog\Filament\Resources\FlashDeals\Pages\ListFlashDeals;
 use App\Modules\Catalog\Http\Requests\StoreFlashDealRequest;
 use App\Modules\Catalog\Models\FlashDeal;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
@@ -120,6 +121,7 @@ final class FlashDealResource extends Resource
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('variant.product'))
             ->defaultSort(FlashDeal::COLUMN_STARTS_AT, 'desc')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make('product')
                     ->label('محصول')
                     ->state(fn (FlashDeal $record): string => (string) $record->getVariant()?->getProduct()?->getNameFa())

@@ -9,6 +9,7 @@ use App\Modules\Content\Enums\ContactSubject;
 use App\Modules\Content\Filament\Resources\ContactMessages\Pages\ListContactMessages;
 use App\Modules\Content\Filament\Resources\ContactMessages\Pages\ViewContactMessage;
 use App\Modules\Content\Models\ContactMessage;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -99,6 +100,7 @@ final class ContactMessageResource extends Resource
         return $table
             ->defaultSort(ContactMessage::COLUMN_CREATED_AT, 'desc')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(ContactMessage::COLUMN_NAME)
                     ->label('فرستنده')
                     ->description(fn (ContactMessage $record): string => $record->getMobile())

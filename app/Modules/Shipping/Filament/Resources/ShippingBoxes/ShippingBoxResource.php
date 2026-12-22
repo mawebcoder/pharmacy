@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Shipping\Filament\Resources\ShippingBoxes;
 
 use App\Modules\Settings\Queries\StoreSettings;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Enums\BoxMovementReason;
@@ -100,6 +101,7 @@ final class ShippingBoxResource extends Resource
             ->paginated(false)
             ->description('از کوچک به بزرگ. بسته‌بندی کوچک‌ترین کارتنی را برمی‌دارد که همه کالاها در آن جا شوند و وزنش از حداکثر همان کارتن بیشتر نشود. کارتن شمارش‌شده‌ای که موجودی ندارد کنار گذاشته می‌شود. برای ثبت خرید یا اصلاح موجودی، روی کارتن بزنید.')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(ShippingBox::COLUMN_NAME)->label('نام'),
                 TextColumn::make('sizes')
                     ->label('ابعاد داخلی')

@@ -13,6 +13,7 @@ use App\Modules\Seo\Filament\Resources\AnalyticsEventProposals\Pages\ManageAnaly
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\AnalyticsEventProposal;
 use App\Modules\Seo\Models\MarketingAnalysis;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
@@ -70,6 +71,7 @@ final class AnalyticsEventProposalResource extends Resource
             ->defaultSort(AnalyticsEventProposal::COLUMN_PRIORITY)
             ->description('رویدادهای Google Analytics که مهارت hutana-analytics-events پیشنهاد داده است. رویداد تأییدشده را همان مهارت در کد سایت پیاده می‌کند و پس از انتشار «اجراشده» می‌شود.')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(AnalyticsEventProposal::COLUMN_PRIORITY)->label('اولویت')->sortable()->badge()
                     ->formatStateUsing(fn (int $state): string => PersianDigits::toPersian($state))
                     ->color(fn (int $state): string => match ($state) {

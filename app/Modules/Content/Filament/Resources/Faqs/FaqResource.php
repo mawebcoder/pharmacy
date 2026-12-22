@@ -11,6 +11,7 @@ use App\Modules\Content\Enums\FaqGroup;
 use App\Modules\Content\Filament\Resources\Faqs\Pages\ManageFaqs;
 use App\Modules\Content\Http\Requests\SaveFaqRequest;
 use App\Modules\Content\Models\Faq;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\CreateAction;
@@ -79,6 +80,7 @@ final class FaqResource extends Resource
             ->paginated(false)
             ->description('در هر گروه، ترتیب ردیف‌ها همان ترتیب صفحه «پرسش‌های متداول» است؛ با کشیدن جابه‌جا کنید.')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Faq::COLUMN_QUESTION)->label('پرسش')->searchable()->wrap(),
                 IconColumn::make(Faq::COLUMN_IS_ACTIVE)->label('نمایش')->boolean(),
             ])

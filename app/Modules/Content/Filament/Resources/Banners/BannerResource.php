@@ -13,6 +13,7 @@ use App\Modules\Content\Filament\Resources\Banners\Pages\ListBanners;
 use App\Modules\Content\Models\Banner;
 use App\Modules\Content\Queries\PageLinks;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -64,6 +65,7 @@ final class BannerResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('placements'))
             ->columns([
+                IdColumn::make(searchable: true),
                 ImageThumbnail::make(Banner::IMAGE_MOBILE, 'banner_mobile'),
                 TextColumn::make(Banner::COLUMN_TITLE)->label('عنوان')->searchable()->wrap(),
                 TextColumn::make(Banner::COLUMN_LINK_TYPE)

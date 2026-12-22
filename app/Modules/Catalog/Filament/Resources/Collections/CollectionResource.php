@@ -17,6 +17,7 @@ use App\Modules\Catalog\Http\Requests\StoreCollectionRequest;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Media\Filament\Forms\ImageUpload;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -179,6 +180,7 @@ final class CollectionResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('products'))
             ->columns([
+                IdColumn::make(searchable: true),
                 ImageThumbnail::make(ProductCollection::IMAGE_ICON, 'category_icon'),
                 TextColumn::make(ProductCollection::COLUMN_NAME_FA)
                     ->label('نام')

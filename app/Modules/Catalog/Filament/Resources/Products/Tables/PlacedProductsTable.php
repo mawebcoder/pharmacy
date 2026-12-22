@@ -11,6 +11,7 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
@@ -33,6 +34,7 @@ final class PlacedProductsTable
         return $table
             ->query(fn (): Builder => $products()->with(['brand', 'primaryCategory', 'primarySubcategory', 'media']))
             ->columns([
+                IdColumn::make(searchable: true),
                 ImageThumbnail::make(Product::IMAGE_GALLERY, 'product'),
                 TextColumn::make(Product::COLUMN_NAME_FA)
                     ->label('نام')

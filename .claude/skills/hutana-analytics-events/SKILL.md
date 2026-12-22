@@ -79,7 +79,9 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
 ## Workflow
 
 ### 1. Context
-- `marketing_get_context`: connected sources and the latest runs. Read the latest `analytics-attribution-cro`,
+- `marketing_get_context`: connected sources and the latest runs; then `marketing_refresh_google_reports` without
+  asking, so «رویدادهای دریافتی» (`/admin/marketing/analytics/events`: every event GA4 received, the site's 17 events
+  that never arrived, the key events) and «کانتینر زنده» show the current state. Cite those pages for what arrives. Read the latest `analytics-attribution-cro`,
   `google-stack-data-gatherer`, `product-ux-codebase-growth` and `hutana-analytics-events` runs with
   `marketing_get_analysis`, and `analytics_list_event_proposals` (every status) so you don't suggest an event twice:
   the server refuses an event that is already proposed, approved or applied (`already_proposed`).

@@ -7,6 +7,7 @@ namespace App\Modules\Cart\Filament\Resources\Coupons\RelationManagers;
 use App\Modules\Cart\Enums\CouponUsageStatus;
 use App\Modules\Cart\Models\CouponUsage;
 use App\Modules\Identity\Queries\CustomerLabels;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -40,6 +41,7 @@ final class CouponUsagesRelationManager extends RelationManager
     {
         return $table
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(CouponUsage::COLUMN_CREATED_AT)
                     ->label('زمان')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

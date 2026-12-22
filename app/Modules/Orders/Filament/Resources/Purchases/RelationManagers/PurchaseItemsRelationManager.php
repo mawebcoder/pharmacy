@@ -14,6 +14,7 @@ use App\Modules\Orders\Models\OrderPurchase;
 use App\Modules\Orders\Models\OrderPurchaseItem;
 use App\Modules\Orders\Support\PurchaseMargin;
 use App\Modules\Pricing\Queries\SupplierOptions;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use Closure;
@@ -65,6 +66,7 @@ final class PurchaseItemsRelationManager extends RelationManager
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('orderItem'))
             ->paginated(false)
             ->columns([
+                IdColumn::make(),
                 TextColumn::make('orderItem.'.OrderItem::COLUMN_PRODUCT_NAME)
                     ->label('کالا')
                     ->description(fn (OrderPurchaseItem $record): string => trim(($record->getOrderItem()->getVariantTitle() ?? '').' · '.$record->getOrderItem()->getSku(), ' ·').self::skuCommission($record->getOrderItem())),

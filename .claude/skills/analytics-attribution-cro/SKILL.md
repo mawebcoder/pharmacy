@@ -66,7 +66,11 @@ Every run of this skill ends by saving it on the server, so its page in the admi
 («بازاریابی» → آنالیتیکس و نرخ تبدیل, `/admin/marketing/skills/analytics-attribution-cro`) shows the new data. Follow
 `../hutana-marketing-analysis/references/save-run.md` exactly:
 
-1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs).
+1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs), then
+   `marketing_refresh_google_reports` without asking (refreshes the panel's eight GA4 pages and «کانتینر زنده»). In the
+   report, link the GA4 page behind each section (`/admin/marketing/analytics/overview`, `acquisition`, `pages`,
+   `products`, `funnel`, `events`, `audience`, `behavior`): your page keeps the diagnosis, those pages keep the live
+   figures.
 2. After the checks above, `marketing_save_analysis` with `skill: analytics-attribution-cro`, `idempotency_key:
    analytics-attribution-cro-<UTC timestamp>`, `run_key` when a `hutana-marketing-pipeline` pass gave you one, the areas (analytics, conversion), every
    source read with its window and `captured_at`, every unavailable source in `gaps`, the findings by section (observed

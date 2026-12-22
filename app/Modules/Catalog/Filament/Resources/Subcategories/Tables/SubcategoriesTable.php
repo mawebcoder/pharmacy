@@ -9,6 +9,7 @@ use App\Modules\Catalog\Data\SubcategoryData;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -30,6 +31,7 @@ final class SubcategoriesTable
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('category')->addSelect(['products_count' => self::productsCount()]))
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Subcategory::COLUMN_NAME_FA)
                     ->label('نام')
                     ->description(fn (Subcategory $record): ?string => $record->getNameEn())

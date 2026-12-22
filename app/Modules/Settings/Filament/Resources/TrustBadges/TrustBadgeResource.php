@@ -12,6 +12,7 @@ use App\Modules\Settings\Exceptions\TrustBadgeRefused;
 use App\Modules\Settings\Filament\Resources\TrustBadges\Pages\ManageTrustBadges;
 use App\Modules\Settings\Http\Requests\SaveTrustBadgeRequest;
 use App\Modules\Settings\Models\TrustBadge;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\CreateAction;
@@ -95,6 +96,7 @@ final class TrustBadgeResource extends Resource
             ->paginated(false)
             ->description('به همین ترتیب در پانویس همه صفحه‌ها نمایش داده می‌شوند؛ با کشیدن جابه‌جا کنید.')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(TrustBadge::COLUMN_TITLE)->label('عنوان'),
                 TextColumn::make('kind')
                     ->label('نوع')

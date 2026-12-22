@@ -24,7 +24,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('marketing_get_context')]
-#[Description('Read-only. Where the marketing panel («بازاریابی») stands before an analysis: which data sources the server can read (Search Console, GA4, Tag Manager and page speed yes or no), the latest saved Search Console snapshot for each period length (its id goes into marketing_save_analysis as search_console_snapshot_id), how many analyses are saved and suggestions per status, the latest run of every marketing skill and its page, the areas and statuses the save tools accept, and the panel pages.')]
+#[Description('Read-only. Where the marketing panel («بازاریابی») stands before an analysis: which data sources the server can read (Search Console, GA4, Tag Manager and page speed yes or no), the latest saved Search Console snapshot for each period length (its id goes into marketing_save_analysis as search_console_snapshot_id), the latest GA4 snapshot for each period length and GTM container read behind the panel\'s GA4 and Tag Manager pages (google_reports; refresh them with marketing_refresh_google_reports), how many analyses are saved and suggestions per status, the latest run of every marketing skill and its page, the areas and statuses the save tools accept, and the panel pages.')]
 #[IsReadOnly]
 final class MarketingGetContext extends SeoTool
 {
@@ -59,6 +59,7 @@ final class MarketingGetContext extends SeoTool
                 'pagespeed' => PageSpeed::isConfigured(),
             ],
             'search_console_snapshots' => $snapshots,
+            'google_reports' => MarketingRefreshGoogleReports::latest(),
             'analyses_count' => MarketingAnalysis::query()->count(),
             'latest_analysis' => $latest === null ? null : MarketingFacts::analysisSummary($latest),
             'skills' => array_map(function (MarketingSkill $skill): array {
@@ -81,6 +82,7 @@ final class MarketingGetContext extends SeoTool
                 ['label' => 'صفحات و فرصت‌ها', 'url' => url('/admin/marketing/pages')],
                 ['label' => 'ایندکس و نقشهٔ سایت', 'url' => url('/admin/marketing/indexing')],
                 ['label' => 'بخش‌بندی', 'url' => url('/admin/marketing/segments')],
+                ...array_map(fn (string $page): array => ['label' => $page::getNavigationLabel(), 'url' => $page::getUrl(panel: 'admin')], MarketingRefreshGoogleReports::PAGES),
             ],
         ]);
     }

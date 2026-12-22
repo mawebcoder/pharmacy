@@ -9,6 +9,7 @@ use App\Modules\Content\Filament\Resources\Menus\Pages\EditMenu;
 use App\Modules\Content\Filament\Resources\Menus\Pages\ListMenus;
 use App\Modules\Content\Filament\Resources\Menus\RelationManagers\MenuItemsRelationManager;
 use App\Modules\Content\Models\Menu;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -66,6 +67,7 @@ final class MenuResource extends Resource
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('items'))
             ->paginated(false)
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(Menu::COLUMN_LOCATION)
                     ->label('جایگاه')
                     ->formatStateUsing(fn (MenuLocation $state): string => $state->label())

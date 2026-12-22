@@ -8,6 +8,7 @@ use App\Modules\Locations\Actions\SetCityDelivery;
 use App\Modules\Locations\Data\CityDeliveryData;
 use App\Modules\Locations\Models\City;
 use App\Modules\Locations\Models\Province;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -30,6 +31,7 @@ final class CitiesTable
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('province'))
             ->description('شهرها و استان‌ها از فهرست تیپاکس می‌آیند (php artisan locations:import-tipax)؛ ارسال را برای شهرهایی که سفارش می‌گیرید فعال کنید.')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(City::COLUMN_NAME_FA)
                     ->label('شهر')
                     ->searchable()

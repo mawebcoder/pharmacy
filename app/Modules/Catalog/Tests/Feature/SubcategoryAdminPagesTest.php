@@ -12,6 +12,7 @@ use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Shared\Support\PersianDigits;
 use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
 use Spatie\Permission\Models\Role;
@@ -41,6 +42,17 @@ describe('as a super admin', function (): void {
             ->assertTableColumnStateSet('category.name_fa', 'مکمل‌ها', $vitamins)
             ->assertTableColumnStateSet('products_count', 3, $vitamins)
             ->assertTableColumnStateSet('products_count', 0, $empty);
+    });
+
+    it('shows each subcategory\'s id and finds exactly that subcategory when the id is searched', function (): void {
+        $subcategory = Subcategory::factory()->create();
+        $other = Subcategory::factory()->create();
+
+        livewire(ListSubcategories::class)
+            ->assertTableColumnFormattedStateSet('id', '#'.$subcategory->getId(), $subcategory)
+            ->searchTable('#'.PersianDigits::toPersian($subcategory->getId()))
+            ->assertCanSeeTableRecords([$subcategory])
+            ->assertCanNotSeeTableRecords([$other]);
     });
 
     it('moves a subcategory to another category from its edit page', function (): void {

@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Filament\Resources\AdminUsers\Tables;
 use App\Modules\Identity\Actions\ResetAdminTwoFactor;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
@@ -25,6 +26,7 @@ final class AdminUsersTable
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('roles'))
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(AdminUser::COLUMN_NAME)
                     ->label('نام')
                     ->searchable()

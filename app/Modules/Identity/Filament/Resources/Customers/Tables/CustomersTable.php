@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Filament\Resources\Customers\Tables;
 use App\Modules\Identity\Actions\SetCustomerBlocked;
 use App\Modules\Identity\Filament\Resources\Customers\CustomerResource;
 use App\Modules\Identity\Models\Customer;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\IranMobile;
 use App\Modules\Shared\Support\PersianNormalizer;
 use Filament\Actions\Action;
@@ -24,6 +25,7 @@ final class CustomersTable
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Customer::COLUMN_MOBILE)
                     ->label('موبایل')
                     ->extraAttributes(['dir' => 'ltr'])

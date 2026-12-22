@@ -9,6 +9,7 @@ use App\Modules\Catalog\Actions\SaveAttributeValue;
 use App\Modules\Catalog\Exceptions\AttributeChangeRefused;
 use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeValue;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -62,6 +63,7 @@ final class ValuesRelationManager extends RelationManager
             ->defaultSort(AttributeValue::COLUMN_SORT)
             ->paginated(false)
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(AttributeValue::COLUMN_VALUE_FA)->label('مقدار')->searchable(),
                 TextColumn::make('products_count')->label('محصولات')->numeric(),
             ])

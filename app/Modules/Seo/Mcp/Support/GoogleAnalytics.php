@@ -59,9 +59,23 @@ final class GoogleAnalytics
 
     private const string ADMIN_URL = 'https://analyticsadmin.googleapis.com/v1beta/properties/';
 
+    private bool $skipsCache = false;
+
     public static function isConfigured(): bool
     {
         return trim((string) config('services.google_analytics.property_id')) !== '' && self::credentials() !== '';
+    }
+
+    /**
+     * The same client, asking Google every time: for the marketing panel's «به‌روزرسانی از گوگل», which must not show
+     * the MCP tools' cached answers.
+     */
+    public function fresh(): self
+    {
+        $fresh = clone $this;
+        $fresh->skipsCache = true;
+
+        return $fresh;
     }
 
     public function propertyId(): string
@@ -213,7 +227,7 @@ final class GoogleAnalytics
     private function call(string $operation, callable $send, array $cacheKey): array
     {
         $key = self::cacheKey($this->propertyId(), $operation, $cacheKey);
-        $cached = Cache::get($key);
+        $cached = $this->skipsCache ? null : Cache::get($key);
 
         if (is_array($cached)) {
             return $cached;

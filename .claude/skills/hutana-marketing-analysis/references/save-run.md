@@ -8,6 +8,13 @@ shows the latest and keeps earlier runs under «اجراهای قبلی». These
 
 1. `marketing_get_context`: which sources are connected, the latest Search Console snapshot ids, and the latest run
    of every skill. Do this first.
+1b. `marketing_refresh_google_reports` right after, without asking (owner, 2026-12-19): it queues a fresh GA4 fetch
+   for every period and a fresh read of the GTM container, so the panel's GA4 pages (نمای کلی آنالیتیکس، منابع ورودی،
+   صفحه‌ها و ورودها، محصولات و فروش، قیف خرید، رویدادهای دریافتی، مخاطبان و دستگاه‌ها، فیلتر، جستجو و گفت‌وگو) and
+   «کانتینر زنده» are up to date after every skill run. It only re-reads Google into the panel and changes nothing on the
+   site, in GA4 or in GTM, so it is allowed in analysis mode and inside a pipeline pass. Once per pass is enough: in a
+   `hutana-marketing-pipeline` pass only its first skill calls it. Read GA4 itself with the ga4_* tools; the pages are
+   for people. A source it reports as `not_connected` goes in `gaps`.
 2. Gather and analyse (the skill's own checklist). Read-only.
 3. `marketing_save_analysis` with the payload below. Keep the `analysis_id` and `url` it answers with.
 4. Only if the skill makes suggestions: `marketing_save_suggestions` with that `analysis_id`. Every suggestion has a

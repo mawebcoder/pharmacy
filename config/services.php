@@ -95,6 +95,8 @@ return [
         'credentials' => env('GTM_CREDENTIALS'),
         'proxy' => env('GTM_PROXY'),
         'timeout_seconds' => 20,
+        // «کانتینر زنده» in the marketing panel: saved reads of the container are kept this many days (TagManagerSnapshot).
+        'snapshot_retention_days' => (int) env('GTM_SNAPSHOT_RETENTION_DAYS', 90),
     ],
 
     /*
@@ -116,6 +118,8 @@ return [
         'proxy' => env('GA4_PROXY'),
         'cache_minutes' => (int) env('GA4_CACHE_MINUTES', 60),
         'timeout_seconds' => 20,
+        // The marketing panel's GA4 pages: saved refreshes are kept this many days (AnalyticsSnapshot).
+        'snapshot_retention_days' => (int) env('GA4_SNAPSHOT_RETENTION_DAYS', 90),
     ],
 
     'slack' => [

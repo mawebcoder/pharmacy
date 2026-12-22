@@ -79,7 +79,10 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
 ## Workflow
 
 ### 1. Context
-`marketing_get_context` (connected sources; `tag_manager` is false until gtm_* tools exist), the latest
+`marketing_get_context` (connected sources), then `marketing_refresh_google_reports` without asking: it re-reads the
+container into «کانتینر زنده» (`/admin/marketing/tag-manager/live`: tags, triggers, variables, versions, unpublished
+changes, and for each site event the trigger and tag that carry it and how many GA4 received). That page is the
+container audit people read; this skill's page keeps the plan. Never a write to GTM (owner, 2026-12-15). The latest
 `hutana-tag-manager`, `hutana-analytics-events` and `analytics-attribution-cro` runs (`marketing_get_analysis`), and
 `analytics_list_event_proposals` (every status). If the server doesn't answer, say so and stop (skill
 `hutana-seo-mcp-setup`).

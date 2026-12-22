@@ -116,6 +116,181 @@ final class MarketingDataSources
     }
 
     /**
+     * The GA4 pages, which read the panel's own GA4 snapshots, not the MCP server.
+     *
+     * @param  'overview'|'acquisition'|'pages'|'products'|'funnel'|'events'|'audience'|'behavior'  $page
+     * @return DataSource
+     */
+    public static function googleAnalytics(string $page): array
+    {
+        $source = [
+            'سرور' => 'خود سرور اصلی هوتانا (همین پنل)، نه سرور MCP.',
+            'منبع' => self::GA4_API,
+            'به‌روزرسانی' => 'کار صف BuildAnalyticsSnapshot هر شب ساعت ۰۰:۱۵ به وقت ایران، هر بار که مهارتی از بازاریابی اجرا شود (ابزار marketing_refresh_google_reports)، یا دکمهٔ «به‌روزرسانی از گوگل». هر بار یک اسنپ‌شات در جدول analytics_snapshots ذخیره می‌شود و صفحه آخرین اسنپ‌شات آماده را برای بازه و مقایسهٔ انتخاب‌شده نشان می‌دهد. بازه دیروز تمام می‌شود.',
+            'مبلغ‌ها' => 'تومان، با برچسب USD در GA4 (GA4 ریال ندارد).',
+        ];
+        $session = [
+            self::field('جلسه', 'sessions', 'runReport metric', 'تعداد جلسه‌ها.'),
+            self::field('کاربر', 'activeUsers', 'runReport metric', 'کاربرهای فعال در بازه.'),
+            self::field('نرخ تعامل', 'engagementRate', 'runReport metric', 'engagedSessions ÷ sessions.'),
+            self::field('رویداد کلیدی', 'keyEvents', 'runReport metric', 'تعداد رویدادهای کلیدی (مثل purchase).'),
+            self::field('خرید', 'ecommercePurchases', 'runReport metric', 'تعداد رویدادهای purchase.'),
+            self::field('درآمد', 'purchaseRevenue', 'runReport metric', 'جمع value رویدادهای purchase، تومان.'),
+        ];
+        $items = [
+            self::field('دیده‌شدن', 'itemsViewed', 'runReport metric (item-scoped)', 'چند بار کالا در view_item آمد.'),
+            self::field('افزودن به سبد', 'itemsAddedToCart', 'runReport metric', 'تعداد کالا در add_to_cart.'),
+            self::field('تسویه', 'itemsCheckedOut', 'runReport metric', 'تعداد کالا در begin_checkout.'),
+            self::field('خرید', 'itemsPurchased', 'runReport metric', 'تعداد کالا در purchase.'),
+            self::field('درآمد کالا', 'itemRevenue', 'runReport metric', 'قیمت × تعداد کالاهای خریده‌شده، تومان.'),
+        ];
+
+        return match ($page) {
+            'overview' => [
+                'source' => [...$source, 'گزارش‌ها' => 'بدون بُعد (جمع کل) و بُعد date (روز به روز)، برای این دوره و دورهٔ مقایسه؛ «همین حالا» از runRealtimeReport، زنده و بدون ذخیره.'],
+                'fields' => [
+                    ...$session,
+                    self::field('بازدید صفحه', 'screenPageViews', 'runReport metric', 'تعداد باز شدن صفحه‌ها.'),
+                    self::field('افزودن به سبد', 'addToCarts', 'runReport metric', 'تعداد رویدادهای add_to_cart.'),
+                    self::field('نرخ تبدیل', 'sessionKeyEventRate', 'runReport metric', 'سهم جلسه‌های دارای رویداد کلیدی.'),
+                    self::field('میانگین سفارش', 'averagePurchaseRevenue', 'runReport metric', 'درآمد ÷ تعداد خرید، تومان.'),
+                    self::field('میانگین مدت جلسه', 'averageSessionDuration', 'runReport metric', 'ثانیه.'),
+                ],
+                'usage' => [
+                    'هفتگی' => 'هر هفته کارت‌ها را با دورهٔ قبل مقایسه کنید؛ افت جلسه را در «منابع ورودی» و افت خرید را در «قیف خرید» دنبال کنید.',
+                    'واقعیت فروش' => 'عدد فروش واقعی در پنل سفارش‌هاست؛ GA4 به خاطر مسدودکننده‌های تبلیغ و بستن صفحه کمی کمتر می‌شمارد. برای روند به GA4 تکیه کنید.',
+                ],
+            ],
+            'acquisition' => [
+                'source' => [...$source, 'ابعاد' => 'sessionDefaultChannelGroup (با مقایسه)، sessionSourceMedium و sessionCampaignName.'],
+                'fields' => [
+                    self::field('کانال', 'sessionDefaultChannelGroup', 'dimension', 'Organic Search، Direct، Referral، Organic Social و … .'),
+                    self::field('منبع / رسانه', 'sessionSourceMedium', 'dimension', 'مثل google / organic.'),
+                    self::field('کمپین', 'sessionCampaignName', 'dimension', 'مقدار utm_campaign لینک‌ها.'),
+                    ...$session,
+                ],
+                'usage' => [
+                    'تبلیغ و پیامک' => 'به لینک‌های پیامک و پست‌ها utm_source، utm_medium و utm_campaign بدهید تا نتیجهٔ هر کدام جدا در «کمپین» دیده شود.',
+                    'سئو' => 'جلسه‌های «جستجوی گوگل» را با کلیک‌های سرچ کنسول مقایسه کنید.',
+                ],
+            ],
+            'pages' => [
+                'source' => [...$source, 'ابعاد' => 'pagePath (همهٔ بازدیدها) و landingPage (نخستین صفحهٔ جلسه)، هر دو با مقایسه.'],
+                'fields' => [
+                    self::field('صفحه', 'pagePath', 'dimension', 'مسیر صفحه بدون دامنه.'),
+                    self::field('صفحهٔ ورود', 'landingPage', 'dimension', 'نخستین صفحهٔ جلسه.'),
+                    self::field('بازدید صفحه', 'screenPageViews', 'runReport metric', 'تعداد باز شدن.'),
+                    self::field('نرخ پرش', 'bounceRate', 'runReport metric', '۱ − نرخ تعامل.'),
+                    ...$session,
+                ],
+                'usage' => [
+                    'اول ورودها' => 'صفحه‌های ورود با جلسهٔ زیاد و تعامل کم را اول بهتر کنید؛ همان‌ها از سرچ کنسول و تبلیغ ترافیک می‌گیرند.',
+                ],
+            ],
+            'products' => [
+                'source' => [...$source, 'ابعاد' => 'itemId و itemName، itemBrand، itemCategory و itemListName (فقط این دوره).'],
+                'fields' => [
+                    self::field('محصول', 'itemId / itemName', 'item dimension', 'کد SKU و نام فارسی که سایت در items می‌فرستد.'),
+                    self::field('برند', 'itemBrand', 'item dimension', 'item_brand در رویدادها.'),
+                    self::field('دسته', 'itemCategory', 'item dimension', 'item_category (دستهٔ اصلی).'),
+                    self::field('فهرست', 'itemListName', 'item dimension', 'item_list_name، مثل category_2.'),
+                    ...$items,
+                    self::field('نمایش و کلیک در فهرست', 'itemsViewedInList / itemsClickedInList', 'runReport metric', 'از view_item_list و select_item.'),
+                ],
+                'usage' => [
+                    'محصول گیرکرده' => 'محصول پربازدید بی‌سبد را با قیمت رقیب، عکس و توضیح بررسی کنید.',
+                    'پرفروش' => 'پرفروش‌ها را در صفحهٔ اصلی و کالکشن‌ها نگه دارید و موجودی‌شان را زودتر سفارش دهید.',
+                ],
+            ],
+            'funnel' => [
+                'source' => [...$source, 'گزارش' => 'eventName با فیلتر رویدادهای قیف ('.implode('، ', AnalyticsSiteEvents::FUNNEL).')، جدا برای deviceCategory و sessionDefaultChannelGroup.'],
+                'fields' => [
+                    self::field('مرحله', 'eventName', 'dimension', 'یکی از رویدادهای قیف.'),
+                    self::field('کاربر', 'totalUsers', 'runReport metric', 'کاربرانی که دست‌کم یک بار آن رویداد را داشتند.'),
+                    self::field('رویداد', 'eventCount', 'runReport metric', 'تعداد بارهای آن رویداد.'),
+                    self::field('ماندن نسبت به قبل', 'users ÷ users(previous step)', 'محاسبهٔ پنل', 'سهم کاربرانی که از مرحلهٔ قبل به این مرحله رسیدند.'),
+                ],
+                'usage' => [
+                    'اولویت' => 'مرحلهٔ «بیشترین ریزش» در «تحلیل» را اول بهتر کنید و بعد از دو هفته دوباره نگاه کنید.',
+                ],
+            ],
+            'events' => [
+                'source' => [...$source, 'گزارش‌ها' => 'eventName با مقایسه، و فهرست رویدادهای کلیدی از Admin API (keyEvents).'],
+                'fields' => [
+                    self::field('رویداد', 'eventName', 'dimension', 'نام رویداد در GA4.'),
+                    self::field('تعداد', 'eventCount', 'runReport metric', 'بارهای دریافت.'),
+                    self::field('کاربر', 'totalUsers', 'runReport metric', 'کاربرانی که آن رویداد را داشتند.'),
+                    self::field('برای هر کاربر', 'eventCountPerUser', 'runReport metric', 'میانگین بار برای هر کاربر.'),
+                    self::field('منشأ', 'origin', 'پنل (AnalyticsSiteEvents)', 'site = از کد هوتانا، automatic = خود GA4، other = ناشناخته.'),
+                    self::field('کلیدی', 'keyEvents', 'Admin API', 'آیا در GA4 تبدیل حساب می‌شود.'),
+                ],
+                'usage' => [
+                    'پس از تغییر GTM' => 'بعد از هر انتشار در GTM، «به‌روزرسانی از گوگل» بزنید و ستون‌های قرمز «رویدادهای سایت هوتانا» را بررسی کنید.',
+                    'پیشنهادها' => 'رویدادهای رسیده را در «پیشنهاد رویدادها» اجراشده علامت بزنید.',
+                ],
+            ],
+            'audience' => [
+                'source' => [...$source, 'ابعاد' => 'deviceCategory (با مقایسه)، newVsReturning، city، country، operatingSystem، browser، hour و dayOfWeek.'],
+                'fields' => [
+                    self::field('دستگاه', 'deviceCategory', 'dimension', 'mobile، desktop یا tablet.'),
+                    self::field('تازه یا برگشتی', 'newVsReturning', 'dimension', 'new یا returning.'),
+                    self::field('شهر و کشور', 'city / country', 'dimension', 'از نشانی IP، تقریبی.'),
+                    self::field('سیستم‌عامل و مرورگر', 'operatingSystem / browser', 'dimension', 'مثل Android و Chrome.'),
+                    self::field('ساعت و روز', 'hour / dayOfWeek', 'dimension', 'به وقت پراپرتی؛ dayOfWeek صفر یعنی یکشنبه.'),
+                    ...$session,
+                ],
+                'usage' => [
+                    'زمان‌بندی' => 'پیامک‌ها و پست‌ها را کمی پیش از شلوغ‌ترین ساعت بفرستید.',
+                ],
+            ],
+            'behavior' => [
+                'source' => [...$source, 'ابعاد' => 'بعدهای سفارشی customEvent:filter_type، customEvent:filter_value، customEvent:item_list_id و customEvent:method (پس از ثبت در GA4)، و searchTerm از view_search_results.'],
+                'fields' => [
+                    self::field('نوع فیلتر', 'customEvent:filter_type', 'custom dimension', 'brand، tag، attribute، price، in_stock، discount، flash_deal.'),
+                    self::field('گزینهٔ فیلتر', 'customEvent:filter_value', 'custom dimension', 'شناسه‌ها یا بازه؛ هرگز متن آزاد.'),
+                    self::field('فهرست', 'customEvent:item_list_id', 'custom dimension', 'فهرستی که فیلتر شد.'),
+                    self::field('روش', 'customEvent:method', 'custom dimension', 'whatsapp، telegram یا sms.'),
+                    self::field('عبارت جستجو', 'searchTerm', 'dimension', 'از پارامتر q نشانی جستجو (Enhanced measurement).'),
+                ],
+                'usage' => [
+                    'ثبت ابعاد' => 'اگر «تحلیل» می‌گوید بعد سفارشی ثبت نشده، در GA4 ← Admin ← Data display ← Custom definitions هر کدام را با Scope: Event بسازید.',
+                    'فیلترها' => 'فیلترهای پرکاربرد را در موبایل جلوتر بگذارید و فیلترهای بی‌استفاده را بررسی کنید.',
+                ],
+            ],
+        };
+    }
+
+    /**
+     * «کانتینر زنده»: the panel's own reads of the GTM container.
+     *
+     * @return DataSource
+     */
+    public static function tagManager(): array
+    {
+        return [
+            'source' => [
+                'سرور' => 'خود سرور اصلی هوتانا (همین پنل)، فقط خواندن از GTM.',
+                'منبع' => 'Tag Manager API v2 (tagmanager.googleapis.com)، کانتینر GTM-MSTTDHZP: workspaces (tags، triggers، variables، built_in_variables، status)، versions:live و version_headers؛ با حساب سرویس سرچ کنسول. شمار رسیده‌ها از آخرین اسنپ‌شات ۲۸ روزهٔ GA4.',
+                'به‌روزرسانی' => 'کار صف BuildTagManagerSnapshot هر شب ساعت ۰۰:۱۵، هر بار که مهارتی از بازاریابی اجرا شود، یا دکمهٔ «به‌روزرسانی از گوگل». در جدول tag_manager_snapshots ذخیره می‌شود. این صفحه هیچ‌چیز را در GTM تغییر نمی‌دهد.',
+            ],
+            'fields' => [
+                self::field('تگ', 'tag: name, type (googtag، gaawe، html), firingTriggerId, paused', 'Tag Manager API', 'کاری که GTM انجام می‌دهد و تریگرهایش.'),
+                self::field('نام رویداد تگ', 'parameter eventName', 'gaawe', 'نامی که به GA4 فرستاده می‌شود؛ {{Event}} یعنی همان نام رویداد سایت.'),
+                self::field('دادهٔ فروشگاهی', 'parameter sendEcommerceData', 'gaawe', 'روشن یعنی محصول‌ها و مبلغ از بلوک ecommerce فرستاده می‌شود.'),
+                self::field('تریگر', 'trigger: name, type, customEventFilter (equals، matchRegex)', 'Tag Manager API', 'کی تگ اجرا شود.'),
+                self::field('متغیر', 'variable: name, type (v = Data Layer), parameter name', 'Tag Manager API', 'کلیدی که از dataLayer خوانده می‌شود.'),
+                self::field('نسخهٔ منتشرشده', 'versions:live → containerVersionId, name', 'Tag Manager API', 'آنچه بازدیدکننده‌ها الان می‌گیرند.'),
+                self::field('تغییر منتشرنشده', 'workspaces.getStatus → workspaceChange', 'Tag Manager API', 'تغییرهای فضای کاری که هنوز منتشر نشده‌اند.'),
+                self::field('رسیده به GA4', 'eventCount (28 روز)', 'اسنپ‌شات GA4', 'چند بار آن رویداد به GA4 رسید.'),
+            ],
+            'usage' => [
+                'پس از هر انتشار' => 'بعد از Publish در GTM، «به‌روزرسانی از گوگل» بزنید و پوشش رویدادها را نگاه کنید؛ رویداد قرمز تگ ندارد.',
+                'بازگشت' => 'اگر نسخهٔ تازه مشکل داشت، در GTM ← Versions نسخهٔ قبلی را دوباره منتشر کنید.',
+            ],
+        ];
+    }
+
+    /**
      * A marketing skill's page: the run the skill saved through the MCP server.
      *
      * @return DataSource

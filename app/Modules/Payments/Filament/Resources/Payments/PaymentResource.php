@@ -10,6 +10,7 @@ use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Enums\PaymentKind;
 use App\Modules\Payments\Filament\Resources\Payments\Pages\ListPayments;
 use App\Modules\Payments\Models\Payment;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use BackedEnum;
@@ -54,6 +55,7 @@ final class PaymentResource extends Resource
         return $table
             ->defaultSort(Payment::COLUMN_VERIFIED_AT, 'desc')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Payment::COLUMN_VERIFIED_AT)
                     ->label('زمان پرداخت')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

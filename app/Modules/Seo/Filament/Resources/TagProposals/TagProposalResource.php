@@ -14,6 +14,7 @@ use App\Modules\Seo\Enums\TagProposalAction;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Filament\Resources\TagProposals\Pages\ManageTagProposals;
 use App\Modules\Seo\Models\TagProposal;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -66,6 +67,7 @@ final class TagProposalResource extends Resource
             ->defaultSort(TagProposal::COLUMN_ID, 'desc')
             ->description('برچسب‌های پیشنهادی عامل سئو. تا تأیید نشوند چیزی در سایت تغییر نمی‌کند. چیزی حذف یا از محصولی برداشته نمی‌شود؛ فقط برچسب تازه ساخته یا به محصول افزوده می‌شود.')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(TagProposal::COLUMN_ACTION)->label('نوع')->badge()->formatStateUsing(fn (TagProposalAction $state): string => $state->label()),
                 TextColumn::make(TagProposal::COLUMN_NAME_FA)->label('برچسب')
                     ->getStateUsing(fn (TagProposal $record): string => $record->getNameFa() ?? (string) $record->getTag()?->getNameFa())

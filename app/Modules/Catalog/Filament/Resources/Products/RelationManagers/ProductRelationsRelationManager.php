@@ -11,6 +11,7 @@ use App\Modules\Catalog\Filament\Forms\ImageSelect;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductRelation;
 use App\Modules\Catalog\Queries\AdminOptions;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
@@ -58,6 +59,7 @@ final class ProductRelationsRelationManager extends RelationManager
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('relatedProduct'))
             ->columns([
+                IdColumn::make(),
                 TextColumn::make('relatedProduct.'.Product::COLUMN_NAME_FA)->label('محصول'),
                 TextColumn::make(ProductRelation::COLUMN_TYPE)
                     ->label('نوع ارتباط')

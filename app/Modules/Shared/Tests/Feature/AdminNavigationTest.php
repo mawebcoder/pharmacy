@@ -52,12 +52,12 @@ it('shows a super admin every page under its header, marketing grouped by Google
 
     expect($headers)->toHaveKeys(array_map(fn (NavigationItem $header): string => (string) $header->getLabel(), AdminNavigation::headers()))
         ->and($headers[AdminNavigation::MARKETING_SEARCH_CONSOLE])->toBe(['نمای کلی', 'کلمات کلیدی', 'صفحات و فرصت‌ها', 'ایندکس و نقشهٔ سایت', 'بخش‌بندی'])
-        ->and($headers[AdminNavigation::MARKETING_ANALYTICS])->toBe(['آنالیتیکس و نرخ تبدیل', 'رویدادهای آنالیتیکس', 'پیشنهاد رویدادها'])
+        ->and($headers[AdminNavigation::MARKETING_ANALYTICS])->toBe(['نمای کلی آنالیتیکس', 'منابع ورودی', 'صفحه‌ها و ورودها', 'محصولات و فروش', 'قیف خرید', 'رویدادهای دریافتی', 'مخاطبان و دستگاه‌ها', 'فیلتر، جستجو و گفت‌وگو', 'آنالیتیکس و نرخ تبدیل', 'رویدادهای آنالیتیکس', 'پیشنهاد رویدادها'])
         ->and($headers[AdminNavigation::MARKETING_TRENDS])->toBe(['روندهای گوگل'])
         ->and($headers[AdminNavigation::MARKETING_AI])->toBe(['دیده‌شدن در هوش مصنوعی'])
         ->and($headers[AdminNavigation::MARKETING_INTERNAL_LINKS])->toBe(['لینک‌سازی داخلی'])
         ->and($headers[AdminNavigation::MARKETING_CONTENT])->toBe(['راهنماهای آموزشی', 'پیشنهاد راهنماها'])
-        ->and($headers[AdminNavigation::MARKETING_TAG_MANAGER])->toBe(['کانتینر تگ منیجر', 'تغییرات تگ منیجر'])
+        ->and($headers[AdminNavigation::MARKETING_TAG_MANAGER])->toBe(['کانتینر زنده', 'کانتینر تگ منیجر', 'تغییرات تگ منیجر'])
         ->and($headers[AdminNavigation::CATALOG_TAXONOMY])->toBe(['دسته‌بندی‌ها', 'زیردسته‌ها', 'برندها'])
         ->and($headers[AdminNavigation::SYSTEM_ACCESS])->toContain('مدیران', 'نقش‌ها');
 });

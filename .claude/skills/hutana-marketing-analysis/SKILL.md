@@ -80,7 +80,8 @@ in `gaps` and don't fetch Trends here.
 ## Steps
 
 1. **Context.** `marketing_get_context`: connected sources, the latest Search Console snapshot ids and every skill's
-   latest run. Anything not connected goes in `gaps` (GA4 when `sources.ga4` is false; Tag Manager when
+   latest run; outside a pipeline pass, then `marketing_refresh_google_reports` without asking (the panel's GA4 pages
+   and «کانتینر زنده»). Anything not connected goes in `gaps` (GA4 when `sources.ga4` is false; Tag Manager when
    `sources.tag_manager` is false).
 2. **Gather, read-only, one source at a time** (skip what an earlier run of this pass already has):
    - Search Console: `seo_detect_content_decay`, `seo_find_striking_distance`, `seo_find_ctr_anomalies`,

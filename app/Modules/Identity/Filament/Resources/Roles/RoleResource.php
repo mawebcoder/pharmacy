@@ -9,6 +9,7 @@ use App\Modules\Identity\Filament\Resources\Roles\Pages\CreateRole;
 use App\Modules\Identity\Filament\Resources\Roles\Pages\EditRole;
 use App\Modules\Identity\Filament\Resources\Roles\Pages\ListRoles;
 use App\Modules\Identity\Filament\Resources\Roles\Pages\ViewRole;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource as ShieldRoleResource;
 use Filament\Actions\DeleteAction;
@@ -34,6 +35,7 @@ final class RoleResource extends ShieldRoleResource
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make('name')
                     ->label('نقش')
                     ->weight(FontWeight::Medium)
