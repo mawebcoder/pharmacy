@@ -8,11 +8,14 @@ use App\Modules\Catalog\Filament\Resources\Categories\Pages\EditCategory;
 use App\Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use App\Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
 use App\Modules\Catalog\Filament\Resources\Subcategories\Pages\EditSubcategory;
+use App\Modules\Catalog\Filament\Resources\Tags\Pages\CreateTag;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Catalog\Models\Tag;
+use App\Modules\Catalog\Queries\AdminOptions;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Media\Actions\AttachImage;
 use Filament\Actions\EditAction;
@@ -49,6 +52,25 @@ describe('admin forms', function (): void {
             ->assertHasFormErrors([Brand::IMAGE_LOGO]);
 
         expect(Brand::query()->count())->toBe(0);
+    });
+
+    it('uploads a tag photo with the tag and shows it in the home widget\'s tag picker', function (): void {
+        livewire(CreateTag::class)
+            ->fillForm([Tag::COLUMN_NAME_FA => 'کلاژن', Tag::COLUMN_TYPE => 'nutrient', Tag::IMAGE_PHOTO => testImage(256, 256, 'jpg')])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $tag = Tag::query()->sole();
+
+        expect($tag->getPhoto()?->isReady())->toBeTrue()
+            ->and(app(AdminOptions::class)->withImages('tag', [$tag->getId() => 'کلاژن'])[$tag->getId()])->toContain($tag->getPhoto()->url(96, 'webp'));
+    });
+
+    it('rejects a tag photo that is not square', function (): void {
+        livewire(CreateTag::class)
+            ->fillForm([Tag::COLUMN_NAME_FA => 'کلاژن', Tag::COLUMN_TYPE => 'nutrient', Tag::IMAGE_PHOTO => testImage(400, 256, 'jpg')])
+            ->call('create')
+            ->assertHasFormErrors([Tag::IMAGE_PHOTO]);
     });
 
     it('has no image fields in the category and subcategory forms', function (): void {

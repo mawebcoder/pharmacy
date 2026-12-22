@@ -42,7 +42,7 @@ final readonly class HomeItems
      */
     public function tags(array $ids): Collection
     {
-        return $this->inOrder(Tag::query(), $ids, withImages: false);
+        return $this->inOrder(Tag::query(), $ids);
     }
 
     public function collection(int $id): ?ProductCollection

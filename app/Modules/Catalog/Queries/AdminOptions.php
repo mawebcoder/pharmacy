@@ -20,13 +20,13 @@ use Illuminate\Database\Eloquent\Builder;
  * by SKU: one option per SKU (key: the variant id) showing the product name and, below it, the SKU title, code and
  * id; matched by product name, SKU code or id. Use productIdsOfSkus() to save the products.
  * Types: sku, brand, category, collection, tag. Categories and subcategories show their name only: they take no
- * images (owner, 2026-12-03).
+ * images (owner, 2026-12-03). Tags show their photo (owner, 2026-12-23).
  */
 final readonly class AdminOptions
 {
     private const int LIMIT = 20;
 
-    private const array TYPES_WITHOUT_IMAGES = ['category', 'subcategory', 'tag'];
+    private const array TYPES_WITHOUT_IMAGES = ['category', 'subcategory'];
 
     /**
      * @return array<int, string> id => option HTML
@@ -186,7 +186,7 @@ final readonly class AdminOptions
             'category' => [Category::query(), fn (): null => null, 0],
             'subcategory' => [Subcategory::query(), fn (): null => null, 0],
             'collection' => [ProductCollection::query(), fn (ProductCollection $collection): ?\App\Modules\Media\Contracts\StoredImage => $collection->getIcon(), 96],
-            'tag' => [Tag::query(), fn (): null => null, 0],
+            'tag' => [Tag::query(), fn (Tag $tag): ?\App\Modules\Media\Contracts\StoredImage => $tag->getPhoto(), 96],
             default => [null, null, 0],
         };
 

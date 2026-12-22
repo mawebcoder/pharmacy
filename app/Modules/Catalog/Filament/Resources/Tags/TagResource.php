@@ -16,6 +16,8 @@ use App\Modules\Catalog\Filament\Resources\Tags\Pages\ListTags;
 use App\Modules\Catalog\Http\Requests\StoreTagRequest;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Catalog\Queries\NeedMenu;
+use App\Modules\Media\Filament\Forms\ImageUpload;
+use App\Modules\Media\Filament\Tables\ImageThumbnail;
 use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
@@ -46,7 +48,8 @@ use UnitEnum;
 /**
  * Tags (roadmap S11, D15.3): nutrient and need shortcuts shown as chips and a listing filter, each with an intro and
  * its own SEO title and description (owner, 2026-12-10). Featured ones are suggested on the search page and on other
- * tags' pages; the home page shows the tags its «برچسب‌ها» widget picks. No icon (owner, 2026-12-10).
+ * tags' pages; the home page shows the tags its «برچسب‌ها» widget picks, with their photos (owner, 2026-12-23). No icon
+ * (owner, 2026-12-10).
  */
 final class TagResource extends Resource
 {
@@ -114,6 +117,11 @@ final class TagResource extends Resource
                             ->default(0)
                             ->rules(fn (?Tag $record): array => $rules($record, Tag::COLUMN_SORT)),
                     ]),
+                Section::make('تصویر')
+                    ->description('تصویر مربعی که در ویجت «برچسب‌ها»ی صفحه اصلی کنار نام برچسب نمایش داده می‌شود (اختیاری).')
+                    ->schema([
+                        ImageUpload::make(Tag::IMAGE_PHOTO, 'tag_image')->label('تصویر'),
+                    ]),
                 Section::make('معرفی')
                     ->schema([
                         DescriptionEditor::make(Tag::COLUMN_DESCRIPTION, maxLength: 5000),
@@ -141,6 +149,7 @@ final class TagResource extends Resource
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('products'))
             ->columns([
                 IdColumn::make(searchable: true),
+                ImageThumbnail::make(Tag::IMAGE_PHOTO, 'tag_image'),
                 TextColumn::make(Tag::COLUMN_NAME_FA)
                     ->label('نام')
                     ->description(fn (Tag $record): ?string => $record->getNameEn())
