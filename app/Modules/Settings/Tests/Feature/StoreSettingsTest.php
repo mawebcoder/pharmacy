@@ -23,16 +23,16 @@ beforeEach(function (): void {
 
 it('uses the defaults until the admin saves, then the saved values, typed in toman', function (): void {
     $settings = app(StoreSettings::class);
-    $before = [$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold()];
+    $before = [$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold(), $settings->shippingHandlingFee()];
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
 
     livewire(StoreSettingsPage::class)
-        ->fillForm(['max_quantity_per_order' => 4, 'free_shipping_threshold' => '750,000'])
+        ->fillForm(['max_quantity_per_order' => 4, 'free_shipping_threshold' => '750,000', 'shipping_handling_fee' => '20,000'])
         ->call('save')
         ->assertNotified('تنظیمات ذخیره شد.');
 
-    expect($before)->toBe([10, 5_000_000])
-        ->and([$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold()])->toBe([4, 7_500_000]);
+    expect($before)->toBe([10, 5_000_000, 0])
+        ->and([$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold(), $settings->shippingHandlingFee()])->toBe([4, 7_500_000, 200_000]);
 });
 
 it('saves the WhatsApp number normalised, refuses one that is not a mobile and builds the chat link', function (): void {

@@ -191,6 +191,25 @@ describe('the calculator', function (): void {
         expect(array_map(fn (ShippingOptionData $option): int => $option->price, $options))->toBe([460_000, 660_000]);
     });
 
+    it('adds the handling fee after the markup and before rounding', function (): void {
+        fakeTipaxPricing();
+        app(SaveStoreSettings::class)([StoreSettings::SHIPPING_MARKUP_PERCENT => 10, StoreSettings::SHIPPING_HANDLING_FEE => 200_000]);
+
+        $options = app(ShippingPriceCalculator::class)->options(priceRequest([pricedParcel(1350, 12_500_000)]));
+
+        // Same day 453,579.5 + 200,000 → 660,000; express 657,800 + 200,000 → 860,000.
+        expect(array_map(fn (ShippingOptionData $option): int => $option->price, $options))->toBe([660_000, 860_000]);
+    });
+
+    it('adds the handling fee to the flat rate when Tipax fails', function (): void {
+        fakeTipaxPricing(pricingStatus: 500);
+        app(SaveStoreSettings::class)([StoreSettings::SHIPPING_HANDLING_FEE => 200_000]);
+
+        $options = app(ShippingPriceCalculator::class)->options(priceRequest([pricedParcel(1350, 12_500_000)]));
+
+        expect([$options[0]->key, $options[0]->price])->toBe(['flat', 700_000]);
+    });
+
     it('asks Tipax once for the same route and packing while the prices are kept', function (): void {
         fakeTipaxPricing();
         $calculator = app(ShippingPriceCalculator::class);

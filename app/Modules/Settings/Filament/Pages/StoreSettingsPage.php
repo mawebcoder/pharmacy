@@ -80,6 +80,7 @@ final class StoreSettingsPage extends Page
             'shipping_flat_rate' => $settings->shippingFlatRate(),
             'shipping_origin_city_id' => $settings->shippingOriginCityId(),
             'shipping_markup_percent' => $settings->shippingMarkupPercent(),
+            'shipping_handling_fee' => $settings->shippingHandlingFee(),
             ...array_combine(array_map(fn (string $key): string => 'sender_'.$key, array_keys($settings->shippingSender())), $settings->shippingSender()),
             'tipax_pack_type' => $settings->tipaxCode(StoreSettings::TIPAX_PACK_TYPE) ?? (int) config('shipping.tipax.pricing.pack_type'),
             'tipax_packing_id' => $settings->tipaxCode(StoreSettings::TIPAX_PACKING_ID) ?? (int) config('shipping.tipax.pricing.packing_id'),
@@ -184,6 +185,11 @@ final class StoreSettingsPage extends Page
                             ->maxValue(StoreSettings::MAX_SHIPPING_MARKUP_PERCENT)
                             ->required()
                             ->helperText('این درصد به قیمت تیپاکس اضافه می‌شود، مثلاً برای اختلاف با قیمت باجه؛ صفر یعنی همان قیمت تیپاکس.'),
+                        TextInput::make('shipping_handling_fee')
+                            ->label('هزینه بسته‌بندی و ارسال به تیپاکس')
+                            ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
+                            ->required()
+                            ->helperText('این مبلغ ثابت برای جعبه، بسته‌بندی و رساندن بسته به شعبه تیپاکس به هزینه ارسال هر سفارش اضافه می‌شود (بعد از درصد بالا و پیش از گرد کردن، و به «هزینه ارسال ثابت» هم)؛ مشتری فقط یک «هزینه ارسال» می‌بیند و با ارسال رایگان این مبلغ هم رایگان است. صفر یعنی چیزی اضافه نشود.'),
                         TextInput::make('shipping_flat_rate')
                             ->label('هزینه ارسال ثابت')
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
@@ -360,6 +366,7 @@ final class StoreSettingsPage extends Page
             StoreSettings::SHIPPING_FLAT_RATE => (int) $data['shipping_flat_rate'],
             StoreSettings::SHIPPING_ORIGIN_CITY_ID => (int) ($data['shipping_origin_city_id'] ?? 0),
             StoreSettings::SHIPPING_MARKUP_PERCENT => (int) $data['shipping_markup_percent'],
+            StoreSettings::SHIPPING_HANDLING_FEE => (int) $data['shipping_handling_fee'],
             StoreSettings::SHIPPING_SENDER_NAME => trim(strip_tags((string) ($data['sender_name'] ?? ''))),
             StoreSettings::SHIPPING_SENDER_MOBILE => IranMobile::normalize((string) ($data['sender_mobile'] ?? '')) ?? '',
             StoreSettings::SHIPPING_SENDER_ADDRESS => trim(strip_tags((string) ($data['sender_address'] ?? ''))),

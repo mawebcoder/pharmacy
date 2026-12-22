@@ -15,9 +15,10 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * The context of the shipping price strategies (roadmap S34, strategy pattern; owner 2026-11-18): asks every strategy
- * that supports the request, keeps each one's answer for a while per route and packing, adds the store's markup to
- * the services' prices and rounds them up, and offers all options cheapest first. When no strategy answers, the
- * fallbacks are tried in order (the rate table «نرخ ارسال جایگزین», then the flat rate; S31, owner 2026-11-19).
+ * that supports the request, keeps each one's answer for a while per route and packing, adds the store's markup and
+ * handling fee to the services' prices and rounds them up, and offers all options cheapest first. When no strategy
+ * answers, the fallbacks are tried in order (the rate table «نرخ ارسال جایگزین», then the flat rate; S31, owner
+ * 2026-11-19), with the handling fee added too (owner, 2026-12-22).
  */
 final readonly class ShippingPriceCalculator
 {
@@ -52,18 +53,20 @@ final readonly class ShippingPriceCalculator
             }
         }
 
+        $handlingFee = $this->settings->shippingHandlingFee();
+
         if ($options === []) {
             foreach ($this->fallbacks as $fallback) {
                 if ($fallback->supports($request) && ($fallbackOptions = $fallback->options($request)) !== []) {
-                    return $fallbackOptions;
+                    return array_map(fn (ShippingOptionData $option): ShippingOptionData => $option->withPrice($option->price + $handlingFee), $fallbackOptions);
                 }
             }
 
-            return [FlatRateShippingPrice::option($this->settings->shippingFlatRate())];
+            return [FlatRateShippingPrice::option($this->settings->shippingFlatRate() + $handlingFee)];
         }
 
         $markup = $this->settings->shippingMarkupPercent();
-        $options = array_map(fn (ShippingOptionData $option): ShippingOptionData => $option->withPrice($this->rounded($option->price * (100 + $markup) / 100)), $options);
+        $options = array_map(fn (ShippingOptionData $option): ShippingOptionData => $option->withPrice($this->rounded($option->price * (100 + $markup) / 100 + $handlingFee)), $options);
         usort($options, fn (ShippingOptionData $a, ShippingOptionData $b): int => $a->price <=> $b->price);
 
         return $options;

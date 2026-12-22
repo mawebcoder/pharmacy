@@ -54,6 +54,9 @@ final readonly class StoreSettings
 
     public const string SHIPPING_MARKUP_PERCENT = 'shipping.markup_percent';
 
+    /** Rial added to every order's shipping price for boxing and the trip to the Tipax branch (owner, 2026-12-22). */
+    public const string SHIPPING_HANDLING_FEE = 'shipping.handling_fee';
+
     /**
      * Who sends the parcels and from where, for registering them with Tipax (S35, owner 2026-11-19).
      */
@@ -162,6 +165,7 @@ final readonly class StoreSettings
         self::SHIPPING_FLAT_RATE => 500_000,
         self::SHIPPING_ORIGIN_CITY_ID => null,
         self::SHIPPING_MARKUP_PERCENT => 0,
+        self::SHIPPING_HANDLING_FEE => 0,
         self::SHIPPING_SENDER_NAME => '',
         self::SHIPPING_SENDER_MOBILE => '',
         self::SHIPPING_SENDER_ADDRESS => '',
@@ -255,6 +259,15 @@ final readonly class StoreSettings
     public function shippingMarkupPercent(): int
     {
         return min(self::MAX_SHIPPING_MARKUP_PERCENT, max(0, (int) $this->get(self::SHIPPING_MARKUP_PERCENT)));
+    }
+
+    /**
+     * The fixed amount (rial) added to every shipping price, Tipax's or a fallback's, for the box, packing and the trip
+     * to the Tipax branch (owner, 2026-12-22); free shipping waives it with the rest of the price.
+     */
+    public function shippingHandlingFee(): int
+    {
+        return max(0, (int) $this->get(self::SHIPPING_HANDLING_FEE));
     }
 
     /**

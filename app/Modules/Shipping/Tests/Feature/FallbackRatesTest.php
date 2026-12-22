@@ -73,6 +73,13 @@ it('charges the flat rate while the table is empty', function (): void {
     expect(fallbackPrice(1262, [800]))->toBe(['flat', 500_000]);
 });
 
+it('adds the handling fee to the table\'s price', function (): void {
+    $this->seed(ShippingFallbackRatesSeeder::class);
+    app(SaveStoreSettings::class)([StoreSettings::SHIPPING_HANDLING_FEE => 200_000]);
+
+    expect(fallbackPrice(1199, [800]))->toBe(['fallback_table', 1_100_000]);
+});
+
 it('seeds the starting bands once and keeps the admin\'s edits', function (): void {
     $this->seed(ShippingFallbackRatesSeeder::class);
     ShippingFallbackRate::query()->where(ShippingFallbackRate::COLUMN_MAX_WEIGHT_G, 1000)->update([ShippingFallbackRate::COLUMN_SAME_CITY_PRICE => 750_000]);
