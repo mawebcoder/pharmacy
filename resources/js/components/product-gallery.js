@@ -1,6 +1,5 @@
 import Swiper from 'swiper';
 import { Keyboard } from 'swiper/modules';
-import 'swiper/css';
 
 const persianDigits = (value) => String(value).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit]);
 
