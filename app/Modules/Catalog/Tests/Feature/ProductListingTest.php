@@ -397,6 +397,19 @@ it('shows 20 products, loads 20 more as the shopper scrolls, and starts again at
     $listing->set('inStock', true)->assertSet('shown', 20);
 });
 
+it('shows the product count in the toolbar only once a filter is applied', function (): void {
+    sellable([Product::COLUMN_NAME_FA => 'کرم']);
+    sellable([Product::COLUMN_NAME_FA => 'شامپو']);
+    indexProductsForSearch();
+    $toolbar = fn ($listing): string => str($listing->html())->after('aria-live="polite"')->before('</p>')->toString();
+
+    $listing = Livewire::test(ProductListingComponent::class);
+    expect($toolbar($listing))->not->toContain('کالا');
+
+    $listing->set('inStock', true);
+    expect($toolbar($listing))->toContain('۲ کالا');
+});
+
 it('opens ?page=N at its own 20, numbers each further 20 and brings the earlier pages back on request', function (): void {
     foreach (range(1, 45) as $number) {
         sellable([Product::COLUMN_NAME_FA => "محصول {$number}"]);
