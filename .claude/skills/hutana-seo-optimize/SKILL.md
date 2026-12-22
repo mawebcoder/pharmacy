@@ -166,20 +166,24 @@ and unique; internal links to indexable site paths with descriptive anchors; no 
 
 ### 3a. Analysis mode: save the suggestions; fix mode: apply in gates
 **Analysis mode** stops here: save the batch as suggestions (one per record, every field's before and after and the
-data behind it in `before`, `after` and `detail`), ask nothing, and reply. Steps 1–6 run only in fix mode, for the
+data behind it in `before`, `after` and `detail`), ask nothing, and reply. Steps 1–7 run only in fix mode, for the
 suggestion the user gave:
 
-1. **Show the batch in chat:** a table per record type with id, URL, field, before, after, characters and the data
+1. **Edit first:** run `hutana-article-editor` (`../hutana-article-editor/SKILL.md`; owner, 2026-12-22) on every
+   description, page body, SEO title and meta in the batch (the record's `--type`, its main phrase, `--ymyl` for health
+   records): human voice, same facts, every SEO rule checked. Show only the edited texts, with its checklist. After the
+   user's edits, run it again before showing them.
+2. **Show the batch in chat:** a table per record type with id, URL, field, before, after, characters and the data
    behind it; YMYL rows marked «نیاز به بازبینی داروساز». Ask with AskUserQuestion: all, a subset, or changes.
-2. **Stage** the agreed rows with `seo_stage_metadata_update` (≤ 20 items a call; one `rationale` each, with the
+3. **Stage** the agreed rows with `seo_stage_metadata_update` (≤ 20 items a call; one `rationale` each, with the
    query or check behind it). Refusals (`field_not_allowed`, `length_out_of_range`, `ymyl_claim`, `link_invalid`,
    `duplicate_value`, `unverified_fact`, `pending_exists`) are fixed and restaged, never forced.
-3. **Show the staged ids** (`seo_list_proposals`) and ask for the yes to exactly those ids.
-4. **Apply** with `seo_apply_proposals` (≤ 20 a call), with the pharmacist's `review_note` for YMYL ids. A `stale`
+4. **Show the staged ids** (`seo_list_proposals`) and ask for the yes to exactly those ids.
+5. **Apply** with `seo_apply_proposals` (≤ 20 a call), with the pharmacist's `review_note` for YMYL ids. A `stale`
    answer means the field changed since staging: re-read and restage.
-5. **Verify** each applied page with `seo_audit_onpage_and_links` on its URL: the new `<title>` (with « | هوتانا»),
+6. **Verify** each applied page with `seo_audit_onpage_and_links` on its URL: the new `<title>` (with « | هوتانا»),
    meta description and links render.
-6. **Undo** if the user asks: `seo_revert_change` stages the logged before value; apply it the same way.
+7. **Undo** if the user asks: `seo_revert_change` stages the logged before value; apply it the same way.
 
 ### 4. Write the PDF when the user's message asks for one (`references/pdf-report.md`)
 Sections, in Persian:

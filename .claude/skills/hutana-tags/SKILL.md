@@ -198,6 +198,8 @@ The skill writes these on the server; never send the user to the admin «معر�
     indexable pages.
   - No claims (rule 4), no copied text, no number that isn't already in the tag's record (`unverified_fact`).
     Supplement and other health tags add a line to read the label and ask a pharmacist or doctor about the dose.
+- Run `hutana-article-editor` (`../hutana-article-editor/SKILL.md`, `--type tag`; owner, 2026-12-22) on each tag's
+  texts: human voice, same facts, every SEO rule checked. Show only the edited texts.
 - Show each tag's before and after, with character counts. Repeat until the user says yes to the texts.
 - After that yes, stage with `seo_stage_metadata_update` (`entity_type: tag`, one item per tag with its three
   fields), then show the staged proposal ids with each field's before and after. Fix a refusal by its code
