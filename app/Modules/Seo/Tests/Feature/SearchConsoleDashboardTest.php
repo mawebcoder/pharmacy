@@ -92,11 +92,11 @@ describe('refresh', function (): void {
     });
 });
 
-it('refreshes every period length against the period before every night at 04:00 Tehran time', function (): void {
+it('has no nightly refresh, and the refresh job still asks for every period length against the period before', function (): void {
     Queue::fake();
     $event = collect(app(Schedule::class)->events())->first(fn (ScheduledEvent $event): bool => str_contains((string) $event->description, RefreshSearchConsoleSnapshots::class));
 
-    expect($event?->expression)->toBe('0 4 * * *')->and($event?->timezone)->toBe('Asia/Tehran');
+    expect($event)->toBeNull();
 
     (new RefreshSearchConsoleSnapshots)->handle(app(RequestSearchConsoleRefresh::class));
 
