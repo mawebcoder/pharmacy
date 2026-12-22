@@ -71,8 +71,20 @@ suggestion or the H1 and say so.
    - anchors describe the page they open; the hub link comes first;
    - YMYL wording as in the playbook table; no prices, discounts, ratings or «پرفروش‌ترین»;
    - the SEO title starts with the main keyword and the meta says what the reader learns, in natural Persian.
-5. **Report** to the calling skill (it shows this to the user with the draft):
-   - the edited draft (the calling skill renders it in chat as Markdown);
+5. **Report** to the calling skill (it shows this to the user with the draft). It always opens with these five
+   fields, as a table with the columns field, current value, suggested value (with its character count), each
+   suggested value ready to copy (owner, 2026-12-23):
+   - **Title (H1)**: the page `title` / `name_fa`, 3–90 characters, main keyword in it, no refused word, no «»;
+   - **Slug**: lowercase Latin words joined by hyphens, 3–80 (content-playbook «Names and slugs»); «no change» when
+     the current one fits;
+   - **SEO title**: 10–51 characters, main keyword first, no «هوتانا»;
+   - **SEO meta description**: 70–155 characters, what the reader learns;
+
+   then **محتوای جدید**: the full edited content, rendered in chat as Markdown (H2/H3, lists, links,
+   `[[products]]` and the caution line kept as they are), so the user can read all of it without opening the file;
+   give the path of `<name>.edited.html` under it. Title and slug are suggestions only: the calling skill never
+   stages them (content-playbook «Names and slugs»); say they go to the admin in the panel, and that a slug change
+   on a live page starts a 301. Then:
    - **تغییرات ویرایش**: the main edits, a few before → after examples, and anything cut;
    - **بررسی سئو**: the checklist table (rule, result, note) from step 3 and 4, all `PASS` or explained;
    - **نیاز به تصمیم**: any fact or claim you flagged instead of changing.
@@ -82,8 +94,14 @@ When the user asks for changes, edit again and rerun step 3 before the draft is 
 
 ## Run alone
 
-`/hutana-article-editor` with a file, pasted text or a record (`seo_get_entity_snapshot`, read only): edit and check
-it the same way and give the edited text and the report. To put it on the site, the user gives the matching
+`/hutana-article-editor <page id>` (a bare number is a static page id): read the page with
+`seo_get_entity_snapshot` (`entity_type: page`) and its featured products, take the main keyword from the H1, edit
+the body and check it as above, and answer with the five fields of step 5: **title, slug, SEO title, SEO meta
+description and the new content**, followed by the edits, the checklist and the decisions.
+
+`/hutana-article-editor` with a file, pasted text or another record (`seo_get_entity_snapshot`, read only): edit and check
+it the same way and give the report of step 5: the five fields first (title, slug, SEO title, SEO meta
+description, new content), then the edits, the checklist and the decisions. To put it on the site, the user gives the matching
 suggestion `#id` to its content skill, or asks `hutana-seo-optimize` to stage it through its gates. To review and
 improve a published guide as a whole (H1, slug, body, links, SEO title and meta), use
 `/hutana-guide-content article <page id>`: it runs this editor and stages through the gates.
