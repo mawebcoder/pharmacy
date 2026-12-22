@@ -161,10 +161,11 @@ deploy() {
     log "Search indexes reconciled"
     artisan "${CURRENT}" search:reconcile || true
 
-    # Image files a preset gained since the last release (AVIF for logos and icons, 2026-11-28): only queues jobs; the
-    # heavy Horizon worker encodes them one at a time at low priority. Nothing is queued when no file is missing.
-    log "Missing image files queued"
-    artisan "${CURRENT}" media-library:regenerate --only-missing --force || true
+    # Static page images still missing their AVIF copy: only pages that lack one are queued. Image sizes a preset gains
+    # are not regenerated here (owner, 2026-12-23): «media-library:regenerate --only-missing» queued one job for every
+    # image on each deploy, and the queue never drained. After changing a preset, run «media:regenerate-missing» by hand
+    # (or from «فرمان‌ها»): it queues only the images missing a file.
+    log "Missing page image copies queued"
     artisan "${CURRENT}" content:page-images || true
 
     log "Keeping the last ${KEEP_RELEASES} releases"

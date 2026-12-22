@@ -16,7 +16,9 @@ use Laravel\Telescope\TelescopeApplicationServiceProvider;
 use Laravel\Telescope\Watchers;
 
 /**
- * Telescope at /telescope, on unless TELESCOPE_ENABLED=false. Locally it records everything and writes it at once.
+ * Telescope at /telescope, on unless TELESCOPE_ENABLED=false, and always off in production whatever .env says (owner,
+ * 2026-12-23: its queued writes and ProcessPendingUpdates retries kept Horizon busy). Locally it records everything and
+ * writes it at once.
  * Elsewhere (the 2 GB production server) only the error watchers run, it keeps only exceptions, error logs, failed
  * requests and jobs, requests slower than 2 seconds and slow queries, hides secrets, writes them through a queued job
  * (QueuedTelescopeRepository) and drops entries older than 72 hours every night. Locally a queue would not work: the
@@ -41,6 +43,12 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 
     public function register(): void
     {
+        if ($this->app->environment('production')) {
+            config(['telescope.enabled' => false]);
+
+            return;
+        }
+
         if ($this->app->environment('local')) {
             return;
         }
