@@ -25,6 +25,7 @@ final readonly class Picture
         public ?int $width,
         public ?int $height,
         public string $placeholderStyle,
+        public ?string $placeholderImage = null,
     ) {}
 
     public static function for(StoredImage $media, ImageSlot $slot): self
@@ -55,6 +56,7 @@ final readonly class Picture
             width: $largest === 0 ? null : $largest,
             height: $largest === 0 ? null : $media->heightFor($largest),
             placeholderStyle: self::placeholderStyle($media, $slot),
+            placeholderImage: $slot->preset->isOpaque() && $slot->thumbhashPlaceholder ? $media->thumbhashDataUrl() : null,
         );
     }
 

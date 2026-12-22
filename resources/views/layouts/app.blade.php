@@ -35,6 +35,9 @@
 
         <x-seo::head :title="$title ?? null" :description="$description ?? null" :seo="$seo ?? null" />
 
+        {{-- Preloads a page asks for, e.g. the first home banner (x-media::art-directed with priority). --}}
+        @stack('head')
+
         @fonts
         <x-layout.tallstackui-script />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
