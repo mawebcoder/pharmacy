@@ -1,11 +1,12 @@
 <!doctype html>
 <!--
-  hutana-banners starting template. Copy it into the banner's work folder as banner.html, then change the scene,
-  palette, products and text. One file, three layouts: render.py opens it at 1920×600 (desktop), 1536×768 (tablet)
-  and 800×400 (mobile) and the media queries below pick the layout.
-  Layout (RTL): the message on the right, the products on the left, empty space between. Product photos come from
-  cutout.py (see the comment on .products). Nothing important within
-  6% of an edge (the slider's arrows and dots sit there). Text is real HTML text in Vazirmatn, never an image.
+  hutana-banners starting template. Copy it into the banner's work folder as banner.html, then pick a layout family on
+  <body> (layout-stage, layout-split or layout-texture; references/design-criteria.md), and change the palette,
+  scene, products and text. One file, three sizes: render.py opens it at 1920×600 (desktop), 1536×768 (tablet) and
+  800×400 (mobile) and the media queries pick the layout.
+  Layout (RTL): the message on the right, the products on the left, empty space between. Nothing important within 6%
+  of an edge (the slider's arrows and dots sit there). Text is real HTML text in Vazirmatn, never an image, and every
+  word of it comes from references/hutana-facts.md or today's catalog. No logo: the site header shows it above.
 -->
 <html lang="fa" dir="rtl">
 <head>
@@ -17,16 +18,20 @@
     font-weight: 100 900;
   }
 
-  /* Palette: one campaign, a few colours. Take them from the hero product's packaging or the brand. */
+  /* Palette: one campaign, a few colours, from the hero's packaging, the season or Hutana's teals (hutana-facts.md). */
   :root {
-    --bg-1: #fdf4ef;      /* scene light */
-    --bg-2: #f6dcd0;      /* scene shade */
-    --glow: #ffffff;      /* light behind the products */
-    --ink: #3b1f1a;       /* headline */
-    --ink-soft: #7a5148;  /* sub line */
-    --accent: #b83a2e;    /* offer and props */
+    --bg-1: #f3f8f7;      /* scene light */
+    --bg-2: #d9ebe7;      /* scene shade */
+    --surface: #ffffff;   /* podium or ground */
+    --ink: #10242b;       /* headline (Hutana ink-900) */
+    --ink-soft: #5b6b70;  /* sub line (Hutana ink-500) */
+    --accent: #0e7f71;    /* eyebrow, hook and props */
+    --panel: #0c5550;     /* split layout: the text panel (Hutana primary-800) */
+    --panel-ink: #ffffff;
+    --panel-soft: #cfe9e4;
     --cta-bg: #0b6b63;    /* Hutana primary-700 */
     --cta-ink: #ffffff;
+    --shadow: 16, 36, 43; /* rgb of the contact shadows */
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,112 +39,160 @@
   body {
     font-family: 'Vazirmatn', sans-serif;
     font-feature-settings: 'ss01';
-    background: radial-gradient(120% 140% at 25% 60%, var(--bg-1) 0%, var(--bg-2) 75%);
+    background: radial-gradient(120% 140% at 25% 60%, var(--bg-1) 0%, var(--bg-2) 78%);
     color: var(--ink);
     position: relative;
   }
 
   /* ---------- Scene (drawn, not photographed) ---------- */
   .scene { position: absolute; inset: 0; }
+  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene .arch, .scene .podium, .scene .panel, .scene .texture { display: none; position: absolute; }
   .scene .arch {
-    position: absolute; left: 14%; bottom: -8%; width: 30%; height: 112%;
+    left: 12%; bottom: -8%; width: 34%; height: 112%;
     border-radius: 999px 999px 0 0;
-    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.15));
+    background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.12));
   }
   .scene .podium {
-    position: absolute; left: 9%; bottom: 7%; width: 40%; height: 15%;
+    left: 5%; bottom: 6%; width: 48%; height: 16%;
     border-radius: 50%;
-    background: radial-gradient(60% 60% at 50% 35%, #ffffff 0%, #f1d2c4 100%);
-    box-shadow: 0 30px 60px rgba(90, 40, 30, .18);
+    background: radial-gradient(60% 55% at 50% 30%, var(--surface) 0%, var(--bg-2) 100%);
+    box-shadow: 0 30px 60px rgba(var(--shadow), .14);
   }
-  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* A light pool on the surface, so the products stand in light rather than float. */
+  .scene .podium::after {
+    content: ''; position: absolute; left: 18%; right: 18%; top: 8%; height: 40%;
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0));
+  }
 
   /* ---------- Products: real photos from the catalog ----------
      Light scene: photos trimmed with cutout.py --keep-background and blended with multiply, so their white
      background melts into the scene and white boxes stay whole. Never overlap multiplied photos (the back one shows
-     through the front one's white). Dark scene or no white box: transparent cut-outs (class "cut") with a shadow. */
+     through the front one's white). Dark scene or no white box: transparent cut-outs (class "cut"), which may overlap.
+     Each product is a <figure class="item"> with its own contact shadow; --h sets its height (share of the group's
+     height) and --lift sets it back (a little higher), so the group has depth instead of a flat row. */
   .products {
-    position: absolute; left: 7%; bottom: 15%; width: 40%; height: 74%;
-    display: flex; direction: ltr; align-items: flex-end; justify-content: center; gap: 3%;
+    position: absolute; left: 6%; bottom: 14%; width: 46%; height: 72%;
+    display: flex; direction: ltr; align-items: flex-end; justify-content: center; gap: 2.2%;
   }
-  .products img { max-width: 34%; height: 80%; width: auto; object-fit: contain; object-position: bottom; mix-blend-mode: multiply; }
-  .products img.hero { height: 100%; max-width: 40%; }
-  .products img.cut { mix-blend-mode: normal; filter: drop-shadow(0 18px 22px rgba(60, 25, 20, .28)); }
+  /* No transform, z-index or opacity on .products or .item: each would start a stacking context and the photos' multiply
+     would blend with nothing, showing their white rectangles. The shadow is ::before, so the photo paints over it. */
+  .item { position: relative; height: var(--h, 74%); margin-bottom: var(--lift, 0); flex: 0 1 auto;
+          display: flex; align-items: flex-end; }
+  .item img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom;
+              mix-blend-mode: multiply; }
+  .item img.cut { mix-blend-mode: normal; filter: drop-shadow(0 14px 18px rgba(var(--shadow), .22)); }
+  .item::before {
+    content: ''; position: absolute; left: 6%; right: 6%; bottom: -3%; height: 7%;
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--shadow), .32), rgba(var(--shadow), 0));
+  }
+  .item.hero { height: 100%; }
 
   /* ---------- Message ---------- */
   .message {
     position: absolute; right: 8%; top: 50%; transform: translateY(-50%);
-    width: 38%; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2vh;
+    width: 38%; display: flex; flex-direction: column; align-items: flex-start; gap: 1vh; z-index: 3;
   }
-  .eyebrow { font-weight: 600; font-size: 2.1vw; color: var(--accent); letter-spacing: 0; }
-  .headline { font-weight: 900; font-size: 4.6vw; line-height: 1.25; text-wrap: balance; }
-  .sub { font-weight: 500; font-size: 1.6vw; line-height: 1.7; color: var(--ink-soft); max-width: 92%; text-wrap: balance; }
-  .offer {
-    font-weight: 800; font-size: 1.7vw; color: var(--accent);
-    padding: .2em .7em; border-radius: 999px; background: rgba(255,255,255,.7);
+  .eyebrow { font-weight: 600; font-size: 1.9vw; color: var(--accent); }
+  .headline { font-weight: 900; font-size: 4.1vw; line-height: 1.25; text-wrap: balance; }
+  .sub { font-weight: 500; font-size: 1.45vw; line-height: 1.7; color: var(--ink-soft); max-width: 95%; text-wrap: balance; }
+  .hook {
+    font-weight: 700; font-size: 1.55vw; color: var(--accent);
+    padding: .2em .8em; border-radius: 999px; background: rgba(255,255,255,.75);
   }
   .cta {
-    margin-top: 1.6vh; display: inline-flex; align-items: center; gap: .6em;
+    margin-top: 1.4vh; display: inline-flex; align-items: center; gap: .6em;
     font-weight: 700; font-size: 1.35vw; padding: .75em 1.6em; border-radius: 999px;
     background: var(--cta-bg); color: var(--cta-ink);
     box-shadow: 0 10px 24px rgba(11, 107, 99, .28);
   }
   .cta::after { content: '‹'; font-size: 1.3em; line-height: 0; }
 
+  /* ---------- Family: stage (arch and podium in a scene) ---------- */
+  .layout-stage .scene .arch, .layout-stage .scene .podium { display: block; }
+
+  /* ---------- Family: split (a solid panel holds the text; products on a light field) ---------- */
+  .layout-split { background: linear-gradient(90deg, var(--bg-1) 0%, var(--bg-2) 60%); }
+  .layout-split .scene .panel {
+    display: block; right: -6%; top: -20%; bottom: -20%; width: 52%;
+    border-radius: 50% 0 0 50% / 50% 0 0 50%; background: var(--panel);
+  }
+  .layout-split .scene .podium { display: block; left: 4%; width: 46%; height: 12%; bottom: 8%;
+    background: radial-gradient(60% 55% at 50% 30%, var(--surface) 0%, rgba(255,255,255,0) 100%); box-shadow: none; }
+  .layout-split .message { right: 7%; width: 37%; }
+  .layout-split .headline { color: var(--panel-ink); }
+  .layout-split .sub { color: var(--panel-soft); }
+  .layout-split .eyebrow { color: var(--panel-soft); }
+  .layout-split .hook { color: var(--panel-ink); background: rgba(255,255,255,.14); }
+  .layout-split .cta { background: var(--panel-ink); color: var(--panel); box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .layout-split .products { left: 4%; width: 44%; }
+
+  /* ---------- Family: texture (a large drawn texture; one hero product stands in it) ---------- */
+  .layout-texture .scene .texture { display: block; inset: auto; left: -2%; top: -12%; width: 56%; height: 124%; }
+  .layout-texture .item:not(.hero) { height: 46%; }   /* overrides the inline --h: one hero, small companions */
+
   /* ---------- Tablet 1536×768 (2:1): taller, products bigger ---------- */
   @media (max-width: 1700px) and (min-width: 1000px) {
-    .products { left: 6%; width: 46%; height: 76%; bottom: 13%; }
-    .products img { max-width: 31%; }
-    .products img.hero { max-width: 36%; }
-    .scene .arch { left: 11%; width: 34%; }
-    .scene .podium { left: 4%; width: 48%; }
-    .message { right: 6%; width: 42%; }
-    .headline { font-size: 5.4vw; }
-    .sub { font-size: 1.9vw; }
-    .eyebrow { font-size: 2.3vw; }
-    .offer { font-size: 2vw; }
+    .products { left: 5%; width: 48%; height: 74%; bottom: 12%; }
+    .item.desk-only { display: none; }
+    .message { right: 6%; width: 40%; }
+    .headline { font-size: 5.2vw; }
+    .sub { font-size: 1.85vw; }
+    .eyebrow { font-size: 2.2vw; }
+    .hook { font-size: 1.9vw; }
     .cta { font-size: 1.7vw; }
+    .layout-split .scene .panel { width: 56%; }
+    .layout-split .message { width: 40%; }
   }
 
   /* ---------- Mobile 800×400 (2:1): read at arm's length, so fewer words and bigger type ---------- */
   @media (max-width: 999px) {
-    .products { left: 3%; width: 50%; height: 76%; bottom: 11%; gap: 2%; }
-    .products img { max-width: 46%; }
-    .products img.side:last-child { display: none; }          /* at most two products on a phone */
-    .scene .arch { left: 9%; width: 36%; }
+    .products { left: 3%; width: 50%; height: 76%; bottom: 10%; gap: 2%; }
+    .item:not(.hero):not(.phone) { display: none; }       /* the hero plus at most one product marked "phone" */
+    .scene .arch { left: 8%; width: 38%; }
     .scene .podium { left: 2%; width: 52%; height: 14%; bottom: 5%; }
-    .message { right: 6%; width: 48%; gap: .8vh; }
-    .eyebrow { font-size: 3.6vw; }
+    .message { right: 6%; width: 46%; gap: .8vh; }
+    .eyebrow { font-size: 3.4vw; }
     .headline { font-size: 7.4vw; }
-    .sub { display: none; }                                  /* the headline and the offer carry it */
-    .offer { font-size: 3.6vw; }
+    .sub { display: none; }                                /* the headline and the hook carry it */
+    .hook { font-size: 3.4vw; }
     .cta { font-size: 3.2vw; margin-top: 1vh; }
+    .layout-split .scene .panel { width: 58%; }
+    .layout-split .message { width: 46%; right: 5%; }
   }
 </style>
 </head>
-<body>
+<body class="layout-stage">
   <div class="scene">
+    <div class="panel"></div>
     <div class="arch"></div>
-    <!-- Seasonal props drawn in SVG (here: soft circles and a branch); keep them behind and around the products. -->
+    <!-- Texture family: a large soft shape behind the hero (a cream swirl here; droplets or leaves for other stories). -->
+    <svg class="texture" viewBox="0 0 600 600" aria-hidden="true">
+      <path d="M300 60c130 0 230 90 230 220s-110 250-250 250S60 430 80 300 170 60 300 60z" fill="#ffffff" opacity=".7"/>
+      <path d="M180 250c40-60 160-70 210-10s10 150-70 160-170-90-140-150z" fill="var(--bg-2)" opacity=".6"/>
+    </svg>
+    <!-- Scene shapes for the season, occasion or ingredient: a few large soft ones, behind the products, off the text. -->
     <svg viewBox="0 0 1920 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <circle cx="140" cy="120" r="70" fill="var(--accent)" opacity=".08"/>
-      <circle cx="1020" cy="520" r="120" fill="var(--accent)" opacity=".06"/>
-      <circle cx="960" cy="90" r="18" fill="var(--accent)" opacity=".25"/>
+      <circle cx="120" cy="110" r="90" fill="var(--accent)" opacity=".06"/>
+      <circle cx="1000" cy="540" r="150" fill="var(--accent)" opacity=".05"/>
     </svg>
     <div class="podium"></div>
   </div>
 
+  <!-- Left to right on screen. The hero sits in the group's centre; supporting products get --h (height) and --lift
+       (set back: raised a little, as if further away). "desk-only" drops a product on tablet; "phone" keeps one product beside the hero on mobile. -->
   <div class="products">
-    <img class="side" src="product-2.jpg" alt="">
-    <img class="hero" src="product-1.jpg" alt="">
-    <img class="side" src="product-3.jpg" alt="">
+    <figure class="item desk-only" style="--h: 62%; --lift: 4%;"><img src="product-4.jpg" alt=""></figure>
+    <figure class="item" style="--h: 76%; --lift: 2%;"><img src="product-2.jpg" alt=""></figure>
+    <figure class="item hero"><img src="product-1.jpg" alt=""></figure>
+    <figure class="item phone" style="--h: 70%; --lift: 3%;"><img src="product-3.jpg" alt=""></figure>
   </div>
 
   <div class="message">
     <div class="eyebrow">کالکشن یلدا</div>
-    <h1 class="headline">پوست شاداب<br>در بلندترین شب</h1>
-    <p class="sub">کرم‌ها و سرم‌های آبرسان از برندهای معتبر، با ارسال سریع</p>
-    <div class="offer">تا ۲۵٪ تخفیف</div>
+    <h1 class="headline">پوست شاداب در شب یلدا</h1>
+    <p class="sub">کرم‌ها و سرم‌های آبرسان از شیلاندر و جولیتا اُستی</p>
+    <div class="hook">ضمانت اصالت کالا</div>
     <div class="cta">مشاهده کالکشن</div>
   </div>
 </body>
