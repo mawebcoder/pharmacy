@@ -44,8 +44,9 @@ final class SeoServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             // The marketing panel's saved Search Console refreshes, kept services.search_console.snapshot_retention_days.
             $schedule->command('model:prune', ['--model' => [SearchConsoleSnapshot::class]])->daily()->onOneServer();
-            // The marketing panel's Search Console data, fetched fresh every night at 00:00 Tehran time (owner, 2026-12-09).
-            $schedule->job(new RefreshSearchConsoleSnapshots)->dailyAt('00:00')->timezone((string) config('app.display_timezone'))->onOneServer();
+            // The marketing panel's Search Console data, fetched fresh every night at 04:00 Tehran time, when deploys are
+            // unlikely (owner, 2026-12-09; moved from 00:00 on 2026-12-23).
+            $schedule->job(new RefreshSearchConsoleSnapshots)->dailyAt('04:00')->timezone((string) config('app.display_timezone'))->onOneServer();
             // The GA4 and Tag Manager pages: saved refreshes pruned, and fetched fresh every night at 00:15 (owner, 2026-12-19).
             $schedule->command('model:prune', ['--model' => [AnalyticsSnapshot::class, TagManagerSnapshot::class]])->daily()->onOneServer();
             $schedule->job(new RefreshAnalyticsSnapshots)->dailyAt('00:15')->timezone((string) config('app.display_timezone'))->onOneServer();

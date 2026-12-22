@@ -10,6 +10,7 @@ use App\Modules\Seo\Mcp\Support\KeywordLandingPages;
 use App\Modules\Seo\Mcp\Support\SearchConsole;
 use App\Modules\Seo\Mcp\Support\SearchConsoleInsights;
 use App\Modules\Seo\Mcp\Support\SearchConsolePeriod;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Everything the marketing panel («بازاریابی») shows, fetched fresh from Google Search Console for one period and its
@@ -28,6 +29,12 @@ final readonly class SearchConsoleReport
     private const int STRIKING_LIMIT = 50;
 
     private const int CTR_ANOMALY_LIMIT = 20;
+
+    /**
+     * How long one page's URL Inspection is reused (owner, 2026-12-23): it does not depend on the period, so the five
+     * nightly snapshots share one answer per page instead of asking Google five times.
+     */
+    public const int INSPECTION_CACHE_HOURS = 3;
 
     public function __construct(
         private SearchConsole $searchConsole,
@@ -65,7 +72,9 @@ final readonly class SearchConsoleReport
             'striking' => $this->striking($queriesNow),
             'ctr_anomalies' => $this->ctrAnomalies($pagesNow),
             'sitemaps' => array_map($this->insights->sitemapSummary(...), $google->sitemaps()),
-            'inspections' => $this->inspections($google, $pagesNow),
+            // Filled afterwards in small batches (InspectSearchConsolePages), so no job runs for minutes.
+            'inspections' => [],
+            'inspection_paths' => $this->inspectionPaths($pagesNow),
         ];
     }
 
@@ -185,15 +194,12 @@ final readonly class SearchConsoleReport
     }
 
     /**
-     * URL Inspection of the pages with the most impressions, then the sitemap's pages, up to the configured limit.
-     * A page Google refuses to inspect keeps its error instead.
+     * The pages to inspect: the ones with the most impressions, then the sitemap's pages, up to the configured limit.
      *
      * @param  list<array<string, mixed>>  $pages
-     * @return list<array<string, mixed>>
-     *
-     * @throws SeoProposalRefused
+     * @return list<string>
      */
-    private function inspections(SearchConsole $google, array $pages): array
+    private function inspectionPaths(array $pages): array
     {
         usort($pages, fn (array $a, array $b): int => $b['impressions'] <=> $a['impressions']);
         $paths = array_values(array_filter(array_column($pages, 'path')));
@@ -204,21 +210,37 @@ final readonly class SearchConsoleReport
             }
         }
 
-        $paths = array_slice(array_values(array_unique($paths)), 0, max(0, (int) config('services.search_console.inspection_limit')));
+        return array_slice(array_values(array_unique($paths)), 0, max(0, (int) config('services.search_console.inspection_limit')));
+    }
+
+    /**
+     * URL Inspection of some pages, each reused for INSPECTION_CACHE_HOURS. A page Google refuses to inspect keeps its
+     * error instead.
+     *
+     * @param  list<string>  $paths
+     * @return list<array<string, mixed>>
+     *
+     * @throws SeoProposalRefused when Search Console is not connected or unreachable
+     */
+    public function inspect(array $paths): array
+    {
+        $google = $this->searchConsole->fresh();
         $results = [];
 
         foreach ($paths as $path) {
             $url = $google->url($path);
 
-            try {
-                $results[] = ['path' => $path, 'url' => $url, 'type' => self::pageType($path), ...$this->insights->inspectionSummary($google->inspect($url))];
-            } catch (SeoProposalRefused $refused) {
-                if ($refused->reason !== 'search_console_failed') {
-                    throw $refused;
-                }
+            $results[] = Cache::remember('seo:url-inspection:'.sha1($url), now()->addHours(self::INSPECTION_CACHE_HOURS), function () use ($google, $path, $url): array {
+                try {
+                    return ['path' => $path, 'url' => $url, 'type' => self::pageType($path), ...$this->insights->inspectionSummary($google->inspect($url))];
+                } catch (SeoProposalRefused $refused) {
+                    if ($refused->reason !== 'search_console_failed') {
+                        throw $refused;
+                    }
 
-                $results[] = ['path' => $path, 'url' => $url, 'type' => self::pageType($path), 'error' => $refused->getMessage()];
-            }
+                    return ['path' => $path, 'url' => $url, 'type' => self::pageType($path), 'error' => $refused->getMessage()];
+                }
+            });
         }
 
         return $results;

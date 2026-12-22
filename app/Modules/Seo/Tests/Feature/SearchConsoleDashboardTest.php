@@ -13,10 +13,12 @@ use App\Modules\Seo\Filament\Pages\MarketingPages;
 use App\Modules\Seo\Filament\Pages\MarketingQueries;
 use App\Modules\Seo\Filament\Pages\MarketingSegments;
 use App\Modules\Seo\Jobs\BuildSearchConsoleSnapshot;
+use App\Modules\Seo\Jobs\InspectSearchConsolePages;
 use App\Modules\Seo\Jobs\RefreshSearchConsoleSnapshots;
 use App\Modules\Seo\Mcp\Support\SearchConsole;
 use App\Modules\Seo\Mcp\Support\SearchConsolePeriod;
 use App\Modules\Seo\Models\SearchConsoleSnapshot;
+use App\Modules\Seo\Queries\SearchConsoleReport;
 use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
@@ -90,11 +92,11 @@ describe('refresh', function (): void {
     });
 });
 
-it('refreshes every period length against the period before every night at 00:00 Tehran time', function (): void {
+it('refreshes every period length against the period before every night at 04:00 Tehran time', function (): void {
     Queue::fake();
     $event = collect(app(Schedule::class)->events())->first(fn (ScheduledEvent $event): bool => str_contains((string) $event->description, RefreshSearchConsoleSnapshots::class));
 
-    expect($event?->expression)->toBe('0 0 * * *')->and($event?->timezone)->toBe('Asia/Tehran');
+    expect($event?->expression)->toBe('0 4 * * *')->and($event?->timezone)->toBe('Asia/Tehran');
 
     (new RefreshSearchConsoleSnapshots)->handle(app(RequestSearchConsoleRefresh::class));
 
@@ -141,6 +143,42 @@ describe('the job', function (): void {
             ->and($snapshot->dataset('inspections')[1])->toHaveKey('error');
         // The totals asked for before the job were in the cache; the job asked Google for them again.
         expect(Http::recorded(fn (Request $request): bool => $request->url() === DASHBOARD_QUERY_URL && $request['dimensions'] === [] && $request['type'] === 'web' && $request['startDate'] === $period->start->toDateString())->count())->toBeGreaterThan(1);
+    });
+
+    it('inspects pages in batches of ten, one job each, and shares each page\'s answer with the next snapshot', function (): void {
+        connectDashboardSearchConsole();
+        Queue::fake();
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'ya29.panel', 'expires_in' => 3599]),
+            DASHBOARD_INSPECT_URL => Http::response(['inspectionResult' => ['indexStatusResult' => ['verdict' => 'PASS', 'coverageState' => 'Submitted and indexed']]]),
+        ]);
+        $paths = array_map(fn (int $number): string => "/products/p-{$number}", range(1, 12));
+        $running = fn (): SearchConsoleSnapshot => SearchConsoleSnapshot::factory()->create([
+            'status' => SearchConsoleSnapshotStatus::Running,
+            'data' => ['property' => 'sc-domain:hutana.ir', 'inspections' => [], 'inspection_paths' => $paths],
+            'finished_at' => null,
+        ]);
+        $first = $running();
+
+        (new InspectSearchConsolePages($first->getId()))->handle(app(SearchConsoleReport::class));
+
+        expect($first->refresh()->getStatus())->toBe(SearchConsoleSnapshotStatus::Running)
+            ->and($first->dataset('inspections'))->toHaveCount(InspectSearchConsolePages::BATCH);
+        Queue::assertPushedOn('reports', InspectSearchConsolePages::class, fn (InspectSearchConsolePages $job): bool => $job->snapshotId === $first->getId());
+
+        (new InspectSearchConsolePages($first->getId()))->handle(app(SearchConsoleReport::class));
+
+        expect($first->refresh()->getStatus())->toBe(SearchConsoleSnapshotStatus::Ready)
+            ->and($first->dataset('inspections'))->toHaveCount(12)
+            ->and($first->getData())->not->toHaveKey('inspection_paths');
+
+        $second = $running();
+        (new InspectSearchConsolePages($second->getId()))->handle(app(SearchConsoleReport::class));
+        (new InspectSearchConsolePages($second->getId()))->handle(app(SearchConsoleReport::class));
+
+        expect($second->refresh()->dataset('inspections'))->toHaveCount(12);
+        // Twelve pages, two snapshots: Google was asked once per page.
+        expect(Http::recorded(fn (Request $request): bool => $request->url() === DASHBOARD_INSPECT_URL))->toHaveCount(12);
     });
 
     it('saves why it failed, in Persian, when Search Console is not connected', function (): void {
