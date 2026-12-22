@@ -3,7 +3,7 @@
     Tablet: a horizontal bar of the categories (links).
     Desktop (owner, 2026-11-15, like Digikala's): «دسته‌بندی کالاها» opens one panel — the categories by name in
     a column on the start side, and the hovered one's subcategories as text tiles beside it (no images, owner
-    2026-12-03), under «همه محصولات …».
+    2026-12-03; no «همه محصولات …» link above them, owner 2026-12-22: the category name in the column links there).
     After the trigger come the site links ($links: «همه کالاها», «برندها», and pages such as «درباره ما» and «تماس با
     ما» once they are live). A «منوی برندها» link (brands) opens its own panel the same way: the brands with a product
     for sale (BrandMenu), each to the product list filtered by it (owner, 2026-11-30). Opens on hover or click (a click never closes it, so hover-then-click
@@ -135,13 +135,8 @@
 
                     @foreach ($menuRoots as $root)
                         <div x-show="active === {{ $root->id }}" class="min-w-0 flex-1 overflow-y-auto p-6">
-                            <a href="{{ $root->url() }}" wire:navigate class="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline">
-                                همه محصولات {{ $root->nameFa }}
-                                <x-heroicon-s-chevron-left class="size-4" />
-                            </a>
-
                             @if ($root->children !== [])
-                                <ul class="mt-4 grid grid-cols-4 gap-2">
+                                <ul class="grid grid-cols-4 gap-2">
                                     @foreach ($root->children as $subcategory)
                                         <li>
                                             <a href="{{ $subcategory->url() }}" wire:navigate class="flex h-full min-h-12 items-center gap-2 rounded-card border border-line-200 px-3 py-2 text-sm text-ink-900 transition-colors hover:border-primary-700 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700 motion-reduce:transition-none">

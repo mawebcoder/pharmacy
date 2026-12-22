@@ -96,7 +96,8 @@ it('puts the category menu in the header of every storefront page, with only sub
         ->toContain(route('category.show', 'supplements'))
         ->toContain(route('subcategory.show', ['supplements', 'vitamins']))
         ->not->toContain(route('subcategory.show', ['supplements', 'empty']))
-        ->not->toContain(route('category.show', 'beauty'));
+        ->not->toContain(route('category.show', 'beauty'))
+        ->not->toContain('همه محصولات مکمل‌ها');
 });
 
 it('puts the categories in the phone menu as nested slides, each with its subcategories for sale and a back button', function (): void {
