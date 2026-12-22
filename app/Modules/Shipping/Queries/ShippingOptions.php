@@ -10,7 +10,6 @@ use App\Modules\Shipping\Data\ShippingPriceRequest;
 use App\Modules\Shipping\Data\ShippingQuoteData;
 use App\Modules\Shipping\Packing\BoxPacker;
 use App\Modules\Shipping\Pricing\ShippingPriceCalculator;
-use App\Modules\Shipping\Pricing\Strategies\FlatRateShippingPrice;
 
 /**
  * The ways to ship a cart to a city, priced (roadmap S34): the items are packed into our boxes the same way a paid
@@ -32,7 +31,7 @@ final readonly class ShippingOptions
     public function for(?int $destinationCityId, array $items): ShippingQuoteData
     {
         if ($destinationCityId === null || $items === []) {
-            return new ShippingQuoteData([FlatRateShippingPrice::option($this->settings->shippingFlatRate())], []);
+            return new ShippingQuoteData([$this->calculator->flatRateOption()], []);
         }
 
         $parcels = $this->packer->pack($items, $this->boxes->specs());

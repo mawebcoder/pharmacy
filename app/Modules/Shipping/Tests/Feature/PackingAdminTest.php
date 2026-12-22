@@ -11,7 +11,8 @@ use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Shipping\Actions\SaveVariantBoxCapacities;
 use App\Modules\Shipping\Database\Seeders\TipaxCartonsSeeder;
-use App\Modules\Shipping\Filament\Resources\ShippingBoxes\Pages\ManageShippingBoxes;
+use App\Modules\Shipping\Filament\Resources\ShippingBoxes\Pages\CreateShippingBox;
+use App\Modules\Shipping\Filament\Resources\ShippingBoxes\Pages\ListShippingBoxes;
 use App\Modules\Shipping\Filament\Resources\ShippingBoxes\ShippingBoxResource;
 use App\Modules\Shipping\Models\ShippingBox;
 use App\Modules\Shipping\Queries\VariantBoxCapacities;
@@ -43,14 +44,17 @@ it('refuses a box whose maximum is above 6 kg or not above its own weight', func
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
     $fields = [ShippingBox::COLUMN_NAME => 'کارتن', ShippingBox::COLUMN_LENGTH_CM => 20, ShippingBox::COLUMN_WIDTH_CM => 15, ShippingBox::COLUMN_HEIGHT_CM => 10, ShippingBox::COLUMN_EMPTY_WEIGHT_G => 100];
 
-    livewire(ManageShippingBoxes::class)
-        ->callAction(TestAction::make(CreateAction::class), [...$fields, ShippingBox::COLUMN_MAX_WEIGHT_G => 7000])
+    livewire(CreateShippingBox::class)
+        ->fillForm([...$fields, ShippingBox::COLUMN_MAX_WEIGHT_G => 7000])
+        ->call('create')
         ->assertHasFormErrors([ShippingBox::COLUMN_MAX_WEIGHT_G => 'max']);
-    livewire(ManageShippingBoxes::class)
-        ->callAction(TestAction::make(CreateAction::class), [...$fields, ShippingBox::COLUMN_MAX_WEIGHT_G => 100])
+    livewire(CreateShippingBox::class)
+        ->fillForm([...$fields, ShippingBox::COLUMN_MAX_WEIGHT_G => 100])
+        ->call('create')
         ->assertHasFormErrors([ShippingBox::COLUMN_MAX_WEIGHT_G => 'gt']);
-    livewire(ManageShippingBoxes::class)
-        ->callAction(TestAction::make(CreateAction::class), [...$fields, ShippingBox::COLUMN_MAX_WEIGHT_G => 2500])
+    livewire(CreateShippingBox::class)
+        ->fillForm([...$fields, ShippingBox::COLUMN_MAX_WEIGHT_G => 2500])
+        ->call('create')
         ->assertHasNoFormErrors();
 
     expect(ShippingBox::query()->sole()->getMaxWeightG())->toBe(2500);
@@ -69,7 +73,7 @@ describe('the SKU form', function (): void {
         expect(app(VariantBoxCapacities::class)->boxOptions()[$this->small])->toEndWith('(طول ۱۵ × عرض ۱۰ × ارتفاع ۱۰ سانتی‌متر)');
 
         $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
-        livewire(ManageShippingBoxes::class)->assertSee('طول ۱۵ × عرض ۱۰ × ارتفاع ۱۰ سانتی‌متر');
+        livewire(ListShippingBoxes::class)->assertSee('طول ۱۵ × عرض ۱۰ × ارتفاع ۱۰ سانتی‌متر');
     });
 
     it('asks how many fit at least one box', function (): void {

@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace App\Modules\Shipping\Filament\Resources\ShippingBoxes;
 
+use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Support\PersianDigits;
-use App\Modules\Shipping\Actions\SaveShippingBox;
-use App\Modules\Shipping\Data\ShippingBoxData;
+use App\Modules\Shared\Support\Toman;
+use App\Modules\Shipping\Enums\BoxMovementReason;
 use App\Modules\Shipping\Filament\Clusters\Packing;
-use App\Modules\Shipping\Filament\Resources\ShippingBoxes\Pages\ManageShippingBoxes;
+use App\Modules\Shipping\Filament\Resources\ShippingBoxes\Pages\CreateShippingBox;
+use App\Modules\Shipping\Filament\Resources\ShippingBoxes\Pages\EditShippingBox;
+use App\Modules\Shipping\Filament\Resources\ShippingBoxes\Pages\ListShippingBoxes;
+use App\Modules\Shipping\Filament\Resources\ShippingBoxes\RelationManagers\MovementsRelationManager;
+use App\Modules\Shipping\Filament\Resources\ShippingBoxes\RelationManagers\PurchasesRelationManager;
 use App\Modules\Shipping\Http\Requests\SaveShippingBoxRequest;
 use App\Modules\Shipping\Models\ShippingBox;
+use App\Modules\Shipping\Models\ShippingBoxMovement;
+use App\Modules\Shipping\Models\ShippingBoxPurchase;
 use App\Modules\Shipping\Packing\BoxPacker;
 use BackedEnum;
-use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -23,10 +29,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * «کارتن‌ها» (roadmap S31, owner 2026-11-17): the boxes we pack in, smallest first, with inner sizes, their own
  * weight and the most a parcel in each may weigh. Seeded with Tipax's standard cartons 1–11; boxes we do not stock are switched off, never deleted.
+ * Each box has its own page with its purchases and stock log; the list shows the stock, red below «هشدار کمبود
+ * کارتن», and the latest purchase price (owner, 2026-12-22).
  */
 final class ShippingBoxResource extends Resource
 {
@@ -86,14 +95,26 @@ final class ShippingBoxResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => self::withStock($query))
             ->defaultSort(ShippingBox::COLUMN_SORT)
             ->paginated(false)
-            ->description('از کوچک به بزرگ. بسته‌بندی کوچک‌ترین کارتنی را برمی‌دارد که همه کالاها در آن جا شوند و وزنش از حداکثر همان کارتن بیشتر نشود.')
+            ->description('از کوچک به بزرگ. بسته‌بندی کوچک‌ترین کارتنی را برمی‌دارد که همه کالاها در آن جا شوند و وزنش از حداکثر همان کارتن بیشتر نشود. کارتن شمارش‌شده‌ای که موجودی ندارد کنار گذاشته می‌شود. برای ثبت خرید یا اصلاح موجودی، روی کارتن بزنید.')
             ->columns([
                 TextColumn::make(ShippingBox::COLUMN_NAME)->label('نام'),
                 TextColumn::make('sizes')
                     ->label('ابعاد داخلی')
                     ->state(fn (ShippingBox $record): string => $record->sizesLabel()),
+                TextColumn::make('stock')
+                    ->label('موجودی')
+                    ->state(fn (ShippingBox $record): string => self::isCounted($record) ? PersianDigits::toPersian((string) self::stockOf($record)).' عدد' : 'شمارش نشده')
+                    ->color(fn (ShippingBox $record): string => ! self::isCounted($record) ? 'gray' : (self::isLow($record) ? 'danger' : 'success'))
+                    ->icon(fn (ShippingBox $record): ?Heroicon => self::isCounted($record) && self::isLow($record) ? Heroicon::ExclamationTriangle : null)
+                    ->description(fn (ShippingBox $record): ?string => self::isCounted($record) && self::isLow($record)
+                        ? 'کمتر از '.PersianDigits::toPersian((string) app(StoreSettings::class)->lowBoxStockBelow()).'، کارتن بخرید'
+                        : null),
+                TextColumn::make('latest_price')
+                    ->label('آخرین قیمت خرید')
+                    ->state(fn (ShippingBox $record): string => $record->getAttribute('latest_price') === null ? '—' : Toman::format((int) $record->getAttribute('latest_price'))),
                 TextColumn::make(ShippingBox::COLUMN_EMPTY_WEIGHT_G)
                     ->label('وزن کارتن')
                     ->formatStateUsing(fn (int $state): string => PersianDigits::toPersian($state).' گرم'),
@@ -103,19 +124,53 @@ final class ShippingBoxResource extends Resource
                 IconColumn::make(ShippingBox::COLUMN_IS_ACTIVE)->label('در دسترس')->boolean(),
             ])
             ->recordActions([
-                EditAction::make()->using(fn (ShippingBox $record, array $data): ShippingBox => app(SaveShippingBox::class)(ShippingBoxData::fromArray($data), $record)),
+                EditAction::make()->label('صفحه کارتن'),
             ]);
     }
 
-    public static function createAction(): CreateAction
+    public static function getRelations(): array
     {
-        return CreateAction::make()
-            ->label('افزودن کارتن')
-            ->using(fn (array $data): ShippingBox => app(SaveShippingBox::class)(ShippingBoxData::fromArray($data)));
+        return [PurchasesRelationManager::class, MovementsRelationManager::class];
     }
 
     public static function getPages(): array
     {
-        return ['index' => ManageShippingBoxes::route('/')];
+        return [
+            'index' => ListShippingBoxes::route('/'),
+            'create' => CreateShippingBox::route('/create'),
+            'edit' => EditShippingBox::route('/{record}/edit'),
+        ];
+    }
+
+    /**
+     * Adds each box's stock, whether it is counted, and its latest purchase price to the list query.
+     *
+     * @param  Builder<ShippingBox>  $query
+     * @return Builder<ShippingBox>
+     */
+    private static function withStock(Builder $query): Builder
+    {
+        $boxKey = (new ShippingBox)->getTable().'.'.ShippingBox::COLUMN_ID;
+
+        return $query
+            ->select((new ShippingBox)->getTable().'.*')
+            ->selectSub(ShippingBoxMovement::query()->whereColumn(ShippingBoxMovement::COLUMN_BOX_ID, $boxKey)->selectRaw('COALESCE(SUM('.ShippingBoxMovement::COLUMN_QUANTITY.'), 0)'), 'stock_level')
+            ->selectSub(ShippingBoxMovement::query()->whereColumn(ShippingBoxMovement::COLUMN_BOX_ID, $boxKey)->whereIn(ShippingBoxMovement::COLUMN_REASON, [BoxMovementReason::Purchase->value, BoxMovementReason::Count->value])->selectRaw('COUNT(*)'), 'stock_counts')
+            ->selectSub(ShippingBoxPurchase::query()->whereColumn(ShippingBoxPurchase::COLUMN_BOX_ID, $boxKey)->orderByDesc(ShippingBoxPurchase::COLUMN_PURCHASED_ON)->orderByDesc(ShippingBoxPurchase::COLUMN_ID)->limit(1)->select(ShippingBoxPurchase::COLUMN_UNIT_PRICE), 'latest_price');
+    }
+
+    private static function isCounted(ShippingBox $box): bool
+    {
+        return (int) $box->getAttribute('stock_counts') > 0;
+    }
+
+    private static function stockOf(ShippingBox $box): int
+    {
+        return (int) $box->getAttribute('stock_level');
+    }
+
+    private static function isLow(ShippingBox $box): bool
+    {
+        return self::stockOf($box) < app(StoreSettings::class)->lowBoxStockBelow();
     }
 }

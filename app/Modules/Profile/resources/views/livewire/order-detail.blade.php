@@ -223,6 +223,17 @@
                     </span>
                     <span class="font-bold text-ink-900">@if ($order->getShippingTotal() === 0) رایگان @else @toman($order->getShippingTotal()) @endif</span>
                 </div>
+                {{-- What the shipping was made of (owner, 2026-12-22). --}}
+                @if ($shippingBreakdown = $order->shippingBreakdown())
+                    <dl class="mt-2 space-y-1 text-xs leading-6 text-ink-500" data-test="shipping-breakdown">
+                        @foreach ($shippingBreakdown->lines() as $line)
+                            <div class="flex items-center justify-between gap-3">
+                                <dt>{{ $line['label'] }}</dt>
+                                <dd class="shrink-0">@toman($line['amount'])</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @endif
             </section>
 
             <section aria-labelledby="order-summary" class="{{ $card }}">

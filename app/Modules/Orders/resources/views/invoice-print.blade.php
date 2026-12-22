@@ -109,6 +109,9 @@
             <tr><td class="cell">تخفیف کد</td><td class="cell nowrap">{{ Toman::format($order->getDiscountTotal()) }}</td></tr>
         @endif
         <tr><td class="cell">هزینه ارسال</td><td class="cell nowrap">{{ $order->getShippingTotal() > 0 ? Toman::format($order->getShippingTotal()) : 'رایگان' }}</td></tr>
+        @foreach ($order->shippingBreakdown()?->lines() ?? [] as $line)
+            <tr class="muted"><td class="cell" style="padding-inline-start: 16px; font-size: 9pt;">{{ $line['label'] }}</td><td class="cell nowrap" style="font-size: 9pt;">{{ Toman::format($line['amount']) }}</td></tr>
+        @endforeach
         <tr class="party"><td class="cell" style="font-weight: 700;">مبلغ پرداخت‌شده</td><td class="cell nowrap" style="font-weight: 700;">{{ Toman::format($order->getTotal()) }}</td></tr>
     </table>
 

@@ -57,6 +57,12 @@ final readonly class StoreSettings
     /** Rial added to every order's shipping price for boxing and the trip to the Tipax branch (owner, 2026-12-22). */
     public const string SHIPPING_HANDLING_FEE = 'shipping.handling_fee';
 
+    /** Percent of each box's latest purchase price the customer pays with the shipping (owner, 2026-12-22). */
+    public const string SHIPPING_BOX_COST_SHARE_PERCENT = 'shipping.box_cost_share_percent';
+
+    /** Super admins are told when a counted box's stock is below this (owner, 2026-12-22). */
+    public const string SHIPPING_LOW_BOX_STOCK_BELOW = 'shipping.low_box_stock_below';
+
     /**
      * Who sends the parcels and from where, for registering them with Tipax (S35, owner 2026-11-19).
      */
@@ -171,6 +177,8 @@ final readonly class StoreSettings
         self::SHIPPING_ORIGIN_CITY_ID => null,
         self::SHIPPING_MARKUP_PERCENT => 0,
         self::SHIPPING_HANDLING_FEE => 0,
+        self::SHIPPING_BOX_COST_SHARE_PERCENT => 60,
+        self::SHIPPING_LOW_BOX_STOCK_BELOW => 20,
         self::SHIPPING_SENDER_NAME => '',
         self::SHIPPING_SENDER_MOBILE => '',
         self::SHIPPING_SENDER_ADDRESS => '',
@@ -274,6 +282,23 @@ final readonly class StoreSettings
     public function shippingHandlingFee(): int
     {
         return max(0, (int) $this->get(self::SHIPPING_HANDLING_FEE));
+    }
+
+    /**
+     * The percent (0–100) of each box's latest purchase price added to the shipping price (owner, 2026-12-22); a box
+     * with no purchase adds nothing.
+     */
+    public function shippingBoxCostSharePercent(): int
+    {
+        return min(100, max(0, (int) $this->get(self::SHIPPING_BOX_COST_SHARE_PERCENT)));
+    }
+
+    /**
+     * Below this many in stock a counted box is reported to super admins every morning (owner, 2026-12-22).
+     */
+    public function lowBoxStockBelow(): int
+    {
+        return max(0, (int) $this->get(self::SHIPPING_LOW_BOX_STOCK_BELOW));
     }
 
     /**

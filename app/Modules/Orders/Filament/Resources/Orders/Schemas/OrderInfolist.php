@@ -216,7 +216,7 @@ final class OrderInfolist
                         TextEntry::make(Order::COLUMN_SHIPPING_TOTAL)
                             ->label('هزینه ارسال')
                             ->formatStateUsing(fn (int $state): string => $state > 0 ? Toman::format($state) : 'رایگان')
-                            ->helperText(fn (Order $record): ?string => self::shippingDiscountNote($record)),
+                            ->helperText(fn (Order $record): ?string => self::shippingDiscountNote($record) ?? self::shippingBreakdownNote($record)),
                         self::money(Order::COLUMN_TOTAL, 'مبلغ پرداختی')->weight('bold'),
                         TextEntry::make('gross_margin')
                             ->label(fn (Order $record): string => PurchaseMargin::orderMargin($record) !== null ? 'سود نهایی اقلام' : 'سود ناخالص اقلام (برآورد)')
@@ -265,7 +265,7 @@ final class OrderInfolist
                     TextEntry::make(Order::COLUMN_SHIPPING_PRICE)
                         ->label('هزینه ارسال')
                         ->formatStateUsing(fn (int $state, Order $record): string => $record->getShippingTotal() > 0 ? Toman::format($record->getShippingTotal()) : 'رایگان')
-                        ->helperText(fn (Order $record): ?string => self::shippingDiscountNote($record)),
+                        ->helperText(fn (Order $record): ?string => self::shippingDiscountNote($record) ?? self::shippingBreakdownNote($record)),
                     TextEntry::make(Order::COLUMN_CUSTOMER_NOTE)->label('توضیح مشتری')->placeholder('—')->columnSpanFull(),
                     TextEntry::make(Order::COLUMN_ADMIN_NOTE)->label('یادداشت مدیر')->placeholder('—')->columnSpanFull(),
                 ]),
@@ -597,6 +597,16 @@ final class OrderInfolist
     /**
      * «هزینه ارسال ۵۰٬۰۰۰ تومان، رایگان با کوپن» when shipping was discounted (owner, 2026-11-16).
      */
+    /**
+     * What the customer was shown the shipping is made of (owner, 2026-12-22), e.g. «کرایه تیپاکس ۴۲٬۰۰۰ تومان، …».
+     */
+    private static function shippingBreakdownNote(Order $record): ?string
+    {
+        $lines = $record->shippingBreakdown()?->lines() ?? [];
+
+        return $lines === [] ? null : implode('، ', array_map(fn (array $line): string => $line['label'].' '.Toman::format($line['amount']), $lines));
+    }
+
     private static function shippingDiscountNote(Order $record): ?string
     {
         if ($record->getShippingDiscount() === 0) {

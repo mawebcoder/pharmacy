@@ -81,6 +81,8 @@ final class StoreSettingsPage extends Page
             'shipping_origin_city_id' => $settings->shippingOriginCityId(),
             'shipping_markup_percent' => $settings->shippingMarkupPercent(),
             'shipping_handling_fee' => $settings->shippingHandlingFee(),
+            'shipping_box_cost_share_percent' => $settings->shippingBoxCostSharePercent(),
+            'low_box_stock_below' => $settings->lowBoxStockBelow(),
             ...array_combine(array_map(fn (string $key): string => 'sender_'.$key, array_keys($settings->shippingSender())), $settings->shippingSender()),
             'tipax_pack_type' => $settings->tipaxCode(StoreSettings::TIPAX_PACK_TYPE) ?? (int) config('shipping.tipax.pricing.pack_type'),
             'tipax_packing_id' => $settings->tipaxCode(StoreSettings::TIPAX_PACKING_ID) ?? (int) config('shipping.tipax.pricing.packing_id'),
@@ -185,12 +187,27 @@ final class StoreSettingsPage extends Page
                             ->minValue(0)
                             ->maxValue(StoreSettings::MAX_SHIPPING_MARKUP_PERCENT)
                             ->required()
-                            ->helperText('این درصد به قیمت تیپاکس اضافه می‌شود، مثلاً برای اختلاف با قیمت باجه؛ صفر یعنی همان قیمت تیپاکس.'),
+                            ->helperText('این درصد به قیمت تیپاکس اضافه می‌شود، مثلاً برای اختلاف با قیمت باجه، و به مشتری جدا با عنوان «سایر هزینه‌های ارسال» نشان داده می‌شود؛ صفر یعنی همان قیمت تیپاکس.'),
                         TextInput::make('shipping_handling_fee')
                             ->label('هزینه بسته‌بندی و ارسال به تیپاکس')
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
                             ->required()
-                            ->helperText('این مبلغ ثابت برای جعبه، بسته‌بندی و رساندن بسته به شعبه تیپاکس به هزینه ارسال هر سفارش اضافه می‌شود (بعد از درصد بالا و پیش از گرد کردن، و به «هزینه ارسال ثابت» هم)؛ مشتری فقط یک «هزینه ارسال» می‌بیند و با ارسال رایگان این مبلغ هم رایگان است. صفر یعنی چیزی اضافه نشود.'),
+                            ->helperText('این مبلغ ثابت برای چسب، پرکننده و رساندن بسته به شعبه تیپاکس به هزینه ارسال هر سفارش اضافه می‌شود (به «هزینه ارسال ثابت» هم) و به مشتری در سطر «کارتن، بسته‌بندی و تحویل به تیپاکس» نشان داده می‌شود؛ با ارسال رایگان این مبلغ هم رایگان است. صفر یعنی چیزی اضافه نشود.'),
+                        TextInput::make('shipping_box_cost_share_percent')
+                            ->label('سهم مشتری از قیمت کارتن (درصد)')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->required()
+                            ->helperText('این درصد از آخرین قیمت خرید هر کارتنی که سفارش در آن بسته می‌شود، در همان سطر «کارتن، بسته‌بندی و تحویل به تیپاکس» به هزینه ارسال اضافه می‌شود. کارتنی که خریدی برایش ثبت نشده، چیزی اضافه نمی‌کند.'),
+                        TextInput::make('low_box_stock_below')
+                            ->label('هشدار کمبود کارتن (تعداد)')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->helperText('هر صبح اگر موجودی کارتنی کمتر از این تعداد باشد، به مدیران کل خبر داده می‌شود. فقط کارتن‌هایی که خرید یا شمارش آن‌ها ثبت شده.'),
                         TextInput::make('shipping_flat_rate')
                             ->label('هزینه ارسال ثابت')
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
@@ -387,6 +404,8 @@ final class StoreSettingsPage extends Page
             StoreSettings::SHIPPING_ORIGIN_CITY_ID => (int) ($data['shipping_origin_city_id'] ?? 0),
             StoreSettings::SHIPPING_MARKUP_PERCENT => (int) $data['shipping_markup_percent'],
             StoreSettings::SHIPPING_HANDLING_FEE => (int) $data['shipping_handling_fee'],
+            StoreSettings::SHIPPING_BOX_COST_SHARE_PERCENT => (int) $data['shipping_box_cost_share_percent'],
+            StoreSettings::SHIPPING_LOW_BOX_STOCK_BELOW => (int) $data['low_box_stock_below'],
             StoreSettings::SHIPPING_SENDER_NAME => trim(strip_tags((string) ($data['sender_name'] ?? ''))),
             StoreSettings::SHIPPING_SENDER_MOBILE => IranMobile::normalize((string) ($data['sender_mobile'] ?? '')) ?? '',
             StoreSettings::SHIPPING_SENDER_ADDRESS => trim(strip_tags((string) ($data['sender_address'] ?? ''))),

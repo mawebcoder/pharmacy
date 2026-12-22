@@ -181,25 +181,49 @@ describe('the calculator', function (): void {
         Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/api/OM/v4/Pricing') && $request->hasHeader('Authorization', 'Bearer token-123'));
     });
 
-    it('adds the store markup before rounding', function (): void {
+    it('adds the store markup as its own part, each part rounded up', function (): void {
         fakeTipaxPricing();
         app(SaveStoreSettings::class)([StoreSettings::SHIPPING_MARKUP_PERCENT => 10]);
 
         $options = app(ShippingPriceCalculator::class)->options(priceRequest([pricedParcel(1350, 12_500_000)]));
 
-        // Same day 412,345 × 1.1 = 453,579.5 → 460,000; express 598,000 × 1.1 = 657,800 → 660,000.
-        expect(array_map(fn (ShippingOptionData $option): int => $option->price, $options))->toBe([460_000, 660_000]);
+        // Same day 412,345 → 420,000 plus 41,234.5 → 50,000; express 598,000 → 600,000 plus 59,800 → 60,000.
+        expect(array_map(fn (ShippingOptionData $option): int => $option->price, $options))->toBe([470_000, 660_000])
+            ->and($options[0]->breakdown?->lines())->toBe([
+                ['label' => 'کرایه تیپاکس', 'amount' => 420_000],
+                ['label' => 'سایر هزینه‌های ارسال', 'amount' => 50_000],
+            ]);
     });
 
-    it('adds the handling fee after the markup and before rounding', function (): void {
+    it('adds the handling fee as the packing part', function (): void {
         fakeTipaxPricing();
         app(SaveStoreSettings::class)([StoreSettings::SHIPPING_MARKUP_PERCENT => 10, StoreSettings::SHIPPING_HANDLING_FEE => 200_000]);
 
         $options = app(ShippingPriceCalculator::class)->options(priceRequest([pricedParcel(1350, 12_500_000)]));
 
-        // Same day 453,579.5 + 200,000 → 660,000; express 657,800 + 200,000 → 860,000.
-        expect(array_map(fn (ShippingOptionData $option): int => $option->price, $options))->toBe([660_000, 860_000]);
+        // Same day 420,000 + 50,000 + 200,000; express 600,000 + 60,000 + 200,000.
+        expect(array_map(fn (ShippingOptionData $option): int => $option->price, $options))->toBe([670_000, 860_000])
+            ->and($options[0]->breakdown?->packing)->toBe(200_000);
     });
+
+    it('adds the customer\'s share of each parcel\'s box price to the packing part', function (int $percent, int $packing): void {
+        fakeTipaxPricing([1 => 598_000, 12 => 400_000]);
+        app(SaveStoreSettings::class)([StoreSettings::SHIPPING_BOX_COST_SHARE_PERCENT => $percent, StoreSettings::SHIPPING_HANDLING_FEE => 50_000]);
+        $box = fn (int $id, int $price): BoxSpec => new BoxSpec(id: $id, name: 'کارتن', lengthCm: 20, widthCm: 20, heightCm: 15, emptyWeightG: 150, maxWeightG: 4000, tipaxSize: null, latestPrice: $price);
+
+        $options = app(ShippingPriceCalculator::class)->options(priceRequest([
+            pricedParcel(1350, 6_000_000, $box(3, 120_000)),
+            pricedParcel(900, 6_000_000, $box(2, 80_000)),
+            pricedParcel(900, 500_000, $box(9, 0)),
+        ]));
+
+        expect($options[0]->breakdown?->packing)->toBe($packing)
+            ->and($options[0]->price)->toBe(3 * 400_000 + $packing); // Tipax prices each of the three parcels
+    })->with([
+        // 50,000 + 60% of (120,000 + 80,000) = 170,000; the box never bought adds nothing.
+        '60%' => [60, 170_000],
+        '0%' => [0, 50_000],
+    ]);
 
     it('adds the handling fee to the flat rate when Tipax fails', function (): void {
         fakeTipaxPricing(pricingStatus: 500);
