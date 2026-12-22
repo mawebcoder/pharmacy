@@ -29,7 +29,8 @@ it('changes the live site only through confirmed SEO, tag and synonym proposals,
         // seo_revert_change only stages. analytics_stage_event_proposals and gtm_stage_changes write proposal rows only; gtm_apply_changes and gtm_publish
         // change Google Tag Manager only through ApplyGtmChanges and PublishGtmWorkspace after the user's confirmation.
         // catalog_apply_category_moves (ApplyProductCategoryMove) and ga4_create_key_events also need the user's yes (owner, 2026-12-12).
-        ->toBe(['seo_stage_metadata_update', 'seo_apply_proposals', 'seo_revert_change', 'catalog_stage_tag_proposals', 'catalog_apply_tag_proposals', 'catalog_stage_category_moves', 'catalog_apply_category_moves', 'ga4_create_key_events', 'gtm_stage_changes', 'gtm_apply_changes', 'gtm_publish', 'search_stage_synonym_proposals', 'search_apply_synonym_proposals', 'analytics_stage_event_proposals']);
+        // content_create_banner saves nothing: it answers a signed one-time upload link, and the upload creates the banner switched off (owner, 2026-12-22).
+        ->toBe(['seo_stage_metadata_update', 'seo_apply_proposals', 'seo_revert_change', 'catalog_stage_tag_proposals', 'catalog_apply_tag_proposals', 'catalog_stage_category_moves', 'catalog_apply_category_moves', 'ga4_create_key_events', 'gtm_stage_changes', 'gtm_apply_changes', 'gtm_publish', 'search_stage_synonym_proposals', 'search_apply_synonym_proposals', 'content_create_banner', 'analytics_stage_event_proposals']);
 
     // In code too: only the apply tools reach their Apply Action, and no tool saves, updates or deletes a model itself.
     foreach (glob(app_path('Modules/Seo/Mcp/Tools/*.php')) as $file) {

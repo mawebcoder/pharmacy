@@ -12,6 +12,21 @@ use RuntimeException;
  */
 final class BannerChangeRefused extends RuntimeException
 {
+    public static function titleMissing(): self
+    {
+        return new self('عنوان بنر را بنویسید.');
+    }
+
+    public static function scheduleInvalid(): self
+    {
+        return new self('پایان نمایش باید بعد از شروع آن باشد.');
+    }
+
+    public static function imagesMissing(): self
+    {
+        return new self('هر سه تصویر دسکتاپ، تبلت و موبایل لازم است.');
+    }
+
     public static function linkItemMissing(): self
     {
         return new self('مقصد بنر را انتخاب کنید.');

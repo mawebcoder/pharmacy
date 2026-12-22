@@ -159,6 +159,21 @@ Error codes added: `gtm_change_refused`, `gtm_failed`, `gtm_unreachable`. Tests 
 Admins approve, dismiss or mark applied in «پیشنهاد رویدادها» (`/admin/marketing/analytics-events`,
 `Approve:AnalyticsEventProposal`). The server never changes the code or GA4. Error code added: `already_proposed`.
 
+## Banner tool (owner, 2026-12-22)
+
+| Tool | Writes | Notes |
+|---|---|---|
+| `content_create_banner` | nothing itself | skill `hutana-banners`; needs `user_confirmed` (`accepted`); `title` ≤ 255, optional `alt`, `link_type` (a `LinkType` value) with `link_id` or an https `external_url`, optional `starts_at` / `ends_at` (ISO 8601, end after start); checked with `SaveBanner::check`; answers a signed `upload_url` valid 30 minutes (`AgentBannerUpload`) |
+
+The upload is `POST /agent/banners/upload` (route `banners.agent-upload`, middleware `signed` and `bucket:uploads`, no
+session or CSRF) with multipart files `desktop` 1920×600, `tablet` 1536×768 and `mobile` 800×400 (the `banner_*`
+presets). `CreateInactiveBanner` checks all three, then saves the banner **switched off** through `SaveBanner` and
+`AttachImage`, and answers `201` with `banner_id`, `title`, `is_active: false` and `admin_url`. A link works for one
+successful upload (cache nonce): reused `409 link_used`; changed parameters `403`; a missing image `422
+banner_refused`; a wrong size or type `422 image_invalid` (both release the link for a retry). Placing it and switching
+it on stay the admin's, in «بنرها». Error code added: `banner_refused`. Tests in
+`app/Modules/Content/Tests/Feature/AgentBannerUploadTest.php`.
+
 ## Allowlist (`SeoFieldAllowlist`, the single source of truth)
 
 ### Phase 1

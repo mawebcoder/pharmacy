@@ -28,6 +28,8 @@ return [
         'account' => ['tokens' => 30, 'seconds' => 60],
         'sitemaps' => ['tokens' => 60, 'seconds' => 60],
         'webhooks' => ['tokens' => 60, 'seconds' => 60],
+        // The agent's banner uploads (POST /agent/banners/upload, signed links of content_create_banner).
+        'uploads' => ['tokens' => 10, 'seconds' => 60],
         // The apps' /api/v1 (P2), keyed by the Sanctum token's owner, else the IP.
         'api' => ['tokens' => 60, 'seconds' => 60],
     ],
