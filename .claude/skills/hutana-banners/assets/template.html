@@ -147,7 +147,7 @@
 
   /* ---------- Mobile 800×400 (2:1): read at arm's length, so fewer words and bigger type ---------- */
   @media (max-width: 999px) {
-    .products { left: 3%; width: 50%; height: 76%; bottom: 10%; gap: 2%; }
+    .products { left: 8%; width: 42%; height: 62%; bottom: 12%; gap: 5%; }   /* off the arrows; photos never touch */
     .item:not(.hero):not(.phone) { display: none; }       /* the hero plus at most one product marked "phone" */
     .scene .arch { left: 8%; width: 38%; }
     .scene .podium { left: 2%; width: 52%; height: 14%; bottom: 5%; }
@@ -159,6 +159,7 @@
     .cta { font-size: 3.2vw; margin-top: 1vh; }
     .layout-split .scene .panel { width: 58%; }
     .layout-split .message { width: 46%; right: 5%; }
+    .layout-split .products { left: 7%; width: 34%; height: 60%; }   /* clear of the panel: a multiplied photo on teal turns dark */
   }
 </style>
 </head>
