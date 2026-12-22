@@ -5,10 +5,12 @@ declare(strict_types=1);
 use App\Modules\Catalog\Filament\Resources\Collections\Pages\ListCollections;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Content\Enums\BannerPlace;
 use App\Modules\Content\Enums\HomeWidgetType;
 use App\Modules\Content\Enums\LinkType;
 use App\Modules\Content\Filament\Resources\Banners\Pages\CreateBanner;
+use App\Modules\Content\Filament\Resources\Banners\Pages\EditBanner;
 use App\Modules\Content\Filament\Resources\Banners\Pages\ListBanners;
 use App\Modules\Content\Filament\Resources\HomeWidgets\Pages\ManageHomeWidgets;
 use App\Modules\Content\Models\Banner;
@@ -59,6 +61,29 @@ describe('as a content editor', function (): void {
             ->getLinkType()->toBe(LinkType::Product)
             ->getLinkId()->toBe($product->getId())
             ->getDesktopImage()->not->toBeNull();
+    });
+
+    it('creates a banner that leads to a picked subcategory and keeps it on edit', function (): void {
+        $subcategory = Subcategory::factory()->create();
+
+        livewire(CreateBanner::class)
+            ->fillForm([
+                Banner::COLUMN_TITLE => 'نرمی دست در سرما',
+                Banner::COLUMN_LINK_TYPE => LinkType::Subcategory->value,
+                'link_subcategory_id' => $subcategory->getId(),
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $banner = Banner::query()->sole();
+        expect($banner)->getLinkType()->toBe(LinkType::Subcategory)->getLinkId()->toBe($subcategory->getId());
+
+        livewire(EditBanner::class, ['record' => $banner->getId()])
+            ->assertSchemaStateSet(['link_subcategory_id' => $subcategory->getId()])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($banner->refresh()->getLinkId())->toBe($subcategory->getId());
     });
 
     it('takes 2:1 mobile artwork and refuses the old 4:5 shape', function (): void {
