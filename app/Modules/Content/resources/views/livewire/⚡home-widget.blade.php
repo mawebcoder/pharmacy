@@ -68,7 +68,7 @@ new class extends Component
 <div>
     @if ($ready)
         @if ($this->shown)
-            @include('content::widgets.'.$this->shown['widget']->getType()->value, ['widget' => $this->shown['widget'], 'items' => $this->shown['items'], 'first' => false])
+            @include('content::widgets.'.$this->shown['widget']->getType()->value, ['widget' => $this->shown['widget'], 'items' => $this->shown['items'], 'first' => false, 'eager' => false])
         @endif
     @else
         <div x-intersect.once.margin.300px="$wire.load()" class="{{ $this->placeholderClass() }} animate-pulse rounded-card bg-line-200/40" aria-hidden="true"></div>

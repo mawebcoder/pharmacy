@@ -59,7 +59,6 @@
             پرش به محتوای اصلی
         </a>
 
-        <x-layout.page-loading />
         <x-ui.confirm-dialog />
         <x-ts-toast />
         <x-ts-dialog />
@@ -108,6 +107,10 @@
         @if ($offersInstall)
             <x-layout.install-banner />
         @endif
+        {{-- Last in the page (owner, 2026-12-23): ~100 KB of skeletons, shown only while moving to another page, used to
+             come before the header, so a refresh painted the header, then the banner, then the rest in separate steps. It
+             is fixed and layered (z-35), so its place in the HTML changes nothing on screen. --}}
+        <x-layout.page-loading />
         <x-layout.mobile-menu :offers-install="$offersInstall" />
 
         @livewireScripts

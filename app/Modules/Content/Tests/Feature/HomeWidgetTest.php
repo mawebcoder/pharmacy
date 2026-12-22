@@ -19,6 +19,8 @@ use App\Modules\Content\Models\Banner;
 use App\Modules\Content\Models\BannerPlacement;
 use App\Modules\Content\Models\HomeWidget;
 use App\Modules\Content\Queries\HomeWidgetItems;
+use App\Modules\Media\Actions\AttachImage;
+use Illuminate\Support\Facades\Storage;
 
 use function Pest\Livewire\livewire;
 
@@ -181,6 +183,28 @@ describe('home page', function (): void {
             // Product pages and «مشاهده همه» start loading on hover, focus or touch (owner, 2026-11-28).
             ->assertSee('href="'.route('collections.show', 'summer').'" wire:navigate.hover', escape: false)
             ->assertSee('href="'.route('products.show', $products->first()).'"  wire:navigate.hover', escape: false);
+    });
+
+    it('loads the photos of a rail on the first screen with the page, without a placeholder', function (): void {
+        Storage::fake(originalsDisk());
+        Storage::fake(variantsDisk());
+        $collection = ProductCollection::factory()->create();
+        $products = collect(range(1, 6))->map(function (int $number): Product {
+            $product = Product::factory()->active()->create();
+            ProductVariant::factory()->for($product)->create();
+            (void) app(AttachImage::class)($product, Product::IMAGE_GALLERY, testImage(1200, 1200, 'jpg'));
+
+            return $product;
+        });
+        app(AddProductsToCollection::class)($collection, $products->map->getId()->all());
+        HomeWidget::factory()->ofType(HomeWidgetType::Collection, ['collection_id' => $collection->getId()])->create();
+
+        $html = $this->get(route('home'))->getContent();
+
+        // The five a wide screen shows arrive with the page; the sixth stays lazy, behind its placeholder.
+        expect(substr_count($html, 'decoding="sync"'))->toBe(5)
+            ->and(substr_count($html, 'loading="lazy"'))->toBe(1)
+            ->and(substr_count($html, 'data-placeholder'))->toBe(1);
     });
 
     it('shows a slider widget with its banners', function (): void {

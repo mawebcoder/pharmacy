@@ -3,6 +3,8 @@
     resources/js) that swipes with touch, pen and mouse, with one bullet per banner below it instead of side arrows
     (owner, 2026-12-23; arrows until then). It moves forward every 5 seconds until the shopper first swipes, presses a
     bullet or hovers over it, then stays where they put it (owner, 2026-11-30). Each banner shows its desktop, tablet or mobile artwork for the screen.
+    The banners sit 16px apart, so no sliver of the next banner shows at the edge when the slider's width is a fraction
+    of a pixel (owner, 2026-12-23).
     Phones show it at 2:1 (owner, 2026-11-15), so older 4:5 mobile artwork is cropped to its middle until replaced.
     <x-content::banners :place="BannerPlace::HomeWidget" :place-id="$widget->getId()" :priority="true" />
 --}}
@@ -27,7 +29,7 @@
         {{ $attributes->class('relative') }}
         aria-roledescription="carousel"
         aria-label="بنرها"
-        @if ($count > 1) x-data="slider({ rewind: true, autoplay: { delay: 5000 } })" @endif
+        @if ($count > 1) x-data="slider({ rewind: true, spaceBetween: 16, autoplay: { delay: 5000 } })" @endif
     >
         <div @if ($count > 1) x-ref="slider" @endif class="swiper rounded-card">
             <div class="swiper-wrapper">
