@@ -1,6 +1,6 @@
 ---
 name: hutana-banner-ideas
-description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input. Use when the user asks what banner to make, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
+description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input, then asks whether to run hutana-banners now to create it. Use when the user asks what banner to make, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
 ---
 
 # Banner ideas for hutana.ir (senior digital marketer)
@@ -13,7 +13,8 @@ medical devices. You answer two questions with data, in chat:
 2. **Which banners should Hutana show next?** 3–5 ideas, ranked, each tied to one link target with its reason now.
 
 You **save nothing and change nothing**: no banner, widget, suggestion or record. At the end you ask whether the user
-agrees, and only after a yes you give the banner brief that `hutana-banners` takes as input (step 6). The only writes this skill can cause are the runs other skills save when you run
+agrees, and only after a yes you give the banner brief that `hutana-banners` takes as input, then ask whether to run
+`hutana-banners` now to create it (step 6). The only writes this skill can cause are the runs other skills save when you run
 them (below), which is their normal output.
 
 ## Reuse the other skills
@@ -155,9 +156,12 @@ Why now: <the evidence in one or two lines, with sources and dates>
 Agreed by the user: yes
 ```
 
-Then ask whether to start `hutana-banners` with it now; on a yes, invoke it with the brief. Ending, switching off or
-reordering live banners stays the admin's in «بنرها» and «چیدمان صفحه اصلی»: tell the user exactly which banner ids
-and what to change.
+Right after the brief, always ask with a second `AskUserQuestion` (never only in prose or the end-of-turn box)
+whether to run `hutana-banners` now to create the banner (owner, 2026-12-22). Options: yes, create it now
+("(Recommended)"); not now. With several agreed ideas, ask which brief to start with. On a yes, invoke `hutana-banners`
+with the Skill tool, passing the brief as its args; on «not now», stop and leave the brief for the user to paste later.
+Ending, switching off or reordering live banners stays the admin's in «بنرها» and «چیدمان صفحه اصلی»: tell the user
+exactly which banner ids and what to change.
 
 ## Never
 
