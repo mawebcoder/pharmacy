@@ -49,11 +49,14 @@
         </div>
     @endif
 
-    {{-- Toolbar: the count, and on desktop the sort; phones and tablets get the floating bar at the bottom instead. --}}
+    {{-- Toolbar: the count (only once a filter is applied, owner 2026-12-22), and on desktop the sort; phones and
+         tablets get the floating bar at the bottom instead. --}}
     <div class="flex flex-wrap items-center gap-2">
         <p class="text-sm text-ink-500" aria-live="polite">
-            {{ PersianDigits::toPersian($products->total()) }} کالا
-            <span class="xl:hidden">· {{ $currentSort->label() }}</span>
+            @if ($applied !== [])
+                {{ PersianDigits::toPersian($products->total()) }} کالا
+            @endif
+            <span class="xl:hidden">@if ($applied !== [])· @endif{{ $currentSort->label() }}</span>
         </p>
 
         <nav aria-label="مرتب‌سازی" class="ms-auto hidden items-center gap-1 xl:flex">

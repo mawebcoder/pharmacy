@@ -69,9 +69,11 @@ it('does not show hidden, misplaced or unknown subcategories', function (Closure
     'unknown' => [fn (): null => null],
 ]);
 
-it('lists only the categories as tiles for the mobile tab', function (): void {
+it('lists only the categories with a product for sale as tiles for the mobile tab', function (): void {
     $supplements = Category::factory()->create([Category::COLUMN_NAME_FA => 'مکمل‌ها', Category::COLUMN_SLUG => 'supplements']);
-    Subcategory::factory()->of($supplements)->create([Subcategory::COLUMN_NAME_FA => 'ویتامین‌ها']);
+    productForSaleIn(Subcategory::factory()->of($supplements)->create([Subcategory::COLUMN_NAME_FA => 'ویتامین‌ها']));
+    $empty = Category::factory()->create([Category::COLUMN_NAME_FA => 'دسته خالی']);
+    Subcategory::factory()->of($empty)->create();
     Category::factory()->inactive()->create([Category::COLUMN_NAME_FA => 'دسته غیرفعال']);
 
     $this->get(route('categories.index'))->assertOk();
@@ -79,6 +81,7 @@ it('lists only the categories as tiles for the mobile tab', function (): void {
         ->assertSee('مکمل‌ها')
         ->assertSeeHtml(route('category.show', 'supplements'))
         ->assertDontSee('ویتامین‌ها')
+        ->assertDontSee('دسته خالی')
         ->assertDontSee('دسته غیرفعال');
 });
 
@@ -90,7 +93,12 @@ it('puts the category menu in the header of every storefront page, with only sub
     Subcategory::factory()->of($beauty)->create();
 
     $menu = $this->get(route('home'))->assertOk()->assertSee('aria-label="دسته‌بندی محصولات"', escape: false)->getContent();
+    $tabletBar = str($menu)->after('aria-label="دسته‌بندی محصولات"')->before('id="mega-menu"')->toString();
     $panel = str($menu)->after('id="mega-menu"')->toString();
+
+    expect($tabletBar)
+        ->toContain(route('category.show', 'supplements'))
+        ->not->toContain(route('category.show', 'beauty'));
 
     expect($panel)
         ->toContain(route('category.show', 'supplements'))
