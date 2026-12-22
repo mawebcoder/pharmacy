@@ -16,12 +16,14 @@ use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketin
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -39,7 +41,8 @@ use UnitEnum;
  * name of the skill that suggested it, its #id, the skill that fixes it (fixer) and the admin responsible (owner,
  * 2026-12-12), and linked to the run and findings it comes from. The user gives the #id to the fixing skill. Statuses are bookkeeping: an admin with Approve:MarketingSuggestion approves or
  * dismisses a suggestion, makes the change itself in the panel, then marks it applied (ChangeMarketingSuggestionStatus,
- * logged). Nothing here changes the site.
+ * logged). An admin with Delete:MarketingSuggestion deletes a suggestion for good, one at a time after a
+ * confirmation, with its status history (owner, 2026-12-22). Nothing here changes the site.
  */
 final class MarketingSuggestionResource extends Resource
 {
@@ -75,8 +78,7 @@ final class MarketingSuggestionResource extends Resource
             ->defaultSort(MarketingSuggestion::COLUMN_ID, 'desc')
             ->description('پیشنهادهای مهارت‌های بازاریابی. برای اجرای یک پیشنهاد، شمارهٔ آن (#) را به مهارت ستون «اجرا با» بدهید؛ پیشنهاد «دستی» را مدیر مسئول انجام می‌دهد. تأیید یا «اجراشده» فقط وضعیت را ثبت می‌کند.')
             ->columns([
-                TextColumn::make(MarketingSuggestion::COLUMN_ID)->label('#')->sortable()->searchable()
-                    ->formatStateUsing(fn (int $state): string => '#'.$state)
+                IdColumn::make(MarketingSuggestion::COLUMN_ID, searchable: true)
                     ->copyable()->copyableState(fn (MarketingSuggestion $record): string => (string) $record->getId())->copyMessage('شماره کپی شد'),
                 TextColumn::make(MarketingSuggestion::COLUMN_PRIORITY)->label('اولویت')->sortable()->badge()
                     ->formatStateUsing(fn (int $state): string => PersianDigits::toPersian($state))
@@ -143,6 +145,12 @@ final class MarketingSuggestionResource extends Resource
                 self::statusAction(MarketingSuggestionStatus::Approved, 'تأیید', Heroicon::OutlinedCheck, 'success'),
                 self::statusAction(MarketingSuggestionStatus::Applied, 'اجراشده', Heroicon::OutlinedCheckBadge, 'success'),
                 self::statusAction(MarketingSuggestionStatus::Dismissed, 'کنار گذاشتن', Heroicon::OutlinedXMark, 'danger'),
+                DeleteAction::make()
+                    ->label('حذف')
+                    ->modalHeading('حذف پیشنهاد')
+                    ->modalDescription('این پیشنهاد و تاریخچهٔ وضعیتش برای همیشه حذف شود؟')
+                    ->modalSubmitActionLabel('حذف')
+                    ->successNotificationTitle('پیشنهاد حذف شد'),
             ])
             ->toolbarActions([
                 BulkAction::make('assignSelected')

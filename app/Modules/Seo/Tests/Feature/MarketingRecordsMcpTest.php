@@ -45,6 +45,7 @@ use App\Modules\Seo\Models\MarketingSuggestion;
 use App\Modules\Seo\Models\MarketingSuggestionEvent;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Http;
+use Spatie\Permission\Models\Permission;
 
 use function Pest\Livewire\livewire;
 
@@ -390,5 +391,32 @@ describe('panel', function (): void {
         $this->actingAs($editor, 'admin');
         $this->get('/admin/marketing/suggestions')->assertForbidden();
         $this->get('/admin/marketing/skills/google-stack-data-gatherer')->assertForbidden();
+    });
+
+    it('deletes a suggestion with its status history after the confirmation', function (): void {
+        $suggestion = MarketingSuggestion::factory()->create();
+        app(ChangeMarketingSuggestionStatus::class)([$suggestion->getId()], MarketingSuggestionStatus::Approved, 'تأیید شد', 'admin', auth('admin')->user());
+        $kept = MarketingSuggestion::factory()->create();
+
+        livewire(ManageMarketingSuggestions::class)
+            ->mountTableAction('delete', $suggestion)
+            ->assertMountedActionModalSee(['حذف پیشنهاد', 'این پیشنهاد و تاریخچهٔ وضعیتش برای همیشه حذف شود؟'])
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
+
+        expect(MarketingSuggestion::query()->pluck(MarketingSuggestion::COLUMN_ID)->all())->toBe([$kept->getId()])
+            ->and(MarketingSuggestionEvent::query()->count())->toBe(0);
+    });
+
+    it('hides deleting from admins without Delete:MarketingSuggestion', function (): void {
+        $suggestion = MarketingSuggestion::factory()->create();
+        $viewer = AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::ContentEditor)->create();
+        $viewer->givePermissionTo([Permission::findOrCreate('ViewAny:MarketingSuggestion', 'admin'), Permission::findOrCreate('View:MarketingSuggestion', 'admin')]);
+        $this->actingAs($viewer, 'admin');
+
+        livewire(ManageMarketingSuggestions::class)
+            ->assertTableActionHidden('delete', $suggestion);
+
+        expect($suggestion->fresh())->not->toBeNull();
     });
 });

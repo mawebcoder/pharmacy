@@ -42,7 +42,9 @@ Every run of this skill ends by saving it on the server, so its page in the admi
 («بازاریابی» → داده‌های گوگل, `/admin/marketing/skills/google-stack-data-gatherer`) shows the new data. Follow
 `../hutana-marketing-analysis/references/save-run.md` exactly:
 
-1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs).
+1. `marketing_get_context` first (connected sources, Search Console snapshot ids, earlier runs), then
+   `marketing_refresh_google_reports` without asking, with `search_console: true` (this skill is the pipeline's first
+   step, so it refreshes the GA4 pages, «کانتینر زنده» and the 28-day Search Console snapshot for the whole pass).
 2. After the checks above, `marketing_save_analysis` with `skill: google-stack-data-gatherer`, `idempotency_key:
    google-stack-data-gatherer-<UTC timestamp>`, `run_key` when a `hutana-marketing-pipeline` pass gave you one, the areas (search, technical, analytics, local), every
    source read with its window and `captured_at`, every unavailable source in `gaps`, the findings by section (observed

@@ -62,6 +62,9 @@ is labelled as its own (`basis: assumption` where it is an estimate).
 1. Check the `hutana-seo` MCP server is connected (`hutana-seo-prod` on production): call `marketing_get_context`. If
    it doesn't answer, stop and tell the user to connect it (skill `hutana-seo-mcp-setup`); a pass that cannot save is
    not worth running.
+1b. The pass's first skill (`google-stack-data-gatherer`) calls `marketing_refresh_google_reports` with
+   `search_console: true`, so the panel's GA4 pages, «کانتینر زنده» and the 28-day Search Console snapshot are refreshed
+   once for the whole pass; the later skills don't call it again (`save-run.md` step 1b). It changes nothing on the site.
 2. Make the pass's key: `pipeline-<UTC timestamp>`, e.g. `pipeline-2026-12-10T08-30-00Z`. Every skill of this pass
    sends it as `run_key`.
 3. Tell the user, in one short message, which sources are connected, which are not (from `marketing_get_context`), and

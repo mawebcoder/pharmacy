@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo;
 
+use App\Modules\Seo\Jobs\RefreshAnalyticsSnapshots;
 use App\Modules\Seo\Jobs\RefreshSearchConsoleSnapshots;
 use App\Modules\Seo\Listeners\RecordSlugRedirects;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
+use App\Modules\Seo\Models\AnalyticsSnapshot;
 use App\Modules\Seo\Models\SearchConsoleSnapshot;
+use App\Modules\Seo\Models\TagManagerSnapshot;
 use App\Modules\Seo\Support\ListingSharePreview;
 use App\Modules\Shared\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -43,6 +46,9 @@ final class SeoServiceProvider extends ModuleServiceProvider
             $schedule->command('model:prune', ['--model' => [SearchConsoleSnapshot::class]])->daily()->onOneServer();
             // The marketing panel's Search Console data, fetched fresh every night at 00:00 Tehran time (owner, 2026-12-09).
             $schedule->job(new RefreshSearchConsoleSnapshots)->dailyAt('00:00')->timezone((string) config('app.display_timezone'))->onOneServer();
+            // The GA4 and Tag Manager pages: saved refreshes pruned, and fetched fresh every night at 00:15 (owner, 2026-12-19).
+            $schedule->command('model:prune', ['--model' => [AnalyticsSnapshot::class, TagManagerSnapshot::class]])->daily()->onOneServer();
+            $schedule->job(new RefreshAnalyticsSnapshots)->dailyAt('00:15')->timezone((string) config('app.display_timezone'))->onOneServer();
         });
     }
 }
