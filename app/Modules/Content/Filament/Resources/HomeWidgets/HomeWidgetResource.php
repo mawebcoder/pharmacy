@@ -196,7 +196,7 @@ final class HomeWidgetResource extends Resource
                 $saved = app(SaveHomeWidget::class)(HomeWidgetData::fromArray($data), $widget);
 
                 if ($saved->getType()->hasBanners()) {
-                    $bannerIds = array_values(array_map(intval(...), (array) ($data['banner_ids'] ?? [])));
+                    $bannerIds = PlaceBannersField::ids((array) ($data['banner_ids'] ?? []));
 
                     if ($saved->getType() === HomeWidgetType::Banner && count($bannerIds) !== 1) {
                         throw HomeWidgetChangeRefused::oneBanner();
@@ -229,7 +229,7 @@ final class HomeWidgetResource extends Resource
         return [
             ...$data,
             ...$widget->getSettings(),
-            'banner_ids' => $widget->getType()->hasBanners() ? app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $widget->getId()) : [],
+            'banner_ids' => $widget->getType()->hasBanners() ? PlaceBannersField::toState(app(PlaceBanners::class)->ids(BannerPlace::HomeWidget, $widget->getId())) : [],
         ];
     }
 
