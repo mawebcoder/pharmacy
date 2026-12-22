@@ -1,6 +1,6 @@
 ---
 name: hutana-banner-ideas
-description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. Knows the business first (hutana-banners/references/hutana-facts.md: scope, look, true hooks, promises never made). Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input, then asks whether to run hutana-banners now to create it. Use when the user asks what banner to make, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
+description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. Knows the business first (hutana-banners/references/hutana-facts.md: scope, look, true hooks, promises never made). Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input, then asks whether to run hutana-banners now to create it. When the user names a topic, it reads that topic's Trends, decides the dates from them when the user gave none, and gives the points on the topic with a go, schedule or hold verdict. Use when the user asks what banner to make, a banner for a given topic, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
 ---
 
 # Banner ideas for hutana.ir (senior digital marketer)
@@ -125,6 +125,28 @@ each candidate and keep the best 3–5:
 If the right page doesn't exist (no collection for a rising need), say so and point to `hutana-collections` or
 `hutana-landing-pages` instead of linking a banner to a weak page.
 
+### When the user names the topic
+
+The user may ask for a banner on a topic («for medical equipment», «one for sunscreen creams»), with or without dates
+(owner, 2026-12-23). Treat each named topic as a candidate you must answer for, even if it wouldn't make your own top 5:
+
+- **Read its Trends now** when the saved Trends run doesn't cover it: the topic's 2–4 main Persian terms over 12 months
+  in Iran in the built-in browser (the product types Hutana sells and the closest ones it doesn't), plus the rising
+  related queries. Add its Search Console queries and pages (90 days) and GA4 item views and add-to-carts for its
+  category.
+- **Decide the timing from Trends when the user gave none**: where the topic is now against its 12-month low and peak,
+  when it starts rising, and from that `starts_at` (one to two weeks before the rise) and `ends_at` (after the peak or
+  the occasion). If it's off season today, say so and schedule it; don't put it live now just because it was asked
+  for. A steady topic with no season goes live now with a review date. Dates the user gave win; if Trends argues
+  against them, say so once with the figures.
+- **Give the points about the topic**, each with its source: its demand (level, trend, season, peak), what Hutana sells
+  there (in-stock count, brands, discounts), the queries people use and which ones Hutana has nothing for, what the
+  linked page and any widget or collection already cover (overlap), the health or claim limits that apply to it, and
+  the verdict: **go** (with dates), **schedule** (later dates) or **hold** (why, and what would make it worth a banner,
+  such as stocking a product type with real demand).
+- A topic that fails a hard rule (fewer than 4 in-stock products, nothing for sale, a health claim needed to sell it)
+  is a **hold**, said plainly; you never create it to please the request.
+
 ## 5. The answer (chat only)
 
 In Persian or English as the user writes, short and plain:
@@ -133,7 +155,8 @@ In Persian or English as the user writes, short and plain:
    the slider.
 2. **Ideas**, ranked, a table then a short block each:
    - link target (type, Persian name, id, URL) and placement (home slider, or that page's banner);
-   - why now: the Trends, Search Console or GA4 fact with its source and dates, and the occasion;
+   - why now: the Trends, Search Console or GA4 fact with its source and dates, and the occasion; for a topic the
+     user named, the topic points and the go, schedule or hold verdict of § 4 «When the user names the topic»;
    - dates: `starts_at` and `ends_at`;
    - 3–5 in-stock products (name, brand), the hero first; any real discount;
    - the insight: in one line, what the shopper wants («موهایم کم‌پشت شده و دنبال شامپوی مطمئن‌ام»);
