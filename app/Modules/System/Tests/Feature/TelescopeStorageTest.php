@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\System\Jobs\WriteTelescopeEntries;
 use App\Modules\System\Support\QueuedTelescopeRepository;
+use App\Providers\TelescopeServiceProvider;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Telescope\Contracts\EntriesRepository;
@@ -36,4 +37,13 @@ it('writes the queued entries with their tags, and exceptions with their family 
     expect($stored->family_hash)->toBe(md5('app/x.php12'))
         ->and($stored->batch_id)->toBe('batch-2')
         ->and(json_decode($stored->content, true)['occurrences'])->toBe(1);
+});
+
+it('keeps Telescope off in production even when .env turns it on', function (): void {
+    config(['telescope.enabled' => true]);
+    app()->detectEnvironment(fn (): string => 'production');
+
+    (new TelescopeServiceProvider(app()))->register();
+
+    expect(config('telescope.enabled'))->toBeFalse();
 });
