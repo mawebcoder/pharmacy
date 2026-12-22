@@ -63,20 +63,23 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
 
 ## Layout families
 
-Each banner is built in one family, chosen for the idea; the two variants at step 4 come from two different families.
-The template has all three (`body` class `layout-stage`, `layout-split`, `layout-texture`).
+**House style: split** (owner, 2026-12-23). Every banner uses the split teal layout of banner #9, so the slides read
+as one Hutana set: the deep teal panel `#0c5550` with white text and a white button on the right, the products on the
+light teal field `#f3f8f7` → `#d9ebe7` on the left. The template opens in it (`body` class `layout-split`). Stage and
+texture stay in the template only for when the user asks for one by name.
 
 | Family | Looks like | Best for |
 |---|---|---|
 | **Stage** (`layout-stage`) | a soft arch and a podium in a seasonal or ingredient scene, the product group standing on it | seasons and occasions, gift sets, a group from several brands |
-| **Split** (`layout-split`) | a solid colour panel on the right holding the text, the products on a light field on the left, the seam a gentle curve | one brand, a concern («ریزش مو»، «پوست چرب»), a calm and premium look |
+| **Split** (`layout-split`, the house style) | the deep teal panel on the right holding the text, the products on a light teal field on the left, the seam a gentle curve | every banner, unless the user asks for another family |
 | **Texture** (`layout-texture`) | a large drawn texture (cream swirl, droplets, leaves) filling the left, the hero product standing in it, one or two others small | one hero product, an ingredient story (کافئین، هیالورونیک اسید) |
 
 ## Checklist before showing the user
 
 - [ ] Every product shown is in the catalog, in stock and on the linked page.
 - [ ] Every word of copy is backed by `hutana-facts.md` or today's catalog; nothing from its «Never promise» list.
-- [ ] Headline 2–5 words; one hook; one button; mobile has no supporting line; no eyebrow that only invents a season.
+- [ ] Headline 2–5 words; one hook; one button on every size (never dropped, owner, 2026-12-23); mobile has no
+      supporting line; no eyebrow that only invents a season.
 - [ ] Every number is true today (catalog data) and in Persian digits.
 - [ ] No health claim; no pharmacist; no invented badge, rating or deadline.
 - [ ] Text right, products left, nothing important near an edge, no overlap of text and products.
