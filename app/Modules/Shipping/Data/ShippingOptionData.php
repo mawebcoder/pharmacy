@@ -7,8 +7,8 @@ namespace App\Modules\Shipping\Data;
 /**
  * One way to ship an order that the customer can pick at checkout (roadmap S34): a key unique among the options
  * (e.g. «tipax.express»), the service it comes from (the order's shipping_method: «tipax», «flat»), its Persian
- * title, the price in rial, the delivery days when known, whether the price is only an estimate, and the service's
- * own details for the order snapshot.
+ * title, the price in rial, the delivery days when known, whether the price is only an estimate, the service's own
+ * details for the order snapshot, and what the price is made of once the calculator has priced it (owner, 2026-12-22).
  */
 final readonly class ShippingOptionData
 {
@@ -23,15 +23,24 @@ final readonly class ShippingOptionData
         public ?int $deliveryDays,
         public bool $isEstimate,
         public array $details = [],
+        public ?ShippingPriceBreakdownData $breakdown = null,
     ) {}
 
     public function withPrice(int $price): self
     {
-        return new self($this->key, $this->method, $this->title, $price, $this->deliveryDays, $this->isEstimate, $this->details);
+        return new self($this->key, $this->method, $this->title, $price, $this->deliveryDays, $this->isEstimate, $this->details, $this->breakdown);
     }
 
     /**
-     * @return array{key: string, method: string, title: string, price: int, delivery_days: int|null, is_estimate: bool, details: array<string, mixed>}
+     * The option priced from its parts: its price becomes their sum.
+     */
+    public function withBreakdown(ShippingPriceBreakdownData $breakdown): self
+    {
+        return new self($this->key, $this->method, $this->title, $breakdown->total(), $this->deliveryDays, $this->isEstimate, $this->details, $breakdown);
+    }
+
+    /**
+     * @return array{key: string, method: string, title: string, price: int, delivery_days: int|null, is_estimate: bool, details: array<string, mixed>, breakdown: array{carrier_label: string, carrier: int, packing: int, other: int}|null}
      */
     public function toArray(): array
     {
@@ -43,6 +52,7 @@ final readonly class ShippingOptionData
             'delivery_days' => $this->deliveryDays,
             'is_estimate' => $this->isEstimate,
             'details' => $this->details,
+            'breakdown' => $this->breakdown?->toArray(),
         ];
     }
 
@@ -59,6 +69,7 @@ final readonly class ShippingOptionData
             deliveryDays: isset($data['delivery_days']) ? (int) $data['delivery_days'] : null,
             isEstimate: (bool) $data['is_estimate'],
             details: (array) ($data['details'] ?? []),
+            breakdown: ShippingPriceBreakdownData::fromArray(isset($data['breakdown']) ? (array) $data['breakdown'] : null),
         );
     }
 }

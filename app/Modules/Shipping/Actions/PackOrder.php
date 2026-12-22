@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Packs an order into parcels and stores them on it (roadmap S31, owner 2026-11-17): runs when the order is paid and
  * again on «بسته‌بندی دوباره»; earlier parcels are replaced. Each parcel keeps its box as it was, so later box edits
- * never change a packed order.
+ * never change a packed order. The boxes come out of stock, and the old ones go back in (owner, 2026-12-22).
  */
 final readonly class PackOrder
 {
@@ -22,6 +22,7 @@ final readonly class PackOrder
         private OrderPackingItems $orderItems,
         private ActiveBoxes $boxes,
         private BoxPacker $packer,
+        private SyncOrderBoxStock $syncBoxStock,
     ) {}
 
     /**
@@ -31,7 +32,7 @@ final readonly class PackOrder
     {
         $items = array_map(fn (array $item): PackItem => PackItem::fromOrderItem($item), $this->orderItems->for($orderId));
 
-        $packed = $this->packer->pack($items, $this->boxes->specs());
+        $packed = $this->packer->pack($items, $this->boxes->specs($orderId));
 
         return DB::transaction(function () use ($orderId, $packed): array {
             OrderParcel::query()->where(OrderParcel::COLUMN_ORDER_ID, $orderId)->delete();
@@ -66,6 +67,8 @@ final readonly class PackOrder
                 $row->save();
                 $parcels[] = $row;
             }
+
+            ($this->syncBoxStock)($orderId);
 
             return $parcels;
         });

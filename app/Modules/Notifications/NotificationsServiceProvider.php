@@ -7,6 +7,7 @@ namespace App\Modules\Notifications;
 use App\Modules\Notifications\Drivers\KavenegarSmsSender;
 use App\Modules\Notifications\Enums\SmsProvider;
 use App\Modules\Notifications\Jobs\CheckSmsCredit;
+use App\Modules\Notifications\Listeners\SendNewOrderSms;
 use App\Modules\Notifications\Listeners\SendOrderSms;
 use App\Modules\Notifications\Listeners\SendPaymentLinkSms;
 use App\Modules\Notifications\Listeners\SendRefundSms;
@@ -51,6 +52,8 @@ final class NotificationsServiceProvider extends ModuleServiceProvider
         Event::listen([OrderPaid::class, OrderOnItsWay::class, OrderCancelled::class, OrderReturnRegistered::class], SendOrderSms::class);
         // A customer's return request, to staff (S27).
         Event::listen(OrderReturnRequested::class, SendReturnRequestSms::class);
+        // A paid order, to the staff mobiles in «اعلان سفارش» (owner, 2026-12-22).
+        Event::listen(OrderPaid::class, SendNewOrderSms::class);
         // An unpaid order's payment link, to the customer (owner, 2026-11-19).
         Event::listen(OrderPaymentLinkRequested::class, SendPaymentLinkSms::class);
         // A refund approved, to the customer (owner, 2026-11-19).

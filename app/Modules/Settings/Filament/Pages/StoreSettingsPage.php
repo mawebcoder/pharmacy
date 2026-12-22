@@ -81,6 +81,8 @@ final class StoreSettingsPage extends Page
             'shipping_origin_city_id' => $settings->shippingOriginCityId(),
             'shipping_markup_percent' => $settings->shippingMarkupPercent(),
             'shipping_handling_fee' => $settings->shippingHandlingFee(),
+            'shipping_box_cost_share_percent' => $settings->shippingBoxCostSharePercent(),
+            'low_box_stock_below' => $settings->lowBoxStockBelow(),
             ...array_combine(array_map(fn (string $key): string => 'sender_'.$key, array_keys($settings->shippingSender())), $settings->shippingSender()),
             'tipax_pack_type' => $settings->tipaxCode(StoreSettings::TIPAX_PACK_TYPE) ?? (int) config('shipping.tipax.pricing.pack_type'),
             'tipax_packing_id' => $settings->tipaxCode(StoreSettings::TIPAX_PACKING_ID) ?? (int) config('shipping.tipax.pricing.packing_id'),
@@ -101,6 +103,7 @@ final class StoreSettingsPage extends Page
             'recaptcha_enabled' => $settings->recaptchaEnabled(),
             'terms_page_id' => $settings->pageId(StoreSettings::TERMS_PAGE_ID),
             'privacy_page_id' => $settings->pageId(StoreSettings::PRIVACY_PAGE_ID),
+            'order_notify_mobiles' => implode(', ', $settings->orderNotifyMobiles()),
         ]);
     }
 
@@ -184,12 +187,27 @@ final class StoreSettingsPage extends Page
                             ->minValue(0)
                             ->maxValue(StoreSettings::MAX_SHIPPING_MARKUP_PERCENT)
                             ->required()
-                            ->helperText('این درصد به قیمت تیپاکس اضافه می‌شود، مثلاً برای اختلاف با قیمت باجه؛ صفر یعنی همان قیمت تیپاکس.'),
+                            ->helperText('این درصد به قیمت تیپاکس اضافه می‌شود، مثلاً برای اختلاف با قیمت باجه، و به مشتری جدا با عنوان «سایر هزینه‌های ارسال» نشان داده می‌شود؛ صفر یعنی همان قیمت تیپاکس.'),
                         TextInput::make('shipping_handling_fee')
                             ->label('هزینه بسته‌بندی و ارسال به تیپاکس')
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
                             ->required()
-                            ->helperText('این مبلغ ثابت برای جعبه، بسته‌بندی و رساندن بسته به شعبه تیپاکس به هزینه ارسال هر سفارش اضافه می‌شود (بعد از درصد بالا و پیش از گرد کردن، و به «هزینه ارسال ثابت» هم)؛ مشتری فقط یک «هزینه ارسال» می‌بیند و با ارسال رایگان این مبلغ هم رایگان است. صفر یعنی چیزی اضافه نشود.'),
+                            ->helperText('این مبلغ ثابت برای چسب، پرکننده و رساندن بسته به شعبه تیپاکس به هزینه ارسال هر سفارش اضافه می‌شود (به «هزینه ارسال ثابت» هم) و به مشتری در سطر «کارتن، بسته‌بندی و تحویل به تیپاکس» نشان داده می‌شود؛ با ارسال رایگان این مبلغ هم رایگان است. صفر یعنی چیزی اضافه نشود.'),
+                        TextInput::make('shipping_box_cost_share_percent')
+                            ->label('سهم مشتری از قیمت کارتن (درصد)')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->required()
+                            ->helperText('این درصد از آخرین قیمت خرید هر کارتنی که سفارش در آن بسته می‌شود، در همان سطر «کارتن، بسته‌بندی و تحویل به تیپاکس» به هزینه ارسال اضافه می‌شود. کارتنی که خریدی برایش ثبت نشده، چیزی اضافه نمی‌کند.'),
+                        TextInput::make('low_box_stock_below')
+                            ->label('هشدار کمبود کارتن (تعداد)')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->required()
+                            ->helperText('هر صبح اگر موجودی کارتنی کمتر از این تعداد باشد، به مدیران کل خبر داده می‌شود. فقط کارتن‌هایی که خرید یا شمارش آن‌ها ثبت شده.'),
                         TextInput::make('shipping_flat_rate')
                             ->label('هزینه ارسال ثابت')
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
@@ -234,6 +252,25 @@ final class StoreSettingsPage extends Page
                             ->label('محتوای بسته با کالای مایع یا شکستنی')
                             ->options(fn (Get $get): array => self::tipaxOptions(TipaxReferenceType::Content, (int) $get('tipax_pack_type'), 'content_liquid_id'))
                             ->required(),
+                    ]),
+                Section::make('اعلان سفارش')
+                    ->description('وقتی سفارشی پرداخت می‌شود، به این شماره‌ها پیامک «سفارش جدید» می‌رود؛ خالی یعنی به هیچ‌کس.')
+                    ->schema([
+                        TextInput::make('order_notify_mobiles')
+                            ->label('موبایل‌های مدیران')
+                            ->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'tel'])
+                            ->placeholder('09121234567, 09351234567')
+                            ->maxLength(500)
+                            ->rule(fn (): \Closure => function (string $attribute, mixed $value, \Closure $fail): void {
+                                foreach (self::mobileList((string) $value) as $mobile) {
+                                    if (IranMobile::normalize($mobile) === null) {
+                                        $fail('«'.$mobile.'» شماره موبایل نیست.');
+
+                                        return;
+                                    }
+                                }
+                            })
+                            ->helperText('شماره‌ها را با ویرگول (,) از هم جدا کنید.'),
                     ]),
                 Section::make('اطلاعات تماس')
                     ->description('در پانویس همه صفحه‌ها و صفحه «تماس با ما» نمایش داده می‌شوند؛ خالی یعنی نمایش داده نمی‌شود.')
@@ -367,6 +404,8 @@ final class StoreSettingsPage extends Page
             StoreSettings::SHIPPING_ORIGIN_CITY_ID => (int) ($data['shipping_origin_city_id'] ?? 0),
             StoreSettings::SHIPPING_MARKUP_PERCENT => (int) $data['shipping_markup_percent'],
             StoreSettings::SHIPPING_HANDLING_FEE => (int) $data['shipping_handling_fee'],
+            StoreSettings::SHIPPING_BOX_COST_SHARE_PERCENT => (int) $data['shipping_box_cost_share_percent'],
+            StoreSettings::SHIPPING_LOW_BOX_STOCK_BELOW => (int) $data['low_box_stock_below'],
             StoreSettings::SHIPPING_SENDER_NAME => trim(strip_tags((string) ($data['sender_name'] ?? ''))),
             StoreSettings::SHIPPING_SENDER_MOBILE => IranMobile::normalize((string) ($data['sender_mobile'] ?? '')) ?? '',
             StoreSettings::SHIPPING_SENDER_ADDRESS => trim(strip_tags((string) ($data['sender_address'] ?? ''))),
@@ -394,6 +433,10 @@ final class StoreSettingsPage extends Page
             StoreSettings::RECAPTCHA_ENABLED => (bool) ($data['recaptcha_enabled'] ?? false),
             StoreSettings::TERMS_PAGE_ID => filled($data['terms_page_id'] ?? null) ? (int) $data['terms_page_id'] : null,
             StoreSettings::PRIVACY_PAGE_ID => filled($data['privacy_page_id'] ?? null) ? (int) $data['privacy_page_id'] : null,
+            StoreSettings::ORDER_NOTIFY_MOBILES => array_values(array_unique(array_filter(array_map(
+                fn (string $mobile): ?string => IranMobile::normalize($mobile),
+                self::mobileList((string) ($data['order_notify_mobiles'] ?? '')),
+            )))),
             StoreSettings::SEARCH_IGNORED_WORDS => array_values(array_unique(array_filter(array_map(fn (mixed $word): string => trim(strip_tags((string) $word)), (array) ($data['search_ignored_words'] ?? [])), fn (string $word): bool => $word !== ''))),
         ]);
 
@@ -439,6 +482,16 @@ final class StoreSettingsPage extends Page
             ->multiple()
             ->maxItems(StoreSettings::MAX_SEARCH_SHORTCUTS)
             ->helperText('حداکثر ۸ مورد، به ترتیبی که انتخاب می‌کنید؛ موارد غیرفعال نمایش داده نمی‌شوند.');
+    }
+
+    /**
+     * «0912…, 0935…» → each number as typed; Persian «،» and «;» separate too.
+     *
+     * @return list<string>
+     */
+    private static function mobileList(string $input): array
+    {
+        return array_values(array_filter(array_map(trim(...), preg_split('/[,،;\n]+/u', $input) ?: []), fn (string $mobile): bool => $mobile !== ''));
     }
 
     /**

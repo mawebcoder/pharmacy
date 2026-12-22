@@ -46,6 +46,7 @@ use App\Modules\Profile\Livewire\OrderDetail;
 use App\Modules\Profile\Livewire\OrderList;
 use App\Modules\Settings\Actions\SaveStoreSettings;
 use App\Modules\Settings\Queries\StoreSettings;
+use App\Modules\Shipping\Actions\RecordShippingBoxPurchase;
 use App\Modules\Shipping\Database\Seeders\TipaxCartonsSeeder;
 use App\Modules\Shipping\Models\ShippingBox;
 use App\Modules\Shipping\Models\VariantBoxCapacity;
@@ -373,6 +374,35 @@ describe('shipping through Tipax', function (): void {
             ->getShippingPrice()->toBe(300_000)
             ->getShippingTotal()->toBe(300_000)
             ->and($order->getShippingQuoteSnapshot())->toMatchArray(['option' => 'tipax.12', 'label' => 'تیپاکس همان روز', 'delivery_days' => 1]);
+    });
+
+    it('shows the customer what the shipping is made of and keeps it on the order', function (): void {
+        app(SaveStoreSettings::class)([StoreSettings::SHIPPING_HANDLING_FEE => 100_000]);
+        $_ = app(RecordShippingBoxPurchase::class)(ShippingBox::query()->where(ShippingBox::COLUMN_TIPAX_SIZE, 3)->sole()->getId(), 50, 120_000, now());
+        $this->actingAs($this->customer, 'customer');
+
+        // Tipax 300,000; packing 100,000 + 60% of the box's 120,000 = 172,000 → 180,000.
+        livewire(CheckoutPage::class)
+            ->assertSet('shownTotal', 2_480_000)
+            ->assertSeeHtml('data-test="shipping-breakdown"')
+            ->assertSeeInOrder(['کرایه تیپاکس', '۳۰٬۰۰۰ تومان', 'کارتن، بسته‌بندی و تحویل به تیپاکس', '۱۸٬۰۰۰ تومان']);
+
+        $order = Order::query()->findOrFail(app(PlaceOrder::class)(new PlaceOrderData($this->customer->getId(), null, 2_480_000))->orderId);
+
+        expect($order->getShippingTotal())->toBe(480_000)
+            ->and($order->shippingBreakdown()?->lines())->toBe([
+                ['label' => 'کرایه تیپاکس', 'amount' => 300_000],
+                ['label' => 'کارتن، بسته‌بندی و تحویل به تیپاکس', 'amount' => 180_000],
+            ]);
+        livewire(OrderDetail::class, ['order' => $order->getId()])
+            ->assertSeeInOrder(['کرایه تیپاکس', '۳۰٬۰۰۰ تومان', 'کارتن، بسته‌بندی و تحویل به تیپاکس', '۱۸٬۰۰۰ تومان']);
+    });
+
+    it('shows no breakdown when shipping is free', function (): void {
+        app(SaveStoreSettings::class)([StoreSettings::FREE_SHIPPING_THRESHOLD => 1_000_000, StoreSettings::SHIPPING_HANDLING_FEE => 100_000]);
+        $this->actingAs($this->customer, 'customer');
+
+        livewire(CheckoutPage::class)->assertDontSeeHtml('data-test="shipping-breakdown"');
     });
 
     it('takes the whole estimate off when shipping is free', function (): void {

@@ -6,10 +6,12 @@ namespace App\Modules\Orders;
 
 use App\Modules\Cart\Contracts\CustomerOrderHistory;
 use App\Modules\Orders\Events\OrderCancelled;
+use App\Modules\Orders\Events\OrderPaid;
 use App\Modules\Orders\Jobs\CheckOrderReturns;
 use App\Modules\Orders\Jobs\ExpirePendingOrders;
 use App\Modules\Orders\Jobs\MarkDeliveredOrders;
 use App\Modules\Orders\Listeners\MarkOrderPaid;
+use App\Modules\Orders\Listeners\NotifyStaffOfPaidOrder;
 use App\Modules\Orders\Listeners\OpenCancelledOrderRefund;
 use App\Modules\Orders\Listeners\SettleCancelledOrderRefund;
 use App\Modules\Orders\Listeners\SettleOrderDifference;
@@ -35,6 +37,8 @@ final class OrdersServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Event::listen(PaymentSucceeded::class, MarkOrderPaid::class);
+        // A paid order, under the bell of every admin who may open orders (owner, 2026-12-22).
+        Event::listen(OrderPaid::class, NotifyStaffOfPaidOrder::class);
         // Edits and refunds (owner, 2026-11-19): a paid difference lowers what is owed; an approved return refund settles it.
         Event::listen(DifferencePaymentSucceeded::class, SettleOrderDifference::class);
         Event::listen(RefundApproved::class, SettleReturnRefund::class);

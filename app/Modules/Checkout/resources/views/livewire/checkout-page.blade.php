@@ -52,6 +52,17 @@
                             <span class="text-ink-900">@toman($quote->shippingPrice)</span>
                         @endif
                     </div>
+                    {{-- What the price is made of, always shown, however small (owner, 2026-12-22). --}}
+                    @if ($quote->shippingPrice > 0 && $quote->shippingOption->breakdown)
+                        <dl class="mt-2 space-y-1 text-xs leading-6 text-ink-500" data-test="shipping-breakdown">
+                            @foreach ($quote->shippingOption->breakdown->lines() as $line)
+                                <div class="flex items-center justify-between gap-3">
+                                    <dt>{{ $line['label'] }}</dt>
+                                    <dd class="shrink-0">@toman($line['amount'])</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    @endif
                     {{-- The packing the price came from: local and dev only, never in production (owner, 2026-11-18). --}}
                     @unless (app()->isProduction())
                         <div class="mt-3 rounded-card border border-dashed border-line-200 p-3 text-xs leading-6 text-ink-500" data-test="shipping-packing">

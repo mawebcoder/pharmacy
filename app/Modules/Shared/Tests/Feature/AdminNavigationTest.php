@@ -5,9 +5,12 @@ declare(strict_types=1);
 use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Shared\Support\AdminNavigation;
 use Filament\Facades\Filament;
+use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
+use Illuminate\Contracts\Support\Htmlable;
 
 /*
 | The admin sidebar's sub-groups (owner, 2026-12-10): inside each group, pages sit under headers (AdminNavigation) that
@@ -76,4 +79,25 @@ it('draws every header collapsed except the one holding the page being viewed', 
     expect(substr_count($html, 'x-data="{ isOpen: true }"'))->toBe(1)
         ->and(substr_count($html, 'x-data="{ isOpen: false }"'))->toBe(count(AdminNavigation::headers()) - 1)
         ->and($html)->toContain('x-on:click.prevent="isOpen = ! isOpen"');
+});
+
+it('shows a red count of paid orders on the «فروش» group', function (): void {
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
+    Order::factory()->paid()->count(2)->create();
+    Order::factory()->create();
+
+    $sales = collect(Filament::getPanel('admin')->getNavigation())
+        ->first(fn (NavigationGroup $group): bool => str_starts_with(strip_tags((string) ($group->getLabel() instanceof Htmlable ? $group->getLabel()->toHtml() : $group->getLabel())), 'فروش'));
+
+    expect($sales->getLabel())->toBeInstanceOf(Htmlable::class)
+        ->and($sales->getLabel()->toHtml())->toContain('fi-color-danger')->toContain('۲');
+});
+
+it('shows the «فروش» group without a count when no order is waiting', function (): void {
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
+    Order::factory()->create();
+
+    $labels = collect(Filament::getPanel('admin')->getNavigation())->map(fn (NavigationGroup $group): mixed => $group->getLabel());
+
+    expect($labels)->toContain('فروش');
 });

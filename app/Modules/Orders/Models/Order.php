@@ -11,6 +11,7 @@ use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Enums\PaymentStatus;
 use App\Modules\Orders\Enums\SourcingStatus;
 use App\Modules\Shared\Contracts\HasActivityLogLabel;
+use App\Modules\Shipping\Data\ShippingPriceBreakdownData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -381,6 +382,21 @@ final class Order extends Model implements HasActivityLogLabel
     public function setShippingQuoteSnapshot(array $value): static
     {
         return $this->setAttribute(self::COLUMN_SHIPPING_QUOTE_SNAPSHOT, $value);
+    }
+
+    /**
+     * What the customer's shipping was made of (owner, 2026-12-22), shown under «هزینه ارسال»; null when it was free or
+     * the order was placed before the parts were kept.
+     */
+    public function shippingBreakdown(): ?ShippingPriceBreakdownData
+    {
+        if ($this->getShippingTotal() === 0) {
+            return null;
+        }
+
+        $breakdown = ShippingPriceBreakdownData::fromArray($this->getShippingQuoteSnapshot()['breakdown'] ?? null);
+
+        return $breakdown?->total() === $this->getShippingTotal() ? $breakdown : null;
     }
 
     public function getCustomerNote(): ?string

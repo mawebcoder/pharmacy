@@ -10,6 +10,7 @@ use App\Modules\Shipping\Database\Factories\ShippingBoxFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -163,6 +164,22 @@ final class ShippingBox extends Model implements HasActivityLogLabel
     public static function formatSizes(int $lengthCm, int $widthCm, int $heightCm): string
     {
         return PersianDigits::toPersian("طول {$lengthCm} × عرض {$widthCm} × ارتفاع {$heightCm} سانتی‌متر");
+    }
+
+    /**
+     * @return HasMany<ShippingBoxPurchase, $this>
+     */
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(ShippingBoxPurchase::class, ShippingBoxPurchase::COLUMN_BOX_ID);
+    }
+
+    /**
+     * @return HasMany<ShippingBoxMovement, $this>
+     */
+    public function movements(): HasMany
+    {
+        return $this->hasMany(ShippingBoxMovement::class, ShippingBoxMovement::COLUMN_BOX_ID);
     }
 
     /**

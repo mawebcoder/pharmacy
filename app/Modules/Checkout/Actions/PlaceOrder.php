@@ -118,6 +118,7 @@ final readonly class PlaceOrder
                 'delivery_days' => $quote->shippingOption->deliveryDays,
                 'is_estimate' => $quote->shippingOption->isEstimate,
                 'details' => $quote->shippingOption->details,
+                'breakdown' => $quote->shippingOption->breakdown?->toArray(),
                 'free' => $quote->freeShipping,
                 'free_reason' => $quote->freeShippingReason,
                 'free_shipping_threshold' => $quote->freeShippingThreshold,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Shipping;
 
+use App\Modules\Orders\Events\OrderCancelled;
 use App\Modules\Orders\Events\OrderPaid;
 use App\Modules\Orders\Queries\ShippedOrderFacts;
 use App\Modules\Settings\Queries\StoreSettings;
@@ -12,8 +13,10 @@ use App\Modules\Shipping\Enums\TipaxDistributionType;
 use App\Modules\Shipping\Enums\TipaxPaymentType;
 use App\Modules\Shipping\Enums\TipaxPickupType;
 use App\Modules\Shipping\Enums\TipaxPriceUnit;
+use App\Modules\Shipping\Jobs\CheckShippingBoxStock;
 use App\Modules\Shipping\Jobs\CheckTipaxWallet;
 use App\Modules\Shipping\Listeners\PackPaidOrder;
+use App\Modules\Shipping\Listeners\ReturnCancelledOrderBoxes;
 use App\Modules\Shipping\Pricing\ShippingPriceCalculator;
 use App\Modules\Shipping\Pricing\Strategies\FlatRateShippingPrice;
 use App\Modules\Shipping\Pricing\Strategies\RateTableShippingPrice;
@@ -134,6 +137,8 @@ final class ShippingServiceProvider extends ModuleServiceProvider
 
         // A paid order is packed into parcels (roadmap S31, owner 2026-11-17).
         Event::listen(OrderPaid::class, PackPaidOrder::class);
+        // A cancelled order's unsent boxes go back into stock (owner, 2026-12-22).
+        Event::listen(OrderCancelled::class, ReturnCancelledOrderBoxes::class);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             // Provinces and cities from Tipax (roadmap D4.3): every night at 00:00 Tehran time (owner, 2026-11-18), besides every deploy.
@@ -142,6 +147,8 @@ final class ShippingServiceProvider extends ModuleServiceProvider
             $schedule->command('tipax:sync-reference')->dailyAt('00:10')->timezone((string) config('app.display_timezone'))->onOneServer();
             // The Tipax wallet, beside the SMS credit (owner, 2026-12-12).
             $schedule->job(new CheckTipaxWallet)->dailyAt('09:00')->timezone((string) config('app.display_timezone'))->onOneServer();
+            // Boxes running low (owner, 2026-12-22).
+            $schedule->job(new CheckShippingBoxStock)->dailyAt('09:05')->timezone((string) config('app.display_timezone'))->onOneServer();
         });
     }
 }
