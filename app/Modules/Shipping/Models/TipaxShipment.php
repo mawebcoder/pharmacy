@@ -119,6 +119,14 @@ final class TipaxShipment extends Model
     }
 
     /**
+     * Registered through Tipax's API under our trace code, not typed from Tipax's panel (RecordTipaxShipment).
+     */
+    public function isRegisteredThroughApi(): bool
+    {
+        return $this->getAttribute(self::COLUMN_REQUEST) !== null;
+    }
+
+    /**
      * @param  array<string, mixed>|null  $response
      */
     public function setResponse(?array $response): static
