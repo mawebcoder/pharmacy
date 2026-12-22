@@ -8,8 +8,9 @@ use Livewire\Component;
 
 /**
  * All categories (roadmap B9.1): the page behind the mobile "دسته‌ها" tab. Only the top level, as a grid of text cards
- * (owner, 2026-12-03: categories show no images); a category's page shows its subcategories as chips. Tablet and
- * desktop also reach the categories through the header bar and mega-menu.
+ * (owner, 2026-12-03: categories show no images); a category's page shows its subcategories as chips. Only the
+ * categories with a product for sale, like the menus (owner, 2026-12-22). Tablet and desktop also reach the categories
+ * through the header bar and mega-menu.
  */
 new #[Title('دسته‌بندی‌ها')] class extends Component
 {
@@ -19,7 +20,7 @@ new #[Title('دسته‌بندی‌ها')] class extends Component
     #[Computed]
     public function roots(): array
     {
-        return app(CategoryTree::class)->roots();
+        return app(CategoryTree::class)->menuRoots();
     }
 
     /** Its own meta description, not the site default shared with other pages (Google: one per page). */

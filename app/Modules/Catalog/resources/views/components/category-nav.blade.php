@@ -20,8 +20,8 @@
 @php
     $tree = app(CategoryTree::class);
     $roots = $tree->roots();
-    // The desktop panel lists only subcategories with a product for sale, and only categories that have one; the
-    // tablet bar keeps every category. Categories show no images (owner, 2026-12-03).
+    // The desktop panel lists only subcategories with a product for sale, and only categories that have one; so does
+    // the tablet bar (owner, 2026-12-22: no empty categories). Categories show no images (owner, 2026-12-03).
     $menuRoots = $tree->menuRoots();
     $brandLinks = collect($links)->contains(fn (array $link): bool => $link['brands'] ?? false) ? app(BrandMenu::class)->links() : [];
     $linkClass = 'flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm text-ink-900 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-700';
@@ -45,7 +45,7 @@
         <div class="scrollbar-none mx-auto flex h-11 max-w-7xl items-center gap-1 overflow-x-auto px-6 xl:overflow-visible xl:px-8">
             {{-- Tablet: the categories as links. --}}
             <ul class="flex items-center gap-1 xl:hidden">
-                @foreach ($roots as $root)
+                @foreach ($menuRoots as $root)
                     <li class="shrink-0"><a href="{{ $root->url() }}" wire:navigate class="{{ $linkClass }}">{{ $root->nameFa }}</a></li>
                 @endforeach
             </ul>
