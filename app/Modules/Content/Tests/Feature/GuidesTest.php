@@ -32,7 +32,7 @@ use function Pest\Livewire\livewire;
 
 /*
 | Guides (owner, 2026-12-15): static pages of type article, with their dates, reviewer, hub and featured products,
-| Article structured data, the «راهنماها» list at /guides and a «راهنماها» line on their hub's page.
+| Article structured data, the «مجلهٔ سلامت» list at /mag (once /guides) and a «مجلهٔ سلامت» line on their hub's page.
 */
 
 /**
@@ -123,7 +123,7 @@ describe('the article page', function (): void {
 
         $this->get('/pages/sunscreen-guide')
             ->assertOk()
-            ->assertSeeInOrder(['راهنماها', 'راهنمای انتخاب ضدآفتاب', 'انتشار:', 'به‌روزرسانی:', 'بازبینی‌شده توسط دکتر سارا احمدی، داروساز'])
+            ->assertSeeInOrder(['مجلهٔ سلامت', 'راهنمای انتخاب ضدآفتاب', 'انتشار:', 'به‌روزرسانی:', 'بازبینی‌شده توسط دکتر سارا احمدی، داروساز'])
             ->assertSeeInOrder(['ضدآفتاب را بر اساس نوع پوست', 'محصولات این راهنما', 'ضدآفتاب کرمی', 'ضدآفتاب فلوئیدی', 'خرید ضدآفتاب در هوتانا'])
             ->assertDontSee('ضدآفتاب ناموجود')
             ->assertSee('href="'.$category->url().'"', false);
@@ -157,7 +157,7 @@ describe('the article page', function (): void {
             ->and($blocks['Article']['author'])->toMatchArray(['@type' => 'Organization', 'name' => config('app.display_name')])
             ->and($blocks['Article']['publisher']['logo']['url'])->toBe(url('/icon-512.png'))
             ->and($blocks['Article']['mainEntityOfPage']['reviewedBy'])->toBe(['@type' => 'Person', 'name' => 'دکتر سارا احمدی'])
-            ->and(collect($blocks['BreadcrumbList']['itemListElement'])->pluck('name')->all())->toBe([config('app.display_name'), 'راهنماها', 'راهنمای انتخاب ضدآفتاب']);
+            ->and(collect($blocks['BreadcrumbList']['itemListElement'])->pluck('name')->all())->toBe([config('app.display_name'), 'مجلهٔ سلامت', 'راهنمای انتخاب ضدآفتاب']);
     });
 
     it('names the store as reviewer when the reviewer line names it', function (): void {
@@ -192,8 +192,8 @@ describe('the guides list', function (): void {
         Page::factory()->article()->inactive()->create([Page::COLUMN_TITLE => 'راهنمای پیش‌نویس']);
         Page::factory()->create([Page::COLUMN_TITLE => 'درباره ما']);
 
-        $response = $this->get('/guides')->assertOk()
-            ->assertSeeInOrder(['راهنماهای خرید', 'راهنمای تازه', 'راهنمای قدیمی'])
+        $response = $this->get('/mag')->assertOk()
+            ->assertSeeInOrder(['مجلهٔ سلامت هوتانا', 'راهنمای تازه', 'راهنمای قدیمی'])
             ->assertDontSee('راهنمای پیش‌نویس')
             ->assertDontSee('درباره ما')
             ->assertDontSee('noindex');
@@ -204,7 +204,7 @@ describe('the guides list', function (): void {
 
     it('stays out of search results and the sitemap while there is no guide', function (): void {
         $pagesInSitemap = fn (): array => array_column(app(SitemapUrls::class)->section('pages'), 'loc');
-        $this->get('/guides')->assertOk()->assertSee('noindex', false);
+        $this->get('/mag')->assertOk()->assertSee('noindex', false);
         expect($pagesInSitemap())->not->toContain(route('guides.index'));
 
         Page::factory()->article()->create();
@@ -217,11 +217,11 @@ describe('the guides list', function (): void {
         $this->seed(MenusSeeder::class);
         $labels = fn (): array => array_column(app(MenuLinks::class)->for(MenuLocation::Footer1)['links'], 'label');
 
-        expect($labels())->not->toContain('راهنماها');
+        expect($labels())->not->toContain('مجلهٔ سلامت');
 
         Page::factory()->article()->create();
 
-        expect($labels())->toContain('راهنماها');
+        expect($labels())->toContain('مجلهٔ سلامت');
     });
 
     it('joins a footer column built before it once', function (): void {
@@ -233,6 +233,25 @@ describe('the guides list', function (): void {
 
         expect($menu->items()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::Guides)->count())->toBe(1);
     });
+
+    it('sends the old /guides address to /mag for good', function (): void {
+        $this->get('/guides')->assertStatus(301)->assertRedirect('/mag');
+    });
+
+    it('renames the old «راهنماها» footer item, and leaves a title the admin chose', function (string $title, string $expected): void {
+        $menu = (new Menu)->setLocation(MenuLocation::Footer1)->setTitle('راهنمای خرید');
+        $menu->save();
+        $item = (new MenuItem)->setMenuId($menu->getId())->setTitle($title)->setLinkType(LinkType::Guides)->setSort(1)->setIsActive(false);
+        $item->save();
+
+        $this->seed(MenusSeeder::class);
+
+        expect($item->refresh()->getTitle())->toBe($expected)
+            ->and($item->isActive())->toBeFalse();
+    })->with([
+        'old title' => ['راهنماها', 'مجلهٔ سلامت'],
+        'admin title' => ['مقاله‌ها', 'مقاله‌ها'],
+    ]);
 });
 
 describe('the hub page', function (): void {
@@ -250,7 +269,7 @@ describe('the hub page', function (): void {
         Page::factory()->article()->create([Page::COLUMN_TITLE => 'راهنمای هاب دیگر', Page::COLUMN_HUB_TYPE => $hubType, Page::COLUMN_HUB_ID => $hub->getKey() + 1000]);
 
         $this->get($url)->assertOk()
-            ->assertSee('راهنماها:')
+            ->assertSee('مجلهٔ سلامت:')
             ->assertSee('href="'.$guide->url().'"', false)
             ->assertDontSee('راهنمای پیش‌نویس')
             ->assertDontSee('راهنمای هاب دیگر');
@@ -259,7 +278,7 @@ describe('the hub page', function (): void {
     it('shows no guides line when no guide leads to it', function (): void {
         Tag::factory()->create([Tag::COLUMN_SLUG => 'dandruff']);
 
-        $this->get('/t/dandruff')->assertOk()->assertDontSee('راهنماها:');
+        $this->get('/t/dandruff')->assertOk()->assertDontSee('مجلهٔ سلامت:');
     });
 });
 

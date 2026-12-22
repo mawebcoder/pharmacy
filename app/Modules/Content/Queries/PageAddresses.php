@@ -8,7 +8,7 @@ use App\Modules\Content\Models\Page;
 use Illuminate\Support\Carbon;
 
 /**
- * The admin's active static pages for sitemap.xml (roadmap S38), and «راهنماها» (/guides) while a guide is published,
+ * The admin's active static pages for sitemap.xml (roadmap S38), and «مجلهٔ سلامت» (/mag) while a guide is published,
  * dated by the newest change to one (owner, 2026-12-15).
  */
 final readonly class PageAddresses

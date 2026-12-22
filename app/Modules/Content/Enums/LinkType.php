@@ -52,7 +52,7 @@ enum LinkType: string implements HasLabel
             self::NeedsList => 'منوی خرید بر اساس نیاز',
             self::AllProducts => 'همه کالاها',
             self::Deals => 'پیشنهادهای لحظه‌ای',
-            self::Guides => 'راهنماها',
+            self::Guides => 'مجلهٔ سلامت',
             self::Faq => 'پرسش‌های متداول',
             self::Contact => 'تماس با ما',
             self::TrackOrder => 'پیگیری سفارش',

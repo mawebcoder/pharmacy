@@ -17,10 +17,12 @@ use Illuminate\Database\Seeder;
  * کالاها», the three footer columns and the phone and tablet menu. Page links point at DraftPagesSeeder's pages (run
  * it first); pages still in draft stay hidden until published. A menu that already exists is left as the admin made
  * it, so running it again changes nothing, except that a header or phone menu without «خرید بر اساس نیاز» gets it once,
- * and the first footer column without «راهنماها» gets it once (owner, 2026-12-15).
+ * and the first footer column without «مجلهٔ سلامت» gets it once (owner, 2026-12-15).
  */
 final class MenusSeeder extends Seeder
 {
+    private const string GUIDES_TITLE = 'مجلهٔ سلامت';
+
     public function run(): void
     {
         $pages = Page::query()->pluck(Page::COLUMN_ID, Page::COLUMN_SLUG);
@@ -40,7 +42,7 @@ final class MenusSeeder extends Seeder
                 $page('روش‌های پرداخت', 'payment-methods'),
                 $page('بازگشت کالا', 'returns'),
                 $site('پرسش‌های متداول', LinkType::Faq),
-                $site('راهنماها', LinkType::Guides),
+                $site(self::GUIDES_TITLE, LinkType::Guides),
             ]],
             [MenuLocation::Footer2, 'فروشگاه', [
                 $page('درباره ما', 'about'),
@@ -103,20 +105,31 @@ final class MenusSeeder extends Seeder
     }
 
     /**
-     * «راهنماها» joins the first footer column built before it (owner, 2026-12-15), at its end. A column that already
-     * has the item, even switched off, keeps it as the admin left it.
+     * «مجلهٔ سلامت» joins the first footer column built before it (owner, 2026-12-15), at its end. A column that already
+     * has the item, even switched off, keeps it as the admin left it, except that the old title «راهنماها» becomes
+     * «مجلهٔ سلامت» (owner, 2026-12-23).
      */
     private function addGuidesLink(): void
     {
         $menu = Menu::query()->where(Menu::COLUMN_LOCATION, MenuLocation::Footer1)->first();
 
-        if (! $menu instanceof Menu || $menu->items()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::Guides)->exists()) {
+        if (! $menu instanceof Menu) {
+            return;
+        }
+
+        $item = $menu->items()->where(MenuItem::COLUMN_LINK_TYPE, LinkType::Guides)->first();
+
+        if ($item instanceof MenuItem) {
+            if ($item->getTitle() === 'راهنماها') {
+                $item->setTitle(self::GUIDES_TITLE)->save();
+            }
+
             return;
         }
 
         (new MenuItem)
             ->setMenuId($menu->getId())
-            ->setTitle('راهنماها')
+            ->setTitle(self::GUIDES_TITLE)
             ->setLinkType(LinkType::Guides)
             ->setSort((int) $menu->items()->max(MenuItem::COLUMN_SORT) + 1)
             ->setIsActive(true)

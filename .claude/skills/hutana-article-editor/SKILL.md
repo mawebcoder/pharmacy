@@ -84,4 +84,6 @@ When the user asks for changes, edit again and rerun step 3 before the draft is 
 
 `/hutana-article-editor` with a file, pasted text or a record (`seo_get_entity_snapshot`, read only): edit and check
 it the same way and give the edited text and the report. To put it on the site, the user gives the matching
-suggestion `#id` to its content skill, or asks `hutana-seo-optimize` to stage it through its gates.
+suggestion `#id` to its content skill, or asks `hutana-seo-optimize` to stage it through its gates. To review and
+improve a published guide as a whole (H1, slug, body, links, SEO title and meta), use
+`/hutana-guide-content article <page id>`: it runs this editor and stages through the gates.

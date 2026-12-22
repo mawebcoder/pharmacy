@@ -7,9 +7,9 @@ tables, horizontal rule; no H1, no images through the server). The page itself a
 - under the H1, the publish date and «به‌روزرسانی» (the last change), and «بازبینی‌شده توسط …» when the reviewer is set;
 - the **featured products** (up to 6, the admin's order, only those for sale) as product cards, where the body has a
   paragraph `[[products]]`, else after the body;
-- a link to the **hub** («خرید <hub> در هوتانا») at the end, and the guide's title on the hub's page under «راهنماها»;
+- a link to the **hub** («خرید <hub> در هوتانا») at the end, and the guide's title on the hub's page under «مجلهٔ سلامت»;
 - `Article` structured data (headline, dates, Hutana as author and publisher, the reviewer as `reviewedBy`) and
-  BreadcrumbList; the guide is listed at `/guides` («راهنماها») and in the sitemap.
+  BreadcrumbList; the guide is listed at `/mag` («مجلهٔ سلامت») and in the sitemap.
 The admin creates the page, sets its type, reviewer, hub and products, and turns it active; this skill fills its text
 (title, body, SEO title and meta) through the staged gates. The type, dates, reviewer, hub and products can't be
 staged: they are read in `seo_get_entity_snapshot` (`page_type`, `published_at`, `reviewer`, `hub`, `products`).

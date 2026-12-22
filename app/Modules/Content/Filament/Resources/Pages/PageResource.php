@@ -107,7 +107,7 @@ final class PageResource extends Resource
                             ->options(PageType::options())
                             ->default(PageType::Page->value)
                             ->selectablePlaceholder(false)
-                            ->helperText('مقاله‌ها در «راهنماها» (/guides) فهرست می‌شوند و تاریخ، بازبین، صفحه مرتبط و محصولات دارند.')
+                            ->helperText('مقاله‌ها در «مجلهٔ سلامت» (/mag) فهرست می‌شوند و تاریخ، بازبین، صفحه مرتبط و محصولات دارند.')
                             ->live(),
                     ]),
                 Section::make('راهنما')
@@ -136,7 +136,7 @@ final class PageResource extends Resource
                             ->searchable()
                             ->required(fn (Get $get): bool => self::hubType($get) !== null)
                             ->visible(fn (Get $get): bool => self::hubType($get) !== null)
-                            ->helperText('راهنما در پایان متن به این صفحه پیوند می‌دهد و آن صفحه در «راهنماها» به این مقاله.'),
+                            ->helperText('راهنما در پایان متن به این صفحه پیوند می‌دهد و آن صفحه در «مجلهٔ سلامت» به این مقاله.'),
                         Select::make('products')
                             ->label('محصولات راهنما')
                             ->multiple()

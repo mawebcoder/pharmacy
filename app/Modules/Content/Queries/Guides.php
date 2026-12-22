@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * The published guides (owner, 2026-12-15): active pages of type article, newest first, for «راهنماها» (/guides), the
- * sitemap and the «راهنماها» line on a hub's page (the articles that name it as their hub).
+ * The published guides (owner, 2026-12-15): active pages of type article, newest first, for «مجلهٔ سلامت» (/mag), the
+ * sitemap and the «مجلهٔ سلامت» line on a hub's page (the articles that name it as their hub).
  */
 final readonly class Guides
 {
