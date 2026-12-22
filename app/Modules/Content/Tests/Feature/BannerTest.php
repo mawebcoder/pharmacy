@@ -182,7 +182,7 @@ describe('home page', function (): void {
 
         $html = $this->get(route('home'))->getContent();
 
-        expect($html)->toContain('x-data="slider({ rewind: true, autoplay: { delay: 5000 } })"')
+        expect($html)->toContain('x-data="slider({ rewind: true, spaceBetween: 16, autoplay: { delay: 5000 } })"')
             ->and(substr_count($html, 'x-on:click="goTo('))->toBe(2)
             ->and($html)->toContain('aria-label="بنر ۱ از ۲: '.e($first->getTitle()).'"')
             ->and($html)->toMatch('#x-on:click="goTo\\(0\\)"\\s+data-active="true"#')
