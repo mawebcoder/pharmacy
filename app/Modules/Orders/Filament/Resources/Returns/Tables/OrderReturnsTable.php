@@ -11,6 +11,7 @@ use App\Modules\Orders\Filament\Resources\Orders\OrderResource;
 use App\Modules\Orders\Filament\Resources\Returns\OrderReturnResource;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderReturn;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Enums\TipaxParcelStage;
@@ -36,6 +37,7 @@ final class OrderReturnsTable
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('order'))
             ->defaultSort(OrderReturn::COLUMN_ID, 'desc')
             ->columns(array_values(array_filter([
+                IdColumn::make(searchable: $withOrder),
                 TextColumn::make('number')
                     ->label('مرجوعی')
                     ->state(fn (OrderReturn $record): string => $record->getNumber())

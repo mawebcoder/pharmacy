@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\System\Filament\Resources\IntegrationLogs\Tables;
 
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\System\Models\IntegrationLog;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -18,6 +19,7 @@ final class IntegrationLogsTable
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(IntegrationLog::COLUMN_CREATED_AT)
                     ->label('زمان')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

@@ -6,6 +6,7 @@ namespace App\Modules\System\Filament\Resources\ActivityLogs\Tables;
 
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Shared\Contracts\HasActivityLogLabel;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -46,6 +47,7 @@ final class ActivityLogsTable
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['causer', 'subject']))
             ->columns([
+                IdColumn::make(),
                 TextColumn::make('created_at')
                     ->label('زمان')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

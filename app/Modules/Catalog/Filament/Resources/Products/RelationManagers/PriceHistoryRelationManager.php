@@ -9,6 +9,7 @@ use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Identity\Queries\AdminNames;
 use App\Modules\Pricing\Enums\PriceChangeReason;
 use App\Modules\Pricing\Models\VariantPrice;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
@@ -50,6 +51,7 @@ final class PriceHistoryRelationManager extends RelationManager
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc($query->qualifyColumn(VariantPrice::COLUMN_ID)))
             ->paginated([10, 25, 50])
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(VariantPrice::COLUMN_CREATED_AT)->label('زمان')->jalaliDateTime(), // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
                 TextColumn::make(VariantPrice::COLUMN_VARIANT_ID)
                     ->label('SKU')

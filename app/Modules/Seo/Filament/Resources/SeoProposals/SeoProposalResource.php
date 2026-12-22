@@ -12,6 +12,7 @@ use App\Modules\Seo\Enums\SeoProposalStatus;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Filament\Resources\SeoProposals\Pages\ManageSeoProposals;
 use App\Modules\Seo\Models\SeoProposal;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -64,6 +65,7 @@ final class SeoProposalResource extends Resource
             ->defaultSort(SeoProposal::COLUMN_ID, 'desc')
             ->description('پیشنهادهای عامل سئو. تا تأیید نشوند چیزی در سایت تغییر نمی‌کند. پیشنهادهای مکمل، دارو و تجهیزات پزشکی («سلامت») با یادداشت داروساز تأیید می‌شوند.')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(SeoProposal::COLUMN_ENTITY_TYPE)->label('نوع')->badge()->formatStateUsing(fn (SeoEntityType $state): string => $state->label()),
                 TextColumn::make(SeoProposal::COLUMN_URL)->label('صفحه')->url(fn (SeoProposal $record): string => $record->getUrl(), shouldOpenInNewTab: true)->formatStateUsing(fn (string $state): string => rawurldecode((string) parse_url($state, PHP_URL_PATH)))->wrap()->extraAttributes(['dir' => 'ltr']),
                 TextColumn::make(SeoProposal::COLUMN_FIELD)->label('فیلد')->formatStateUsing(fn (string $state): string => match ($state) {

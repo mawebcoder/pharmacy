@@ -8,6 +8,7 @@ use App\Modules\Search\Actions\DeleteSearchSynonym;
 use App\Modules\Search\Actions\SaveSearchSynonym;
 use App\Modules\Search\Filament\Resources\SearchSynonyms\Pages\ManageSearchSynonyms;
 use App\Modules\Search\Models\SearchSynonym;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -73,6 +74,7 @@ final class SearchSynonymResource extends Resource
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(SearchSynonym::COLUMN_TERM)->label('عبارت')->searchable()->sortable(),
                 TextColumn::make(SearchSynonym::COLUMN_SYNONYMS)->label('هم‌معنی‌ها')->badge()->separator(','),
                 IconColumn::make(SearchSynonym::COLUMN_IS_ONE_WAY)->label('یک‌طرفه')->boolean(),

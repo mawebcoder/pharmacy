@@ -9,6 +9,7 @@ use App\Modules\Catalog\Data\BrandData;
 use App\Modules\Catalog\Filament\Resources\Brands\BrandResource;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\Countries;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
@@ -27,6 +28,7 @@ final class BrandsTable
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 ImageThumbnail::make(Brand::IMAGE_LOGO, 'brand_logo'),
                 TextColumn::make(Brand::COLUMN_NAME_FA)
                     ->label('نام')

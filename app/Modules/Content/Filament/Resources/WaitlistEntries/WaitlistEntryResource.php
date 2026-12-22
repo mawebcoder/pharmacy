@@ -7,6 +7,7 @@ namespace App\Modules\Content\Filament\Resources\WaitlistEntries;
 use App\Modules\Content\Enums\WaitlistSource;
 use App\Modules\Content\Filament\Resources\WaitlistEntries\Pages\ListWaitlistEntries;
 use App\Modules\Content\Models\WaitlistEntry;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -48,6 +49,7 @@ final class WaitlistEntryResource extends Resource
         return $table
             ->defaultSort(WaitlistEntry::COLUMN_CREATED_AT, 'desc')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(WaitlistEntry::COLUMN_NAME)
                     ->label('نام')
                     ->searchable(),

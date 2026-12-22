@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Shipping\Filament\Resources\ShippingBoxes\RelationManagers;
 
 use App\Modules\Orders\Filament\Resources\Orders\OrderResource;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shipping\Actions\CountShippingBoxStock;
 use App\Modules\Shipping\Enums\BoxMovementReason;
@@ -52,6 +53,7 @@ final class MovementsRelationManager extends RelationManager
             ->description('موجودی از اولین خرید یا شمارش این کارتن حساب می‌شود. هر سفارش هنگام بسته‌بندی کارتن برمی‌دارد و اگر پیش از ارسال لغو شود، کارتن برمی‌گردد.')
             ->emptyStateHeading('موجودی این کارتن هنوز شمارش نشده')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(ShippingBoxMovement::COLUMN_CREATED_AT)->label('زمان')->jalaliDateTime(), // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
                 TextColumn::make(ShippingBoxMovement::COLUMN_REASON)
                     ->label('علت')

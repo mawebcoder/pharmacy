@@ -19,6 +19,7 @@ use App\Modules\Content\Filament\Resources\HomeWidgets\Pages\ManageHomeWidgets;
 use App\Modules\Content\Models\HomeWidget;
 use App\Modules\Content\Queries\HomeWidgetItems;
 use App\Modules\Content\Queries\PlaceBanners;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -139,6 +140,7 @@ final class HomeWidgetResource extends Resource
                     : $text;
             })
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(HomeWidget::COLUMN_TYPE)
                     ->label('نوع')
                     ->icon(fn (HomeWidgetType $state): string => $state->icon())

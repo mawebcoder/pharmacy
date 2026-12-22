@@ -11,6 +11,7 @@ use App\Modules\Pricing\Filament\Resources\Providers\Pages\ListProviders;
 use App\Modules\Pricing\Filament\Resources\Providers\Pages\ViewProvider;
 use App\Modules\Pricing\Http\Requests\StoreProviderRequest;
 use App\Modules\Pricing\Models\Provider;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -88,6 +89,7 @@ final class ProviderResource extends Resource
         return $table
             ->defaultSort(Provider::COLUMN_NAME)
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Provider::COLUMN_NAME)->label('نام')->searchable()->sortable(),
                 TextColumn::make(Provider::COLUMN_CONTACT_NAME)->label('رابط')->placeholder('—'),
                 TextColumn::make(Provider::COLUMN_PHONE)->label('تلفن')->placeholder('—'),

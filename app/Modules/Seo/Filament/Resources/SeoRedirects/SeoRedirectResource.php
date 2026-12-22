@@ -12,6 +12,7 @@ use App\Modules\Seo\Exceptions\RedirectRefused;
 use App\Modules\Seo\Filament\Resources\SeoRedirects\Pages\ManageSeoRedirects;
 use App\Modules\Seo\Http\Requests\SaveSeoRedirectRequest;
 use App\Modules\Seo\Models\SeoRedirect;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -88,6 +89,7 @@ final class SeoRedirectResource extends Resource
             ->defaultSort('id', 'desc')
             ->description('بازدید از نشانی قدیم به نشانی تازه فرستاده می‌شود. با تغییر نامک محصول، دسته، برند، برچسب، کالکشن یا صفحه، ریدایرکت خودکار ساخته می‌شود.')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(SeoRedirect::COLUMN_FROM_PATH)->label('نشانی قدیم')->searchable()->wrap()->extraAttributes(['dir' => 'ltr']),
                 TextColumn::make(SeoRedirect::COLUMN_TO_PATH)->label('نشانی تازه')->searchable()->wrap()->extraAttributes(['dir' => 'ltr']),
                 TextColumn::make(SeoRedirect::COLUMN_STATUS_CODE)->label('نوع')->formatStateUsing(fn (int $state): string => $state === 301 ? 'دائمی' : 'موقت'),

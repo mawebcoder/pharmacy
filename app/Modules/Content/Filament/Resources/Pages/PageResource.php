@@ -14,6 +14,7 @@ use App\Modules\Content\Filament\Resources\Pages\Pages\ListPages;
 use App\Modules\Content\Http\Requests\SavePageRequest;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Support\PageContent;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\PersianSlug;
@@ -196,6 +197,7 @@ final class PageResource extends Resource
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Page::COLUMN_TITLE)->label('عنوان')->searchable()->sortable(),
                 TextColumn::make(Page::COLUMN_TYPE)
                     ->label('نوع')

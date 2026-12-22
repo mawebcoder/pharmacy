@@ -11,6 +11,7 @@ use App\Modules\Settings\Data\PharmacistData;
 use App\Modules\Settings\Filament\Resources\Pharmacists\Pages\ManagePharmacists;
 use App\Modules\Settings\Http\Requests\SavePharmacistRequest;
 use App\Modules\Settings\Models\Pharmacist;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\CreateAction;
@@ -83,6 +84,7 @@ final class PharmacistResource extends Resource
             ->defaultSort(Pharmacist::COLUMN_SORT)
             ->paginated(false)
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(Pharmacist::COLUMN_FULL_NAME)->label('نام'),
                 TextColumn::make(Pharmacist::COLUMN_LICENSE_NUMBER)->label('شماره نظام پزشکی'),
                 IconColumn::make(Pharmacist::COLUMN_IS_RESPONSIBLE)->label('مسئول')->boolean(),

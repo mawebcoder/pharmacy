@@ -12,6 +12,7 @@ use App\Modules\Cart\Filament\Resources\Coupons\Pages\ListCoupons;
 use App\Modules\Cart\Filament\Resources\Coupons\RelationManagers\CouponUsagesRelationManager;
 use App\Modules\Cart\Models\Coupon;
 use App\Modules\Cart\Models\CouponUsage;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\PersianDigits;
@@ -69,6 +70,7 @@ final class CouponResource extends Resource
                     ->where(CouponUsage::COLUMN_STATUS, CouponUsageStatus::Reserved)
                     ->where(CouponUsage::COLUMN_RESERVED_UNTIL, '>', now())))]))
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Coupon::COLUMN_CODE)->label('کد')->searchable()->copyable()->extraAttributes(['dir' => 'ltr'])->weight('bold'),
                 TextColumn::make(Coupon::COLUMN_TYPE)
                     ->label('تخفیف')

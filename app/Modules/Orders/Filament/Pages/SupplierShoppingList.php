@@ -9,6 +9,7 @@ use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderPurchase;
 use App\Modules\Orders\Models\OrderPurchaseItem;
 use App\Modules\Orders\Support\SupplierListSpreadsheet;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
@@ -91,6 +92,7 @@ final class SupplierShoppingList extends Page implements HasTable
             ->defaultSort(OrderPurchaseItem::COLUMN_ID)
             ->paginated([50, 100, 'all'])
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(OrderPurchaseItem::COLUMN_PROVIDER_NAME)->label('تأمین‌کننده')->searchable(),
                 TextColumn::make('purchase_number')
                     ->label('سند خرید')

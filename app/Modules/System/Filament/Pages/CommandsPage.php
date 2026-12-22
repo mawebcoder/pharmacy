@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\System\Filament\Pages;
 
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\System\Enums\CommandRunStatus;
 use App\Modules\System\Jobs\RunAdminCommand;
 use App\Modules\System\Models\CommandRun;
@@ -131,6 +132,7 @@ final class CommandsPage extends Page implements HasTable
             ->defaultSort(CommandRun::COLUMN_ID, 'desc')
             ->poll(fn (): ?string => CommandRun::query()->whereIn(CommandRun::COLUMN_STATUS, [CommandRunStatus::Queued, CommandRunStatus::Running])->exists() ? '3s' : null)
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(CommandRun::COLUMN_COMMAND)
                     ->label('فرمان')
                     ->fontFamily('mono')

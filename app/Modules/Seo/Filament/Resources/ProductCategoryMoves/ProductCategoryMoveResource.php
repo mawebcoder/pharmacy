@@ -13,6 +13,7 @@ use App\Modules\Seo\Enums\SeoProposalStatus;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Filament\Resources\ProductCategoryMoves\Pages\ManageProductCategoryMoves;
 use App\Modules\Seo\Models\ProductCategoryMove;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -64,7 +65,7 @@ final class ProductCategoryMoveResource extends Resource
             ->defaultSort(ProductCategoryMove::COLUMN_ID, 'desc')
             ->description('محصول‌هایی که عامل سئو پیشنهاد داده به زیردستهٔ اصلی دیگری بروند تا یک صفحه صاحب یک جستجو باشد. تا تأیید نشوند چیزی در سایت تغییر نمی‌کند.')
             ->columns([
-                TextColumn::make(ProductCategoryMove::COLUMN_ID)->label('#')->formatStateUsing(fn (int $state): string => '#'.$state),
+                IdColumn::make(ProductCategoryMove::COLUMN_ID),
                 TextColumn::make(ProductCategoryMove::COLUMN_PRODUCT_IDS)->label('محصولات')
                     ->getStateUsing(fn (ProductCategoryMove $record): string => self::productNames($record))
                     ->description(fn (ProductCategoryMove $record): string => 'از: '.self::fromNames($record))

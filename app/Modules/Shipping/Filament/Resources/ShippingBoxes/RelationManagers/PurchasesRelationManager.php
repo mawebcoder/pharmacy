@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Shipping\Filament\Resources\ShippingBoxes\RelationManagers;
 
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use App\Modules\Shipping\Actions\RecordShippingBoxPurchase;
@@ -52,6 +53,7 @@ final class PurchasesRelationManager extends RelationManager
             ->description('آخرین خرید، قیمت کارتن در هزینه ارسال را تعیین می‌کند. خریدها ویرایش یا حذف نمی‌شوند؛ اشتباه را با «اصلاح موجودی» درست کنید.')
             ->emptyStateHeading('هنوز خریدی ثبت نشده')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(ShippingBoxPurchase::COLUMN_PURCHASED_ON)->label('تاریخ خرید')->jalaliDate(), // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
                 TextColumn::make(ShippingBoxPurchase::COLUMN_QUANTITY)->label('تعداد')->formatStateUsing(fn (int $state): string => PersianDigits::toPersian((string) $state)),
                 TextColumn::make(ShippingBoxPurchase::COLUMN_UNIT_PRICE)->label('قیمت هر کارتن')->toman(), // @phpstan-ignore method.notFound (macro, AdminPanelProvider)

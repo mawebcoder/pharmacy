@@ -7,6 +7,7 @@ namespace App\Modules\Catalog\Filament\Resources\Products\RelationManagers;
 use App\Modules\Catalog\Actions\SaveProductFaq;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductFaq;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -49,6 +50,7 @@ final class FaqsRelationManager extends RelationManager
             ->reorderable(ProductFaq::COLUMN_SORT, fn (): bool => $this->canChange())
             ->defaultSort(ProductFaq::COLUMN_SORT)
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(ProductFaq::COLUMN_QUESTION)->label('پرسش')->wrap(),
                 TextColumn::make(ProductFaq::COLUMN_ANSWER)->label('پاسخ')->limit(80)->wrap(),
             ])

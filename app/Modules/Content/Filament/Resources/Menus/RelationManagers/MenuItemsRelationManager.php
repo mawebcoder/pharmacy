@@ -14,6 +14,7 @@ use App\Modules\Content\Http\Requests\SaveMenuItemRequest;
 use App\Modules\Content\Models\Menu;
 use App\Modules\Content\Models\MenuItem;
 use App\Modules\Content\Queries\LinkUrls;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -72,6 +73,7 @@ final class MenuItemsRelationManager extends RelationManager
             ->paginated(false)
             ->description('ترتیب ردیف‌ها همان ترتیب منو است؛ با کشیدن جابه‌جا کنید. پیوندی که مقصدش حذف یا خاموش شده نمایش داده نمی‌شود.')
             ->columns([
+                IdColumn::make(),
                 IconColumn::make(MenuItem::COLUMN_ICON)
                     ->label('آیکن')
                     ->icon(fn (?MenuIcon $state): ?string => $state === null ? null : 'heroicon-o-'.$state->value),

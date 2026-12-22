@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Filament\Pages;
 
 use App\Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shipping\Queries\VariantBoxCapacities;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -64,6 +65,7 @@ final class VariantsWithoutShippingData extends Page implements HasTable
             ->defaultSort('product_id')
             ->description('تنوع بدون وزن با فرض ۳۰۰ گرم بسته‌بندی و بسته‌اش تخمینی می‌شود؛ تنوعی که برای هیچ کارتنی عدد ندارد در هیچ کارتنی جا نمی‌گیرد و دستی بسته‌بندی می‌شود. در تب «تنوع‌ها» محصول وارد کنید.')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make('product.name_fa')->label('محصول')->searchable()->wrap(),
                 TextColumn::make(ProductVariant::COLUMN_TITLE_FA)->label('تنوع'),
                 IconColumn::make('has_weight')

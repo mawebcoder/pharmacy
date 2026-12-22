@@ -16,6 +16,7 @@ use App\Modules\Catalog\Filament\Resources\Tags\Pages\ListTags;
 use App\Modules\Catalog\Http\Requests\StoreTagRequest;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Catalog\Queries\NeedMenu;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -139,6 +140,7 @@ final class TagResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('products'))
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Tag::COLUMN_NAME_FA)
                     ->label('نام')
                     ->description(fn (Tag $record): ?string => $record->getNameEn())

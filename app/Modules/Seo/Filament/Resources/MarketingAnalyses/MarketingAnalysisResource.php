@@ -8,6 +8,7 @@ use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Filament\Resources\MarketingAnalyses\Pages\ListMarketingAnalyses;
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\MarketingAnalysis;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -48,6 +49,7 @@ final class MarketingAnalysisResource extends Resource
             ->description('هر بار که یک مهارت بازاریابی اجرا می‌شود، نتیجه‌اش اینجا ذخیره می‌شود. با کلیک روی هر ردیف، همان اجرا در صفحهٔ مهارتش با نمودار و جدول باز می‌شود.')
             ->recordUrl(fn (MarketingAnalysis $record): string => url('/admin/'.$record->getSkill()->slug()).'?analysis='.$record->getId())
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(MarketingAnalysis::COLUMN_SKILL)->label('مهارت')->badge()
                     ->formatStateUsing(fn (MarketingSkill $state): string => $state->label()),
                 TextColumn::make(MarketingAnalysis::COLUMN_TITLE)->label('عنوان')->wrap()->searchable()

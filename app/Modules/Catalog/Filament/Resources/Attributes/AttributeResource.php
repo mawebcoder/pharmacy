@@ -13,6 +13,7 @@ use App\Modules\Catalog\Filament\Resources\Attributes\Pages\ListAttributes;
 use App\Modules\Catalog\Filament\Resources\Attributes\RelationManagers\ValuesRelationManager;
 use App\Modules\Catalog\Http\Requests\StoreAttributeRequest;
 use App\Modules\Catalog\Models\Attribute;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -97,6 +98,7 @@ final class AttributeResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('values'))
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Attribute::COLUMN_NAME_FA)->label('نام')->searchable()->sortable(),
                 TextColumn::make(Attribute::COLUMN_CODE)->label('کد')->searchable(),
                 TextColumn::make(Attribute::COLUMN_TYPE)

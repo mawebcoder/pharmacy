@@ -12,6 +12,7 @@ use App\Modules\Seo\Enums\SynonymProposalAction;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Filament\Resources\SynonymProposals\Pages\ManageSynonymProposals;
 use App\Modules\Seo\Models\SynonymProposal;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -65,6 +66,7 @@ final class SynonymProposalResource extends Resource
             ->defaultSort(SynonymProposal::COLUMN_ID, 'desc')
             ->description('مترادف‌های جستجوی پیشنهادی عامل سئو. تا تأیید نشوند جستجو تغییر نمی‌کند. پس از تأیید، همه مترادف‌ها به موتور جستجو فرستاده می‌شوند.')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(SynonymProposal::COLUMN_ACTION)->label('نوع')->badge()
                     ->formatStateUsing(fn (SynonymProposalAction $state): string => $state->label())
                     ->color(fn (SynonymProposalAction $state): string => $state === SynonymProposalAction::Remove ? 'danger' : 'info'),

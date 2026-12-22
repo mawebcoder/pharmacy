@@ -11,6 +11,7 @@ use App\Modules\Catalog\Exceptions\CategoryChangeRefused;
 use App\Modules\Catalog\Filament\Resources\Subcategories\Schemas\SubcategoryForm;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Subcategory;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -62,6 +63,7 @@ final class SubcategoriesRelationManager extends RelationManager
             ->defaultSort(Subcategory::COLUMN_SORT)
             ->paginated(false)
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Subcategory::COLUMN_NAME_FA)
                     ->label('نام')
                     ->description(fn (Subcategory $record): ?string => $record->getNameEn())

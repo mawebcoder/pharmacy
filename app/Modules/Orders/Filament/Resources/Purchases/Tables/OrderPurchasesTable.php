@@ -10,6 +10,7 @@ use App\Modules\Orders\Filament\Resources\Purchases\OrderPurchaseResource;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderPurchase;
 use App\Modules\Orders\Support\PurchaseMargin;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use Filament\Tables\Columns\TextColumn;
@@ -28,6 +29,7 @@ final class OrderPurchasesTable
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['order.purchase'])->withCount('items'))
             ->defaultSort(OrderPurchase::COLUMN_ID, 'desc')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make('number')
                     ->label('سند خرید')
                     ->state(fn (OrderPurchase $record): string => $record->getNumber())

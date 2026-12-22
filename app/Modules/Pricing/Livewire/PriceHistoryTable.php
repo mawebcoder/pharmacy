@@ -7,6 +7,7 @@ namespace App\Modules\Pricing\Livewire;
 use App\Modules\Identity\Queries\AdminNames;
 use App\Modules\Pricing\Enums\PriceChangeReason;
 use App\Modules\Pricing\Models\VariantPrice;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -49,6 +50,7 @@ final class PriceHistoryTable extends Component implements HasActions, HasSchema
             ->paginated([10, 25, 50])
             ->poll('10s')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(VariantPrice::COLUMN_CREATED_AT)->label('زمان')->jalaliDateTime()->sortable(), // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)
                 TextColumn::make(VariantPrice::COLUMN_REASON)
                     ->label('دلیل')

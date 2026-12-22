@@ -10,6 +10,7 @@ use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Gateways\FakePaymentGateway;
 use App\Modules\Payments\Gateways\Zibal\ZibalGateway;
 use App\Modules\Payments\Models\Payment;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use Filament\Actions\Action;
@@ -60,6 +61,7 @@ final class OrderPaymentsRelationManager extends RelationManager
             ->defaultSort(Payment::COLUMN_ID, 'desc')
             ->paginated(false)
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(Payment::COLUMN_CREATED_AT)
                     ->label('زمان')
                     ->jalaliDateTime(), // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

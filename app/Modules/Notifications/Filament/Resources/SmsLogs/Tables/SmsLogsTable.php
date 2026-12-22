@@ -7,6 +7,7 @@ namespace App\Modules\Notifications\Filament\Resources\SmsLogs\Tables;
 use App\Modules\Notifications\Enums\SmsProvider;
 use App\Modules\Notifications\Enums\SmsTemplate;
 use App\Modules\Notifications\Models\SmsLog;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -19,6 +20,7 @@ final class SmsLogsTable
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(SmsLog::COLUMN_CREATED_AT)
                     ->label('زمان')
                     ->jalaliDateTime() // @phpstan-ignore method.notFound (macro from ariaieboy/filament-jalali)

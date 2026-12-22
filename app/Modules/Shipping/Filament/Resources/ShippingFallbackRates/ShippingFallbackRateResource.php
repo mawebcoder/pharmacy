@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Shipping\Filament\Resources\ShippingFallbackRates;
 
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shipping\Actions\SaveShippingFallbackRate;
@@ -76,6 +77,7 @@ final class ShippingFallbackRateResource extends Resource
             ->paginated(false)
             ->description('وقتی تیپاکس قیمت ندهد (پاسخ ندهد یا شهر مبدأ انتخاب نشده باشد)، هزینه هر بسته از این جدول و بر اساس وزن و فاصله تا انبار حساب می‌شود. جدول خالی یعنی «هزینه ارسال ثابت» تنظیمات فروشگاه.')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(ShippingFallbackRate::COLUMN_MAX_WEIGHT_G)
                     ->label('تا وزن')
                     ->formatStateUsing(fn (int $state): string => PersianDigits::toPersian(rtrim(rtrim(number_format($state / 1000, 1), '0'), '.')).' کیلوگرم'),

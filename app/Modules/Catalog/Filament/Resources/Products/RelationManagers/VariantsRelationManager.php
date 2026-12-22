@@ -22,6 +22,7 @@ use App\Modules\Media\Filament\Tables\ImageThumbnail;
 use App\Modules\Pricing\Actions\CalculateVariantPrice;
 use App\Modules\Pricing\Filament\Support\PricingGuide;
 use App\Modules\Pricing\Livewire\PriceHistoryTable;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\Toman;
 use Filament\Actions\Action;
@@ -207,6 +208,7 @@ final class VariantsRelationManager extends RelationManager
             ->reorderable(ProductVariant::COLUMN_SORT, fn (): bool => $this->canChange())
             ->description('ترتیب ردیف‌ها را با کشیدن تغییر دهید: اگر SKU پیش‌فرض ناموجود شود، اولین تنوع موجود به همین ترتیب جای آن را می‌گیرد.')
             ->columns([
+                IdColumn::make(searchable: true),
                 ImageThumbnail::make(ProductVariant::IMAGE_PHOTO, 'product'),
                 TextColumn::make(ProductVariant::COLUMN_TITLE_FA)
                     ->label('عنوان')

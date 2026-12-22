@@ -11,6 +11,7 @@ use App\Modules\Orders\Enums\PaymentStatus;
 use App\Modules\Orders\Enums\SourcingStatus;
 use App\Modules\Orders\Filament\Resources\Orders\OrderResource;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\IranMobile;
 use App\Modules\Shared\Support\PersianDigits;
 use App\Modules\Shared\Support\PersianNormalizer;
@@ -36,6 +37,7 @@ final class OrdersTable
     public static function columns(): array
     {
         return [
+            IdColumn::make(searchable: true),
             TextColumn::make(Order::COLUMN_NUMBER)
                 ->label('شماره سفارش')
                 ->extraAttributes(['dir' => 'ltr'])

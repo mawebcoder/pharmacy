@@ -13,6 +13,7 @@ use App\Modules\Seo\Exceptions\MarketingRecordRefused;
 use App\Modules\Seo\Filament\Resources\GtmChangeProposals\Pages\ManageGtmChangeProposals;
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\GtmChangeProposal;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\PersianDigits;
 use BackedEnum;
@@ -65,6 +66,7 @@ final class GtmChangeProposalResource extends Resource
             ->defaultSort(GtmChangeProposal::COLUMN_ID)
             ->description('تغییرهایی که مهارت hutana-tag-manager برای کانتینر GTM-MSTTDHZP پیشنهاد داده است. «اعمال در GTM» آن‌ها را در فضای کاری می‌سازد؛ بازدیدکننده‌ها تا «انتشار در GTM» چیزی نمی‌بینند.')
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(GtmChangeProposal::COLUMN_KIND)->label('نوع')->badge()
                     ->formatStateUsing(fn (GtmChangeKind $state): string => $state->label()),
                 TextColumn::make(GtmChangeProposal::COLUMN_NAME)->label('نام')->searchable()->fontFamily('mono')

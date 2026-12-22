@@ -8,6 +8,7 @@ use App\Modules\Catalog\Actions\UpdateCategory;
 use App\Modules\Catalog\Data\CategoryData;
 use App\Modules\Catalog\Filament\Resources\Categories\CategoryResource;
 use App\Modules\Catalog\Models\Category;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -22,6 +23,7 @@ final class CategoriesTable
     {
         return $table
             ->columns([
+                IdColumn::make(searchable: true),
                 TextColumn::make(Category::COLUMN_NAME_FA)
                     ->label('نام')
                     ->description(fn (Category $record): ?string => $record->getNameEn())

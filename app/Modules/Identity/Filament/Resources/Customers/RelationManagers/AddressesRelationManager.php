@@ -6,6 +6,7 @@ namespace App\Modules\Identity\Filament\Resources\Customers\RelationManagers;
 
 use App\Modules\Identity\Models\Address;
 use App\Modules\Locations\Queries\DeliveryLocations;
+use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\PersianDigits;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\IconColumn;
@@ -44,6 +45,7 @@ final class AddressesRelationManager extends RelationManager
         return $table
             ->defaultSort(Address::COLUMN_IS_DEFAULT, 'desc')
             ->columns([
+                IdColumn::make(),
                 TextColumn::make(Address::COLUMN_TITLE)->label('عنوان'),
                 IconColumn::make(Address::COLUMN_IS_DEFAULT)->label('پیش‌فرض')->boolean(),
                 TextColumn::make(Address::COLUMN_CITY_ID)
