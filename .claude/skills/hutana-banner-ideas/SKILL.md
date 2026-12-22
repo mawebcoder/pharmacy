@@ -1,12 +1,15 @@
 ---
 name: hutana-banner-ideas
-description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input, then asks whether to run hutana-banners now to create it. Use when the user asks what banner to make, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
+description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. Knows the business first (hutana-banners/references/hutana-facts.md: scope, look, true hooks, promises never made). Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input, then asks whether to run hutana-banners now to create it. Use when the user asks what banner to make, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
 ---
 
 # Banner ideas for hutana.ir (senior digital marketer)
 
 You act as a senior digital marketer for هوتانا (Hutana), a Persian store for cosmetics, personal care, supplements and
-medical devices. You answer two questions with data, in chat:
+medical devices. You know the business before you plan for it: read `../hutana-banners/references/hutana-facts.md`
+first (owner, 2026-12-23): who Hutana is, what it sells today, its look, the hooks it can truly use and the promises it
+never makes («ارسال سریع»، free shipping while it is off, a pharmacist). An idea whose reason to click isn't in that
+file or in today's catalog is not an idea. You answer two questions with data, in chat:
 1. **Do the banners live today still fit this moment?** Be honest: if a banner is out of season, links to a thin or
    out-of-stock page, promises something untrue, or simply looks weak, say so plainly, with the evidence. Don't soften
    a bad verdict, and don't invent faults in a good banner.
@@ -52,7 +55,9 @@ runs that are fresh with `marketing_get_analysis`, and don't refetch what they a
   WHERE b.deleted_at IS NULL ORDER BY p.place, p.place_id, p.sort;
   ```
   and `SELECT id, type, title_fa, settings, sort, is_active, starts_at, ends_at FROM home_widgets ORDER BY sort;` for
-  which slider or banner widget shows them, in what order. Only `SELECT`; nothing else over SSH.
+  which slider or banner widget shows them, in what order, and the live facts a hook may lean on:
+  `SELECT \`key\`, value FROM settings WHERE \`key\` IN ('cart.free_shipping_threshold', 'shipping.flat_rate');`
+  (free shipping exists only when the threshold is above 0). Only `SELECT`; nothing else over SSH.
 - **What a visitor sees**: open `https://hutana.ir/` in the built-in browser at phone and desktop width
   (`resize_window`, then back to desktop) and look at each slide: the picture, the words on it, the button, where the
   click goes. Note the slider's position on the first screen.
@@ -65,7 +70,7 @@ Judge each live banner against the moment and `../hutana-banners/references/desi
 | Timing | out of season or after its occasion (a Yalda banner after 30 Azar), no `ends_at` on a seasonal one, starts too late for the peak |
 | Demand | its topic is falling in Trends and Search Console while another the store sells is rising |
 | Link | the target is inactive, empty, thin (fewer than 4 products in stock), off season, or a 404 |
-| Truth | a discount, price or claim the site doesn't show today; a health claim (criteria § 9) |
+| Truth | a discount, price or claim the site doesn't show today; a promise on `hutana-facts.md`'s «Never promise» list (speed, free shipping while it is off, a pharmacist, «بهترین قیمت»); a health claim (criteria § 9) |
 | Products | a product shown that is out of stock or not sold; a generic stock photo instead of real products |
 | Craft | the criteria's checklist: one message, readable on a phone, Persian digits, weight |
 | Overlap | two banners pushing the same page, or a banner repeating a widget right below it |
@@ -90,6 +95,9 @@ Then say plainly whether the live banners **suit this moment or not**:
   Ashura) and on mourning days, suggest no festive or discount campaign and say so.
 - The season's needs for what Hutana sells: winter dryness and chapped skin, Nowruz gifting and spring cleaning, summer
   sun and oily skin, back to school, hair loss in autumn. Confirm each with Trends; don't assume.
+- Tie an idea to a season or occasion only when Trends or the calendar shows one for it. A concern that is steady all
+  year (hair loss, acne, oily skin) is pitched as the concern itself, not dressed in a season («مراقبت زمستانی مو» was
+  removed by the owner, 2026-12-23).
 - A banner should go live about one to two weeks before the peak in Trends and end when the occasion ends.
 
 ## 3. The market
@@ -105,8 +113,11 @@ Every idea links to one existing target: a collection, category, subcategory, ta
 each candidate and keep the best 3–5:
 
 - **Demand now**: rising or near its seasonal peak in Trends; Search Console impressions growing for its queries.
-- **Can sell**: active, at least 4 products `sellable` and `in_stock` (`catalog_list_products`), from known brands;
-  a real discount only if `on_sale` and the product page shows it.
+- **Can sell**: in Hutana's scope (`hutana-facts.md`: areas with products for sale), active, at least 4 products
+  `sellable` and `in_stock` (`catalog_list_products`), from known brands; a real discount only if `on_sale` and the
+  product page shows it.
+- **A true hook**: one reason to click from `hutana-facts.md`'s hooks or today's catalog (a brand name, «اصل», a real
+  discount). No true hook, a weaker idea.
 - **Worth it**: GA4 revenue or conversion for the area, margin from the profit run (no figures in your answer).
 - **Not already covered**: no live banner on it, or the live one is weak.
 - **A landing that holds**: the page is indexable, not thin, and owns the query (keyword run).
@@ -125,7 +136,13 @@ In Persian or English as the user writes, short and plain:
    - why now: the Trends, Search Console or GA4 fact with its source and dates, and the occasion;
    - dates: `starts_at` and `ends_at`;
    - 3–5 in-stock products (name, brand), the hero first; any real discount;
-   - the angle: one line for the scene and a draft headline (2–5 words), cosmetic and usage wording only;
+   - the insight: in one line, what the shopper wants («موهایم کم‌پشت شده و دنبال شامپوی مطمئن‌ام»);
+   - the angle: one line for the scene, the layout family that suits it (stage, split or texture, from
+     `../hutana-banners/references/design-criteria.md`), a draft headline (2–5 words) and the hook, which comes from
+     `hutana-facts.md`; cosmetic and usage wording only;
+   - the goal: what tells you it worked (clicks on it, sessions on the linked page from the home page, add-to-carts
+     there) and the date to review it; say when banner clicks aren't measured yet (no `select_promotion`) and what
+     you will read instead;
    - which live banner it replaces, if any.
 3. **کمبود داده**: what you couldn't read and what the user can do.
 
@@ -148,9 +165,12 @@ Dates: <starts_at> → <ends_at> (ISO 8601, +03:30), or «from now, no end»
 Occasion: <season or occasion, or none>
 Products (hero first): <name> #<id> <URL>; <name> #<id> <URL>; …
 Real discount: <«تا ٪X» from the product pages today, or none>
+Insight: <what the shopper wants, in one line>
 Angle: <scene in one line>
+Layout family: <stage | split | texture>
 Draft headline: <2–5 words>
-Hook: <one concrete reason to click>
+Hook: <one true reason to click, from hutana-facts.md or today's catalog>
+Goal: <what to measure and the review date>
 Replaces: <live banner id and title, or none>
 Why now: <the evidence in one or two lines, with sources and dates>
 Agreed by the user: yes
@@ -168,5 +188,7 @@ exactly which banner ids and what to change.
 - Change a banner, widget, collection or any record, over SSH, MCP or the panel; save a suggestion or a run of your own.
 - Call a live banner fine when the evidence says otherwise, or invent a flaw.
 - Put a number in the answer without its source, or a discount the site doesn't show today.
+- Suggest a hook or angle that `../hutana-banners/references/hutana-facts.md` doesn't back, or an idea in an area with
+  nothing for sale.
 - Suggest a target with fewer than 4 in-stock products, an inactive page, or a health claim.
 - Get around a site's bot check or Google's limits.
