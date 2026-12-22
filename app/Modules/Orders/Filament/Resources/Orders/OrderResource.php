@@ -21,7 +21,10 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -68,6 +71,26 @@ final class OrderResource extends Resource
     public static function getNavigationBadgeTooltip(): string
     {
         return 'سفارش‌های پرداخت‌شده‌ای که هنوز باز نشده‌اند';
+    }
+
+    /**
+     * The «فروش» sidebar group's label, with a red count of paid orders not yet being prepared (owner, 2026-12-22),
+     * for admins who can open orders.
+     */
+    public static function salesGroupLabel(): string|Htmlable
+    {
+        $label = 'فروش';
+        // Filament reads every group's label while sorting the sidebar: one count per request.
+        $paid = once(fn (): int => self::canViewAny() ? Order::query()->where(Order::COLUMN_STATUS, OrderStatus::Paid)->count() : 0);
+
+        if ($paid === 0) {
+            return $label;
+        }
+
+        return new HtmlString(Blade::render(
+            '<span style="display: inline-flex; align-items: center; gap: 0.5rem">{{ $label }}<x-filament::badge color="danger" size="sm">{{ $count }}</x-filament::badge></span>',
+            ['label' => $label, 'count' => PersianDigits::toPersian($paid)],
+        ));
     }
 
     /**

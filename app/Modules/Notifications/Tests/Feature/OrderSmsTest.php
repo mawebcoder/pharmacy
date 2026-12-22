@@ -10,6 +10,9 @@ use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Events\OrderOnItsWay;
 use App\Modules\Orders\Events\OrderPaid;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Settings\Actions\SaveStoreSettings;
+use App\Modules\Settings\Queries\StoreSettings;
+use App\Modules\Shared\Support\Toman;
 use Illuminate\Support\Facades\Queue;
 
 /*
@@ -72,4 +75,23 @@ it('texts the name and order number when an order is cancelled, by the customer 
 
     Queue::assertPushed(SendSmsJob::class, fn (SendSmsJob $job): bool => $job->message->template === SmsTemplate::OrderCancelled
         && $job->message->args === ['سارا رضایی', 'HUT-140508-000126']);
+});
+
+it('texts every mobile in «اعلان سفارش» the order number, name and total when an order is paid', function (): void {
+    app(SaveStoreSettings::class)([StoreSettings::ORDER_NOTIFY_MOBILES => ['09121110000', '09352220000']]);
+    $order = Order::factory()->paid()->create([Order::COLUMN_NUMBER => 'HUT-140508-000123', Order::COLUMN_TOTAL => 12_500_000]);
+
+    event(new OrderPaid($order->getId()));
+
+    foreach (['09121110000', '09352220000'] as $mobile) {
+        Queue::assertPushedOn(SendSmsJob::QUEUE, SendSmsJob::class, fn (SendSmsJob $job): bool => $job->message->template === SmsTemplate::NewOrder
+            && $job->message->mobile === $mobile
+            && $job->message->args === ['HUT-140508-000123', 'سارا رضایی', Toman::format(12_500_000)]);
+    }
+});
+
+it('texts no staff about a paid order while «اعلان سفارش» is empty', function (): void {
+    event(new OrderPaid(Order::factory()->paid()->create()->getId()));
+
+    Queue::assertNotPushed(SendSmsJob::class, fn (SendSmsJob $job): bool => $job->message->template === SmsTemplate::NewOrder);
 });

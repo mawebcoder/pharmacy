@@ -116,6 +116,11 @@ final readonly class StoreSettings
      */
     public const string RETURN_NOTIFY_MOBILES = 'returns.notify_mobiles';
 
+    /**
+     * Staff mobiles texted «سفارش جدید» when an order is paid (owner, 2026-12-22): a list of «09…» numbers.
+     */
+    public const string ORDER_NOTIFY_MOBILES = 'orders.notify_mobiles';
+
     public const string SEARCH_BRAND_IDS = 'search.brand_ids';
 
     /**
@@ -189,6 +194,7 @@ final readonly class StoreSettings
         self::SEARCH_BRAND_IDS => [],
         self::SEARCH_IGNORED_WORDS => self::DEFAULT_IGNORED_WORDS,
         self::RETURN_NOTIFY_MOBILES => [],
+        self::ORDER_NOTIFY_MOBILES => [],
         self::SMS_LOW_CREDIT_BELOW => null,
         self::RECAPTCHA_ENABLED => false,
         self::TERMS_PAGE_ID => null,
@@ -536,9 +542,29 @@ final readonly class StoreSettings
      */
     public function returnNotifyMobiles(): array
     {
+        return $this->mobiles(self::RETURN_NOTIFY_MOBILES);
+    }
+
+    /**
+     * Staff mobiles texted «سفارش جدید» when an order is paid (owner, 2026-12-22), as «09…»; empty while none is set.
+     *
+     * @return list<string>
+     */
+    public function orderNotifyMobiles(): array
+    {
+        return $this->mobiles(self::ORDER_NOTIFY_MOBILES);
+    }
+
+    /**
+     * A saved list of mobiles, normalised to «09…», without duplicates or anything that is not a mobile.
+     *
+     * @return list<string>
+     */
+    private function mobiles(string $key): array
+    {
         $mobiles = [];
 
-        foreach ((array) $this->get(self::RETURN_NOTIFY_MOBILES) as $mobile) {
+        foreach ((array) $this->get($key) as $mobile) {
             $mobile = IranMobile::normalize((string) $mobile);
 
             if ($mobile !== null && ! in_array($mobile, $mobiles, true)) {

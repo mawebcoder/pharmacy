@@ -185,3 +185,13 @@ it('links the sign-in page to the pages picked for the rules and privacy, else t
         ->assertSee('<a href="'.$privacy->url().'"', false)
         ->assertDontSee('<a href="'.$terms->url().'"', false);
 });
+
+it('saves the comma-separated «اعلان سفارش» mobiles normalised and refuses one that is not a mobile', function (): void {
+    $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
+
+    livewire(StoreSettingsPage::class)->fillForm(['order_notify_mobiles' => '09121110000, 021445566'])->call('save')->assertHasFormErrors(['order_notify_mobiles']);
+    livewire(StoreSettingsPage::class)->fillForm(['order_notify_mobiles' => '۰۹۱۲ ۱۱۱ ۰۰۰۰، 09352220000, 09121110000'])->call('save')->assertHasNoFormErrors();
+
+    expect(app(StoreSettings::class)->orderNotifyMobiles())->toBe(['09121110000', '09352220000']);
+    livewire(StoreSettingsPage::class)->assertFormSet(['order_notify_mobiles' => '09121110000, 09352220000']);
+});

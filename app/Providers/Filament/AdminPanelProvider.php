@@ -7,6 +7,7 @@ namespace App\Providers\Filament;
 use App\Modules\Identity\Filament\Auth\EditAdminProfile;
 use App\Modules\Identity\Http\Middleware\LogOutIdleAdmins;
 use App\Modules\Identity\Models\AdminUser;
+use App\Modules\Orders\Filament\Resources\Orders\OrderResource;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
 use App\Modules\Shared\Support\Modules;
@@ -24,6 +25,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
@@ -34,6 +36,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Support\RawJs;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -184,7 +187,11 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
             ])
             // Sidebar groups in roadmap B6 order; a group appears once it has a page.
-            ->navigationGroups(['کاتالوگ', 'قیمت‌گذاری', 'فروش', 'پرداخت‌ها', 'ارسال', 'محتوا', 'بازاریابی', 'مشتریان', 'تنظیمات', 'سیستم'])
+            // «فروش» carries a red count of paid orders (owner, 2026-12-22), so every group is registered by name.
+            ->navigationGroups(collect(['کاتالوگ', 'قیمت‌گذاری', 'فروش', 'پرداخت‌ها', 'ارسال', 'محتوا', 'بازاریابی', 'مشتریان', 'تنظیمات', 'سیستم'])
+                ->mapWithKeys(fn (string $group): array => [$group => NavigationGroup::make($group)])
+                ->put('فروش', NavigationGroup::make(fn (): string|Htmlable => OrderResource::salesGroupLabel()))
+                ->all())
             // Each group's sub-groups (AdminNavigation): headers without a page of their own, each showing its pages.
             ->navigationItems([
                 ...AdminNavigation::headers(),

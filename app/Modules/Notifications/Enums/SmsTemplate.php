@@ -27,6 +27,8 @@ enum SmsTemplate: string implements HasLabel
     case OrderReturn = 'order_return';
     // To staff: a customer asked for a return from their account: [customer name, order number, return number] (owner, 2026-11-19).
     case ReturnRequested = 'return_requested';
+    // To staff: an order was paid: [order number, customer name, total in toman] (owner, 2026-12-22).
+    case NewOrder = 'new_order';
     // An order staff placed in the panel, or its link sent again: [customer name, order number, payment link] (owner, 2026-11-19).
     case OrderPaymentLink = 'order_payment_link';
     // A refund approved: [customer name, order number, amount in toman] (owner, 2026-11-19).
@@ -43,6 +45,7 @@ enum SmsTemplate: string implements HasLabel
             self::OrderCancelled => 'لغو سفارش',
             self::OrderReturn => 'مرجوعی سفارش',
             self::ReturnRequested => 'درخواست مرجوعی (به کارکنان)',
+            self::NewOrder => 'سفارش جدید (به کارکنان)',
             self::OrderPaymentLink => 'لینک پرداخت سفارش',
             self::RefundPaid => 'بازگشت وجه',
             self::StockBackInStock => 'موجود شدن کالا (خبرم کن)',
@@ -61,7 +64,7 @@ enum SmsTemplate: string implements HasLabel
         [$name, $number, $third] = array_pad($args, 3, '');
 
         return match ($this) {
-            self::Otp, self::ReturnRequested => null,
+            self::Otp, self::ReturnRequested, self::NewOrder => null,
             self::OrderPaid => ['title' => 'سفارش پرداخت شد', 'body' => "{$name} عزیز، سفارش {$number} پرداخت و ثبت شد. آخرین وضعیت آن را در «سفارش‌ها» ببینید."],
             self::OrderOnTheWay => ['title' => 'سفارش ارسال شد', 'body' => "سفارش {$number} به سرویس ارسال تحویل شد. کد رهگیری: {$third}. فاکتور سفارش همیشه در جزئیات همین سفارش در دسترس است؛ برای حفظ محیط زیست فاکتور کاغذی همراه بسته نمی‌فرستیم."],
             self::OrderCancelled => ['title' => 'سفارش لغو شد', 'body' => "سفارش {$number} لغو شد. اگر پرداخت کرده بودید، مبلغ پس از تأیید بازگردانده می‌شود."],
@@ -79,7 +82,7 @@ enum SmsTemplate: string implements HasLabel
     {
         return match ($this) {
             self::Otp => true,
-            self::OrderPaid, self::OrderOnTheWay, self::OrderCancelled, self::OrderReturn, self::ReturnRequested, self::OrderPaymentLink, self::RefundPaid,
+            self::OrderPaid, self::OrderOnTheWay, self::OrderCancelled, self::OrderReturn, self::ReturnRequested, self::NewOrder, self::OrderPaymentLink, self::RefundPaid,
             self::StockBackInStock => false,
         };
     }
@@ -91,7 +94,7 @@ enum SmsTemplate: string implements HasLabel
     {
         return match ($this) {
             self::Otp => 60,
-            self::OrderPaid, self::OrderOnTheWay, self::OrderCancelled, self::OrderReturn, self::ReturnRequested, self::OrderPaymentLink, self::RefundPaid,
+            self::OrderPaid, self::OrderOnTheWay, self::OrderCancelled, self::OrderReturn, self::ReturnRequested, self::NewOrder, self::OrderPaymentLink, self::RefundPaid,
             self::StockBackInStock => 3600,
         };
     }

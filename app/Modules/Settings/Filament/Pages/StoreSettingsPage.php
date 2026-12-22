@@ -101,6 +101,7 @@ final class StoreSettingsPage extends Page
             'recaptcha_enabled' => $settings->recaptchaEnabled(),
             'terms_page_id' => $settings->pageId(StoreSettings::TERMS_PAGE_ID),
             'privacy_page_id' => $settings->pageId(StoreSettings::PRIVACY_PAGE_ID),
+            'order_notify_mobiles' => implode(', ', $settings->orderNotifyMobiles()),
         ]);
     }
 
@@ -234,6 +235,25 @@ final class StoreSettingsPage extends Page
                             ->label('محتوای بسته با کالای مایع یا شکستنی')
                             ->options(fn (Get $get): array => self::tipaxOptions(TipaxReferenceType::Content, (int) $get('tipax_pack_type'), 'content_liquid_id'))
                             ->required(),
+                    ]),
+                Section::make('اعلان سفارش')
+                    ->description('وقتی سفارشی پرداخت می‌شود، به این شماره‌ها پیامک «سفارش جدید» می‌رود؛ خالی یعنی به هیچ‌کس.')
+                    ->schema([
+                        TextInput::make('order_notify_mobiles')
+                            ->label('موبایل‌های مدیران')
+                            ->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'tel'])
+                            ->placeholder('09121234567, 09351234567')
+                            ->maxLength(500)
+                            ->rule(fn (): \Closure => function (string $attribute, mixed $value, \Closure $fail): void {
+                                foreach (self::mobileList((string) $value) as $mobile) {
+                                    if (IranMobile::normalize($mobile) === null) {
+                                        $fail('«'.$mobile.'» شماره موبایل نیست.');
+
+                                        return;
+                                    }
+                                }
+                            })
+                            ->helperText('شماره‌ها را با ویرگول (,) از هم جدا کنید.'),
                     ]),
                 Section::make('اطلاعات تماس')
                     ->description('در پانویس همه صفحه‌ها و صفحه «تماس با ما» نمایش داده می‌شوند؛ خالی یعنی نمایش داده نمی‌شود.')
@@ -394,6 +414,10 @@ final class StoreSettingsPage extends Page
             StoreSettings::RECAPTCHA_ENABLED => (bool) ($data['recaptcha_enabled'] ?? false),
             StoreSettings::TERMS_PAGE_ID => filled($data['terms_page_id'] ?? null) ? (int) $data['terms_page_id'] : null,
             StoreSettings::PRIVACY_PAGE_ID => filled($data['privacy_page_id'] ?? null) ? (int) $data['privacy_page_id'] : null,
+            StoreSettings::ORDER_NOTIFY_MOBILES => array_values(array_unique(array_filter(array_map(
+                fn (string $mobile): ?string => IranMobile::normalize($mobile),
+                self::mobileList((string) ($data['order_notify_mobiles'] ?? '')),
+            )))),
             StoreSettings::SEARCH_IGNORED_WORDS => array_values(array_unique(array_filter(array_map(fn (mixed $word): string => trim(strip_tags((string) $word)), (array) ($data['search_ignored_words'] ?? [])), fn (string $word): bool => $word !== ''))),
         ]);
 
@@ -439,6 +463,16 @@ final class StoreSettingsPage extends Page
             ->multiple()
             ->maxItems(StoreSettings::MAX_SEARCH_SHORTCUTS)
             ->helperText('حداکثر ۸ مورد، به ترتیبی که انتخاب می‌کنید؛ موارد غیرفعال نمایش داده نمی‌شوند.');
+    }
+
+    /**
+     * «0912…, 0935…» → each number as typed; Persian «،» and «;» separate too.
+     *
+     * @return list<string>
+     */
+    private static function mobileList(string $input): array
+    {
+        return array_values(array_filter(array_map(trim(...), preg_split('/[,،;\n]+/u', $input) ?: []), fn (string $mobile): bool => $mobile !== ''));
     }
 
     /**
