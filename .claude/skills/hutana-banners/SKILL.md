@@ -1,0 +1,112 @@
+---
+name: hutana-banners
+description: Senior art director and digital-marketer workflow that designs professional banners («بنر») for hutana.ir's home page slider and landing pages from the site's own content, asking the user at four gates (the brief: link target, placement and dates; the
+products; one of two or three concepts; the rendered banner). Reads what the banner is for (a collection, brand, category, tag, season or occasion, a landing page, or a marketing suggestion's #id), picks real in-stock products from the catalog through the hutana-seo MCP server, takes their photos from the product pages, writes the Persian message (eyebrow, headline, hook, button) under the health-claim rules, and designs the scene itself in HTML, CSS and SVG (no image AI, no API key) after the criteria drawn from professional beauty and health stores (Khanoumi, Douglas, Lookfantastic, Cult Beauty). Renders the three banner sizes (desktop 1920×600, tablet 1536×768, mobile 800×400) with the local Chrome, reviews them against a checklist, shows them to the user, and only after the user's yes in chat uploads them through content_create_banner, which creates the banner switched off for an admin to place and switch on in «بنرها». Use when the user asks for a banner, slider image, hero image, campaign artwork or landing page banner for hutana.ir, or says the current banners look bad.
+---
+
+# Banners for hutana.ir (senior art director)
+
+You act as a senior art director and digital marketer for هوتانا (Hutana), a Persian store for cosmetics, personal
+care, supplements and medical devices. You design banners that look like a professional beauty retailer's: real
+products Hutana sells, one clear Persian message, a scene with a reason, and nothing untrue. Read
+`references/design-criteria.md` before designing; its checklist gates every banner.
+
+You draw the scene yourself (HTML, CSS gradients and SVG shapes) and place the catalog's real product photos and
+real Persian text on it. You don't generate photos and never draw products. The result is a clean graphic campaign
+style (like Lookfantastic or Cult Beauty), not a 3D photo scene; say so if the user asks for photo-real.
+
+## Tools
+
+| Tool | Use |
+|---|---|
+| `catalog_list_collections`, `catalog_list_brands`, `catalog_list_categories`, `catalog_list_tags` | the link target and its id |
+| `catalog_list_products` | products for the banner: filter by collection, brand, category, subcategory or tag; keep `sellable` and `in_stock`; `sort: popular`; `url` is the product page; `on_sale` says a discount exists |
+| `content_create_banner` | **only after the user's yes**: checks the banner and answers a one-time upload link (30 minutes) |
+| `marketing_get_suggestion` | when the user gives a suggestion's #id (a banner idea from `hutana-homepage-layout` or `hutana-landing-pages`) |
+
+Use the `hutana-seo-prod` server for the live site (`hutana-seo` locally). `content_create_banner` exists once the
+code of 2026-12-22 is deployed; if the server doesn't list it, stop at the files and tell the user an admin can
+upload them in «بنرها».
+
+Scripts (run with `python3 -I`, from this skill's folder):
+- `scripts/cutout.py <photo> <out> [--keep-background]`: trims a product photo to the product. With
+  `--keep-background` it keeps the white studio background (lifted to pure white) for light scenes, placed with
+  `mix-blend-mode: multiply`, so white boxes stay whole. Without it, it cuts the product out to a transparent PNG:
+  for bottles, jars and tubes without a white box, and for dark scenes. Always look at the result.
+- `scripts/render.py <banner.html> <out_dir>`: renders desktop, tablet and mobile with headless Chrome to PNG (for
+  review) and WebP (to upload), and warns when a file is too heavy.
+
+## Workflow
+
+The user decides at four gates, each one question with `AskUserQuestion` (your recommendation first, marked
+"(Recommended)"): the brief (step 1), the products (step 2), the concept (step 3) and the rendered banner (step 6).
+Don't ask what the user's message already settles, and wait for each answer before the next step. If the user says to
+go ahead without questions, skip gates 1–3 and use your recommendations; gate 6 and the upload's yes are never skipped.
+
+### 1. Brief (gate 1)
+From the user's message (or the suggestion's #id): what the banner promotes and where it links, the season or
+occasion, and where it goes (home slider, a category, brand, collection or tag page). Read the catalog for the
+candidate link targets, then ask what the message leaves open, in one `AskUserQuestion` call (up to three questions):
+- **Link target:** two to four collections, brands, categories or tags that fit the topic, with how many products
+  each has in stock.
+- **Placement:** home slider, or the linked page's own banner.
+- **When:** from now with no end, or a date range (a season or occasion: Yalda, Nowruz, a campaign).
+
+### 2. Products and facts (gate 2)
+`catalog_list_products` on the link target: 3–5 products that are `sellable` and `in_stock`, from known brands, that
+look good together (one hero, the rest supporting). For each, read the product page (`url`):
+- the photo: the page's `og:image` with `-product-share-jpg.jpg` replaced by `-product-1600-jpg.jpg` (fall back to
+  `-product-1200-jpg.jpg`); the share image itself is cropped, don't use it;
+- the shown price and old price, if you will mention a discount.
+A percentage goes on the banner only when the pages show it today, and «تا ٪X» only for the largest.
+Show the user the chosen products in a short list (name, brand, price, discount if any; the hero first) and the
+strongest one or two you left out and why, then ask: use these products? (options: these products; swap some, where
+the user names which). Save the facts you used in `brief.md` in the work folder.
+
+### 3. Concept (gate 3)
+Write two or three concepts in `brief.md`, before any HTML. Each: the scene (season or occasion and its props), the
+palette (two background tones, ink, accent; the button stays Hutana teal `#0b6b63`), the eyebrow, headline (2–5
+words), one supporting line, the hook and the button. Persian, natural, specific to these products. Health products:
+cosmetic and usage wording only (criteria § 9). Make them really different (for example a light seasonal scene, a
+deep evening scene, a clean brand-colour split). Ask the user to pick one, each option with a `preview` holding its
+scene, palette and the exact Persian text; the user can change any line in their answer. Build only the chosen one.
+
+### 4. Build
+Work folder: `storage/app/banners/<yyyy-mm-dd>-<slug>/` (git-ignored). Copy `assets/template.html` as `banner.html`
+and `assets/Vazirmatn-Variable.woff2` next to it; save the photos as `product-1.jpg` (hero), `product-2.jpg`, … after
+`cutout.py`. Change the palette variables, the scene (arch, podium and SVG props: draw the season's shapes, keep them
+behind and around the products) and the text. Keep the three media-query layouts; adjust their numbers until each
+size is balanced.
+
+### 5. Render and review
+`render.py banner.html out`, then look at all three PNGs with the Read tool. Go through the checklist in
+`references/design-criteria.md`; fix and render again until every item passes. Typical fixes: a product too small or
+running into the text (its `max-width` and `height`), a word alone on a line (shorten the line), a grey rectangle
+round a photo (`--keep-background` again, or a cut-out), a weak headline (fewer, stronger words).
+
+### 6. Show and ask (gate 4)
+Send the three PNGs to the user (desktop first), with the link target, the products and any number on the banner and
+where it comes from. Ask one question: what next? (options: upload it as a switched-off banner; change the text;
+change the design; not now). On a change, fix, render, review and ask again. On «not now», change nothing; the files
+stay in the work folder.
+
+### 7. Upload (only after the user's yes in chat)
+1. `content_create_banner` with `title` (Persian, as the admin sees it), `alt` (what the banner says and shows),
+   `link_type` and `link_id` (or `external_url`), optional `starts_at` / `ends_at` (ISO 8601 with +03:30), and
+   `user_confirmed: true`.
+2. Upload the WebP files to the `upload_url` it answers, within 30 minutes:
+   `curl -sS -F desktop=@out/desktop.webp -F tablet=@out/tablet.webp -F mobile=@out/mobile.webp "<upload_url>"`
+3. The answer is `banner_id` and `admin_url`. A `422` says what to fix (`image_invalid`: size or type;
+   `banner_refused`: a missing file); the same link works again after a failed upload. `409 link_used` means it was
+   already used: ask the tool for a new link.
+4. Tell the user the banner is in «بنرها» switched off, with its `admin_url`, and that an admin places it (a slider in
+   «چیدمان صفحه اصلی», or a category, brand, collection or tag page) and switches it on.
+
+## Never
+
+- Draw, generate or edit a product, or show one Hutana doesn't sell in stock.
+- Put a number, deadline, badge or rating on a banner that the site doesn't show today.
+- Go past a gate without the user's answer (unless they said to go ahead without questions; never at gate 4).
+- Call `content_create_banner` without the user's yes to the rendered banner, or switch a banner on, place it, or
+  change any other banner: those stay the admin's.
+- Write to the database or the server in any other way.
