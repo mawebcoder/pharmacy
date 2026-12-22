@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Catalog\Models\Tag;
 use App\Modules\Content\Actions\DeleteHomeWidget;
 use App\Modules\Content\Actions\ReorderHomeWidgets;
 use App\Modules\Content\Actions\SaveHomeWidget;
@@ -205,6 +206,21 @@ describe('home page', function (): void {
         expect(substr_count($html, 'decoding="sync"'))->toBe(5)
             ->and(substr_count($html, 'loading="lazy"'))->toBe(1)
             ->and(substr_count($html, 'data-placeholder'))->toBe(1);
+    });
+
+    it('shows each tag\'s photo beside its name and a tag without one as a plain chip', function (): void {
+        Storage::fake(originalsDisk());
+        Storage::fake(variantsDisk());
+        $collagen = Tag::factory()->create([Tag::COLUMN_NAME_FA => 'کلاژن']);
+        $photo = app(AttachImage::class)($collagen, Tag::IMAGE_PHOTO, testImage(256, 256, 'jpg'))->fresh();
+        $iron = Tag::factory()->create([Tag::COLUMN_NAME_FA => 'آهن']);
+        HomeWidget::factory()->ofType(HomeWidgetType::Tags, ['tag_ids' => [$collagen->getId(), $iron->getId()]])->create();
+
+        $html = $this->get(route('home'))->assertSeeInOrder(['کلاژن', 'آهن'])->getContent();
+
+        expect($html)->toContain($photo->url(96, 'webp'))
+            ->and(substr_count($html, 'h-12 gap-2.5'))->toBe(1)
+            ->and(substr_count($html, 'h-11 px-4'))->toBe(1);
     });
 
     it('shows a slider widget with its banners', function (): void {

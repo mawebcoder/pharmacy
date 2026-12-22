@@ -80,6 +80,13 @@ return [
             'widths' => [48, 96],
             'formats' => ['avif' => 70, 'webp' => 90],
         ],
+        // Tag photo (owner, 2026-12-23): a square picture beside the tag's name on the home tags widget.
+        'tag_image' => [
+            'min_width' => 256, 'min_height' => 256, 'ratio' => 1,
+            'max_kb' => 1024, 'mimes' => ['image/jpeg', 'image/png', 'image/webp'],
+            'widths' => [96, 144],
+            'formats' => ['avif' => 50, 'webp' => 75, 'jpg' => 80],
+        ],
         'brand_logo' => [
             // Any shape, padded (not trimmed: a logo's own background stays) to a white square (owner, 2026-11-27).
             'min_width' => 400, 'min_height' => 400, 'ratio' => null, 'pad_to_square' => true, 'trim' => false,
@@ -111,6 +118,7 @@ return [
         'pdp-zoom' => ['preset' => 'product', 'widths' => [1600], 'sizes' => '1600px'],
         'brand-logo' => ['preset' => 'brand_logo', 'widths' => [160, 320], 'sizes' => '(min-width: 768px) 128px, 112px'],
         'category-chip' => ['preset' => 'category_icon', 'widths' => [96], 'sizes' => '24px'],
+        'tag-chip' => ['preset' => 'tag_image', 'widths' => [96, 144], 'sizes' => '36px'],
         'category-menu-icon' => ['preset' => 'category_menu_icon', 'widths' => [48, 96], 'sizes' => '24px'],
         'category-icon' => ['preset' => 'category_icon', 'widths' => [96, 192], 'sizes' => '(min-width: 1280px) 64px, (min-width: 768px) 56px, 48px'],
         'category-banner-desktop' => ['preset' => 'category_banner_desktop', 'widths' => [768, 1280, 1920], 'sizes' => '(min-width: 1280px) 1216px, 100vw', 'placeholder' => 'thumbhash'],

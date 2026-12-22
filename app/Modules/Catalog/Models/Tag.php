@@ -25,8 +25,9 @@ use Spatie\Activitylog\Support\LogOptions;
 /**
  * A nutrient or need shortcut, e.g. «آهن» or «بی‌خوابی» (roadmap D3.1, B1 Darochi). Shown as chips on its products'
  * pages and as a listing filter; featured tags are suggested on the search page and other tags' pages, and a home
- * «برچسب‌ها» widget shows the ones an admin picks. /t/{slug} lists its products under its intro. Tags take no icon
- * (owner, 2026-12-10): icons stored earlier stay but are neither edited nor shown.
+ * «برچسب‌ها» widget shows the ones an admin picks, each with its photo beside its name (owner, 2026-12-23). /t/{slug} lists
+ * its products under its intro. Tags take no icon (owner, 2026-12-10): icons stored earlier stay but are neither edited
+ * nor shown.
  */
 final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, HasSlugAddresses
 {
@@ -72,6 +73,11 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
      * Chip icon (preset category_icon: SVG preferred).
      */
     public const string IMAGE_ICON = 'icon';
+
+    /**
+     * Square photo beside the name on the home tags widget (preset tag_image, owner 2026-12-23).
+     */
+    public const string IMAGE_PHOTO = 'photo';
 
     public function getId(): int
     {
@@ -210,12 +216,17 @@ final class Tag extends Model implements HasActivityLogLabel, HasImagePresets, H
      */
     public function imagePresets(): array
     {
-        return [self::IMAGE_ICON => 'category_icon'];
+        return [self::IMAGE_ICON => 'category_icon', self::IMAGE_PHOTO => 'tag_image'];
     }
 
     public function getIcon(): ?StoredImage
     {
         return $this->image(self::IMAGE_ICON);
+    }
+
+    public function getPhoto(): ?StoredImage
+    {
+        return $this->image(self::IMAGE_PHOTO);
     }
 
     /**

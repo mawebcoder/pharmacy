@@ -59,7 +59,7 @@ new class extends Component
             HomeWidgetType::Collection, HomeWidgetType::FlashDeal => 'h-[330px] md:h-[368px]',
             HomeWidgetType::Brands, HomeWidgetType::Categories => 'h-[180px] xl:h-[196px]',
             HomeWidgetType::Trust => 'h-[86px] md:h-[102px] xl:h-[94px]',
-            HomeWidgetType::Tags, null => 'h-[100px]',
+            HomeWidgetType::Tags, null => 'h-[104px]',
         };
     }
 };
