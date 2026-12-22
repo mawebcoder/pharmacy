@@ -1,6 +1,7 @@
 {{-- Checkout step 2 «بازبینی و پرداخت» (roadmap B9.7): see App\Modules\Checkout\Livewire\CheckoutPage. --}}
 @use('App\Modules\Shared\Support\PersianDigits')
 @use('App\Modules\Shared\Support\Toman')
+@use('App\Modules\Shipping\Support\DeliveryTime')
 
 <div class="space-y-4">
     <x-checkout::stepper current="review" />
@@ -88,6 +89,13 @@
                             @endforeach
                         </div>
                     @endunless
+                    {{-- How long delivery takes (owner, 2026-12-22): Tehran and Karaj 2–3 working days, other cities 3–4. --}}
+                    @if ($quote->address)
+                        <p class="mt-2 flex items-start gap-1.5 text-sm leading-6 text-ink-900" data-test="delivery-time">
+                            <x-heroicon-s-clock class="mt-0.5 size-4 shrink-0 text-primary-700" />
+                            <span>زمان تحویل: {{ DeliveryTime::label($quote->address->cityId) }}</span>
+                        </p>
+                    @endif
                     {{-- Where to follow the parcel (owner, 2026-11-15); plain text, nothing on checkout leads away from paying. --}}
                     <p class="mt-2 flex items-start gap-1.5 text-xs leading-6 text-ink-500">
                         <x-heroicon-s-information-circle class="mt-0.5 size-4 shrink-0" />
