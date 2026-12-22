@@ -1,6 +1,7 @@
 {{--
     Collection rail: the first 6 in-stock products of a collection in its order, with «مشاهده همه». A Swiper slider
-    with side arrows: about 2 cards on a phone (the next one peeks), 3 on a tablet, all 6 on a wide screen.
+    with side arrows: about 2 cards on a phone (the next one peeks), 3 on a tablet, all 6 on a wide screen. A rail that
+    comes with the page (one of the first widgets, $eager) loads the photos a wide screen shows at once with the page.
 --}}
 @use('App\Modules\Catalog\Queries\HomeItems')
 
@@ -20,7 +21,7 @@
                 <ul class="swiper-wrapper">
                     @foreach ($products as $product)
                         <li wire:key="widget-{{ $widget->getId() }}-product-{{ $product->getId() }}" class="swiper-slide h-auto! w-[45%] md:w-[calc((100%-32px)/3)] xl:w-[calc((100%-64px)/5)]">
-                            <x-catalog::product-card :product="$product" />
+                            <x-catalog::product-card :product="$product" :eager="($eager ?? false) && $loop->index < 5" />
                         </li>
                     @endforeach
                 </ul>

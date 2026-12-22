@@ -38,7 +38,7 @@
                 <ul class="swiper-wrapper">
                     @foreach ($items as $product)
                         <li wire:key="widget-{{ $widget->getId() }}-deal-{{ $product->getId() }}" class="swiper-slide h-auto! w-[45%] md:w-[calc((100%-32px)/3)] xl:w-[calc((100%-64px)/5)]">
-                            <x-catalog::product-card :product="$product" />
+                            <x-catalog::product-card :product="$product" :eager="($eager ?? false) && $loop->index < 5" />
                         </li>
                     @endforeach
                 </ul>

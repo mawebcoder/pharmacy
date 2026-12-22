@@ -72,7 +72,7 @@ new class extends Component
             @if ($lazy)
                 <livewire:content::home-widget :widget-id="$widget->getId()" :type="$widget->getType()->value" :wire:key="'lazy-home-widget-'.$widget->getId()" />
             @else
-                @include('content::widgets.'.$widget->getType()->value, ['widget' => $widget, 'items' => $items, 'first' => $loop->first])
+                @include('content::widgets.'.$widget->getType()->value, ['widget' => $widget, 'items' => $items, 'first' => $loop->first, 'eager' => true])
             @endif
         </div>
     @empty
