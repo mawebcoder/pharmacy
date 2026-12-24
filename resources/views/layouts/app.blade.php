@@ -20,6 +20,7 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="{{ config('app.display_name') }}">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        <x-layout.apple-splash-screens />
         <meta name="service-worker" content="{{ \App\Modules\Content\Support\ServiceWorker::url() }}">
         {{-- Photos come from the CDN host (static.hutana.ir): open that connection while the CSS and fonts load. --}}
         @php($mediaOrigin = Illuminate\Support\Uri::of(Illuminate\Support\Facades\Storage::disk(config('media-library.conversions_disk_name'))->url('')))

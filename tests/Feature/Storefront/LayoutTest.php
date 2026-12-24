@@ -44,6 +44,21 @@ it('links the site icons and the app manifest with a hash of their contents, so 
         ->assertSee('<link rel="manifest" href="/manifest.webmanifest?v='.$version('manifest.webmanifest').'">', false);
 });
 
+it('gives iPhones and iPads a brand launch screen for every screen size, each with its image in public/splash', function (): void {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    preg_match_all('/<link rel="apple-touch-startup-image" media="[^"]+" href="\/(splash\/apple-splash-(\d+)x(\d+)\.png)\?v=\d+">/', $html, $links, PREG_SET_ORDER);
+
+    expect($links)->toHaveCount(31)
+        ->and($html)->toContain('media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-1179x2556.png?v=')
+        ->and($html)->toContain('media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-2360x1640.png?v=');
+
+    foreach ($links as [, $file, $width, $height]) {
+        expect(public_path($file))->toBeFile()
+            ->and(array_slice(getimagesize(public_path($file)), 0, 2))->toBe([(int) $width, (int) $height]);
+    }
+});
+
 it('shows the five bottom navigation items and marks the current page', function (): void {
     // Guests see «ورود» in place of «حساب من» (S19).
     $this->get('/')
