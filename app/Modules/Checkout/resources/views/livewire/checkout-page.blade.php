@@ -7,10 +7,33 @@
     <x-checkout::stepper current="review" />
     <h1 class="text-xl font-bold text-ink-900 xl:text-2xl">بازبینی و پرداخت</h1>
 
+    {{-- Messages sit on top and scroll into view when they appear (x-reveal-alert); one settled in the cart links back
+         to it (owner, 2026-12-24). --}}
     @if ($notice)
-        <div role="alert" class="flex items-start gap-2 rounded-card border border-warning-500 bg-card p-4 text-sm leading-7 text-ink-900">
-            <x-heroicon-s-exclamation-triangle class="mt-0.5 size-5 shrink-0 text-warning-500" />
-            {{ $notice }}
+        <div role="alert" x-reveal-alert class="flex flex-col gap-3 rounded-card border border-warning-500 bg-card p-4 md:flex-row md:items-center md:justify-between" data-test="checkout-notice">
+            <p class="flex items-start gap-2 text-sm leading-7 text-ink-900">
+                <x-heroicon-s-exclamation-triangle class="mt-1 size-5 shrink-0 text-warning-500" />
+                {{ $notice }}
+            </p>
+            @if ($noticeNeedsCart)
+                <x-checkout::cart-link />
+            @endif
+        </div>
+    @elseif ($quote?->unavailableNames())
+        <div role="alert" x-reveal-alert class="flex flex-col gap-3 rounded-card border border-danger-600 bg-card p-4 md:flex-row md:items-center md:justify-between">
+            <div class="flex items-start gap-2 text-sm leading-7 text-ink-900">
+                <x-heroicon-s-exclamation-triangle class="mt-1 size-5 shrink-0 text-danger-600" />
+                <div>
+                    <p class="font-bold text-danger-600">این کالاها دیگر قابل خرید نیستند:</p>
+                    <ul class="list-disc ps-5">
+                        @foreach ($quote->unavailableNames() as $name)
+                            <li>{{ $name }}</li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-1">برای ادامه، آن‌ها را از سبد خرید حذف کنید.</p>
+                </div>
+            </div>
+            <x-checkout::cart-link />
         </div>
     @endif
 
@@ -129,18 +152,6 @@
                         @endforeach
                     </ul>
                 </section>
-
-                @if ($quote->unavailableNames() !== [])
-                    <div role="alert" class="rounded-card border border-danger-600 bg-card p-4 text-sm leading-7 text-danger-600">
-                        <p class="font-bold">این کالاها دیگر قابل خرید نیستند:</p>
-                        <ul class="list-disc ps-5">
-                            @foreach ($quote->unavailableNames() as $name)
-                                <li>{{ $name }}</li>
-                            @endforeach
-                        </ul>
-                        <p class="mt-1 text-ink-900">برای ادامه، آن‌ها را از <a href="{{ route('cart') }}" wire:navigate class="font-bold text-primary-700 underline">سبد خرید</a> حذف کنید.</p>
-                    </div>
-                @endif
 
                 {{-- The invoice (owner, 2026-12-19): digital by default, no paper in the parcel; a company or organisation can
                      ask for an official one, which staff print, stamp and send with the parcel. --}}
@@ -292,14 +303,20 @@
 
 
                     <div class="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 border-t border-line-200 bg-card p-3 md:static md:border-0 md:p-0">
-                        {{-- One press only: disabled from the click until the gateway opens (payButton). --}}
+                        {{-- One press only: disabled from the click until the gateway opens (payButton). Blocked by unavailable
+                             items, a tap brings their message on top back into view instead (owner, 2026-12-24). --}}
                         <button
                             type="button"
                             x-data="payButton"
-                            x-on:click="pay()" data-own-loading
-                            @disabled($quote->unavailableNames() !== [] || ! $quote->address?->isDeliveryEnabled)
-                            x-bind:disabled="paying || @js($quote->unavailableNames() !== [] || ! $quote->address?->isDeliveryEnabled)"
-                            class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:bg-line-200 disabled:text-ink-500"
+                            @if ($quote->unavailableNames() !== [])
+                                x-on:click="$dispatch('reveal-alert')" aria-disabled="true" data-blocked
+                            @else
+                                x-on:click="pay()"
+                            @endif
+                            data-own-loading
+                            @disabled(! $quote->address?->isDeliveryEnabled)
+                            x-bind:disabled="paying || @js(! $quote->address?->isDeliveryEnabled)"
+                            class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:bg-line-200 disabled:text-ink-500 data-blocked:cursor-not-allowed data-blocked:bg-line-200 data-blocked:text-ink-500 data-blocked:hover:bg-line-200"
                         >
                             <x-heroicon-s-arrow-path class="size-5 animate-spin" x-show="paying" x-cloak />
                             @if ($quote->unavailableNames() !== [])

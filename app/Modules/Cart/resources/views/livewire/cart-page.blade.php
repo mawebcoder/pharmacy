@@ -57,7 +57,7 @@
         <div class="grid gap-4 xl:grid-cols-12 xl:items-start xl:gap-6">
             <section class="space-y-3 xl:col-span-8" aria-label="کالاهای سبد">
                 @if ($summary->hasUnavailable())
-                    <div class="flex flex-col gap-3 rounded-card border border-danger-600 bg-card p-4 md:flex-row md:items-center md:justify-between" role="alert">
+                    <div class="flex flex-col gap-3 rounded-card border border-danger-600 bg-card p-4 md:flex-row md:items-center md:justify-between" role="alert" x-reveal-alert>
                         <p class="flex items-start gap-2 text-sm leading-7 text-ink-900">
                             <x-heroicon-s-exclamation-triangle class="mt-1 size-5 shrink-0 text-danger-600" />
                             برخی کالاهای سبد شما دیگر قابل فروش نیستند. برای ادامه، سبد را به‌روزرسانی کنید تا حذف شوند.
@@ -194,9 +194,13 @@
                             </p>
                             <button
                                 type="button"
-                                wire:click="proceed"
-                                @disabled($summary->hasUnavailable())
-                                class="flex h-12 min-w-0 flex-1 items-center justify-center rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:bg-line-200 disabled:text-ink-500"
+                                {{-- Blocked by unavailable lines: a tap brings their message back into view (owner, 2026-12-24). --}}
+                                @if ($summary->hasUnavailable())
+                                    x-on:click="$dispatch('reveal-alert')" aria-disabled="true" data-blocked
+                                @else
+                                    wire:click="proceed"
+                                @endif
+                                class="flex h-12 min-w-0 flex-1 items-center justify-center rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:bg-line-200 disabled:text-ink-500 data-blocked:cursor-not-allowed data-blocked:bg-line-200 data-blocked:text-ink-500 data-blocked:hover:bg-line-200"
                             >
                                 ادامه خرید
                             </button>

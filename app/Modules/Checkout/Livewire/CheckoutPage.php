@@ -51,6 +51,10 @@ final class CheckoutPage extends Component
     #[Locked]
     public ?string $notice = null;
 
+    /** Whether that refusal is settled in the cart, so the notice links back to it. */
+    #[Locked]
+    public bool $noticeNeedsCart = false;
+
     /** The total shown on this render, which «پرداخت» must still match. */
     #[Locked]
     public int $shownTotal = 0;
@@ -117,6 +121,7 @@ final class CheckoutPage extends Component
     public function pay(PlaceOrder $placeOrder, CheckoutQuote $quotes): bool
     {
         $this->notice = null;
+        $this->noticeNeedsCart = false;
         $this->validate(['note' => ['nullable', 'string', 'max:500']]);
         $officialInvoice = $this->validatedOfficialInvoice();
         $quote = $quotes->forCustomer($this->customerId(), $this->couponCode());
@@ -131,6 +136,9 @@ final class CheckoutPage extends Component
             ));
         } catch (CheckoutRefused $refused) {
             $this->notice = $refused->getMessage();
+            $this->noticeNeedsCart = $refused->needsCartUpdate();
+            // The notice sits at the top of the page, often far above «پرداخت».
+            $this->dispatch('reveal-alert');
 
             return false;
         }
