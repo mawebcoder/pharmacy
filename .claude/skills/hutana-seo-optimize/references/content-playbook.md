@@ -160,7 +160,7 @@ pages are trust pages: link `/contact` (never `/pharmacist`: Hutana has no pharm
 | جلوگیری از ریزش مو | برای تقویت و مراقبت از موهای ضعیف |
 | رفع قطعی لک | به یکنواختی ظاهر رنگ پوست کمک می‌کند |
 | بدون عارضه، کاملاً بی‌خطر | پیش از مصرف، برگه راهنما را بخوانید |
-| تقویت سیستم ایمنی (supplement) | ویتامین C از ویتامین‌های ضروری بدن است؛ میزان مصرف را با پزشک یا داروساز هماهنگ کنید |
+| تقویت سیستم ایمنی (supplement) | ویتامین C از ویتامین‌های ضروری بدن است؛ میزان مصرف را با پزشک هماهنگ کنید |
 
 Supplements, medicines, medical devices, baby formula and pregnancy products always get a caution line and are marked
 for a medical review in the report («نیاز به بازبینی پزشکی»); never suggest a pharmacist's review.

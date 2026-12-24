@@ -44,8 +44,9 @@ for Hutana: drop it and say why.
    پوست چرب»). No prices, discounts, ratings or «پرفروش‌ترین»: they change, and the cards and product pages show them.
 4. **«پرسش‌های رایج» (H2)** with 3–5 questions as H3 and a short answer each.
 5. **Caution line (health topics and every skin or scalp condition):** «این راهنما برای آگاهی عمومی است و جای مشورت با
-   پزشک یا داروساز را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را بخوانید و اگر حساسیت یا بیماری پوستی دارید با پزشک
-   مشورت کنید.» No link to `/pharmacist`: Hutana has no pharmacist on staff (owner, 2026-12-22).
+   پزشک را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را بخوانید و اگر حساسیت یا بیماری پوستی دارید با پزشک مشورت
+   کنید.» No «داروساز» and no link to `/pharmacist`: Hutana has no pharmacist on staff (owner, 2026-12-22 and
+   2026-12-24); write «با پزشک مشورت کنید», never «با پزشک یا داروساز».
 6. **«منابع» (H2, research articles only):** when the guide comes from `hutana-article-researcher`, its plain-text
    reference list closes the body, after the caution line. The editor's script skips it.
 

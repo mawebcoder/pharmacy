@@ -32,7 +32,8 @@ MISSING_ZWNJ = [
 
 GENERIC_ANCHORS = ["اینجا", "کلیک کنید", "این لینک", "لینک", "بیشتر بخوانید", "ادامه"]
 
-CAUTION = "جای مشورت با پزشک یا داروساز را نمی‌گیرد"
+# Hutana has no pharmacist on staff (owner, 2026-12-24): the caution line names only «پزشک».
+CAUTION = "جای مشورت با پزشک را نمی‌گیرد"
 
 WORD_RANGE = {"guide": (900, 1800), "page": (150, 1800)}
 LINK_RANGE = {"guide": (4, 10)}
