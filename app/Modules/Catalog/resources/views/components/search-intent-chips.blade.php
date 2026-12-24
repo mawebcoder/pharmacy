@@ -2,7 +2,7 @@
     A row of concern or ingredient chips in the search panel (owner, 2026-12-14): «مشکل و نیاز» or «ماده مؤثره», each
     linking to its tag page, with the count of products for sale when known. Links are options, so the arrow keys reach
     them. Swipeable, like the category row.
-    <x-catalog::search-intent-chips type="need" title="خرید بر اساس مشکل" :links="$links" :all-url="route('needs.index')" />
+    <x-catalog::search-intent-chips type="need" title="خرید بر اساس نیاز" :links="$links" :all-url="route('needs.index')" />
 --}}
 @props([
     'type',
