@@ -10,11 +10,11 @@ can't be fixed (no evidence exists, a tool was down), keep the score and say why
 | 3 | Evidence quality | Level A for the main answer | B or conflicting for the main answer, said plainly | C or D presented as established |
 | 4 | Originality | Own outline and synthesis, comparisons no source gives | Follows one source's structure in places | Translation or close paraphrase |
 | 5 | Search intent | The opening answers the main question; every related question answered or ruled out | Main answer buried | Off-intent |
-| 6 | Completeness | Effects, how to choose and use, safety, myths, when to see a doctor | Safety or usage thin | Major gaps |
+| 6 | Completeness | Every coverage line of `article-standards.md` § 2 answered or ruled out with a reason; the content type's spine followed | Safety, usage or limits thin | Major gaps |
 | 7 | Persian readability | Natural, plain, no AI patterns from `human-voice.md` | Some stiff or translated sentences | Hard to read |
 | 8 | SEO quality | Keyword placement, lengths, links, FAQ, no cannibalization; editor script passes | WARNs left unexplained | FAILs left |
 | 9 | Medical safety | No refused words, cosmetic vs medical kept apart, cautions, doctor signs, no dosing | Caution generic | Treatment or dose claims |
-| 10 | Practical usefulness | Concrete label reading, routine and mistakes | General advice | Nothing actionable |
+| 10 | Practical usefulness | The reader can choose and use: choosing checklist, steps, comparison, who it suits and who it doesn't (`article-standards.md` § 3) | General advice | Nothing actionable |
 
 ## Hard gates (any one fails the article, whatever the scores)
 
@@ -23,6 +23,7 @@ can't be fixed (no evidence exists, a tool was down), keep the score and say why
 - A link to a page not read this run, or an external link in the body.
 - A pharmacist review, «زیر نظر داروساز» or `/pharmacist` link.
 - A claim of being plagiarism-free.
+- An article that only describes a product or ingredient and gives the reader no way to choose or use it.
 - The editor's check script not run, or a `FAIL` left, after the article's last change.
 
 ## Remaining limits

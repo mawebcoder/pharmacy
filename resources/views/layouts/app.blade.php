@@ -10,7 +10,7 @@
         {{-- The browser bar in the brand teal (primary-700; owner, 2026-11-28). Chrome uses it on Android and in the
              installed app (manifest); desktop Chrome tabs keep the browser's own theme. --}}
         <meta name="theme-color" content="#0b6b63">
-        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="manifest" href="{{ \App\Modules\Shared\Support\SiteIcon::url('manifest.webmanifest') }}">
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.ico') }}" sizes="48x48">
         <link rel="icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('favicon.svg') }}" type="image/svg+xml">
         <link rel="apple-touch-icon" href="{{ \App\Modules\Shared\Support\SiteIcon::url('apple-touch-icon.png') }}">
@@ -20,6 +20,7 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="{{ config('app.display_name') }}">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        <x-layout.apple-splash-screens />
         <meta name="service-worker" content="{{ \App\Modules\Content\Support\ServiceWorker::url() }}">
         {{-- Photos come from the CDN host (static.hutana.ir): open that connection while the CSS and fonts load. --}}
         @php($mediaOrigin = Illuminate\Support\Uri::of(Illuminate\Support\Facades\Storage::disk(config('media-library.conversions_disk_name'))->url('')))

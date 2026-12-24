@@ -18,10 +18,10 @@ This file adds what research articles need.
 
 - H1: the question or topic as shoppers phrase it, 3–90 characters, main keyword in it.
 - Opening (no heading, 2–4 sentences): the direct, evidence-graded answer.
-- 4–7 H2s, each one question a shopper asks; H3s only when a section has parallel parts. No generic headings
-  («مقدمه»، «نتیجه‌گیری»، «اهمیت …»). Typical H2s for research articles: what it is and how it works; what the studies
-  show (by outcome, with levels); who it suits and who should be careful; how to choose and use it; common mistakes or
-  myths; «محصولات مناسب در هوتانا» (only when products fit the evidence); «پرسش‌های رایج». No «منابع» section (owner, 2026-12-24).
+- 4–7 H2s before the products and FAQ sections, each one question a shopper asks; H3s only when a section has parallel parts. No generic headings
+  («مقدمه»، «نتیجه‌گیری»، «اهمیت …»). The H2s follow the content type's spine and cover the coverage lines in
+  `article-standards.md` § 1–2 (for an ingredient: what it is and how it works; what the studies show, by outcome,
+  with levels; who it suits and who should be careful; how to choose and use it; common mistakes or myths), then «محصولات مناسب در هوتانا» (only when products fit the evidence); «پرسش‌های رایج». No «منابع» section (owner, 2026-12-24).
 - Length follows the question: usually 900–1800 words of body.
 
 ## 3. Fields
