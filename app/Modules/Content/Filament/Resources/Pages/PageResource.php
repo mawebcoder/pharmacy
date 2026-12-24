@@ -218,7 +218,7 @@ final class PageResource extends Resource
                     ->sortable(),
             ])
             ->filters([
-                SelectFilter::make(Page::COLUMN_TYPE)->label('نوع')->options(PageType::options()),
+                SelectFilter::make(Page::COLUMN_TYPE)->label('نوع')->options(PageType::options())->default(PageType::Article->value),
                 TrashedFilter::make(),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make(), RestoreAction::make()])
