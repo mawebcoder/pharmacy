@@ -6,6 +6,7 @@ import countdown from './components/countdown';
 import imagePlaceholders from './components/image-placeholders';
 import installApp, { listenForInstall } from './components/install-app';
 import jalaliDate from './components/jalali-date';
+import payButton from './components/pay-button';
 import priceRange from './components/price-range';
 import productGallery from './components/product-gallery';
 import recaptchaToken from './components/recaptcha';
@@ -22,6 +23,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('countdown', countdown);
     window.Alpine.data('productGallery', productGallery);
     window.Alpine.data('priceRange', priceRange);
+    window.Alpine.data('payButton', payButton);
     window.Alpine.store('searchHistory', searchHistory);
     window.Alpine.store('recentlyViewed', recentlyViewed);
     window.Alpine.directive('swipe-close', swipeClose);

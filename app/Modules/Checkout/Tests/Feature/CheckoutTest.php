@@ -264,8 +264,10 @@ describe('the checkout page', function (): void {
 
         // The only checkbox is «فاکتور رسمی می‌خواهم» (owner, 2026-12-19).
         expect(substr_count($page->html(), 'type="checkbox"'))->toBe(1);
+        // It returns true, so the «پرداخت» button stays disabled until the gateway opens (payButton).
         $page->call('pay')
             ->assertHasNoErrors()
+            ->assertReturned(true)
             ->assertRedirect(Payment::query()->first()?->getUrl() ?? 'missing');
         expect(Order::query()->count())->toBe(1);
     });
@@ -632,7 +634,7 @@ describe('paying', function (): void {
         $placed = placeOrder($this->customer, 1_500_000);
         $first = Payment::query()->sole();
 
-        livewire(OrderList::class)->call('pay', $placed->orderId)->assertRedirect($first->getUrl());
+        livewire(OrderList::class)->call('pay', $placed->orderId)->assertReturned(true)->assertRedirect($first->getUrl());
         expect(Payment::query()->count())->toBe(1);
 
         $this->get(route('payments.callback', ['Authority' => $first->getAuthority(), 'Status' => 'NOK']));
@@ -728,7 +730,7 @@ describe('paying', function (): void {
             ->and($order->getPaymentStatus())->toBe(PaymentStatus::Expired)
             ->and(CouponUsage::query()->sole()->getStatus())->toBe(CouponUsageStatus::Released);
 
-        livewire(OrderList::class)->call('pay', $placed->orderId)->assertNoRedirect();
+        livewire(OrderList::class)->call('pay', $placed->orderId)->assertReturned(false)->assertNoRedirect();
         expect(Payment::query()->count())->toBe(1);
     });
 
@@ -808,7 +810,7 @@ describe('the customer\'s orders', function (): void {
             ->assertSee('HUT-140508-000001')
             ->assertSee('HUT-140508-000002')
             ->assertDontSee('HUT-140508-000003')
-            ->assertSeeHtml('wire:click="pay(')
+            ->assertSeeHtml('x-on:click="pay(')
             ->assertSee('جزئیات سفارش')
             ->assertDontSee('لغو سفارش');
     });

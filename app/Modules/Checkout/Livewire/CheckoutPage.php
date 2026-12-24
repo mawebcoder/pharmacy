@@ -110,7 +110,11 @@ final class CheckoutPage extends Component
         session()->forget(self::COUPON_SESSION_KEY);
     }
 
-    public function pay(PlaceOrder $placeOrder, CheckoutQuote $quotes): void
+    /**
+     * Places the order and sends the customer to the gateway (or the result page). Returns whether it redirected, so
+     * the «پرداخت» button (payButton) stays disabled until the next page opens and is freed after a refusal.
+     */
+    public function pay(PlaceOrder $placeOrder, CheckoutQuote $quotes): bool
     {
         $this->notice = null;
         $this->validate(['note' => ['nullable', 'string', 'max:500']]);
@@ -128,7 +132,7 @@ final class CheckoutPage extends Component
         } catch (CheckoutRefused $refused) {
             $this->notice = $refused->getMessage();
 
-            return;
+            return false;
         }
 
         session()->forget(self::COUPON_SESSION_KEY);
@@ -141,10 +145,12 @@ final class CheckoutPage extends Component
         if ($placed->paymentUrl !== null) {
             $this->redirect($placed->paymentUrl);
 
-            return;
+            return true;
         }
 
         $this->redirectRoute('checkout.result', $placed->orderId);
+
+        return true;
     }
 
     /**

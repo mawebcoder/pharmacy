@@ -46,7 +46,10 @@
 
         <div class="mt-5 grid gap-2">
             @if ($order->canBePaid())
-                <button type="button" wire:click="pay({{ $order->getId() }})" wire:loading.attr="disabled" class="flex h-12 items-center justify-center rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800">تلاش دوباره</button>
+                <button type="button" x-data="payButton" x-on:click="pay({{ $order->getId() }})" x-bind:disabled="paying" data-own-loading class="flex h-12 items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-60">
+                    <x-ui.spinner class="size-5" x-show="paying" x-cloak />
+                    تلاش دوباره
+                </button>
             @elseif ($status === OrderStatus::Expired)
                 <button type="button" wire:click="reorder({{ $order->getId() }})" class="flex h-12 items-center justify-center rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800">سفارش دوباره</button>
             @endif

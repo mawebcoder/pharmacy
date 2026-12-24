@@ -292,15 +292,16 @@
 
 
                     <div class="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 border-t border-line-200 bg-card p-3 md:static md:border-0 md:p-0">
+                        {{-- One press only: disabled from the click until the gateway opens (payButton). --}}
                         <button
                             type="button"
-                            wire:click="pay" data-own-loading
-                            wire:loading.attr="disabled"
-                            wire:target="pay"
+                            x-data="payButton"
+                            x-on:click="pay()" data-own-loading
                             @disabled($quote->unavailableNames() !== [] || ! $quote->address?->isDeliveryEnabled)
+                            x-bind:disabled="paying || @js($quote->unavailableNames() !== [] || ! $quote->address?->isDeliveryEnabled)"
                             class="flex h-12 w-full items-center justify-center gap-2 rounded-card bg-primary-700 font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:bg-line-200 disabled:text-ink-500"
                         >
-                            <x-heroicon-s-arrow-path class="size-5 animate-spin" wire:loading wire:target="pay" />
+                            <x-heroicon-s-arrow-path class="size-5 animate-spin" x-show="paying" x-cloak />
                             @if ($quote->unavailableNames() !== [])
                                 ابتدا سبد خرید را اصلاح کنید
                             @else
