@@ -21,6 +21,7 @@ enum MarketingSuggestionFixer: string implements HasLabel
     case Tags = 'hutana-tags';
     case SearchSynonyms = 'hutana-search-synonyms';
     case GuideContent = 'hutana-guide-content';
+    case ArticleResearcher = 'hutana-article-researcher';
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
     case ProductUxCodebaseGrowth = 'product-ux-codebase-growth';
@@ -55,6 +56,15 @@ enum MarketingSuggestionFixer: string implements HasLabel
         return array_intersect_key(self::options(), array_flip(self::skillValues()));
     }
 
+    /**
+     * Whether the given skill may read this suggestion to fix it: its own fixer, or hutana-guide-content for a guide
+     * handed to hutana-article-researcher, since both write the same guide page (owner, 2026-12-24).
+     */
+    public function canBeFixedBy(self $skill): bool
+    {
+        return $skill === $this || ($this === self::ArticleResearcher && $skill === self::GuideContent);
+    }
+
     public function label(): string
     {
         return $this === self::Manual ? 'دستی (مدیر مسئول)' : $this->value;
@@ -69,7 +79,8 @@ enum MarketingSuggestionFixer: string implements HasLabel
             self::SeoOptimize => 'عنوان، توضیح متا، متن صفحه، متن جایگزین عکس، لینک داخلی، و جابه‌جایی محصول‌ها بین زیردسته‌ها.',
             self::Tags => 'برچسب تازه و برچسب زدن محصول‌ها.',
             self::SearchSynonyms => 'مترادف‌های جستجوی سایت.',
-            self::GuideContent => 'نوشتن راهنمای آموزشی روی صفحهٔ ثابتی که مدیر ساخته است؛ انتشار با مدیر، پس از بازبینی داروساز.',
+            self::GuideContent => 'نوشتن راهنمای آموزشی روی صفحهٔ ثابتی که مدیر ساخته است؛ انتشار با مدیر، پس از بازبینی پزشکی متن.',
+            self::ArticleResearcher => 'پژوهش علمی و نوشتن مقالهٔ مستند با منابع تأییدشده برای صفحهٔ یک راهنما؛ متن پس از تأیید شما و تأیید متن ویرایش‌شده ثبت می‌شود.',
             self::AnalyticsEvents => 'رویدادهای Google Analytics در کد سایت و رویدادهای کلیدی GA4.',
             self::TagManager => 'تگ، تریگر و متغیر گوگل تگ منیجر و انتشار کانتینر؛ با راهنمای قدم‌به‌قدم که کاربر در GTM دنبال می‌کند.',
             self::ProductUxCodebaseGrowth => 'تغییرهای کد: سئوی فنی، سرعت، داده‌های ساختاریافته و مسیر خرید، روی شاخهٔ dev.',

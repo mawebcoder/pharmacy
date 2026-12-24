@@ -34,8 +34,8 @@ Hutana articles are YMYL. These rules override SEO and style.
 - **When to see a doctor**: concrete signs (sudden or patchy hair loss, a mole that changes, pain that doesn't ease,
   swelling, numbness), not a generic line only.
 - **The caution line** for every health topic and every skin or scalp condition, as in
-  `../../hutana-guide-content/references/guide-writing.md` (no `/pharmacist` link):
-  «این راهنما برای آگاهی عمومی است و جای مشورت با پزشک یا داروساز را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را
+  `../../hutana-guide-content/references/guide-writing.md` (no «داروساز», no `/pharmacist` link):
+  «این راهنما برای آگاهی عمومی است و جای مشورت با پزشک را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را
   بخوانید و اگر حساسیت یا بیماری پوستی دارید با پزشک مشورت کنید.» For supplements, replace the last clause with «اگر
   باردار هستید، شیر می‌دهید، دارو مصرف می‌کنید یا بیماری خاصی دارید، پیش از مصرف با پزشک مشورت کنید.»
 - **Honest uncertainty** where evidence is B, C or conflicting.
