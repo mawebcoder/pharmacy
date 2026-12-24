@@ -244,6 +244,19 @@ describe('fixing and assigning', function (): void {
         HutanaSeoServer::tool(MarketingListSuggestions::class, ['assigned_admin_id' => $admin->getKey(), 'fixer' => 'hutana-seo-optimize'])->assertOk()->assertSee('"suggestion_id":'.$suggestion->getId());
     });
 
+    it('hands a guide suggestion to hutana-article-researcher, which hutana-guide-content can still read', function (): void {
+        $guide = MarketingSuggestion::factory()->create([MarketingSuggestion::COLUMN_FIXER => MarketingSuggestionFixer::GuideContent]);
+        $admin = AdminUser::factory()->create([AdminUser::COLUMN_IS_ACTIVE => true]);
+
+        HutanaSeoServer::tool(MarketingAssignSuggestions::class, ['suggestion_ids' => [$guide->getId()], 'admin_id' => $admin->getKey(), 'fixer' => 'hutana-article-researcher', 'user_confirmed' => true])
+            ->assertOk()->assertSee('"fixer":"hutana-article-researcher"');
+
+        HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $guide->getId(), 'for_skill' => 'hutana-article-researcher'])->assertOk();
+        HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $guide->getId(), 'for_skill' => 'hutana-guide-content'])->assertOk();
+        HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $guide->getId(), 'for_skill' => 'hutana-seo-optimize'])->assertHasErrors(['wrong_fixer']);
+        expect($guide->fresh()->getFixer())->toBe(MarketingSuggestionFixer::ArticleResearcher);
+    });
+
     it('shows each suggestion\'s #id, fixer and admin on «پیشنهادها» and lets a reviewer assign it', function (): void {
         Filament::setCurrentPanel('admin');
         $this->seed(RolesSeeder::class);
@@ -270,7 +283,7 @@ describe('fixing and assigning', function (): void {
         livewire(ManageMarketingSuggestions::class)->assertCanSeeTableRecords([$newer, $older], inOrder: true);
     });
 
-    it('lists only the guides hutana-guide-content suggested on «پیشنهاد راهنماها», with the same status actions', function (): void {
+    it('lists only the guides hutana-guide-content or hutana-article-researcher fix on «پیشنهاد راهنماها», with the same status actions', function (): void {
         Filament::setCurrentPanel('admin');
         $this->seed(RolesSeeder::class);
         $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
@@ -281,12 +294,13 @@ describe('fixing and assigning', function (): void {
             MarketingSuggestion::COLUMN_TITLE => 'راهنما: نیاسینامید چیست؟',
             MarketingSuggestion::COLUMN_TARGET_PATH => '/pages/niacinamide-guide',
         ]);
+        $researched = MarketingSuggestion::factory()->create([MarketingSuggestion::COLUMN_FIXER => MarketingSuggestionFixer::ArticleResearcher]);
         $title = MarketingSuggestion::factory()->create();
 
         HutanaSeoServer::tool(MarketingGetSuggestion::class, ['suggestion_id' => $guide->getId(), 'for_skill' => 'hutana-guide-content'])->assertOk();
 
         livewire(ManageGuideSuggestions::class)
-            ->assertCanSeeTableRecords([$guide])
+            ->assertCanSeeTableRecords([$guide, $researched])
             ->assertCanNotSeeTableRecords([$title])
             ->callTableAction('approved', $guide, ['note' => 'صفحهٔ پیش‌نویس ساخته شد'])
             ->assertHasNoTableActionErrors();

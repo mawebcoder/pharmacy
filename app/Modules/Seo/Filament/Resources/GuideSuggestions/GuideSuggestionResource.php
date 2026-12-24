@@ -21,7 +21,7 @@ use UnitEnum;
 
 /**
  * «پیشنهاد راهنماها» under «محتوا و راهنماها» (owner, 2026-12-14): the marketing suggestions that hutana-guide-content
- * writes, one guide page each, with the same columns, filters and status actions as «پیشنهادها». Access follows
+ * or hutana-article-researcher (owner, 2026-12-24) writes, one guide page each, with the same columns, filters and status actions as «پیشنهادها». Access follows
  * MarketingSuggestionPolicy. Nothing here changes the site.
  */
 final class GuideSuggestionResource extends Resource
@@ -47,7 +47,7 @@ final class GuideSuggestionResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return MarketingSuggestion::query()->where(MarketingSuggestion::COLUMN_FIXER, MarketingSuggestionFixer::GuideContent);
+        return MarketingSuggestion::query()->whereIn(MarketingSuggestion::COLUMN_FIXER, [MarketingSuggestionFixer::GuideContent, MarketingSuggestionFixer::ArticleResearcher]);
     }
 
     public static function getNavigationBadge(): ?string
@@ -60,7 +60,7 @@ final class GuideSuggestionResource extends Resource
     public static function table(Table $table): Table
     {
         return MarketingSuggestionResource::table($table)
-            ->description('راهنماهایی که مهارت hutana-guide-content پیشنهاد داده است. مدیر صفحهٔ هر راهنما را با همین عنوان و نشانی، غیرفعال، در «صفحه‌های ثابت» می‌سازد؛ بعد در Claude Code بنویسید /hutana-guide-content و شمارهٔ (#) پیشنهاد را بدهید تا متن نوشته و پس از تأیید شما ثبت شود. انتشار صفحه با مدیر است، پس از بازبینی داروساز.');
+            ->description('راهنماهایی که hutana-guide-content یا hutana-article-researcher می‌نویسند. مدیر صفحهٔ هر راهنما را با همین عنوان و نشانی، غیرفعال، در «صفحه‌های ثابت» می‌سازد. برای «اجرا با» hutana-article-researcher، در Claude Code بنویسید /hutana-article-researcher و شمارهٔ (#) پیشنهاد را بدهید تا موضوع با منابع علمی پژوهش شود، مقاله برای تأیید شما نوشته و ویرایش شود و پس از تأیید شما ثبت شود. برای بقیه، /hutana-guide-content و شمارهٔ پیشنهاد. انتشار صفحه با مدیر است، پس از بازبینی پزشکی متن.');
     }
 
     public static function getPages(): array
