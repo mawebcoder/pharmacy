@@ -27,6 +27,13 @@ Every PMID and DOI above was checked with `literature.py verify` on {date}: {all
 |---|---|---|---|
 | C1 {claim} | A / B / C / D / conflicting | ۱، ۳ | {population, dose, size of effect} |
 
+## نقشهٔ منابع (citations.md)
+The article names no source (owner, 2026-12-24); this table ties each of its claims to the ledger.
+
+| Claim in the article (shortened) | Sources | Level |
+|---|---|---|
+| {sentence} | ۱، ۳ | A / B / C |
+
 ## ارزیابی منابع
 {Per source or group: design quality, size, bias and funding, date, how much weight it got and why.}
 

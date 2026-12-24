@@ -47,8 +47,9 @@ for Hutana: drop it and say why.
    پزشک را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را بخوانید و اگر حساسیت یا بیماری پوستی دارید با پزشک مشورت
    کنید.» No «داروساز» and no link to `/pharmacist`: Hutana has no pharmacist on staff (owner, 2026-12-22 and
    2026-12-24); write «با پزشک مشورت کنید», never «با پزشک یا داروساز».
-6. **«منابع» (H2, research articles only):** when the guide comes from `hutana-article-researcher`, its plain-text
-   reference list closes the body, after the caution line. The editor's script skips it.
+6. **No sources in the body** (owner, 2026-12-24): no «منابع» list, no citation numbers, no study or organisation
+   names; facts are written plainly and the sources stay in the run's report. The editor's script fails a «منابع»
+   section or «[۱]» citations.
 
 Length follows the question: usually 900–1800 words. Longer is not better; cut anything that doesn't answer it.
 
@@ -62,7 +63,9 @@ Length follows the question: usually 900–1800 words. Longer is not better; cut
 
 ## Wording
 
-- Natural Persian, the way a knowledgeable expert explains to a customer: clear, polite, no hype, no exclamation marks.
+- خودمانی Persian with روح, the way a knowledgeable friend explains to a customer (owner, 2026-12-24): colloquial
+  spoken forms in the polite «شما» form («اگه پوستتون چربه»), warm, no hype, no exclamation marks; the H1, SEO title,
+  meta, keyword phrase and caution line stay standard (`../../hutana-article-editor/references/human-voice.md`).
   نیم‌فاصله in compounds (ضدآفتاب‌ها، مرطوب‌کننده، می‌شود), ی and ک (not ي and ك), Persian digits in text, Latin for
   actives and codes (SPF50، AHA، pH). The ingredient's Latin name once, at first mention («نیاسینامید (Niacinamide)»).
 - The main keyword in the H1, the opening and one H2, as people would say it; supporting keywords where they belong.

@@ -21,8 +21,8 @@ This file adds what research articles need.
 - 4–7 H2s, each one question a shopper asks; H3s only when a section has parallel parts. No generic headings
   («مقدمه»، «نتیجه‌گیری»، «اهمیت …»). Typical H2s for research articles: what it is and how it works; what the studies
   show (by outcome, with levels); who it suits and who should be careful; how to choose and use it; common mistakes or
-  myths; «محصولات مناسب در هوتانا» (only when products fit the evidence); «پرسش‌های رایج»; «منابع».
-- Length follows the question: usually 900–1800 words of body (the «منابع» list adds to it).
+  myths; «محصولات مناسب در هوتانا» (only when products fit the evidence); «پرسش‌های رایج». No «منابع» section (owner, 2026-12-24).
+- Length follows the question: usually 900–1800 words of body.
 
 ## 3. Fields
 
@@ -31,7 +31,7 @@ This file adds what research articles need.
   words.
 - **Slug**: lowercase English words with hyphens, 3–80 characters («niacinamide-for-acne»); a suggestion for the
   admin, never staged.
-- **FAQ**: 3–5 questions from the related questions, each answered in 2–3 sentences with citations where they make a
+- **FAQ**: 3–5 questions from the related questions, each answered in 2–3 sentences, every claim in the source map where they make a
   claim.
 
 ## 4. Internal links

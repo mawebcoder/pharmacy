@@ -6,8 +6,7 @@
   check facts against the ledger.
 - Your outline comes from the reader's questions; never reuse a source's headings or their order.
 - Never translate a paragraph, an abstract or a guideline page. Rephrasing sentence by sentence is still translation.
-- No distinctive phrases of a source. Quote only when the exact wording matters (a guideline's recommendation), at most
-  one short quote per article, in «» with its citation.
+- No distinctive phrases of a source and no quotes: the article names no source (owner, 2026-12-24).
 - Numbers are copied exactly as the source gives them (with units and conditions), in Persian digits; they are facts,
   not wording.
 

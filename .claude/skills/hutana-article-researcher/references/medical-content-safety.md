@@ -8,13 +8,13 @@ Hutana articles are YMYL. These rules override SEO and style.
   «درمان»، «علاج»، «معجزه»، «تضمین»، «قطعی»، «صددرصد»، «صد درصد»، «۱۰۰٪»، «بدون عارضه»، «شفا». Use the YMYL wording table in
   `../../hutana-seo-optimize/references/content-playbook.md` («مراقبت از پوست مستعد جوش» not «درمان جوش»). When a
   source reports a treatment outcome, say what was measured: «در این کارآزمایی، تعداد جوش‌های التهابی پس از ۸ هفته
-  کمتر شد [۳]».
+  کمتر شد».
 - Diagnosis («اگر این علائم را دارید، … دارید») or a symptom checker.
 - Personal treatment plans or doses: no «روزی ۲ عدد بخورید», no mg per kg. For supplements say the product label and a
   doctor decide the amount. The doses a study used may be stated as part of that study's result («در این کارآزمایی،
-  شرکت‌کننده‌ها روزانه … میلی‌گرم دریافت کردند [۴]»), never as advice. Official upper limits (NIH ODS, EFSA, BfR,
+  شرکت‌کننده‌ها روزانه … میلی‌گرم دریافت کردند»), never as advice. Official upper limits (NIH ODS, EFSA, BfR,
   NHS) may be stated as a ceiling for safety, with source, never as a target; when official bodies differ, give the
-  lower one first and name both («… طبق EFSA [۳]؛ NHS سقف … را ذکر می‌کند [۵]»).
+  lower one first («سقف ایمن … است؛ بعضی مراجع رسمی تا … را هم ذکر می‌کنند»), naming the bodies only in the report.
 - A Hutana product whose label amount is above an official upper limit, or whose description claims what the
   evidence doesn't support: never link it to that claim, and report it to the user under «یافته‌ها برای کاتالوگ».
 - Advice to stop, replace or combine with a prescription medicine.

@@ -23,6 +23,16 @@ AI_PHRASES = [
     "این مهم است که", "توجه به این نکته ضروری", "بسیار مهم است",
 ]
 
+# Published text names no source (owner, 2026-12-24): sources stay in the research report, never in the body.
+SOURCE_NAMES = [
+    "AAD", "NHS", "FDA", "WHO", "NIH", "EFSA", "NICE", "PubMed", "Cochrane", "کاکرین", "آکادمی درماتولوژی",
+    "سازمان غذا و دارو", "سازمان جهانی بهداشت", "انجمن", "مجلهٔ", "مجله‌ی", "به گفتهٔ", "طبق گزارش", "پژوهشگران",
+]
+
+# Guide and page bodies are خودمانی (owner, 2026-12-24): written-only forms that colloquial Persian replaces.
+FORMAL_FORMS = ["اگر", "بگذارید", "این‌گونه", "بسیاری از", "می‌توانید", "نمی‌توانید", "هستید", "بزنید", "کنید",
+                "می‌کنید", "می‌شود", "نمی‌شود", "آن‌ها", "یک "]
+
 BUREAUCRATIC = ["می‌باشد", "میباشد", "می‌گردد", "می‌نماید", "نمودن", "فلذا", "لذا", "مذکور"]
 
 MISSING_ZWNJ = [
@@ -34,6 +44,8 @@ GENERIC_ANCHORS = ["اینجا", "کلیک کنید", "این لینک", "لین
 
 # Hutana has no pharmacist on staff (owner, 2026-12-24): the caution line names only «پزشک».
 CAUTION = "جای مشورت با پزشک را نمی‌گیرد"
+CAUTION_LINE = ("این راهنما برای آگاهی عمومی است و جای مشورت با پزشک را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را "
+                "بخوانید و اگر حساسیت یا بیماری پوستی دارید با پزشک مشورت کنید.")
 
 WORD_RANGE = {"guide": (900, 1800), "page": (150, 1800)}
 LINK_RANGE = {"guide": (4, 10)}
@@ -45,6 +57,7 @@ class Body(HTMLParser):
         self.stack = []
         self.headings = []  # (level, text)
         self.paragraphs = []
+        self.list_items = []
         self.links = []  # (href, text)
         self.text_parts = []
         self._href = None
@@ -63,6 +76,8 @@ class Body(HTMLParser):
             self.headings.append((int(tag[1]), "".join(self._buf).strip()))
         if tag == "p":
             self.paragraphs.append("".join(self._buf).strip())
+        if tag == "li":
+            self.list_items.append("".join(self._buf).strip())
         if tag == "a" and self._href is not None:
             self.links.append((self._href, "".join(self._anchor).strip()))
             self._href = None
@@ -137,12 +152,6 @@ def main():
     with open(args.file, encoding="utf-8") as handle:
         source = handle.read()
 
-    # A closing «منابع» section (hutana-article-researcher) is a Latin citation list: checked only for links.
-    references = ""
-    split = re.search(r"<h2[^>]*>\s*منابع\s*</h2>", source)
-    if split:
-        source, references = source[:split.start()], source[split.start():]
-
     body = Body()
     body.feed(source)
     text = html.unescape(body.text())
@@ -160,6 +169,23 @@ def main():
     zwnj = sorted({m.group(0) for p in MISSING_ZWNJ for m in re.finditer(p, text)})
     report.check(not zwnj, "نیم‌فاصله", "، ".join(zwnj[:10]), warn=True)
 
+    # No sources in published text (owner, 2026-12-24): no «منابع» list, no [۱] citations, no named source.
+    report.check(not re.search(r"<h[2-6][^>]*>\s*(منابع|منبع|References)\s*</h[2-6]>", source),
+                 "no «منابع» section", "remove the reference list; sources stay in the research report")
+    citations = re.findall(r"\[\s*[۰-۹0-9]+(?:\s*[،,]\s*[۰-۹0-9]+)*\s*\]", text)
+    report.check(not citations, "no citation numbers", "، ".join(citations[:6]))
+    named = [n for n in SOURCE_NAMES if (re.search(r"\b" + n + r"\b", text) if n.isascii() else n in text)]
+    report.check(not named, "no named sources", "، ".join(named), warn=True)
+    labelled = sum(1 for item in body.list_items if re.match(r"^\s*[^:：]{1,40}[:：]", item))
+    report.check(labelled <= 6, "varied shape", f"{labelled} list items start with «label:»; mix prose and lists",
+                 warn=True)
+
+    if args.type in ("guide", "page"):
+        spoken = text.replace(CAUTION_LINE, " ")
+        formal = sum(len(word_pattern(f.strip()).findall(spoken)) for f in FORMAL_FORMS)
+        report.check(formal <= 5, "خودمانی voice", f"{formal} written-only forms (اگر، می‌کنید، می‌شود…); "
+                                                     "write the body in colloquial Persian", warn=True)
+
     report.check("!" not in text and "！" not in text, "no exclamation marks", "found «!»")
 
     ai = [p for p in AI_PHRASES if word_pattern(p).search(text)]
@@ -176,14 +202,7 @@ def main():
     skipped = any(b - a > 1 for a, b in zip([1] + levels, levels))
     report.check(not skipped, "heading order", "a heading level is skipped (e.g. H3 before any H2)", warn=True)
 
-    reference_links = []
-    if references:
-        cited = Body()
-        cited.feed(references)
-        reference_links = cited.links
-        report.add("INFO", "references", f"«منابع» found: {len(cited.paragraphs) + references.count('<li')} entries, "
-                                         "not counted in length or the text checks")
-    external = [h for h, _ in body.links + reference_links if re.match(r"^(https?:)?//", h)]
+    external = [h for h, _ in body.links if re.match(r"^(https?:)?//", h)]
     report.check(not external, "links are site paths", "، ".join(external))
     bad_anchor = [a or "(empty)" for _, a in body.links if not a or a in GENERIC_ANCHORS]
     report.check(not bad_anchor, "descriptive anchors", "، ".join(bad_anchor))

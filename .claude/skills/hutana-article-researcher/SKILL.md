@@ -23,9 +23,11 @@ Two modes, from the user's message:
    `seo_apply_proposals` (after the user's yes to exactly the staged ids). Never `marketing_save_*`, never a status
    change, SQL, tinker or admin edit. Working files go to the scratchpad.
 2. **Nothing invented.** No source, author, DOI, PMID, figure, percentage, dose, quote, study result, expert opinion
-   or personal experience you did not read in a source this run. Every source in the article is in the source ledger
+   or personal experience you did not read in a source this run. Every source behind the article is in the source ledger
    with how you accessed it (`full_text`, `abstract`, `page`), and every PMID and DOI passed `literature.py verify`.
-   A claim you can't trace to a ledger entry is cut or marked as uncertain.
+   A claim you can't trace to a ledger entry is cut or marked as uncertain. The article itself names no source: no
+   citation numbers, no «منابع», no study or organisation names (owner, 2026-12-24); the source map in the report
+   ties every claim to its ledger entries.
 3. **Evidence decides, commerce doesn't.** Products and links follow the conclusion; a weak or negative finding is
    said plainly even when Hutana sells the product. No product is linked to a claim the evidence doesn't support.
 4. **Safety first** (`references/medical-content-safety.md`): no treatment, cure, prevention or guaranteed-result
@@ -84,23 +86,24 @@ Make a working folder `research-<slug>/` in the scratchpad. Load each reference 
 6. **Writing** (`references/persian-editorial-style.md`, `references/content-originality.md`,
    `references/medical-content-safety.md`). The body as HTML in `article.html`, following
    `../hutana-guide-content/references/guide-writing.md` for the page's shape, in this order: opening answer, H2s,
-   «محصولات مناسب در هوتانا» (product lines, `[[products]]`, then the hub link), «پرسش‌های رایج», the caution line,
-   «منابع». The body's first internal link is the hub, in the opening or the first H2.
-7. **Citations** (`references/research-methodology.md` § 5). Numbered citations in the text, the «منابع» list at the
-   end, and the full reference list with links in the research report.
+   «محصولات مناسب در هوتانا» (product lines, `[[products]]`, then the hub link), «پرسش‌های رایج», the caution line.
+   No citations, «منابع» or named sources in the body, and it must be engaging, not a flat list of facts
+   (`../hutana-article-editor/references/human-voice.md` «Make it worth reading»). The body's first internal link is the hub, in the opening or the first H2.
+7. **Source map** (`references/research-methodology.md` § 5). Every claim in the article mapped to its ledger
+   numbers in `citations.md`, and the full reference list with links, both in the research report only.
 8. **SEO and links** (`references/seo-guidelines.md` § 3–5). SEO title, meta, slug, FAQ, internal links to real Hutana
    pages (`catalog_list_*`, `seo_list_entities`), image ideas and alt text. Product facts (ingredient, form, amount,
    skin type) come from `seo_get_entity_snapshot` for each product you name.
 9. **Self-check.** Run the editor's script on `article.html` (checks only, no rewrite) with the main keyword,
    `--type guide` and `--ymyl` for health topics:
    `python3 .claude/skills/hutana-article-editor/scripts/check_article.py research-<slug>/article.html --keyword "…" --type guide --ymyl --title "…" --seo-title "…" --meta "…"`.
-   It skips the «منابع» section and fails any `/pharmacist` link. Fix every `FAIL` in your own draft and rerun.
+   It fails citation numbers, a «منابع» section and any `/pharmacist` link, and warns on named sources. Fix every `FAIL` in your own draft and rerun.
 10. **Quality assurance** (`references/quality-checklist.md`). Score the 10 criteria, fix what scores under 7, rerun
     the script after any change, then score again.
 11. **Ask about the editor** (topic mode). After the output below, ask the user with `AskUserQuestion` whether to run
     `hutana-article-editor` on the article (options: «بله، ویرایش شود» / «نه، همین متن بماند»).
     - **Yes:** run the editor (`../hutana-article-editor/SKILL.md`) on `article.html` with the same arguments. Check
-      that it changed no fact, number, citation number or link, then show its report (the five fields, the edited
+      that it changed no fact, number or link and every claim is still in the source map, then show its report (the five fields, the edited
       article in full, «تغییرات ویرایش», «بررسی سئو»), put the edited article in C of `report.md` and update scores 7
       and 8 of the quality report.
     - **No:** keep the draft as it is; say that `hutana-guide-content` will still run the editor before staging it.
@@ -145,10 +148,10 @@ question; it is the last thing in the reply.
 4. **Research and write.** Workflow steps 2–10 (the outline from step 3 here). Products are the page's featured
    products for sale; a product the evidence doesn't support is left out and listed for the admin.
 5. **Approval 1: the text.** Show the five fields (H1, slug, SEO title, meta) and the whole article rendered as
-   Markdown, with a short evidence summary, the source list and the self-check result. Ask the user to approve it or
+   Markdown, with a short evidence summary, the source list (in chat, not in the article) and the self-check result. Ask the user to approve it or
    ask for changes; after changes, rerun step 9's script and show it again.
 6. **Editor, approval 2.** Run `hutana-article-editor` on the approved text (main keyword, `--type guide`, `--ymyl` for
-   health topics). Check it changed no fact, number, citation or link. Show its report (five fields, the edited
+   health topics). Check it changed no fact, number or link and every claim is still in the source map. Show its report (five fields, the edited
    article in full, «تغییرات ویرایش», «بررسی سئو») and ask the user to approve the edited text or ask for changes
    (then edit, rerun the editor's script, show again).
 7. **Stage.** Only after approval 2: `seo_stage_metadata_update` (`entity_type: page`, the page id) with `body`,
@@ -171,5 +174,5 @@ question; it is the last thing in the reply.
 خوب است؟»); PubMed: Cochrane review of topical treatments for acne, RCTs of 4% nicotinamide vs clindamycin, reviews
 of niacinamide in dermatology; AAD acne guideline; evidence: moderate for mild acne, low-quality trials, effects
 smaller than standard acne medicines; article: what it does and doesn't do for acne-prone skin, how to choose a
-product, how to combine it, when to see a doctor, with numbered citations; links: the niacinamide tag, the acne-prone
+product, how to combine it, when to see a doctor, every claim traced in the source map; links: the niacinamide tag, the acne-prone
 skin tag, 3–6 niacinamide products in stock; quality report with scores.

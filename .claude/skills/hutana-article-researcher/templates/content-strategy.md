@@ -22,4 +22,3 @@ answers it, or «answered: no evidence».}
   - H3: {…}
 - H2: محصولات مناسب در هوتانا (only if products fit the evidence)
 - H2: پرسش‌های رایج
-- H2: منابع
