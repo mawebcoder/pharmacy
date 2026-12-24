@@ -140,7 +140,7 @@
 
                 {{-- Concerns and ingredients to shop by (owner, 2026-12-14), loaded with popular products. --}}
                 @if ($shortcuts !== null)
-                    <x-catalog::search-intent-chips type="need" title="خرید بر اساس مشکل" :links="$shortcuts['needs']" :all-url="route('needs.index')" />
+                    <x-catalog::search-intent-chips type="need" title="خرید بر اساس نیاز" :links="$shortcuts['needs']" :all-url="route('needs.index')" />
                     <x-catalog::search-intent-chips type="nutrient" title="جستجو بر اساس ماده مؤثره" :links="$shortcuts['ingredients']" />
                 @endif
 

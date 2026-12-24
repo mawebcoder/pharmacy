@@ -139,7 +139,7 @@ it('offers concerns and featured ingredients to shop by in the empty box', funct
         ->assertDontSee('رتینول')
         ->html();
 
-    expect($html)->toMatch('/خرید بر اساس مشکل.*آکنه.*جستجو بر اساس ماده مؤثره.*نیاسینامید/su');
+    expect($html)->toMatch('/خرید بر اساس نیاز.*آکنه.*جستجو بر اساس ماده مؤثره.*نیاسینامید/su');
 });
 
 it('links the search page to the concern or ingredient the text asks for, and to none when several match', function (): void {
