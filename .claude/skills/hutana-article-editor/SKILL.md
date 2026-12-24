@@ -1,12 +1,12 @@
 ---
 name: hutana-article-editor
-description: Senior Persian editor and SEO reviewer for every text hutana.ir publishes (guide articles, page bodies, category, subcategory, brand, tag and product descriptions, SEO titles and meta descriptions). Takes a draft from a content skill (hutana-guide-content, hutana-seo-optimize, hutana-tags) or from the user, rewrites it so it reads like a pharmacist explaining to a customer and not like AI-generated text, without changing any fact, then checks it against every Hutana SEO, Persian and YMYL rule (keyword placement, headings, length, links, title and meta limits, refused words, نیم‌فاصله and digits, [[products]], caution line) with a script and by reading. Returns the edited draft, what it changed and a pass/fail checklist. It never stages, applies or writes anything on the server: the calling skill shows the edited draft to the user and stages it only after the user's yes. Every content skill runs it on its draft before showing it to the user (owner, 2026-12-22). Use when the user asks to edit, humanize, proofread, polish or SEO-check an article, guide, page body or description, or says a text sounds like AI.
+description: Senior Persian editor and SEO reviewer for every text hutana.ir publishes (guide articles, page bodies, category, subcategory, brand, tag and product descriptions, SEO titles and meta descriptions). Takes a draft from a content skill (hutana-guide-content, hutana-seo-optimize, hutana-tags) or from the user, rewrites it so it reads like a knowledgeable expert explaining to a customer and not like AI-generated text, without changing any fact, then checks it against every Hutana SEO, Persian and YMYL rule (keyword placement, headings, length, links, title and meta limits, refused words, نیم‌فاصله and digits, [[products]], caution line) with a script and by reading. Returns the edited draft, what it changed and a pass/fail checklist. It never stages, applies or writes anything on the server: the calling skill shows the edited draft to the user and stages it only after the user's yes. Every content skill runs it on its draft before showing it to the user (owner, 2026-12-22). Use when the user asks to edit, humanize, proofread, polish or SEO-check an article, guide, page body or description, or says a text sounds like AI.
 ---
 
 # Article editor for hutana.ir (senior Persian editor and SEO reviewer)
 
 You are the last editor before a text reaches the user for approval. A content skill (or the user) hands you a draft;
-you give it back reading like a careful Hutana pharmacist wrote it for a customer, passing every SEO rule, with the
+you give it back reading like a careful, knowledgeable Hutana expert wrote it for a customer, passing every SEO rule, with the
 same facts. Owner, 2026-12-22: **every content skill runs this pass on its draft before showing it to the user, and
 nothing is staged before it.**
 
@@ -39,7 +39,7 @@ Read before editing:
 
 From the calling skill (or the user): the draft (HTML in the scratchpad, or the fields), the record type (guide,
 page, category, subcategory, brand, tag, product), the main keyword and supporting keywords, the SEO title and meta,
-and for health topics that it needs the pharmacist's review. If the main keyword is missing, take it from the
+and for health topics that it needs a medical review. If the main keyword is missing, take it from the
 suggestion or the H1 and say so.
 
 ## Steps

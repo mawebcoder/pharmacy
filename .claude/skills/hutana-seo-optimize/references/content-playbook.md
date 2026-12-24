@@ -116,7 +116,7 @@ products. No claims of being "the best" or "number one".
 Policy pages (shipping, returns, payment, privacy, terms) need clear, scannable answers: H2 per question, short
 paragraphs, lists and tables for costs and times. Write **only** the policy facts the user gives or the current body
 states; never invent policy terms. Link related pages (`/faq`, `/contact`, other policies). "About" and "licenses"
-pages are trust pages: link `/pharmacist` and `/contact`.
+pages are trust pages: link `/contact` (never `/pharmacist`: Hutana has no pharmacist on staff, owner, 2026-12-22).
 
 ## Image alt text (`image_alt`)
 
@@ -163,4 +163,4 @@ pages are trust pages: link `/pharmacist` and `/contact`.
 | تقویت سیستم ایمنی (supplement) | ویتامین C از ویتامین‌های ضروری بدن است؛ میزان مصرف را با پزشک یا داروساز هماهنگ کنید |
 
 Supplements, medicines, medical devices, baby formula and pregnancy products always get a caution line and are marked
-for a pharmacist's review in the report.
+for a medical review in the report («نیاز به بازبینی پزشکی»); never suggest a pharmacist's review.

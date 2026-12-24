@@ -45,7 +45,9 @@ for Hutana: drop it and say why.
 4. **«پرسش‌های رایج» (H2)** with 3–5 questions as H3 and a short answer each.
 5. **Caution line (health topics and every skin or scalp condition):** «این راهنما برای آگاهی عمومی است و جای مشورت با
    پزشک یا داروساز را نمی‌گیرد. پیش از مصرف، برگهٔ راهنمای محصول را بخوانید و اگر حساسیت یا بیماری پوستی دارید با پزشک
-   مشورت کنید.» Then a link to `/pharmacist` («مشاوره با داروساز هوتانا»).
+   مشورت کنید.» No link to `/pharmacist`: Hutana has no pharmacist on staff (owner, 2026-12-22).
+6. **«منابع» (H2, research articles only):** when the guide comes from `hutana-article-researcher`, its plain-text
+   reference list closes the body, after the caution line. The editor's script skips it.
 
 Length follows the question: usually 900–1800 words. Longer is not better; cut anything that doesn't answer it.
 
@@ -59,7 +61,7 @@ Length follows the question: usually 900–1800 words. Longer is not better; cut
 
 ## Wording
 
-- Natural Persian, the way a pharmacist explains to a customer: clear, polite, no hype, no exclamation marks.
+- Natural Persian, the way a knowledgeable expert explains to a customer: clear, polite, no hype, no exclamation marks.
   نیم‌فاصله in compounds (ضدآفتاب‌ها، مرطوب‌کننده، می‌شود), ی and ک (not ي and ك), Persian digits in text, Latin for
   actives and codes (SPF50، AHA، pH). The ingredient's Latin name once, at first mention («نیاسینامید (Niacinamide)»).
 - The main keyword in the H1, the opening and one H2, as people would say it; supporting keywords where they belong.

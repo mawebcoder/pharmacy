@@ -1,0 +1,39 @@
+# C. مقالهٔ نهایی: {H1}
+
+| فیلد | مقدار فعلی | مقدار پیشنهادی (تعداد نویسه) |
+|---|---|---|
+| عنوان (H1) | {current or «صفحه هنوز ساخته نشده»} | {H1} ({n}) |
+| اسلاگ | {current or —} | {slug} ({n}) |
+| عنوان سئو | {current or —} | {seo title} ({n}) |
+| توضیحات متا | {current or —} | {meta} ({n}) |
+
+Title and slug are suggestions for the admin in «صفحه‌های ثابت»; a slug change on a live page starts a 301.
+
+## محتوای جدید
+{The full article (the draft, or the edited one after the user's yes to the editor), rendered as Markdown: opening, H2/H3, numbered citations
+[۱]، [۲، ۳], «محصولات مناسب در هوتانا» with `[[products]]` alone in its paragraph, «پرسش‌های رایج», the caution line,
+«منابع» as plain text. Path: research-{slug}/article.html (article.edited.html after the editor)}
+
+## تغییرات ویرایش (only after the editor ran)
+{From the editor: main edits, a few before → after, anything cut. Confirm no fact or citation number changed.}
+
+## بررسی سئو
+| Rule | Result | Note |
+|---|---|---|
+| {from check_article.py and the reading checks} | PASS / WARN / FAIL | {why a WARN is kept} |
+
+## پیشنهاد تصویر
+| Concept | Alt text (Persian, ≤125 characters) |
+|---|---|
+| {diagram / table / how-to} | {alt} |
+
+# D. پیوندهای داخلی
+
+| Anchor (Persian) | Target path | Page type | Why it fits | Status |
+|---|---|---|---|---|
+| {anchor} | /t/{slug} | tag (hub) | {evidence it ties to} | in body · verified live |
+| {anchor} | /products/{slug} | product, in stock | {its record says …} | in body · verified live |
+| {anchor} | {expected path} | {type} | {…} | پیشنهاد، نیازمند بررسی آدرس |
+
+Links into this article after it is live (for `hutana-seo-optimize`): {hub description, product descriptions, related
+guides}.
