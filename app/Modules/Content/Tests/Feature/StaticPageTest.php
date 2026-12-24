@@ -10,10 +10,12 @@ use App\Modules\Content\Database\Seeders\DraftPagesSeeder;
 use App\Modules\Content\Enums\BannerPlace;
 use App\Modules\Content\Enums\HomeWidgetType;
 use App\Modules\Content\Enums\LinkType;
+use App\Modules\Content\Enums\PageType;
 use App\Modules\Content\Exceptions\BannerChangeRefused;
 use App\Modules\Content\Filament\Resources\Pages\PageResource;
 use App\Modules\Content\Filament\Resources\Pages\Pages\CreatePage;
 use App\Modules\Content\Filament\Resources\Pages\Pages\EditPage;
+use App\Modules\Content\Filament\Resources\Pages\Pages\ListPages;
 use App\Modules\Content\Jobs\ConvertPageImages;
 use App\Modules\Content\Models\Banner;
 use App\Modules\Content\Models\HomeWidget;
@@ -226,6 +228,16 @@ describe('the admin', function (): void {
             ->assertHasNoFormErrors();
 
         $this->get('/pages/about')->assertOk()->assertSee('فروشگاه آنلاین از ۱۴۰۵.');
+    });
+
+    it('opens the page list filtered to articles', function (): void {
+        $this->actingAs(pageAdmin(AdminRole::ContentEditor), 'admin');
+        $article = Page::factory()->article()->create();
+
+        livewire(ListPages::class)
+            ->assertTableFilterExists(Page::COLUMN_TYPE)
+            ->assertCanSeeTableRecords([$article])
+            ->assertCanNotSeeTableRecords(Page::query()->where(Page::COLUMN_TYPE, PageType::Page)->get());
     });
 
     it('keeps the page list from operators', function (): void {
