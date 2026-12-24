@@ -29,19 +29,19 @@ it('loads only the TallStackUI scripts the storefront uses', function (): void {
     $this->get('/')
         ->assertOk()
         ->assertSee('/tallstackui/script/tallstackui-select-', false)
-        ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false)
         ->assertDontSee('/tallstackui/script/tallstackui-editor-', false)
         ->assertDontSee('/tallstackui/script/tallstackui-chart-', false);
 });
 
-it('links the site icons with a hash of their contents, so a new icon gets past the CDN and browser caches', function (): void {
+it('links the site icons and the app manifest with a hash of their contents, so a new icon gets past the CDN and browser caches', function (): void {
     $version = fn (string $file): string => substr((string) hash_file('xxh3', public_path($file)), 0, 8);
 
     $this->get('/')
         ->assertOk()
         ->assertSee('<link rel="icon" href="/favicon.ico?v='.$version('favicon.ico').'" sizes="48x48">', false)
         ->assertSee('<link rel="icon" href="/favicon.svg?v='.$version('favicon.svg').'" type="image/svg+xml">', false)
-        ->assertSee('<link rel="apple-touch-icon" href="/apple-touch-icon.png?v='.$version('apple-touch-icon.png').'">', false);
+        ->assertSee('<link rel="apple-touch-icon" href="/apple-touch-icon.png?v='.$version('apple-touch-icon.png').'">', false)
+        ->assertSee('<link rel="manifest" href="/manifest.webmanifest?v='.$version('manifest.webmanifest').'">', false);
 });
 
 it('shows the five bottom navigation items and marks the current page', function (): void {
