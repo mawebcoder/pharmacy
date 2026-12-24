@@ -16,13 +16,21 @@ use App\Modules\Orders\Models\Order;
  */
 trait HandlesOrderActions
 {
-    public function pay(int $orderId, PayOrder $payOrder): void
+    /**
+     * Sends the customer to the gateway. Returns whether it did, so the «پرداخت» button (payButton) stays disabled
+     * until the gateway opens and is freed after a refusal.
+     */
+    public function pay(int $orderId, PayOrder $payOrder): bool
     {
         try {
             $this->redirect($payOrder($this->ownOrder($orderId), $this->customerId()));
         } catch (OrderRefused $refused) {
             $this->toast()->warning($refused->getMessage())->send();
+
+            return false;
         }
+
+        return true;
     }
 
     public function reorder(int $orderId, ReorderItems $reorderItems): void

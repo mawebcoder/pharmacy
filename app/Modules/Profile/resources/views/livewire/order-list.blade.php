@@ -93,8 +93,9 @@
 
                     <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2 border-t border-line-200 pt-3">
                         @if ($order->canBePaid() || $order->canPayDifference())
-                            <button type="button" wire:click="pay({{ $order->getId() }})" wire:loading.attr="disabled" wire:target="pay({{ $order->getId() }})" class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-4 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                                <x-heroicon-s-credit-card class="size-5" />
+                            <button type="button" x-data="payButton" x-on:click="pay({{ $order->getId() }})" x-bind:disabled="paying" data-own-loading class="inline-flex min-h-11 items-center gap-2 rounded-card bg-primary-700 px-4 text-sm font-bold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 disabled:cursor-not-allowed disabled:opacity-60">
+                                <x-heroicon-s-credit-card class="size-5" x-show="! paying" />
+                                <x-ui.spinner class="size-5" x-show="paying" x-cloak />
                                 {{ $order->canPayDifference() ? 'پرداخت تفاوت مبلغ' : 'پرداخت' }}
                             </button>
                         @else
