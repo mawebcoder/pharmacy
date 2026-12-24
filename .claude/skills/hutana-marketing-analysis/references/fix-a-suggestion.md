@@ -36,9 +36,9 @@ The default: inside `hutana-marketing-pipeline`, and whenever the user runs a sk
   the record ids, the products, the event spec, the files, in `before`, `after` and `detail`. Suggestions stay
   `proposed` and unassigned; the user hands them out in «پیشنهادها».
 - **Skills with no run page of their own** (`hutana-seo-optimize`, `hutana-tags`, `hutana-search-synonyms`,
-  `hutana-collections`): `marketing_save_suggestions` needs an `analysis_id`, so attach their suggestions to the newest
-  `hutana-marketing-analysis` run (its id from `marketing_get_context` → `skills`), as step 23 of the pipeline does
-  for tags and synonyms; each suggestion still names its own fixer. If no such run exists, keep the suggestions as
+  `hutana-collections`, `hutana-product-faq`): `marketing_save_suggestions` needs an `analysis_id`, so attach their suggestions to the newest
+  `hutana-marketing-analysis` run (its id from `marketing_get_context` → `skills`), as step 24 of the pipeline does
+  for tags, synonyms and product FAQs; each suggestion still names its own fixer. If no such run exists, keep the suggestions as
   JSON in the scratchpad, say so, and ask nothing.
 
 ### Fix mode: the user gives a suggestion `#id`
@@ -108,6 +108,7 @@ Every suggestion a skill saves (`marketing_save_suggestions`) has a skill as its
 | Submitting sitemaps in Search Console or Bing; deactivating thin pages so they leave the sitemap | `hutana-sitemap` |
 | AI-search setup: Bing Webmaster Tools, IndexNow, entity facts in Google or other accounts | `hutana-ai-visibility` |
 | Collections: new ones, products to add | `hutana-collections` |
+| A product's FAQ («پرسش‌ها» tab): questions and answers to add, fix or remove | `hutana-product-faq` |
 
 Pick the most specific row; when a suggestion needs two kinds of work, split it into two suggestions. `manual` is only
 on old suggestions saved before 2026-12-17; in fix mode, reassign one to its related skill when you meet it (after the user's yes).

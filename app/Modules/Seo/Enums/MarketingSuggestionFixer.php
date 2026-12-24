@@ -34,6 +34,7 @@ enum MarketingSuggestionFixer: string implements HasLabel
     case Sitemap = 'hutana-sitemap';
     case AiVisibility = 'hutana-ai-visibility';
     case Collections = 'hutana-collections';
+    case ProductFaq = 'hutana-product-faq';
     case Manual = 'manual';
 
     /**
@@ -93,6 +94,7 @@ enum MarketingSuggestionFixer: string implements HasLabel
             self::Sitemap => 'ثبت نقشهٔ سایت در سرچ کنسول و Bing و غیرفعال کردن صفحه‌های کم‌محتوا.',
             self::AiVisibility => 'تنظیم‌های جستجوی هوش مصنوعی، مثل Bing Webmaster Tools، IndexNow و اطلاعات برند در حساب‌ها.',
             self::Collections => 'کالکشن تازه و محصول‌هایی که به کالکشن اضافه می‌شوند؛ مدیر آن را در پنل می‌سازد.',
+            self::ProductFaq => 'پرسش‌های متداول یک محصول؛ مدیر آن‌ها را در «پرسش‌های متداول» همان محصول در پنل اضافه می‌کند.',
             self::Manual => 'فقط پیشنهادهای قدیمی؛ پیشنهاد تازه همیشه مهارت مربوط به خودش را دارد.',
         };
     }

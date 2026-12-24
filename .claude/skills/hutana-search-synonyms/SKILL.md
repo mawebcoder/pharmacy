@@ -44,7 +44,7 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
   after they say it is done. Never change the suggestion's status.
 
 Inside `hutana-marketing-pipeline` it runs as step 17, after `hutana-search-filters` and `hutana-tags`. It has no run
-of its own there: the groups go to the scratchpad for step 23
+of its own there: the groups go to the scratchpad for step 24
 (`../hutana-marketing-pipeline/references/data-handoffs.md`). Run alone in analysis mode, it saves each group as a
 suggestion (fixer `hutana-search-synonyms`) with `marketing_save_suggestions`.
 
@@ -147,7 +147,7 @@ covers it).
 
 **Analysis mode** (no suggestion `#id`): don't ask (owner, 2026-12-18). Save each group (add or remove, term,
 synonyms, direction, why) as a suggestion with `marketing_save_suggestions` (fixer `hutana-search-synonyms`), or,
-inside the pipeline, write the table to the scratchpad for step 23, and reply. Steps 4–6 below run only in fix mode.
+inside the pipeline, write the table to the scratchpad for step 24, and reply. Steps 4–6 below run only in fix mode.
 
 **Fix mode:** after explaining the suggestion, ask the user to change or drop its groups and to choose the direction of each. Use AskUserQuestion for yes/no
 decisions. Their yes must name the batch, or clearly refer to the final table.

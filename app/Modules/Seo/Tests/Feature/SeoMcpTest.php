@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Catalog\Models\ProductFaq;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Content\Enums\PageHubType;
 use App\Modules\Content\Models\Page;
@@ -47,10 +48,11 @@ it('changes the live site only through confirmed SEO, tag and synonym proposals,
 
 it('tells the agent record facts but never prices, commission, sales or scores', function (): void {
     $product = Product::factory()->active()->create();
+    ProductFaq::factory()->for($product)->create([ProductFaq::COLUMN_QUESTION => 'برای پوست چرب مناسب است؟']);
 
     HutanaSeoServer::tool(SeoGetEntitySnapshot::class, ['entity_type' => 'product', 'identifier' => (string) $product->getId()])
         ->assertOk()
-        ->assertSee($product->getNameFa())
+        ->assertSee([$product->getNameFa(), 'برای پوست چرب مناسب است؟'])
         ->assertDontSee(['commission', 'haraj', 'units_sold', 'sales_30d', '"score"', '"price"']);
 });
 

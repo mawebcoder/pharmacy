@@ -44,9 +44,10 @@ the others instead of saving them again.
 Filters and site search build on the `hutana-search-filters` run of the pass (filter groups per list, attribute
 coverage, filter use, zero-result searches, filtered URLs' index rules and the filter combinations worth a landing
 page, already saved in «پیشنهادها»): rank them among the others instead of saving them again.
-Tags and synonyms have no run of their own: read the pass's scratchpad JSON
-(`../hutana-marketing-pipeline/references/data-handoffs.md`) and save each row as a suggestion (fixer `hutana-tags` or
-`hutana-search-synonyms`, the row's data in `detail`); the pass stages nothing.
+Tags, synonyms and product FAQs have no run of their own: read the pass's scratchpad JSON
+(`../hutana-marketing-pipeline/references/data-handoffs.md`) and save each row as a suggestion (fixer `hutana-tags`,
+`hutana-search-synonyms` or `hutana-product-faq`, the row's data in `detail`; a product FAQ row already has every
+field, `before` and `after` included, as `../hutana-product-faq/SKILL.md` § 6 lists); the pass stages nothing.
 The keyword map builds on the `hutana-keyword-strategy` run of the pass (the clusters the user chose, the tier A
 targets with their owner pages and content, Google's first page per keyword and the 90-day plan, already saved in
 «پیشنهادها»): rank its pages among the others instead of saving them again, and keep one owner page per keyword
