@@ -188,9 +188,10 @@ final class StructuredData
 
     /**
      * A guide (owner, 2026-12-15): the Article, written and published by the store, on a WebPage that names its
-     * reviewer. A reviewer naming the store («داروساز مسئول هوتانا») is the store; anyone else is a Person.
+     * reviewer, with its reading time as timeRequired. A reviewer naming the store («داروساز مسئول هوتانا») is the store;
+     * anyone else is a Person.
      *
-     * @param  array{headline: string, description: string, url: string, published: ?\DateTimeInterface, modified: ?\DateTimeInterface, reviewer: ?string, image?: ?string}  $article
+     * @param  array{headline: string, description: string, url: string, published: ?\DateTimeInterface, modified: ?\DateTimeInterface, reviewer: ?string, image?: ?string, minutes?: int}  $article
      * @return array<string, mixed>
      */
     public static function article(array $article): array
@@ -208,6 +209,7 @@ final class StructuredData
             'inLanguage' => 'fa-IR',
             'datePublished' => $article['published']?->format(DATE_ATOM),
             'dateModified' => ($article['modified'] ?? $article['published'])?->format(DATE_ATOM),
+            'timeRequired' => isset($article['minutes']) ? 'PT'.$article['minutes'].'M' : null,
             'author' => $store,
             'publisher' => $store,
             'mainEntityOfPage' => array_filter([

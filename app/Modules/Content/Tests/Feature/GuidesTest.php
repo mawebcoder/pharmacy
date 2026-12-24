@@ -20,6 +20,7 @@ use App\Modules\Content\Models\Menu;
 use App\Modules\Content\Models\MenuItem;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Queries\MenuLinks;
+use App\Modules\Content\Support\ArticleBody;
 use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
@@ -31,8 +32,9 @@ use Illuminate\Testing\TestResponse;
 use function Pest\Livewire\livewire;
 
 /*
-| Guides (owner, 2026-12-15): static pages of type article, with their dates, reviewer, hub and featured products,
-| Article structured data, the «مجلهٔ سلامت» list at /mag (once /guides) and a «مجلهٔ سلامت» line on their hub's page.
+| Guides (owner, 2026-12-15): static pages of type article, with their dates, reading time, reviewer, hub and featured
+| products, Article structured data, the «مجلهٔ سلامت» list at /mag (once /guides) and a «مجلهٔ سلامت» line on their
+| hub's page.
 */
 
 /**
@@ -96,6 +98,7 @@ describe('saving', function (): void {
         $page = saveGuide([
             Page::COLUMN_TYPE => PageType::Page->value,
             Page::COLUMN_REVIEWER => 'دکتر نمونه',
+            Page::COLUMN_READING_MINUTES => 5,
             Page::COLUMN_HUB_TYPE => PageHubType::Tag->value,
             Page::COLUMN_HUB_ID => Tag::factory()->create()->getId(),
             'products' => [guideProduct('کرم الف')->getId()],
@@ -104,8 +107,25 @@ describe('saving', function (): void {
         expect($page->getType())->toBe(PageType::Page)
             ->and($page->getPublishedAt())->toBeNull()
             ->and($page->getReviewer())->toBeNull()
+            ->and($page->getReadingMinutes())->toBeNull()
             ->and($page->getHubType())->toBeNull()
             ->and($page->getProductIds())->toBe([]);
+    });
+});
+
+describe('the reading time', function (): void {
+    it('is estimated from the text at 200 words a minute, ignoring tags and [[products]], and is never under a minute', function (): void {
+        $words = static fn (int $count): string => '<p>'.implode(' ', array_fill(0, $count, 'می‌خواهم')).'</p>';
+
+        expect(ArticleBody::readingMinutes(''))->toBe(1)
+            ->and(ArticleBody::readingMinutes($words(200)))->toBe(1)
+            ->and(ArticleBody::readingMinutes($words(201).'<p>[[products]]</p>'))->toBe(2)
+            ->and(ArticleBody::readingMinutes('<h2>عنوان</h2>'.$words(999)))->toBe(5);
+    });
+
+    it('uses the minutes the admin set over the estimate', function (): void {
+        expect(saveGuide([Page::COLUMN_READING_MINUTES => '7'])->readingMinutes())->toBe(7)
+            ->and(saveGuide([Page::COLUMN_SLUG => 'other-guide', Page::COLUMN_READING_MINUTES => ''])->readingMinutes())->toBe(1);
     });
 });
 
@@ -123,7 +143,7 @@ describe('the article page', function (): void {
 
         $this->get('/pages/sunscreen-guide')
             ->assertOk()
-            ->assertSeeInOrder(['مجلهٔ سلامت', 'راهنمای انتخاب ضدآفتاب', 'انتشار:', 'به‌روزرسانی:', 'بازبینی‌شده توسط دکتر سارا احمدی، داروساز'])
+            ->assertSeeInOrder(['مجلهٔ سلامت', 'راهنمای انتخاب ضدآفتاب', 'انتشار:', 'به‌روزرسانی:', 'زمان مطالعه: ۱ دقیقه', 'بازبینی‌شده توسط دکتر سارا احمدی، داروساز'])
             ->assertSeeInOrder(['ضدآفتاب را بر اساس نوع پوست', 'محصولات این راهنما', 'ضدآفتاب کرمی', 'ضدآفتاب فلوئیدی', 'خرید ضدآفتاب در هوتانا'])
             ->assertDontSee('ضدآفتاب ناموجود')
             ->assertSee('href="'.$category->url().'"', false);
@@ -143,7 +163,7 @@ describe('the article page', function (): void {
 
     it('carries Article structured data with its dates, the store as author and publisher, and its reviewer', function (): void {
         Carbon::setTestNow('2026-12-10 09:30:00');
-        $page = saveGuide([Page::COLUMN_PUBLISHED_AT => '2026-12-01 08:00:00', Page::COLUMN_REVIEWER => 'دکتر سارا احمدی', Page::COLUMN_SEO_DESCRIPTION => 'انتخاب ضدآفتاب مناسب هر پوست.']);
+        $page = saveGuide([Page::COLUMN_PUBLISHED_AT => '2026-12-01 08:00:00', Page::COLUMN_REVIEWER => 'دکتر سارا احمدی', Page::COLUMN_READING_MINUTES => 6, Page::COLUMN_SEO_DESCRIPTION => 'انتخاب ضدآفتاب مناسب هر پوست.']);
 
         $blocks = collect(guideJsonLd($this->get('/pages/sunscreen-guide')->assertOk()))->keyBy('@type');
 
@@ -153,6 +173,7 @@ describe('the article page', function (): void {
             'url' => $page->url(),
             'datePublished' => '2026-12-01T08:00:00+00:00',
             'dateModified' => '2026-12-10T09:30:00+00:00',
+            'timeRequired' => 'PT6M',
         ])
             ->and($blocks['Article']['author'])->toMatchArray(['@type' => 'Organization', 'name' => config('app.display_name')])
             ->and($blocks['Article']['publisher']['logo']['url'])->toBe(url('/icon-512.png'))
@@ -179,6 +200,7 @@ describe('the article page', function (): void {
             ->assertSee('دو تا سه روز کاری.')
             ->assertDontSee('[[products]]')
             ->assertDontSee('به‌روزرسانی:')
+            ->assertDontSee('زمان مطالعه')
             ->assertDontSee(route('guides.index'), false);
 
         expect(collect(guideJsonLd($response))->pluck('@type')->all())->toBe(['BreadcrumbList']);
@@ -188,12 +210,12 @@ describe('the article page', function (): void {
 describe('the guides list', function (): void {
     it('lists published articles only, newest first, with structured data, and is indexable', function (): void {
         Page::factory()->article()->create([Page::COLUMN_TITLE => 'راهنمای قدیمی', Page::COLUMN_PUBLISHED_AT => now()->subMonth()]);
-        Page::factory()->article()->create([Page::COLUMN_TITLE => 'راهنمای تازه', Page::COLUMN_PUBLISHED_AT => now()->subDay()]);
+        Page::factory()->article()->create([Page::COLUMN_TITLE => 'راهنمای تازه', Page::COLUMN_PUBLISHED_AT => now()->subDay(), Page::COLUMN_READING_MINUTES => 4]);
         Page::factory()->article()->inactive()->create([Page::COLUMN_TITLE => 'راهنمای پیش‌نویس']);
         Page::factory()->create([Page::COLUMN_TITLE => 'درباره ما']);
 
         $response = $this->get('/mag')->assertOk()
-            ->assertSeeInOrder(['مجلهٔ سلامت هوتانا', 'راهنمای تازه', 'راهنمای قدیمی'])
+            ->assertSeeInOrder(['مجلهٔ سلامت هوتانا', 'راهنمای تازه', '۴ دقیقه مطالعه', 'راهنمای قدیمی', '۱ دقیقه مطالعه'])
             ->assertDontSee('راهنمای پیش‌نویس')
             ->assertDontSee('درباره ما')
             ->assertDontSee('noindex');
@@ -294,6 +316,7 @@ describe('the admin', function (): void {
             ->fillForm([Page::COLUMN_TITLE => 'راهنمای شامپو', Page::COLUMN_SLUG => 'shampoo-guide', Page::COLUMN_TYPE => PageType::Article->value])
             ->fillForm([
                 Page::COLUMN_REVIEWER => 'دکتر نمونه، داروساز',
+                Page::COLUMN_READING_MINUTES => 8,
                 Page::COLUMN_HUB_TYPE => PageHubType::Tag->value,
             ])
             ->fillForm([Page::COLUMN_HUB_ID => $tag->getId(), 'products' => [$product->getId()]])
@@ -304,6 +327,7 @@ describe('the admin', function (): void {
 
         expect($page->isArticle())->toBeTrue()
             ->and($page->getReviewer())->toBe('دکتر نمونه، داروساز')
+            ->and($page->getReadingMinutes())->toBe(8)
             ->and($page->getHubType())->toBe(PageHubType::Tag)
             ->and($page->getHubId())->toBe($tag->getId())
             ->and($page->getProductIds())->toBe([$product->getId()]);
@@ -317,6 +341,7 @@ describe('the admin', function (): void {
         livewire(CreatePage::class)
             ->assertSchemaStateSet([Page::COLUMN_TYPE => PageType::Page->value])
             ->assertFormFieldHidden(Page::COLUMN_REVIEWER)
+            ->assertFormFieldHidden(Page::COLUMN_READING_MINUTES)
             ->assertFormFieldHidden('products');
     });
 });

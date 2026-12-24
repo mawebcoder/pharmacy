@@ -12,7 +12,7 @@ use Livewire\Component;
 
 /**
  * «مجلهٔ سلامت» (/mag; owner, 2026-12-15, renamed 2026-12-23): the published guides, newest first, each with a short
- * summary (its SEO description, else the start of its text), its update date and its hub. Carries CollectionPage and
+ * summary (its SEO description, else the start of its text), its update date, its reading time and its hub. Carries CollectionPage and
  * breadcrumb structured data; kept out of search results while there is no guide.
  */
 new class extends Component
@@ -71,6 +71,8 @@ new class extends Component
                     @if ($item['page']->getUpdatedAt())
                         <span>به‌روزرسانی: <time datetime="{{ $item['page']->getUpdatedAt()->toAtomString() }}">@jalali($item['page']->getUpdatedAt())</time></span>
                     @endif
+                    @if ($item['page']->getUpdatedAt())<span aria-hidden="true">·</span>@endif
+                    <span>{{ \App\Modules\Shared\Support\PersianDigits::toPersian($item['page']->readingMinutes()) }} دقیقه مطالعه</span>
                     @if ($item['hub'])
                         <span aria-hidden="true">·</span>
                         <span>{{ $item['hub']['name'] }}</span>

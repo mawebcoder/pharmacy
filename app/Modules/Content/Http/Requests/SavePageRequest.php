@@ -36,6 +36,7 @@ final class SavePageRequest extends FormRequest
             Page::COLUMN_IS_ACTIVE => ['boolean'],
             Page::COLUMN_PUBLISHED_AT => ['nullable', 'date'],
             Page::COLUMN_REVIEWER => ['nullable', 'string', 'max:120'],
+            Page::COLUMN_READING_MINUTES => ['nullable', 'integer', 'min:1', 'max:'.Page::MAX_READING_MINUTES],
             Page::COLUMN_HUB_TYPE => ['nullable', Rule::enum(PageHubType::class)],
             Page::COLUMN_HUB_ID => ['nullable', 'integer', 'min:1'],
             'products' => ['nullable', 'array', 'max:'.Page::MAX_PRODUCTS],

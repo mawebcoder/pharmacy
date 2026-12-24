@@ -9,6 +9,7 @@ use App\Modules\Content\Database\Factories\PageFactory;
 use App\Modules\Content\Enums\PageHubType;
 use App\Modules\Content\Enums\PageType;
 use App\Modules\Content\Queries\MenuLinks;
+use App\Modules\Content\Support\ArticleBody;
 use App\Modules\Shared\Contracts\HasActivityLogLabel;
 use App\Modules\Shared\Contracts\HasSlugAddresses;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +25,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * A static page (roadmap D3.6, S29) at /pages/{slug}: «درباره ما», «شرایط استفاده», … The body is rich-editor HTML,
  * sanitised again when shown; images in it live on the default filesystem disk. Only active pages are public.
  * A page of type article (owner, 2026-12-15) is a buying or comparison guide: listed at /guides, with its publish and
- * update dates, an optional reviewer line, an optional hub (a category, subcategory or tag) and featured products.
+ * update dates, its reading time, an optional reviewer line, an optional hub (a category, subcategory or tag) and featured products.
  */
 final class Page extends Model implements HasActivityLogLabel, HasSlugAddresses
 {
@@ -50,6 +51,8 @@ final class Page extends Model implements HasActivityLogLabel, HasSlugAddresses
 
     public const string COLUMN_REVIEWER = 'reviewer';
 
+    public const string COLUMN_READING_MINUTES = 'reading_minutes';
+
     public const string COLUMN_HUB_TYPE = 'hub_type';
 
     public const string COLUMN_HUB_ID = 'hub_id';
@@ -67,6 +70,9 @@ final class Page extends Model implements HasActivityLogLabel, HasSlugAddresses
 
     /** At most this many featured products per article. */
     public const int MAX_PRODUCTS = 6;
+
+    /** The longest reading time an admin can set, in minutes. */
+    public const int MAX_READING_MINUTES = 120;
 
     /** Where the text shows the featured products, when it says so; otherwise they follow the text. */
     public const string PRODUCTS_PLACEHOLDER = '[[products]]';
@@ -158,6 +164,29 @@ final class Page extends Model implements HasActivityLogLabel, HasSlugAddresses
     public function setReviewer(?string $reviewer): static
     {
         return $this->setAttribute(self::COLUMN_REVIEWER, $reviewer);
+    }
+
+    /**
+     * The reading time the admin set, in minutes, else null.
+     */
+    public function getReadingMinutes(): ?int
+    {
+        $value = $this->getAttribute(self::COLUMN_READING_MINUTES);
+
+        return $value === null ? null : (int) $value;
+    }
+
+    public function setReadingMinutes(?int $readingMinutes): static
+    {
+        return $this->setAttribute(self::COLUMN_READING_MINUTES, $readingMinutes);
+    }
+
+    /**
+     * The reading time shown on the article: the admin's, else estimated from the text (ArticleBody::readingMinutes).
+     */
+    public function readingMinutes(): int
+    {
+        return $this->getReadingMinutes() ?? ArticleBody::readingMinutes((string) $this->getBody());
     }
 
     public function getHubType(): ?PageHubType
@@ -305,7 +334,7 @@ final class Page extends Model implements HasActivityLogLabel, HasSlugAddresses
     {
         return LogOptions::defaults()
             ->useLogName('content')
-            ->logOnly([self::COLUMN_TITLE, self::COLUMN_SLUG, self::COLUMN_TYPE, self::COLUMN_IS_ACTIVE, self::COLUMN_PUBLISHED_AT, self::COLUMN_REVIEWER, self::COLUMN_HUB_TYPE, self::COLUMN_HUB_ID, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION])
+            ->logOnly([self::COLUMN_TITLE, self::COLUMN_SLUG, self::COLUMN_TYPE, self::COLUMN_IS_ACTIVE, self::COLUMN_PUBLISHED_AT, self::COLUMN_REVIEWER, self::COLUMN_READING_MINUTES, self::COLUMN_HUB_TYPE, self::COLUMN_HUB_ID, self::COLUMN_SEO_TITLE, self::COLUMN_SEO_DESCRIPTION])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -329,6 +358,7 @@ final class Page extends Model implements HasActivityLogLabel, HasSlugAddresses
             self::COLUMN_TYPE => PageType::class,
             self::COLUMN_IS_ACTIVE => 'boolean',
             self::COLUMN_PUBLISHED_AT => 'datetime',
+            self::COLUMN_READING_MINUTES => 'integer',
             self::COLUMN_HUB_TYPE => PageHubType::class,
         ];
     }
