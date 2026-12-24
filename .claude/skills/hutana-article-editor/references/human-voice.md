@@ -1,6 +1,6 @@
 # Human voice: Persian that doesn't read like AI
 
-The voice is a Hutana pharmacist at the counter: calm, specific, short sentences, «شما», no sales talk. People
+The voice is a knowledgeable Hutana expert talking to a customer (never claiming to be a pharmacist or doctor): calm, specific, short sentences, «شما», no sales talk. People
 trust a text that tells them something concrete they didn't know and stops when it is done.
 
 ## Patterns to remove

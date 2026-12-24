@@ -136,6 +136,12 @@ def main():
     with open(args.file, encoding="utf-8") as handle:
         source = handle.read()
 
+    # A closing «منابع» section (hutana-article-researcher) is a Latin citation list: checked only for links.
+    references = ""
+    split = re.search(r"<h2[^>]*>\s*منابع\s*</h2>", source)
+    if split:
+        source, references = source[:split.start()], source[split.start():]
+
     body = Body()
     body.feed(source)
     text = html.unescape(body.text())
@@ -155,9 +161,9 @@ def main():
 
     report.check("!" not in text and "！" not in text, "no exclamation marks", "found «!»")
 
-    ai = [p for p in AI_PHRASES if p in text]
+    ai = [p for p in AI_PHRASES if word_pattern(p).search(text)]
     report.check(not ai, "AI phrases", "، ".join(ai), warn=True)
-    stiff = [p.strip() for p in BUREAUCRATIC if p in text]
+    stiff = [p for p in BUREAUCRATIC if word_pattern(p).search(text)]
     report.check(not stiff, "bureaucratic words", "، ".join(stiff), warn=True)
 
     sentences = [s for s in re.split(r"[.؟?؛\n]", text) if s.strip()]
@@ -169,7 +175,14 @@ def main():
     skipped = any(b - a > 1 for a, b in zip([1] + levels, levels))
     report.check(not skipped, "heading order", "a heading level is skipped (e.g. H3 before any H2)", warn=True)
 
-    external = [h for h, _ in body.links if re.match(r"^(https?:)?//", h)]
+    reference_links = []
+    if references:
+        cited = Body()
+        cited.feed(references)
+        reference_links = cited.links
+        report.add("INFO", "references", f"«منابع» found: {len(cited.paragraphs) + references.count('<li')} entries, "
+                                         "not counted in length or the text checks")
+    external = [h for h, _ in body.links + reference_links if re.match(r"^(https?:)?//", h)]
     report.check(not external, "links are site paths", "، ".join(external))
     bad_anchor = [a or "(empty)" for _, a in body.links if not a or a in GENERIC_ANCHORS]
     report.check(not bad_anchor, "descriptive anchors", "، ".join(bad_anchor))
@@ -178,9 +191,10 @@ def main():
     report.check(not dupes, "each link once", "، ".join(dupes), warn=True)
     if args.type in LINK_RANGE:
         low, high = LINK_RANGE[args.type]
-        count = len([h for h in hrefs if h != "/pharmacist"])
-        report.check(low <= count <= high, "internal links", f"{count} (needs {low}–{high}, /pharmacist not counted)",
-                     f"{count}", warn=True)
+        count = len(hrefs)
+        report.check(low <= count <= high, "internal links", f"{count} (needs {low}–{high})", f"{count}", warn=True)
+    # Hutana has no pharmacist on staff (owner, 2026-12-22): /pharmacist is never linked from content.
+    report.check("/pharmacist" not in hrefs, "no /pharmacist link", "remove the /pharmacist link")
 
     markers = source.count("[[products]]")
     if args.type == "guide":
@@ -193,8 +207,6 @@ def main():
 
     if args.ymyl:
         report.check(CAUTION in text, "caution line", "missing the caution line of guide-writing.md")
-        if args.type == "guide":
-            report.check("/pharmacist" in hrefs, "pharmacist link", "missing the /pharmacist link")
 
     if args.type in WORD_RANGE:
         low, high = WORD_RANGE[args.type]

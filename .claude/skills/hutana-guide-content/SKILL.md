@@ -1,6 +1,6 @@
 ---
 name: hutana-guide-content
-description: Senior SEO content strategist and health-content writer for hutana.ir's guide pages («راهنماهای آموزشی»), the informational side of the keyword map. Plan mode (default) reads the hutana-keyword-strategy map, Search Console question queries («چیست»، «چطور»، «تفاوت»، «علت»، «بهترین … برای …»), Google Trends, the AI visibility run, the catalog and the existing static pages, then suggests the guides Hutana should publish: each with its H1, slug, main and supporting keywords, the commercial hub and products it supports, its outline, FAQ, internal links and whether it needs a pharmacist's review. It picks the guides itself and asks nothing (owner, 2026-12-18), then saves the run for «راهنماهای آموزشی» and one suggestion per guide in «پیشنهاد راهنماها» (both under «محتوا و راهنماها» in the marketing panel). Runs as step 20 of the marketing pipeline (plan mode). Write mode (only when the user gives a suggestion's #id) analyses the suggestion, explains it, asks whether to go ahead, then drafts one guide in Persian from catalog facts and cited sources, runs it through hutana-article-editor automatically (human voice, every SEO rule checked), shows the edited draft, and only after the user's yes stages its title, body, SEO title and meta on the admin's draft page (seo_stage_metadata_update), then applies only the ids the user confirms (seo_apply_proposals). Optimize mode (only when the user gives an article page id: `/hutana-guide-content article <id>`) reviews one existing guide against Search Console, Google's first page and the catalog, and improves its H1, content, internal links, SEO title and meta through the same editor and gates; the slug, hub, featured products and reviewer go to the admin as panel steps. Pages are created and published by an admin, after a pharmacist's review for health topics. Use when the user asks for guides, articles, blog posts, informational or educational content, «مقاله», «راهنما», topical authority, or content for informational keywords on hutana.ir.
+description: Senior SEO content strategist and health-content writer for hutana.ir's guide pages («راهنماهای آموزشی»), the informational side of the keyword map. Plan mode (default) reads the hutana-keyword-strategy map, Search Console question queries («چیست»، «چطور»، «تفاوت»، «علت»، «بهترین … برای …»), Google Trends, the AI visibility run, the catalog and the existing static pages, then suggests the guides Hutana should publish: each with its H1, slug, main and supporting keywords, the commercial hub and products it supports, its outline, FAQ, internal links and whether it needs a medical review. It picks the guides itself and asks nothing (owner, 2026-12-18), then saves the run for «راهنماهای آموزشی» and one suggestion per guide in «پیشنهاد راهنماها» (both under «محتوا و راهنماها» in the marketing panel). Runs as step 20 of the marketing pipeline (plan mode). Write mode (only when the user gives a suggestion's #id) analyses the suggestion, explains it, asks whether to go ahead, then drafts one guide in Persian from catalog facts and cited sources, runs it through hutana-article-editor automatically (human voice, every SEO rule checked), shows the edited draft, and only after the user's yes stages its title, body, SEO title and meta on the admin's draft page (seo_stage_metadata_update), then applies only the ids the user confirms (seo_apply_proposals). Optimize mode (only when the user gives an article page id: `/hutana-guide-content article <id>`) reviews one existing guide against Search Console, Google's first page and the catalog, and improves its H1, content, internal links, SEO title and meta through the same editor and gates; the slug, hub, featured products and reviewer go to the admin as panel steps. Pages are created and published by an admin, after a medical review of the wording for health topics (Hutana has no pharmacist on staff). Use when the user asks for guides, articles, blog posts, informational or educational content, «مقاله», «راهنما», topical authority, or content for informational keywords on hutana.ir.
 ---
 
 # Guide content for hutana.ir (senior SEO content strategist)
@@ -62,8 +62,10 @@ Read before working:
    reviews). Never invent a study, figure, percentage, dose or expert quote. Never copy a source's text.
 5. **Health topics (YMYL).** No treatment, cure, prevention or guaranteed-result wording; the server refuses
    «درمان»، «علاج»، «معجزه»، «تضمین»، «قطعی»، «صددرصد»، «بدون عارضه»، «شفا» in any field. Supplements, medicines, devices,
-   baby, pregnancy and every skin or scalp condition are marked «نیاز به بازبینی داروساز», staged with
-   `requires_medical_review: true`, and end with the caution line in `references/guide-writing.md`.
+   baby, pregnancy and every skin or scalp condition are marked «نیاز به بازبینی پزشکی», staged with
+   `requires_medical_review: true`, and end with the caution line in `references/guide-writing.md`. Hutana has no
+   pharmacist on staff (owner, 2026-12-22): never suggest a pharmacist's review, «زیر نظر داروساز» or a `/pharmacist`
+   link.
 6. **People first, no doorways.** One guide per real question, written to answer it fully. No page per spelling,
    city or product, no keyword stuffing, no AI-sounding filler, no bulk production. Google's spam policies win over any
    request for volume.
@@ -94,7 +96,7 @@ Fetch yourself only what is missing or older than 30 days. If the server doesn't
 `hutana-seo-mcp-setup`).
 
 Don't ask (owner, 2026-12-18): take the **categories** from the user's message or the keyword map's run, else the ones
-with the most informational demand and margin; plan **two guides a month** (realistic for a pharmacist's review)
+with the most informational demand and margin; plan **two guides a month** (realistic for a medical review)
 unless the user's message says otherwise. Say what you picked in the run.
 
 ### 2. Candidate questions
@@ -121,7 +123,7 @@ skill first) as `keyword-scoring.md` says; note the result types and what the to
 - the outline (H2s, and H3s where needed), 3–5 FAQ questions, the links out (hub, tag, brand, products) and in (the
   hub and product pages that should link to it once it is live);
 - competitor type on Google's first page and what Hutana's guide adds (comparison by ingredient or skin or hair type,
-  how to choose, pharmacist's notes);
+  how to choose, label reading, sourced evidence);
 - YMYL or not, and the priority (1–3) with impact and effort.
 
 Keep the ranked guides with their outlines for the run and the suggestions; don't ask which to keep (owner,
@@ -144,7 +146,7 @@ Follow `../hutana-marketing-analysis/references/save-run.md`:
 - `marketing_save_suggestions` with the `analysis_id`: **one per guide the user kept**, area `content`, type
   `guide_page`, title «راهنما: <H1>», `target_path` `/pages/<slug>`, `main_keyword`, priority, impact, effort, fixer
   `hutana-guide-content`, and in `detail`: the supporting keywords, the hub, the products, the outline, the FAQ, the
-  links in and out, the sources to read and «نیاز به بازبینی داروساز» for health guides. Improving an existing page
+  links in and out, the sources to read and «نیاز به بازبینی پزشکی» for health guides. Improving an existing page
   is a suggestion too (same fixer). They stay `proposed`. Don't repeat an open suggestion: name its `#id` instead.
 - Ask nothing and assign nothing (`fix-a-suggestion.md` § 3): the user hands the suggestions out in «پیشنهادها».
 
@@ -170,11 +172,13 @@ JSON in the scratchpad and give its path; never claim it was saved.
    editor like a new guide (rule 11).
 3. **Facts.** Read the hub and the products to mention (`seo_get_entity_snapshot`, `catalog_list_products`: in stock,
    for sale), Google's first page for the main keyword (built-in browser), and 2–5 reliable sources (WebSearch,
-   standard mode). Keep each fact with its source.
+   standard mode). Keep each fact with its source. If a `hutana-article-researcher` package exists for this topic
+   (`research-<slug>/report.md` in the scratchpad, or the user pastes it), use its verified sources and its edited
+   article as the draft instead of researching again; check its products and links against the page as in step 2.
 4. **Draft** the body as `references/guide-writing.md` says (with one `[[products]]` paragraph where the product cards
    go), plus the H1, SEO title and meta, as HTML in the scratchpad (`guide-<slug>.html`).
    **Then run `hutana-article-editor`** (`../hutana-article-editor/SKILL.md`; owner, 2026-12-22) on it, with the main
-   keyword, `--type guide` and `--ymyl` for health guides: it rewrites the draft in a human, pharmacist's voice without
+   keyword, `--type guide` and `--ymyl` for health guides: it rewrites the draft in a calm, human, expert voice without
    changing a fact and checks every SEO rule (`guide-<slug>.edited.html`). Show the user the edited draft in full
    (rendered as Markdown in chat), with its «تغییرات ویرایش» and «بررسی سئو», the sources, every link and the products
    it names. Ask for edits and a yes; after edits, run the editor again before showing it. Never stage a draft the
@@ -185,10 +189,9 @@ JSON in the scratchpad and give its path; never claim it was saved.
    `duplicate_value`, `length_out_of_range`) is fixed in the text and restaged, never forced; show the user what you
    changed. Links to a page that is not live are refused: leave them out and list them for later.
 6. **Apply** only after the user's yes to exactly the staged ids (`seo_list_proposals`), with `seo_apply_proposals`
-   and, for health guides, `review_note` saying who reviewed the wording (the pharmacist's name only if the user gives
-   it). An admin can also approve them in «پیشنهادهای سئو».
-7. **Publish and link.** Tell the user the admin now has the pharmacist review the page, fills «بازبین» with the
-   reviewer's name or role, and turns it **active** in «صفحه‌های ثابت» (the publish date is set then). Once it is live
+   and, for health guides, `review_note` saying who reviewed the wording (a name only if the user gives it). An admin can also approve them in «پیشنهادهای سئو».
+7. **Publish and link.** Tell the user the admin now has the wording reviewed (by a doctor when one is available), fills «بازبین» only
+   with a real reviewer's name or role (left empty when there is none), and turns it **active** in «صفحه‌های ثابت» (the publish date is set then). Once it is live
    (the page answers 200 at `/pages/<slug>` and is listed at `/mag`), the hub's page links it under «مجلهٔ سلامت» by
    itself; offer further links into it from the hub's description and the products' descriptions, staged and applied
    the same way through `hutana-seo-optimize`. Then `gsc_inspect_url` for the page.
