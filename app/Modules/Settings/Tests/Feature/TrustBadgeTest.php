@@ -29,7 +29,8 @@ it('renders the e-Namad badge in the footer with the referrer policy e-Namad che
         ->assertSee('نمادهای اعتماد')
         ->assertSee('href="https://trustseal.enamad.ir/?id&#61;123456&amp;Code&#61;AbCdEf"', false)
         ->assertSee('src="https://trustseal.enamad.ir/logo.aspx?id&#61;123456&amp;Code&#61;AbCdEf"', false)
-        ->assertSee('referrerpolicy="origin"', false);
+        ->assertSee('referrerpolicy="origin"', false)
+        ->assertSee('<img width="88" height="88" loading="lazy" decoding="async"', false);
 });
 
 it('leaves the footer without badges while none is active', function (): void {
@@ -43,10 +44,10 @@ it('keeps only e-Namad and Samandehi links and images from a pasted code', funct
 })->with([
     'script around the seal' => [
         '<script>alert(1)</script><a href="https://trustseal.enamad.ir/?id=1" onclick="x()"><img src="https://trustseal.enamad.ir/logo.aspx?id=1" onerror="x()"></a>',
-        '<a href="https://trustseal.enamad.ir/?id&#61;1" rel="noopener"><img src="https://trustseal.enamad.ir/logo.aspx?id&#61;1" /></a>',
+        '<a href="https://trustseal.enamad.ir/?id&#61;1" rel="noopener"><img width="88" height="88" loading="lazy" decoding="async" src="https://trustseal.enamad.ir/logo.aspx?id&#61;1" /></a>',
     ],
     'another host' => ['<a href="https://evil.example/"><img src="https://evil.example/x.png"></a>', null],
-    'javascript link' => ['<a href="javascript:alert(1)"><img src="https://logo.samandehi.ir/logo.aspx?id=9"></a>', '<a rel="noopener"><img src="https://logo.samandehi.ir/logo.aspx?id&#61;9" /></a>'],
+    'javascript link' => ['<a href="javascript:alert(1)"><img src="https://logo.samandehi.ir/logo.aspx?id=9"></a>', '<a rel="noopener"><img width="88" height="88" loading="lazy" decoding="async" src="https://logo.samandehi.ir/logo.aspx?id&#61;9" /></a>'],
     'iframe' => ['<iframe src="https://trustseal.enamad.ir/"></iframe>', null],
 ]);
 
