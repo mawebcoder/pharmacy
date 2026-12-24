@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
+use App\Modules\Catalog\Models\ProductFaq;
 use App\Modules\Catalog\Models\Subcategory;
 use App\Modules\Catalog\Models\Tag;
 use App\Modules\Content\Models\Page;
@@ -67,6 +68,10 @@ final class EntityFacts
                 'ingredients' => self::text($record->getIngredients()),
                 'usage' => self::text($record->getUsage()),
                 'warnings' => self::text($record->getWarnings()),
+                'side_effects' => self::text($record->getSideEffects()),
+                'interactions' => self::text($record->getInteractions()),
+                // The product page's «پرسش‌ها» tab, read only: an admin adds them in the product's «پرسش‌های متداول» (hutana-product-faq).
+                'faqs' => $record->getFaqs()->map(fn (ProductFaq $faq): array => ['id' => $faq->getId(), 'question' => $faq->getQuestion(), 'answer' => self::text($faq->getAnswer())])->values()->all(),
             ],
             $record instanceof Subcategory => [
                 'category' => self::named($record->getCategory()),

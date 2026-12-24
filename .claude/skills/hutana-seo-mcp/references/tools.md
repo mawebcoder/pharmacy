@@ -267,7 +267,8 @@ URL is accepted only if its host is `config('app.url')`'s host.
   "name_fa": "…", "name_en": "…",
   "brand": { "id": 3, "name_fa": "…" }, "category": { "id": 9, "name_fa": "…" }, "subcategory": { "id": 39, "name_fa": "…" },
   "short_description": "…", "description_text": "… (HTML stripped, max 2000 chars)",
-  "ingredients": "…", "usage": "…", "warnings": "…", "product_type": "personal_care",
+  "ingredients": "…", "usage": "…", "warnings": "…", "side_effects": "…", "interactions": "…", "product_type": "personal_care",
+  "faqs": [ { "id": 12, "question": "…", "answer": "… (HTML stripped)" } ],
   "status": "active", "sellable": true, "ymyl": false,
   "editable": { "seo_title": null, "seo_description": null, "short_description": "…", "description": "<p>…</p>" },
   "limits": { "seo_title": { "max": 255, "editorial": [10, 51] }, "seo_description": { "max": 500, "editorial": [70, 155] }, … },
@@ -275,7 +276,9 @@ URL is accepted only if its host is `config('app.url')`'s host.
                 "robots": "index, follow, max-image-preview:large", "h1": ["…"], "json_ld_types": ["Product", "BreadcrumbList"] },
   "noindex_reason": null }
 ```
-- Product-only keys (`ingredients`, `usage`, `warnings`, `product_type`) are left out for other types.
+- Product-only keys (`ingredients`, `usage`, `warnings`, `side_effects`, `interactions`, `faqs`, `product_type`) are left out
+  for other types. `faqs` is the product page's «پرسش‌ها» tab in its order, read only: no tool writes it (an admin adds
+  them in the product's «پرسش‌های متداول»; `hutana-product-faq` suggests them).
 - `rendered.description` is computed with the same calls the page uses (`ProductSeo::meta`, or `SeoText::description`
   with the page's fallbacks). Don't re-derive it.
 - `noindex_reason` is `no_product_for_sale` or `null`. An inactive product, category or page isn't `noindex`: it
