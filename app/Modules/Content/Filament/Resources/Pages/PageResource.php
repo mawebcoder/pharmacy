@@ -13,6 +13,7 @@ use App\Modules\Content\Filament\Resources\Pages\Pages\EditPage;
 use App\Modules\Content\Filament\Resources\Pages\Pages\ListPages;
 use App\Modules\Content\Http\Requests\SavePageRequest;
 use App\Modules\Content\Models\Page;
+use App\Modules\Content\Support\ArticleBody;
 use App\Modules\Content\Support\PageContent;
 use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
@@ -47,7 +48,7 @@ use UnitEnum;
 /**
  * Static pages («صفحه‌های ثابت», roadmap D3.6, S29): title, address under /pages/, rich-editor body (images on the
  * default filesystem disk), active switch and SEO fields. Banners can link to a page. A page of type «مقاله / راهنما»
- * also gets its publish date, reviewer line, hub and featured products (owner, 2026-12-15); a plain page's form is as
+ * also gets its publish date, reviewer line, reading time, hub and featured products (owner, 2026-12-15); a plain page's form is as
  * before.
  */
 final class PageResource extends Resource
@@ -124,6 +125,14 @@ final class PageResource extends Resource
                             ->maxLength(120)
                             ->placeholder('دکتر …، داروساز')
                             ->helperText('در صفحه: «بازبینی‌شده توسط …». برای راهنماهای سلامت پر شود.'),
+                        TextInput::make(Page::COLUMN_READING_MINUTES)
+                            ->label('زمان مطالعه')
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(Page::MAX_READING_MINUTES)
+                            ->suffix('دقیقه')
+                            ->placeholder(fn (Get $get): string => 'خودکار: '.PersianDigits::toPersian(ArticleBody::readingMinutes((string) $get(Page::COLUMN_BODY))).' دقیقه')
+                            ->helperText('خالی بماند تا از روی متن حساب شود (حدود '.PersianDigits::toPersian(ArticleBody::WORDS_PER_MINUTE).' کلمه در دقیقه).'),
                         Select::make(Page::COLUMN_HUB_TYPE)
                             ->label('نوع صفحه مرتبط')
                             ->options(PageHubType::options())

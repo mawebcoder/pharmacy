@@ -14,8 +14,8 @@ use Livewire\Component;
  * A static page (roadmap B5 /pages/{slug}, S29): breadcrumb, title and the body, cleaned again before it is shown
  * (PageContent). Inactive, deleted or unknown pages are 404. Without an SEO description, the meta description comes
  * from the body, so no two pages share the site's default one; the page carries breadcrumb structured data.
- * An article (owner, 2026-12-15) goes through «مجلهٔ سلامت» in its trail, shows its publish and update dates and its
- * reviewer under the title, its featured products for sale as cards (where the text says [[products]], else after it)
+ * An article (owner, 2026-12-15) goes through «مجلهٔ سلامت» in its trail, shows its publish and update dates, its
+ * reading time and its reviewer under the title, its featured products for sale as cards (where the text says [[products]], else after it)
  * and a link to its hub, and carries Article structured data.
  */
 new class extends Component
@@ -60,6 +60,7 @@ new class extends Component
                         'published' => $this->page->getPublishedAt(),
                         'modified' => $this->page->getUpdatedAt(),
                         'reviewer' => $this->page->getReviewer(),
+                        'minutes' => $this->page->readingMinutes(),
                         'image' => StructuredData::absolute(ArticleBody::firstImage($html)),
                     ]) : null,
                     StructuredData::breadcrumbs($trail),
@@ -94,6 +95,8 @@ new class extends Component
                     @if ($page->getPublishedAt())<span aria-hidden="true">·</span>@endif
                     <span>به‌روزرسانی: <time datetime="{{ $page->getUpdatedAt()->toAtomString() }}">@jalali($page->getUpdatedAt())</time></span>
                 @endif
+                @if ($page->getPublishedAt() || $page->getUpdatedAt())<span aria-hidden="true">·</span>@endif
+                <span>زمان مطالعه: {{ \App\Modules\Shared\Support\PersianDigits::toPersian($page->readingMinutes()) }} دقیقه</span>
             </p>
             @if ($page->getReviewer())
                 <p class="mt-1 flex items-center gap-1.5 text-sm text-ink-900">

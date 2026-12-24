@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 /**
  * Input for creating or updating a static page. The body is cleaned (PageHtml); title and SEO texts are plain text
  * with tags stripped (Blade escapes them when shown); the slug is lower-cased; empty SEO fields are null. The article
- * fields (publish date, reviewer, hub, products) are kept only for an article; a plain page has none.
+ * fields (publish date, reviewer, reading time, hub, products) are kept only for an article; a plain page has none.
  */
 final readonly class PageData
 {
@@ -28,6 +28,7 @@ final readonly class PageData
         public PageType $type = PageType::Page,
         public ?Carbon $publishedAt = null,
         public ?string $reviewer = null,
+        public ?int $readingMinutes = null,
         public ?PageHubType $hubType = null,
         public ?int $hubId = null,
         /** @var list<int> */
@@ -58,6 +59,7 @@ final readonly class PageData
             type: $type,
             publishedAt: $isArticle && filled($publishedAt) ? Carbon::parse($publishedAt) : null,
             reviewer: $isArticle ? $optional(Page::COLUMN_REVIEWER) : null,
+            readingMinutes: $isArticle && filled($data[Page::COLUMN_READING_MINUTES] ?? null) ? (int) $data[Page::COLUMN_READING_MINUTES] : null,
             hubType: $hubId ? $hubType : null,
             hubId: $hubId ?: null,
             productIds: $isArticle ? array_values(array_unique(array_map(intval(...), (array) ($data['products'] ?? [])))) : [],

@@ -36,6 +36,7 @@ final class SavePage
             ->setIsActive($data->isActive)
             ->setPublishedAt($publishedAt)
             ->setReviewer($data->reviewer)
+            ->setReadingMinutes($data->readingMinutes)
             ->setHubType($data->hubType)
             ->setHubId($data->hubId)
             ->setSeoTitle($data->seoTitle)
