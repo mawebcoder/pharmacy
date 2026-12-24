@@ -11,6 +11,7 @@ import priceRange from './components/price-range';
 import productGallery from './components/product-gallery';
 import recaptchaToken from './components/recaptcha';
 import recentlyViewed from './components/recently-viewed';
+import revealAlert from './components/reveal-alert';
 import searchHistory from './components/search-history';
 import slider from './components/slider';
 import swipeClose from './components/swipe-close';
@@ -27,6 +28,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.store('searchHistory', searchHistory);
     window.Alpine.store('recentlyViewed', recentlyViewed);
     window.Alpine.directive('swipe-close', swipeClose);
+    window.Alpine.directive('reveal-alert', revealAlert);
     window.Alpine.store('confirm', confirmDialog);
     window.Alpine.store('cartRemoval', cartRemoval);
     window.Alpine.store('installApp', installApp);

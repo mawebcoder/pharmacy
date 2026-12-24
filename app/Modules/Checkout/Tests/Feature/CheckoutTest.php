@@ -192,7 +192,41 @@ describe('the checkout page', function (): void {
         homeAddress($this->customer);
         $variant->setStockStatus(StockStatus::OutOfStock)->save();
 
-        livewire(CheckoutPage::class)->assertSee(['این کالاها دیگر قابل خرید نیستند:', 'شربت تمام‌شده', 'ابتدا سبد خرید را اصلاح کنید']);
+        livewire(CheckoutPage::class)
+            ->assertSee(['این کالاها دیگر قابل خرید نیستند:', 'شربت تمام‌شده', 'ابتدا سبد خرید را اصلاح کنید'])
+            ->assertSeeHtml('data-test="checkout-cart-link"');
+    });
+
+    it('brings the refusal on top into view and links back to the cart when an item sold out after the page opened', function (): void {
+        $this->actingAs($this->customer, 'customer');
+        $variant = checkoutSku(1_000_000, 'شربت تمام‌شده');
+        fillCart($this->customer, [$variant->getId() => 1]);
+        homeAddress($this->customer);
+        $page = livewire(CheckoutPage::class)->assertDontSeeHtml('data-test="checkout-cart-link"');
+        $variant->setStockStatus(StockStatus::OutOfStock)->save();
+
+        $page->call('pay')
+            ->assertReturned(false)
+            ->assertSet('noticeNeedsCart', true)
+            ->assertDispatched('reveal-alert')
+            ->assertSeeHtml(['data-test="checkout-notice"', 'data-test="checkout-cart-link"']);
+    });
+
+    it('brings a changed total into view without sending the customer back to the cart', function (): void {
+        $this->actingAs($this->customer, 'customer');
+        $variant = checkoutSku(1_000_000);
+        fillCart($this->customer, [$variant->getId() => 1]);
+        homeAddress($this->customer);
+        $page = livewire(CheckoutPage::class);
+        $variant->setPrice(1_200_000)->save();
+
+        $page->call('pay')
+            ->assertReturned(false)
+            ->assertSet('noticeNeedsCart', false)
+            ->assertDispatched('reveal-alert')
+            ->assertSeeHtml('data-test="checkout-notice"')
+            ->assertDontSeeHtml('data-test="checkout-cart-link"');
+        expect(Order::query()->count())->toBe(0);
     });
 
     it('only logs an applied coupon and works the discount out on the fly', function (): void {

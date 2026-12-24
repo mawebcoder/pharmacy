@@ -13,6 +13,9 @@ use App\Modules\Shared\Support\Toman;
  */
 final class CheckoutRefused extends BaseException
 {
+    /** Refusals the customer settles in the cart, so checkout offers a way back to it. */
+    private const array CART_ERROR_CODES = ['checkout_items_unavailable', 'checkout_flash_deal_ended', 'checkout_cart_empty'];
+
     public static function notEditable(): self
     {
         return new self('این سفارش دیگر قابل ویرایش نیست؛ فقط سفارش پرداخت‌نشده‌ای که مهلت پرداختش تمام نشده ویرایش می‌شود.', 'checkout_order_not_editable');
@@ -89,5 +92,13 @@ final class CheckoutRefused extends BaseException
     public static function closed(): self
     {
         return new self('فروش آنلاین هوتانا به‌زودی شروع می‌شود؛ فعلاً سفارشی ثبت نمی‌شود.', 'checkout_closed');
+    }
+
+    /**
+     * Whether the customer has to change the cart (remove a sold-out item, fix a deal's quantity) before paying.
+     */
+    public function needsCartUpdate(): bool
+    {
+        return in_array($this->errorCode(), self::CART_ERROR_CODES, true);
     }
 }
