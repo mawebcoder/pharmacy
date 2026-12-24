@@ -10,12 +10,12 @@
 Title and slug are suggestions for the admin in «صفحه‌های ثابت»; a slug change on a live page starts a 301.
 
 ## محتوای جدید
-{The full article (the draft, or the edited one after the user's yes to the editor), rendered as Markdown: opening, H2/H3, numbered citations
-[۱]، [۲، ۳], «محصولات مناسب در هوتانا» with `[[products]]` alone in its paragraph, «پرسش‌های رایج», the caution line,
-«منابع» as plain text. Path: research-{slug}/article.html (article.edited.html after the editor)}
+{The full article (the draft, or the edited one after the user's yes to the editor), rendered as Markdown: opening, H2/H3, «محصولات مناسب
+در هوتانا» with `[[products]]` alone in its paragraph, «پرسش‌های رایج», the caution line. No citation numbers,
+«منابع» or named sources (they are in A and the source map). Path: research-{slug}/article.html (article.edited.html after the editor)}
 
 ## تغییرات ویرایش (only after the editor ran)
-{From the editor: main edits, a few before → after, anything cut. Confirm no fact or citation number changed.}
+{From the editor: main edits, a few before → after, anything cut. Confirm no fact, number or link changed.}
 
 ## بررسی سئو
 | Rule | Result | Note |

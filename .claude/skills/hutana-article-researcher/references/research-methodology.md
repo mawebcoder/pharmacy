@@ -93,19 +93,16 @@ Keep `research-<slug>/sources.json` as you go, one object per source you used:
   (or fixes the ledger if you copied it wrong). When PubMed and Crossref give different years, use PubMed's year and
   note the other as the online-first year.
 
-## 5. Citations
+## 5. Source map (no citations in the article)
 
-- In the article: Persian numbers in brackets after the claim, before the full stop: «… کمک می‌کند [۲، ۵].» One
-  number per source, in order of first use in the final text. Renumber once, after writing (step 6) and before the
-  self-check: update the ledger's `n`, the citations and the claim table in `knowledge.md` together, then rerun
-  `verify --ledger`.
-- Cite every claim about an effect, a mechanism, a risk, a number or a comparison. Common knowledge («ضدآفتاب باید
-  هر روز زده شود» from a guideline) still gets its guideline.
-- In the article's «منابع» section (last, H2): one line per source, plain text, no links (the site's body links must be
-  site paths): `۱. Authors. Title. Journal or organisation. 2021. DOI: … / PMID: …`. Only the leading number is
-  Persian; the rest of the line is a Latin citation with Latin digits (the editor's script skips «منابع»).
-- In the research report: the same list with the DOI link (`https://doi.org/…`), the PubMed or page URL, the study
-  type and the access level.
-- Never cite a source you did not open this run. A review's own conclusion or stated rationale (for example a
+The published article names no source (owner, 2026-12-24): no «[۱]» numbers, no «منابع» list, no study, journal or
+organisation names. Each fact is written plainly; a finding can be described by what was measured and how big it was,
+without saying who published it.
+- Keep `research-<slug>/citations.md`: one row per claim in the article (its sentence, shortened), the ledger
+  numbers behind it and the evidence level. Every claim about an effect, a mechanism, a risk, a number or a comparison
+  has a row; common knowledge from a guideline still gets its guideline.
+- In the research report: the full reference list with the DOI link (`https://doi.org/…`), the PubMed or page URL,
+  the study type and the access level, then the source map.
+- Never rely on a source you did not open this run. A review's own conclusion or stated rationale (for example a
   proposed mechanism) can be cited as the review's view, at level C; a single study it reports in passing is cited only
   if you opened that study too.

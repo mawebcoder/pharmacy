@@ -25,10 +25,10 @@ Grade every claim the article will make:
 
 | Level | Meaning | How the article says it |
 |---|---|---|
-| **A, established** | Consistent SR/MA or guideline recommendation | Plain statement with citation: «… کمک می‌کند [۱].» |
-| **B, promising** | One good RCT or consistent smaller trials | «در چند مطالعهٔ کوچک … دیده شده است [۲، ۳]؛ هنوز پژوهش‌های بزرگ‌تری لازم است.» |
-| **C, preliminary** | Lab, animal, pilot, observational only | «شواهد اولیه … نشان می‌دهد؛ این نتایج هنوز در انسان تأیید نشده است [۴].» |
-| **D, unsupported** | No evidence, or evidence against | Only as a misconception: «این باور رایج است، اما شواهدی آن را تأیید نمی‌کند [۵].» |
+| **A, established** | Consistent SR/MA or guideline recommendation | Plain statement: «… کمک می‌کند.» |
+| **B, promising** | One good RCT or consistent smaller trials | «در چند مطالعهٔ کوچک … دیده شده است؛ هنوز پژوهش‌های بزرگ‌تری لازم است.» |
+| **C, preliminary** | Lab, animal, pilot, observational only | «شواهد اولیه … نشان می‌دهد؛ این نتایج هنوز در انسان تأیید نشده است.» |
+| **D, unsupported** | No evidence, or evidence against | Only as a misconception: «این باور رایج است، اما شواهدی آن را تأیید نمی‌کند.» |
 | **Conflicting** | Good studies disagree | Say both and why they may differ (dose, population, design). |
 
 Keep the claim table (`C1…Cn`: claim, level, sources, note) in `knowledge.md`; the research report shows it.
