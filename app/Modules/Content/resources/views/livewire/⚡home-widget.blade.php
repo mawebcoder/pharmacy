@@ -56,7 +56,7 @@ new class extends Component
     {
         return match (HomeWidgetType::tryFrom($this->type)) {
             HomeWidgetType::Slider, HomeWidgetType::Banner => 'aspect-[2/1] md:aspect-[13/4]',
-            HomeWidgetType::Collection, HomeWidgetType::FlashDeal => 'h-[330px] md:h-[368px]',
+            HomeWidgetType::Collection, HomeWidgetType::FlashDeal, HomeWidgetType::RecentlyViewed => 'h-[330px] md:h-[368px]',
             HomeWidgetType::Brands, HomeWidgetType::Categories => 'h-[180px] xl:h-[196px]',
             HomeWidgetType::Trust => 'h-[86px] md:h-[102px] xl:h-[94px]',
             HomeWidgetType::Tags, null => 'h-[104px]',

@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * What each home widget shows now (roadmap D3.6, S14). A widget is shown only with at least one item (owner,
  * 2026-11-07): a slider needs a visible banner, a collection rail an in-stock product of a visible collection, and
  * brands, categories and tags an active item, a flash deal row a live deal (S28). The trust block has no items and is
- * always shown.
+ * always shown; so has «بازدیدهای اخیر», whose products the browser sends (catalog RecentlyViewed).
  */
 final readonly class HomeWidgetItems
 {
@@ -49,7 +49,7 @@ final readonly class HomeWidgetItems
     }
 
     /**
-     * At most 6 items in order, or null for a widget without items (trust).
+     * At most 6 items in order, or null for a widget without items (trust, recently viewed).
      *
      * @return Collection<int, Model>|null
      */
@@ -63,7 +63,7 @@ final readonly class HomeWidgetItems
             HomeWidgetType::Brands => $this->homeItems->brands($widget->getItemIds()),
             HomeWidgetType::Categories => $this->homeItems->categories($widget->getItemIds()),
             HomeWidgetType::Tags => $this->homeItems->tags($widget->getItemIds()),
-            HomeWidgetType::Trust => null,
+            HomeWidgetType::Trust, HomeWidgetType::RecentlyViewed => null,
             HomeWidgetType::FlashDeal => $this->flashDeals->live(HomeWidgetType::MAX_ITEMS),
         };
 
