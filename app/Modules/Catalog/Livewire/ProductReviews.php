@@ -19,10 +19,12 @@ use Livewire\Component;
 use TallStackUi\Traits\Interactions;
 
 /**
- * «نظرات» on the product page (owner, 2026-12-24): the approved comments, newest first, 10 at a time, each with the
- * customer's full name, «خریدار این محصول» when they bought it, the date in words («دوم آبان ۱۴۰۵»), «این نظر برایم
- * مفید بود» with its count, and the admin's answer («پاسخ هوتانا») under it. Customers cannot answer each other. A
- * signed-in customer writes a comment that waits for approval; a guest is sent to sign in and comes back here.
+ * «نظرات کاربران» on the product page (owner, 2026-12-24): each approved comment shows the customer's full name,
+ * «خریدار این محصول» when they bought it, the date in words («دوم آبان ۱۴۰۵»), «این نظر برایم مفید بود» with its count,
+ * and the admin's answer («پاسخ هوتانا»). Customers cannot answer each other. Its own section under the tabs (owner,
+ * 2026-12-25), the same on phones and desktops: a slider of the 5 newest comments, and «مشاهده همه» opens a modal with all
+ * of them, 10 at a time, and the form. A signed-in customer writes a comment that waits for approval; a guest is sent
+ * to sign in and comes back to the form.
  */
 final class ProductReviews extends Component
 {
@@ -30,6 +32,8 @@ final class ProductReviews extends Component
     use ThrottlesForms;
 
     public const int PER_PAGE = 10;
+
+    public const int SLIDER_COUNT = 5;
 
     #[Locked]
     public int $productId;
@@ -39,6 +43,17 @@ final class ProductReviews extends Component
     public int $limit = self::PER_PAGE;
 
     public bool $sent = false;
+
+    /**
+     * Whether the modal with every comment and the form is open.
+     */
+    public bool $showAll = false;
+
+    public function openAll(): void
+    {
+        $this->limit = self::PER_PAGE;
+        $this->showAll = true;
+    }
 
     public function submit(SubmitProductReview $submitReview): void
     {
@@ -68,7 +83,13 @@ final class ProductReviews extends Component
         $this->sent = true;
     }
 
-    public function toggleHelpful(int $reviewId, ToggleReviewHelpful $toggleHelpful): void
+    /**
+     * Returns the viewer's vote and the new count for the slider's cards, which keep them in Alpine (Swiper's slides are
+     * not re-rendered), or null when nothing changed.
+     *
+     * @return array{voted: bool, count: int}|null
+     */
+    public function toggleHelpful(int $reviewId, ToggleReviewHelpful $toggleHelpful): ?array
     {
         $customerId = $this->customerId();
 
@@ -79,14 +100,18 @@ final class ProductReviews extends Component
                 ->cancel('نه')
                 ->send();
 
-            return;
+            return null;
         }
 
         try {
-            $_ = $toggleHelpful($customerId, $reviewId);
+            $voted = $toggleHelpful($customerId, $reviewId);
         } catch (ProductReviewRefused $refused) {
             $this->toast()->warning($refused->getMessage())->send();
+
+            return null;
         }
+
+        return ['voted' => $voted, 'count' => (int) ProductReview::query()->whereKey($reviewId)->value(ProductReview::COLUMN_HELPFUL_COUNT)];
     }
 
     public function showMore(): void
@@ -121,7 +146,8 @@ final class ProductReviews extends Component
 
         return view('catalog::livewire.product-reviews', [
             'total' => $reviews->count($this->productId),
-            'cards' => $reviews->cards($this->productId, $customerId, $this->limit),
+            'sliderCards' => $reviews->cards($this->productId, $customerId, self::SLIDER_COUNT),
+            'cards' => $this->showAll ? $reviews->cards($this->productId, $customerId, $this->limit) : [],
             'signedIn' => $customerId !== null,
             'hasPending' => $customerId !== null && ! $this->sent && $reviews->hasPending($this->productId, $customerId),
             'maxLength' => StoreProductReviewRequest::MAX_LENGTH,
