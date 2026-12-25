@@ -16,6 +16,11 @@ use Illuminate\Foundation\Queue\Queueable;
  * and the webhook did not arrive. Runs every minute, well inside the 20 minutes Zibal holds a lazy payment before
  * returning it, and sends each pending payment through HandlePaymentCallback, so inquiry, the amount and invoice
  * checks, locking, the one-paid-payment rule and OrderPaid all hold. Payments still waiting stay pending.
+ *
+ * It is also how the system gives money back by itself (owner, 2026-12-25): a pending payment past its window, or a
+ * second payment of an order already paid, is closed only after Zibal is asked, and refunded when Zibal verified it
+ * (our transaction rolled back after verify); when Zibal cannot be asked or refuses the refund, it stays pending and is
+ * tried again the next minute. ExpireStalePayments leaves Zibal's payments to this job.
  */
 final class ReconcileZibalPayments implements ShouldQueue
 {

@@ -34,6 +34,19 @@ final class ZibalRequestFailed extends RuntimeException
         return new self(null, 'کد پذیرنده زیبال تنظیم نشده است (ZIBAL_MERCHANT).');
     }
 
+    public static function refundNotConfigured(): self
+    {
+        return new self(null, 'استرداد زیبال تنظیم نشده است (ZIBAL_API_TOKEN و ZIBAL_REFUND_ACCOUNT_ID).');
+    }
+
+    /**
+     * Zibal refused a refund; its refund codes are not the payment API's, so zibalResult stays null.
+     */
+    public static function refundRefused(int $result, ?string $message): self
+    {
+        return new self(null, 'زیبال استرداد را نپذیرفت (کد '.$result.($message !== null && $message !== '' ? '، '.$message : '').').');
+    }
+
     /**
      * Zibal's own test merchant («zibal») takes no real money, so production never uses it.
      */

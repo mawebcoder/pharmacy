@@ -54,6 +54,10 @@ final class Payment extends Model
 
     public const string COLUMN_FAILURE_REASON = 'failure_reason';
 
+    public const string COLUMN_GATEWAY_REFUND_ID = 'gateway_refund_id';
+
+    public const string COLUMN_GATEWAY_REFUNDED_AT = 'gateway_refunded_at';
+
     public const string COLUMN_VERIFIED_AT = 'verified_at';
 
     public const string COLUMN_FAILED_AT = 'failed_at';
@@ -353,6 +357,27 @@ final class Payment extends Model
         return $this->setAttribute(self::COLUMN_FAILURE_REASON, $failureReason);
     }
 
+    /**
+     * The gateway's refund id when the system sent this payment's money back (owner, 2026-12-25), «reversed» when the
+     * bank reversed it instead; null when nothing had to be sent back.
+     */
+    public function getGatewayRefundId(): ?string
+    {
+        $value = $this->getAttribute(self::COLUMN_GATEWAY_REFUND_ID);
+
+        return $value === null ? null : (string) $value;
+    }
+
+    public function setGatewayRefundId(?string $gatewayRefundId): static
+    {
+        return $this->setAttribute(self::COLUMN_GATEWAY_REFUND_ID, $gatewayRefundId);
+    }
+
+    public function setGatewayRefundedAt(?Carbon $gatewayRefundedAt): static
+    {
+        return $this->setAttribute(self::COLUMN_GATEWAY_REFUNDED_AT, $gatewayRefundedAt);
+    }
+
     public function setVerifiedAt(?Carbon $verifiedAt): static
     {
         return $this->setAttribute(self::COLUMN_VERIFIED_AT, $verifiedAt);
@@ -395,6 +420,7 @@ final class Payment extends Model
             self::COLUMN_EXPIRES_AT => 'datetime',
             self::COLUMN_VERIFIED_AT => 'datetime',
             self::COLUMN_FAILED_AT => 'datetime',
+            self::COLUMN_GATEWAY_REFUNDED_AT => 'datetime',
         ];
     }
 }

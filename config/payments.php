@@ -58,5 +58,15 @@ return [
         // «payments.callback» route.
         'callback_url' => env('ZIBAL_CALLBACK_URL'),
         'timeout_seconds' => (int) env('ZIBAL_TIMEOUT_SECONDS', 15),
+        // Zibal's platform API (help.zibal.ir/platform), for refunds: a payment Zibal verified that the order must not
+        // keep (a second payment, or one past its window) is sent back by the system (owner, 2026-12-25). Needs an
+        // API token with refund access, the server's IP registered in Zibal's panel and the connected corporate
+        // banking account («بانکداری شرکتی») the refund is paid from.
+        // Off until Zibal's refund API is set up (owner, 2026-12-25): a verified payment the order must not keep is
+        // then only logged and closed, not refunded.
+        'refund_enabled' => (bool) env('ZIBAL_REFUND_ENABLED', false),
+        'api_base_url' => env('ZIBAL_API_BASE_URL', 'https://api.zibal.ir'),
+        'api_token' => env('ZIBAL_API_TOKEN'),
+        'refund_account_id' => env('ZIBAL_REFUND_ACCOUNT_ID'),
     ],
 ];

@@ -42,9 +42,12 @@ final class PaymentsServiceProvider extends ModuleServiceProvider
             'base_url' => (string) config('payments.zibal.base_url'),
             'timeout_seconds' => (int) config('payments.zibal.timeout_seconds'),
             'production' => $app->isProduction(),
+            'api_base_url' => (string) config('payments.zibal.api_base_url'),
+            'api_token' => config('payments.zibal.api_token'),
+            'refund_account_id' => config('payments.zibal.refund_account_id'),
         ]));
 
-        $this->app->scoped(ZibalGateway::class, fn (Application $app): ZibalGateway => new ZibalGateway($app->make(ZibalClient::class), config('payments.zibal.callback_url')));
+        $this->app->scoped(ZibalGateway::class, fn (Application $app): ZibalGateway => new ZibalGateway($app->make(ZibalClient::class), config('payments.zibal.callback_url'), (bool) config('payments.zibal.refund_enabled')));
 
         // The gateway from config/payments.php: «zibal», «zarinpal», or «fake» for local and staging.
         $this->app->bind(PaymentGateway::class, fn (Application $app): PaymentGateway => match (config('payments.gateway')) {

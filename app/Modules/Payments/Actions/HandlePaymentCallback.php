@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Payments\Actions;
 
+use App\Modules\Orders\Queries\OrderDifferenceDue;
 use App\Modules\Orders\Queries\OrderLock;
 use App\Modules\Payments\Contracts\PaymentGateway;
+use App\Modules\Payments\Contracts\ReturnsPayments;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Enums\PaymentKind;
 use App\Modules\Payments\Events\DifferencePaymentSucceeded;
@@ -19,22 +21,38 @@ use Illuminate\Support\Facades\DB;
 /**
  * The customer is back from the gateway (roadmap D7.2, D7.5). The order's attempts are locked together and this one is
  * verified with the gateway; a verified one becomes paid and PaymentSucceeded is sent (once, even if the callback
- * repeats); otherwise it fails and the order stays payable until it expires. An order has at most one successful
- * payment (owner, 2026-11-15): when another attempt is already paid this one is not verified, so the gateway returns
- * the money, and it is marked failed. Returns the order id, or null for an unknown authority.
+ * repeats); otherwise it fails and the order stays payable until it expires. Returns the order id, or null for an
+ * unknown authority.
+ *
+ * Before verifying, three checks (owner, 2026-12-25), the same for the customer's return, Zibal's webhook,
+ * reconciliation and an admin's recheck: the payment is still pending, its window has not passed, and the order does
+ * not already have it: an order payment when another order payment is paid (owner, 2026-11-15), a difference payment
+ * when the order no longer owes its amount. A payment that fails a check is never verified and its money goes back to
+ * the card by the system, never an admin: the gateway returns an unverified payment by itself (Zibal after 20
+ * minutes), and one the gateway did verify (our transaction rolled back after verify) is refunded through it
+ * (ReturnsPayments). When the gateway cannot be asked the payment stays pending, and reconciliation, every minute,
+ * tries again.
  *
  * The customer's return, Zibal's webhook, reconciliation and an admin's inquiry can arrive together (owner,
- * 2026-12-18), so each authority is settled under an idempotency lock: the second caller waits for the first and then
- * finds the payment settled, and the gateway is never asked to verify one payment twice at once. A caller that cannot
- * get the lock in time leaves the payment as it is for the holder to settle. The authority is «Authority» (Zarinpal,
- * the fake gateway) or «trackId» (Zibal).
+ * 2026-12-18), so an order's payments are settled one at a time under an idempotency lock on the order (owner,
+ * 2026-12-25): a second caller waits for the first and then finds the payment settled, two payments of one order are
+ * never verified at once, and the gateway is never asked to verify one payment twice at once. A caller that cannot get
+ * the lock in time leaves the payment as it is for the holder or reconciliation to settle. The authority is
+ * «Authority» (Zarinpal, the fake gateway) or «trackId» (Zibal).
  *
  * The gateways take no deadline with a request (owner, 2026-12-18), so the deadline is kept here: a payment whose
- * window has passed is expired, never verified, and the gateway returns the money to the card.
+ * window has passed is expired, never verified.
  */
 final readonly class HandlePaymentCallback
 {
-    public const string ALREADY_PAID = 'سفارش قبلاً پرداخت شده است.';
+    public const string ALREADY_PAID = 'این سفارش قبلاً پرداخت شده است؛ مبلغ این پرداخت خودکار به کارت شما برمی‌گردد.';
+
+    public const string DIFFERENCE_ALREADY_PAID = 'مابه‌التفاوت این سفارش قبلاً پرداخت شده است؛ مبلغ این پرداخت خودکار به کارت شما برمی‌گردد.';
+
+    /**
+     * Sent with a refund of a payment that came back after its window, so it is not the customer's message.
+     */
+    private const string EXPIRED = 'مهلت پرداخت سفارش گذشته بود.';
 
     /**
      * How long one settlement may hold an authority's lock, and how long another caller waits for it (seconds).
@@ -46,6 +64,7 @@ final readonly class HandlePaymentCallback
     public function __construct(
         private PaymentGateway $gateway,
         private OrderLock $orderLock,
+        private OrderDifferenceDue $differenceDue,
     ) {}
 
     /**
@@ -67,7 +86,7 @@ final readonly class HandlePaymentCallback
         }
 
         try {
-            return Cache::lock('payment-settle:'.$authority, self::LOCK_SECONDS)
+            return Cache::lock('payment-settle:order:'.$orderId, self::LOCK_SECONDS)
                 ->block(self::LOCK_WAIT_SECONDS, fn (): int => $this->settle($authority, $query, (int) $orderId));
         } catch (LockTimeoutException) {
             return (int) $orderId;
@@ -94,20 +113,18 @@ final readonly class HandlePaymentCallback
             }
 
             if (! $payment->getExpiresAt()->isFuture()) {
-                $payment->setStatus(PaymentAttemptStatus::Expired)->save();
-
-                return $payment->getOrderId();
+                return $this->refuse($payment, PaymentAttemptStatus::Expired, self::EXPIRED);
             }
 
             // One paid order payment per order; a difference after an edit is paid on its own (owner, 2026-11-19).
             if ($payment->getKind() === PaymentKind::Order
                 && $attempts->contains(fn (Payment $attempt): bool => $attempt->getKind() === PaymentKind::Order && $attempt->getStatus() === PaymentAttemptStatus::Paid)) {
-                $payment->setStatus(PaymentAttemptStatus::Failed)
-                    ->setFailureReason(self::ALREADY_PAID)
-                    ->setFailedAt(now())
-                    ->save();
+                return $this->refuse($payment, PaymentAttemptStatus::Failed, self::ALREADY_PAID);
+            }
 
-                return $payment->getOrderId();
+            // A difference is kept only while the order still owes it: a second payment of it goes back.
+            if ($payment->getKind() === PaymentKind::Difference && $this->differenceDue->of($orderId) < $payment->getAmount()) {
+                return $this->refuse($payment, PaymentAttemptStatus::Failed, self::DIFFERENCE_ALREADY_PAID);
             }
 
             try {
@@ -134,10 +151,38 @@ final readonly class HandlePaymentCallback
                 $payment->setStatus(PaymentAttemptStatus::Failed)
                     ->setFailureReason($verification->failureReason)
                     ->setFailedAt(now())
+                    ->setGatewayRefundId($verification->gatewayRefundId)
+                    ->setGatewayRefundedAt($verification->gatewayRefundId === null ? null : now())
                     ->save();
             }
 
             return $payment->getOrderId();
         });
+    }
+
+    /**
+     * Closes a payment the order must not keep, never verified, after making sure its money goes back to the card:
+     * when the gateway cannot be asked or the refund cannot be sent now, the payment stays pending and reconciliation
+     * tries again.
+     */
+    private function refuse(Payment $payment, PaymentAttemptStatus $status, string $reason): int
+    {
+        try {
+            $refundId = $this->gateway instanceof ReturnsPayments ? $this->gateway->giveBack($payment, $reason) : null;
+        } catch (GatewayUnavailable) {
+            return $payment->getOrderId();
+        }
+
+        $payment->setStatus($status)
+            ->setGatewayRefundId($refundId)
+            ->setGatewayRefundedAt($refundId === null ? null : now());
+
+        if ($status === PaymentAttemptStatus::Failed) {
+            $payment->setFailureReason($reason)->setFailedAt(now());
+        }
+
+        $payment->save();
+
+        return $payment->getOrderId();
     }
 }

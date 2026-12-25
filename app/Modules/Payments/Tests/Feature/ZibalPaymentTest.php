@@ -8,9 +8,12 @@ use App\Modules\Payments\Actions\OpenPaymentLink;
 use App\Modules\Payments\Contracts\PaymentGateway;
 use App\Modules\Payments\Data\PaymentRequestData;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
+use App\Modules\Payments\Enums\PaymentKind;
+use App\Modules\Payments\Events\DifferencePaymentSucceeded;
 use App\Modules\Payments\Events\PaymentSucceeded;
 use App\Modules\Payments\Exceptions\GatewayUnavailable;
 use App\Modules\Payments\Gateways\Zibal\ZibalGateway;
+use App\Modules\Payments\Jobs\ExpireStalePayments;
 use App\Modules\Payments\Jobs\ReconcileZibalPayments;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\System\Models\IntegrationLog;
@@ -33,6 +36,10 @@ beforeEach(function (): void {
         'payments.zibal.merchant' => ZIBAL_MERCHANT,
         'payments.zibal.base_url' => 'https://gateway.zibal.test',
         'payments.zibal.callback_url' => 'https://hutana.test/payment/callback',
+        'payments.zibal.refund_enabled' => true,
+        'payments.zibal.api_base_url' => 'https://api.zibal.test',
+        'payments.zibal.api_token' => 'zibal-api-token',
+        'payments.zibal.refund_account_id' => 'corporate-account-1',
     ]);
 });
 
@@ -259,16 +266,17 @@ describe('the customer coming back', function (): void {
         'server IP not registered' => [['result' => 115, 'message' => 'ip'], 200],
     ]);
 
-    it('expires a payment that comes back after its window without asking Zibal, so Zibal returns the money', function (): void {
+    it('expires a payment that comes back after its window without verifying it, so Zibal returns the money', function (): void {
         Event::fake([PaymentSucceeded::class]);
-        Http::fake();
+        Http::fake(['gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(2))]);
         $payment = pendingZibalPayment('1008');
         $this->travel((int) config('payments.pending_expiry_minutes') + 1)->minutes();
 
         $_ = app(HandlePaymentCallback::class)(['trackId' => '1008']);
 
-        expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Expired);
-        Http::assertNothingSent();
+        expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Expired)
+            ->and($payment->getGatewayRefundId())->toBeNull();
+        Http::assertSentCount(1); // inquiry only: no verify, no refund
         Event::assertNotDispatched(PaymentSucceeded::class);
     });
 });
@@ -345,3 +353,162 @@ describe('reconciliation', function (): void {
         Http::assertNothingSent();
     });
 });
+
+describe('giving money back by itself', function (): void {
+    it('never verifies a second payment of an order already paid, so Zibal returns it, and tells the customer', function (): void {
+        Http::fake(['gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(2))]);
+        $second = secondZibalPayment('4001');
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4001']);
+
+        expect($second->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Failed)
+            ->getFailureReason()->toBe(HandlePaymentCallback::ALREADY_PAID)
+            ->getGatewayRefundId()->toBeNull();
+        Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), '/verify') || str_contains($request->url(), 'refund'));
+    });
+
+    it('refunds through Zibal a second payment Zibal already verified', function (): void {
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(1)),
+            'api.zibal.test/v1/account/refund' => Http::response(['status' => true, 'result' => 1, 'message' => 'موفق', 'data' => ['refundId' => '188420']]),
+        ]);
+        $second = secondZibalPayment('4002');
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4002']);
+
+        expect($second->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Failed)
+            ->getFailureReason()->toBe(HandlePaymentCallback::ALREADY_PAID)
+            ->getGatewayRefundId()->toBe('188420')
+            ->and(Payment::query()->where(Payment::COLUMN_STATUS, PaymentAttemptStatus::Paid)->count())->toBe(1);
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.zibal.test/v1/account/refund'
+            && $request->hasHeader('Authorization', 'Bearer zibal-api-token')
+            && $request['accountId'] === 'corporate-account-1'
+            && $request['trackId'] === 4002
+            && $request['tryReverse'] === true
+            && ! isset($request['amount']));
+    });
+
+    it('closes a verified second payment without refunding it while automatic refunds are off', function (): void {
+        config(['payments.zibal.refund_enabled' => false]);
+        Http::fake(['gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(1))]);
+        $second = secondZibalPayment('4009');
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4009']);
+
+        expect($second->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Failed)
+            ->getGatewayRefundId()->toBeNull();
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'refund'));
+    });
+
+    it('refunds through Zibal a payment it verified that came back after its window', function (): void {
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(1)),
+            'api.zibal.test/v1/account/refund' => Http::response(['status' => true, 'result' => 1, 'message' => 'موفق', 'data' => ['reversed' => true]]),
+        ]);
+        $payment = pendingZibalPayment('4003');
+        $this->travel((int) config('payments.pending_expiry_minutes') + 1)->minutes();
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4003']);
+
+        expect($payment->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Expired)
+            ->getGatewayRefundId()->toBe('reversed');
+    });
+
+    it('takes Zibal\'s «already refunded» or «in progress» as sent, so asking again never refunds twice', function (int $code): void {
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(1)),
+            'api.zibal.test/v1/account/refund' => Http::response(['result' => $code, 'message' => 'refund exists'], 400),
+        ]);
+        $second = secondZibalPayment('4004');
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4004']);
+
+        expect($second->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Failed)
+            ->getGatewayRefundId()->toBe('requested');
+    })->with(['in progress' => 3, 'already refunded' => 4]);
+
+    it('keeps a verified second payment pending for the next reconciliation when the refund cannot be sent now', function (array $settings, mixed $answer, int $httpStatus): void {
+        config($settings);
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(1)),
+            'api.zibal.test/*' => Http::response($answer, $httpStatus),
+        ]);
+        $second = secondZibalPayment('4005');
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4005']);
+
+        expect($second->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Pending)
+            ->getGatewayRefundId()->toBeNull();
+    })->with([
+        'not configured' => [['payments.zibal.api_token' => null], [], 200],
+        'not enough balance' => [[], ['result' => 9, 'message' => 'balance'], 400],
+        'down' => [[], 'Bad Gateway', 502],
+    ]);
+
+    it('never verifies a second payment of a difference the order no longer owes', function (): void {
+        Event::fake([DifferencePaymentSucceeded::class]);
+        Http::fake(['gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(2))]);
+        $payment = pendingZibalPayment('4006');
+        Order::query()->whereKey($payment->getOrderId())->update([Order::COLUMN_DIFFERENCE_DUE => 0]);
+        $payment->setKind(PaymentKind::Difference)->save();
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4006']);
+
+        expect($payment->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Failed)
+            ->getFailureReason()->toBe(HandlePaymentCallback::DIFFERENCE_ALREADY_PAID);
+        Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), '/verify'));
+        Event::assertNotDispatched(DifferencePaymentSucceeded::class);
+    });
+
+    it('verifies a difference payment while the order still owes it', function (): void {
+        Event::fake([DifferencePaymentSucceeded::class]);
+        Http::fake([
+            'gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(2)),
+            'gateway.zibal.test/verify' => Http::response(zibalVerified()),
+        ]);
+        $payment = pendingZibalPayment('4007');
+        Order::query()->whereKey($payment->getOrderId())->update([Order::COLUMN_DIFFERENCE_DUE => 2_300_000]);
+        $payment->setKind(PaymentKind::Difference)->save();
+
+        $_ = app(HandlePaymentCallback::class)(['trackId' => '4007']);
+
+        expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Paid);
+        Event::assertDispatchedTimes(DifferencePaymentSucceeded::class, 1);
+    });
+
+    it('leaves expiring Zibal\'s payments to reconciliation, which asks Zibal first', function (): void {
+        Http::fake(['gateway.zibal.test/v1/inquiry' => Http::response(zibalInquiry(1))]);
+        Http::fake(['api.zibal.test/v1/account/refund' => Http::response(['status' => true, 'result' => 1, 'message' => 'موفق', 'data' => ['refundId' => '9']])]);
+        $payment = pendingZibalPayment('4008');
+        $this->travel((int) config('payments.pending_expiry_minutes') + 1)->minutes();
+
+        (new ExpireStalePayments)->handle();
+
+        expect($payment->refresh()->getStatus())->toBe(PaymentAttemptStatus::Pending);
+
+        (new ReconcileZibalPayments)->handle(app(HandlePaymentCallback::class));
+
+        expect($payment->refresh())
+            ->getStatus()->toBe(PaymentAttemptStatus::Expired)
+            ->getGatewayRefundId()->toBe('9');
+    });
+});
+
+/**
+ * A pending Zibal payment of an order another order payment has already paid, as from a second tab.
+ */
+function secondZibalPayment(string $trackId): Payment
+{
+    $second = pendingZibalPayment($trackId);
+    $first = $second->replicate()->setAuthority('paid-'.$trackId)->setInvoiceNumber(null)->setStatus(PaymentAttemptStatus::Paid);
+    $first->save();
+
+    return $second;
+}

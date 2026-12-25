@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Payments\Gateways\Zibal;
 
 use App\Modules\Payments\Contracts\PaymentGateway;
+use App\Modules\Payments\Contracts\ReturnsPayments;
 use App\Modules\Payments\Data\PaymentLinkData;
 use App\Modules\Payments\Data\PaymentRequestData;
 use App\Modules\Payments\Data\PaymentVerificationData;
@@ -23,8 +24,14 @@ use Illuminate\Support\Str;
  * customer has paid and we have not verified yet. A payment that fails a check is never verified, so Zibal returns the money to the card
  * after 20 minutes. When Zibal cannot be reached, or says the payment is still waiting, verify throws
  * GatewayUnavailable and the payment stays pending for ReconcileZibalPayments.
+ *
+ * A payment the order must not keep (owner, 2026-12-25) is given back: when Zibal never verified it nothing is sent
+ * and Zibal returns it after 20 minutes; when Zibal did verify it (our transaction rolled back after verify, or verify
+ * answered with another amount) it is refunded through Zibal's refund API, by the system and never an admin. The
+ * refund is behind payments.zibal.refund_enabled (ZIBAL_REFUND_ENABLED, off by default): while it is off such a
+ * payment is logged and closed without a refund.
  */
-final readonly class ZibalGateway implements PaymentGateway
+final readonly class ZibalGateway implements PaymentGateway, ReturnsPayments
 {
     public const string NAME = 'zibal';
 
@@ -37,6 +44,7 @@ final readonly class ZibalGateway implements PaymentGateway
     public function __construct(
         private ZibalClient $client,
         private ?string $callbackUrl,
+        private bool $refundEnabled = false,
     ) {}
 
     public function name(): string
@@ -101,6 +109,35 @@ final readonly class ZibalGateway implements PaymentGateway
     }
 
     /**
+     * Asks Zibal whether it verified the payment, and refunds it when it did.
+     */
+    public function giveBack(Payment $payment, string $reason): ?string
+    {
+        try {
+            $inquiry = $this->client->inquiry($payment->getAuthority());
+        } catch (ZibalRequestFailed $failed) {
+            if ($failed->zibalResult === null || ZibalResult::isOurs($failed->zibalResult)) {
+                throw GatewayUnavailable::because($failed->getMessage(), $failed);
+            }
+
+            // Zibal does not know the payment (e.g. an invalid trackId): it holds no money of it.
+            return null;
+        }
+
+        if ($inquiry['status'] !== ZibalStatus::Verified->value) {
+            return null;
+        }
+
+        if (! $this->refundEnabled) {
+            Log::critical('Zibal verified a payment the order did not keep; automatic refund is off (ZIBAL_REFUND_ENABLED).', ['payment_id' => $payment->getId(), 'reason' => $reason]);
+
+            return null;
+        }
+
+        return $this->refund($payment, $reason);
+    }
+
+    /**
      * Zibal's own report on a payment, for «استعلام از زیبال» on the admin order page.
      *
      * @return array{status: int, psp_paid: bool, amount: int, order_id: string|null, ref_number: string|null, card_number: string|null, wage: int|null}
@@ -137,14 +174,39 @@ final readonly class ZibalGateway implements PaymentGateway
             return $this->paid($inquiry);
         }
 
-        // Inquiry said the amount was right; if verify disagrees the money is taken, so it is kept for an admin to refund.
+        // Inquiry said the amount was right; if verify disagrees the money is taken, so it is refunded right away.
         if ($verified['amount'] !== $payment->getAmount() || $verified['status'] !== ZibalStatus::Verified->value) {
             Log::critical('Zibal verified a payment with another amount or status.', ['payment_id' => $payment->getId(), 'amount' => $verified['amount'], 'status' => $verified['status']]);
 
-            return new PaymentVerificationData(paid: false, failureReason: self::AMOUNT_MISMATCH);
+            try {
+                $refundId = $this->refundEnabled ? $this->refund($payment, self::AMOUNT_MISMATCH) : null;
+            } catch (GatewayUnavailable $unavailable) {
+                Log::critical('Zibal refund of a mismatched payment failed.', ['payment_id' => $payment->getId(), 'reason' => $unavailable->getMessage()]);
+                $refundId = null;
+            }
+
+            return new PaymentVerificationData(paid: false, failureReason: self::AMOUNT_MISMATCH, gatewayRefundId: $refundId);
         }
 
         return $this->paid([...$verified, 'wage' => $verified['wage'] ?? $inquiry['wage']]);
+    }
+
+    /**
+     * @throws GatewayUnavailable
+     */
+    private function refund(Payment $payment, string $reason): string
+    {
+        try {
+            $refundId = $this->client->refund($payment->getAuthority(), Str::limit($reason, 200, ''));
+        } catch (ZibalRequestFailed $failed) {
+            Log::error('Zibal refund failed; tried again by reconciliation.', ['payment_id' => $payment->getId(), 'reason' => $failed->getMessage()]);
+
+            throw GatewayUnavailable::because($failed->getMessage(), $failed);
+        }
+
+        Log::info('Zibal refunded a payment the order did not keep.', ['payment_id' => $payment->getId(), 'refund_id' => $refundId]);
+
+        return $refundId;
     }
 
     /**
