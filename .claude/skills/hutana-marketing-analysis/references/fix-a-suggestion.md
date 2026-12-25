@@ -112,6 +112,7 @@ Every suggestion a skill saves (`marketing_save_suggestions`) has a skill as its
 | Trust and service work outside the code: trust texts an admin writes, review requests, packaging and service practices | `hutana-marketing-psychology` |
 | Sales campaigns, SMS an admin sends from the panel, restock order and other sales operations | `hutana-sales-growth` |
 | Prices, discounts, haraj, flash deal depth, coupons, the free-shipping threshold, bundle prices (the admin applies them in the price form) | `hutana-pricing-strategy` |
+| Entertaining formats an admin runs: short videos, live sessions, UGC challenges, unboxing notes, sample programs (the admin gets the content brief) | `hutana-entertaining-marketing` |
 
 Pick the most specific row; when a suggestion needs two kinds of work, split it into two suggestions. `manual` is only
 on old suggestions saved before 2026-12-17; in fix mode, reassign one to its related skill when you meet it (after the user's yes).

@@ -38,6 +38,7 @@ enum MarketingSuggestionFixer: string implements HasLabel
     case MarketingPsychology = 'hutana-marketing-psychology';
     case SalesGrowth = 'hutana-sales-growth';
     case PricingStrategy = 'hutana-pricing-strategy';
+    case EntertainingMarketing = 'hutana-entertaining-marketing';
     case Manual = 'manual';
 
     /**
@@ -101,6 +102,7 @@ enum MarketingSuggestionFixer: string implements HasLabel
             self::MarketingPsychology => 'اعتمادسازی و کارهای بیرون از کد، مثل متن‌های اعتماد که مدیر می‌نویسد، درخواست نظر پس از تحویل و بسته‌بندی؛ با راهنمای قدم‌به‌قدم در پنل.',
             self::SalesGrowth => 'کمپین‌های فروش، پیامک‌هایی که مدیر از پنل می‌فرستد، ترتیب سفارش موجودی و درخواست نظر؛ با راهنمای قدم‌به‌قدم در پنل.',
             self::PricingStrategy => 'قیمت فروش، تخفیف، حراج، عمق پیشنهاد شگفت‌انگیز، کد تخفیف، آستانهٔ ارسال رایگان و قیمت بسته‌ها؛ مدیر آن را در فرم قیمت کالا اعمال می‌کند.',
+            self::EntertainingMarketing => 'محتوای سرگرم‌کننده بیرون از کد، مثل ویدیوی کوتاه، پخش زنده، چالش با محتوای خریداران، یادداشت داخل بسته و برنامهٔ نمونه؛ با برنامهٔ محتوا و راهنمای قدم‌به‌قدم.',
             self::Manual => 'فقط پیشنهادهای قدیمی؛ پیشنهاد تازه همیشه مهارت مربوط به خودش را دارد.',
         };
     }
