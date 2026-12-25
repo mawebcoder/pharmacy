@@ -53,14 +53,13 @@
     </div>
 
     <div class="flex flex-1 flex-col gap-0.5 p-2.5 md:p-3">
-        {{-- The brand, and at the row's other end the rating from the comments' stars (owner, 2026-12-26). --}}
+        {{-- The brand, and at the row's other end the rating from the comments' stars, without how many rated (owner, 2026-12-26). --}}
         <div class="flex h-5 items-center justify-between gap-2 text-xs leading-5">
             <p class="min-w-0 truncate text-ink-500">{{ $product->getBrand()?->getNameFa() }}</p>
             @if ($card->ratingCount > 0)
-                <p class="flex shrink-0 items-center gap-0.5 text-ink-900" aria-label="امتیاز {{ PersianDigits::toPersian(number_format($card->ratingAverage, 1, '٫', '')) }} از ۵، از {{ PersianDigits::toPersian($card->ratingCount) }} امتیاز">
+                <p class="flex shrink-0 items-center gap-0.5 text-ink-900" aria-label="امتیاز {{ PersianDigits::toPersian(number_format($card->ratingAverage, 1, '٫', '')) }} از ۵">
                     <x-heroicon-s-star class="size-3.5 text-warning-500" aria-hidden="true" />
                     <span aria-hidden="true">{{ PersianDigits::toPersian(number_format($card->ratingAverage, 1, '٫', '')) }}</span>
-                    <span class="text-ink-500" aria-hidden="true">({{ PersianDigits::toPersian($card->ratingCount) }})</span>
                 </p>
             @endif
         </div>

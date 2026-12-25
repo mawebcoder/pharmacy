@@ -45,12 +45,12 @@ it('shows no benefits on supplements, medicines and devices', function (ProductT
     expect(ProductCardData::for($this->product->fresh()->load(ProductListing::CARD_RELATIONS))->benefits)->toBe([]);
 })->with([ProductType::Supplement, ProductType::Otc, ProductType::MedicalDevice]);
 
-it('shows the product\'s rating at the end of the brand row, and none before anyone rates it', function (): void {
+it('shows the product\'s rating at the end of the brand row without how many rated, and none before anyone rates it', function (): void {
     $render = fn (): string => (string) $this->blade('<x-catalog::product-card :product="$product" />', ['product' => $this->product->fresh()->load(ProductListing::CARD_RELATIONS)]);
 
     expect($render())->not->toContain('امتیاز');
 
     $this->product->setRating(4.25, 12)->save();
 
-    expect($render())->toContain('امتیاز ۴٫۳ از ۵، از ۱۲ امتیاز');
+    expect($render())->toContain('امتیاز ۴٫۳ از ۵')->not->toContain('۱۲');
 });
