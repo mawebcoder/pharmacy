@@ -125,12 +125,28 @@ it('shows approved comments with the full name, the date in words, the buyer bad
     ProductReview::factory()->for($this->product)->rejected()->create([ProductReview::COLUMN_BODY => 'نظر ردشده']);
 
     $html = livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->call('openAll')
         ->assertSee(['علی کریمی', 'نرگس صادقی', 'دوم آبان ۱۴۰۵', 'پاسخ هوتانا', 'ممنون؛ روزی دو بار استفاده کنید.', '۳ نظر'])
         ->assertDontSee(['نظر در انتظار', 'نظر ردشده'])
         ->html();
 
     expect(substr_count($html, 'خریدار این محصول'))->toBe(1);
-    $this->get(route('products.show', $this->product))->assertOk()->assertSee('نظرات (۳)');
+    $this->get(route('products.show', $this->product))->assertOk()->assertSee(['نظرات کاربران', 'مشاهده ۳ نظر'])->assertDontSee('نظرات (۳)');
+});
+
+it('slides the 5 newest comments under the tabs and opens all of them, 10 at a time, with «مشاهده همه»', function (): void {
+    foreach (range(1, 12) as $day) {
+        $this->travelTo(Carbon::parse('2026-11-01 08:00', 'UTC')->addDays($day));
+        ProductReview::factory()->for($this->product)->approved()->create([ProductReview::COLUMN_BODY => "نظر شمارهٔ {$day} دربارهٔ این کالا"]);
+    }
+    $this->travelBack();
+
+    $component = livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->assertSee(['نظر شمارهٔ 12 دربارهٔ', 'نظر شمارهٔ 8 دربارهٔ', 'مشاهده همه', 'مشاهده ۱۲ نظر'])
+        ->assertDontSee('نظر شمارهٔ 7 دربارهٔ');
+
+    $component->call('openAll')->assertSet('showAll', true)->assertSee('نظر شمارهٔ 3 دربارهٔ')->assertDontSee('نظر شمارهٔ 2 دربارهٔ');
+    $component->call('showMore')->assertSee('نظر شمارهٔ 1 دربارهٔ');
 });
 
 it('never shows the mobile of a customer without a name', function (): void {
@@ -145,12 +161,12 @@ it('never shows the mobile of a customer without a name', function (): void {
 it('takes one «مفید بود» vote per customer, which a second press takes back, and none on their own comment', function (): void {
     $review = ProductReview::factory()->for($this->product)->approved()->create();
     $this->actingAs($this->customer, 'customer');
-    $component = livewire(ProductReviews::class, ['productId' => $this->product->getId()]);
+    $component = livewire(ProductReviews::class, ['productId' => $this->product->getId()])->call('openAll');
 
-    $component->call('toggleHelpful', $review->getId())->assertSee('(۱)');
+    $component->call('toggleHelpful', $review->getId())->assertSee('(۱)')->assertReturned(['voted' => true, 'count' => 1]);
     expect($review->fresh()->getHelpfulCount())->toBe(1)->and(ProductReviewVote::query()->count())->toBe(1);
 
-    $component->call('toggleHelpful', $review->getId());
+    $component->call('toggleHelpful', $review->getId())->assertReturned(['voted' => false, 'count' => 0]);
     expect($review->fresh()->getHelpfulCount())->toBe(0)->and(ProductReviewVote::query()->count())->toBe(0);
 
     $own = ProductReview::factory()->for($this->product)->approved()->create([ProductReview::COLUMN_CUSTOMER_ID => $this->customer->getId()]);

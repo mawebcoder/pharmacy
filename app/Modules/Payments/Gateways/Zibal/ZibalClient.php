@@ -16,6 +16,9 @@ use Illuminate\Http\Client\Response;
  * 20 minutes, so a payment we will not accept (wrong amount, order no longer payable) is simply never verified.
  * Every call goes through IntegrationHttp, logged with the merchant and card hidden; inquiry and verify are retried
  * on a dropped connection or a 5xx, the request is not.
+ *
+ * Refunds go through Zibal's platform API (help.zibal.ir/platform, owner 2026-12-25), with a bearer token and the
+ * connected corporate banking account: only for a payment that was verified and must not be kept.
  */
 final readonly class ZibalClient
 {
@@ -25,7 +28,23 @@ final readonly class ZibalClient
     public const string TEST_MERCHANT = 'zibal';
 
     /**
-     * @param  array{merchant: ?string, base_url: string, timeout_seconds: int, production: bool}  $settings
+     * What a refund is recorded with when Zibal gives no refund id: the bank reversed it, or it was asked for before.
+     */
+    public const string REVERSED = 'reversed';
+
+    public const string REFUND_REQUESTED = 'requested';
+
+    /**
+     * The platform API's «result» for success, and the refund codes that say the refund is already on its way.
+     */
+    private const int PLATFORM_SUCCESS = 1;
+
+    private const int REFUND_IN_PROGRESS = 3;
+
+    private const int REFUND_DONE = 4;
+
+    /**
+     * @param  array{merchant: ?string, base_url: string, timeout_seconds: int, production: bool, api_base_url?: string, api_token?: ?string, refund_account_id?: ?string}  $settings
      */
     public function __construct(private array $settings) {}
 
@@ -92,6 +111,64 @@ final readonly class ZibalClient
         $body = $this->post('verify', 'verify', ['merchant' => $this->merchant(), 'trackId' => (int) $trackId], accept: [ZibalResult::AlreadyVerified->value]);
 
         return ['result' => (int) $body['result'], ...$this->payment($body)];
+    }
+
+    /**
+     * Sends a verified payment's whole amount back to the card it came from (POST /v1/account/refund, owner
+     * 2026-12-25). tryReverse: the bank reverses it when it still can (about an hour, some banks only), else Zibal
+     * refunds it from the corporate banking account. Zibal refuses a second refund of the same payment, so asking
+     * again after a lost answer is safe: «in progress» (3) and «already refunded» (4) count as sent. Not retried
+     * here; the caller asks again later.
+     *
+     * @return string Zibal's refund id, or «reversed» when the bank reversed the payment
+     *
+     * @throws ZibalRequestFailed
+     */
+    public function refund(string $trackId, string $description): string
+    {
+        $token = (string) ($this->settings['api_token'] ?? '');
+        $accountId = (string) ($this->settings['refund_account_id'] ?? '');
+
+        if ($token === '' || $accountId === '') {
+            throw ZibalRequestFailed::refundNotConfigured();
+        }
+
+        try {
+            /** @var Response $response */
+            $response = IntegrationHttp::for('zibal', 'refund', redact: ['accountId'])
+                ->timeout($this->settings['timeout_seconds'])
+                ->acceptJson()
+                ->asJson()
+                ->withToken($token)
+                ->post(rtrim((string) ($this->settings['api_base_url'] ?? ''), '/').'/v1/account/refund', [
+                    'accountId' => $accountId,
+                    'trackId' => (int) $trackId,
+                    'tryReverse' => true,
+                    'description' => $description,
+                ]);
+        } catch (ConnectionException $failed) {
+            throw ZibalRequestFailed::unreachable($failed);
+        }
+
+        $body = $response->json();
+
+        if (! is_array($body) || ! is_numeric($body['result'] ?? null)) {
+            throw ZibalRequestFailed::unreachable($response->toException());
+        }
+
+        $result = (int) $body['result'];
+
+        if ($response->successful() && $result === self::PLATFORM_SUCCESS) {
+            $data = is_array($body['data'] ?? null) ? $body['data'] : [];
+
+            return isset($data['refundId']) ? (string) $data['refundId'] : (($data['reversed'] ?? false) === true ? self::REVERSED : self::REFUND_REQUESTED);
+        }
+
+        if (in_array($result, [self::REFUND_IN_PROGRESS, self::REFUND_DONE], true)) {
+            return self::REFUND_REQUESTED;
+        }
+
+        throw ZibalRequestFailed::refundRefused($result, isset($body['message']) ? (string) $body['message'] : null);
     }
 
     /**
