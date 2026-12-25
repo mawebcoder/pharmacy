@@ -23,16 +23,16 @@ beforeEach(function (): void {
 
 it('uses the defaults until the admin saves, then the saved values, typed in toman', function (): void {
     $settings = app(StoreSettings::class);
-    $before = [$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold(), $settings->shippingHandlingFee()];
+    $before = [$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold(), $settings->shippingHandlingFee(), $settings->shippingEstimateTehranKaraj(), $settings->shippingEstimateOtherCities()];
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->superAdmin()->create(), 'admin');
 
     livewire(StoreSettingsPage::class)
-        ->fillForm(['max_quantity_per_order' => 4, 'free_shipping_threshold' => '750,000', 'shipping_handling_fee' => '20,000'])
+        ->fillForm(['max_quantity_per_order' => 4, 'free_shipping_threshold' => '750,000', 'shipping_handling_fee' => '20,000', 'shipping_estimate_tehran_karaj' => '60,000', 'shipping_estimate_other_cities' => '90,000'])
         ->call('save')
         ->assertNotified('تنظیمات ذخیره شد.');
 
-    expect($before)->toBe([10, 5_000_000, 0])
-        ->and([$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold(), $settings->shippingHandlingFee()])->toBe([4, 7_500_000, 200_000]);
+    expect($before)->toBe([10, 5_000_000, 0, 0, 0])
+        ->and([$settings->maxQuantityPerOrder(), $settings->freeShippingThreshold(), $settings->shippingHandlingFee(), $settings->shippingEstimateTehranKaraj(), $settings->shippingEstimateOtherCities()])->toBe([4, 7_500_000, 200_000, 600_000, 900_000]);
 });
 
 it('saves the WhatsApp number normalised, refuses one that is not a mobile and builds the chat link', function (): void {

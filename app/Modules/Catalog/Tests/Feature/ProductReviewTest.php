@@ -26,7 +26,7 @@ use Illuminate\Support\Sleep;
 use function Pest\Livewire\livewire;
 
 /*
-| Product comments (owner, 2026-12-24): text only, shown once an admin approves them, answered only by an admin, with
+| Product comments (owner, 2026-12-24): text and 1 to 5 stars (owner, 2026-12-26), shown once an admin approves them, answered only by an admin, with
 | the full name, «خریدار این محصول», the date in words and «این نظر برایم مفید بود». Staff press «دیده شد», and the
 | unseen comments are counted on the admin menu.
 */
@@ -58,6 +58,7 @@ it('saves a signed-in customer\'s comment as pending and unseen, and hides it un
     $this->actingAs($this->customer, 'customer');
 
     livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->set('rating', 5)
         ->set('body', 'بافت سبکی دارد و پوستم را چرب نکرد.')
         ->call('submit')
         ->assertHasNoErrors()
@@ -67,13 +68,14 @@ it('saves a signed-in customer\'s comment as pending and unseen, and hides it un
 
     expect(ProductReview::query()->sole())
         ->getStatus()->toBe(ProductReviewStatus::Pending)
+        ->getRating()->toBe(5)
         ->getCustomerId()->toBe($this->customer->getId())
         ->isViewed()->toBeFalse();
 });
 
 it('refuses a short comment and a second one while the first waits', function (): void {
     $this->actingAs($this->customer, 'customer');
-    $component = livewire(ProductReviews::class, ['productId' => $this->product->getId()]);
+    $component = livewire(ProductReviews::class, ['productId' => $this->product->getId()])->set('rating', 4);
 
     $component->set('body', 'خوب')->call('submit')->assertHasErrors(['body' => 'min']);
 
@@ -90,6 +92,7 @@ it('refuses a comment while another submit of the same customer and product stil
     $this->actingAs($this->customer, 'customer');
 
     livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->set('rating', 4)
         ->set('body', 'نظری که همزمان دو بار فرستاده شد.')
         ->call('submit')
         ->assertHasErrors('body');
@@ -248,4 +251,42 @@ describe('admin', function (): void {
             ->get(ProductReviewResource::getUrl('index'))
             ->assertForbidden();
     });
+});
+
+it('refuses a comment without stars or with stars outside 1 to 5', function (int $rating): void {
+    $this->actingAs($this->customer, 'customer');
+
+    livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->set('rating', $rating)
+        ->set('body', 'بافت سبکی دارد و پوستم را چرب نکرد.')
+        ->call('submit')
+        ->assertHasErrors('rating')
+        ->assertSee('به این کالا از ۱ تا ۵ ستاره امتیاز دهید.');
+
+    expect(ProductReview::query()->count())->toBe(0);
+})->with([0, 6]);
+
+it('rates the product from its approved comments\' stars, recounted when an admin approves or rejects one', function (): void {
+    $this->seed(RolesSeeder::class);
+    $admin = AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::ContentEditor)->create();
+    Filament::setCurrentPanel('admin');
+    $this->actingAs($admin, 'admin');
+
+    ProductReview::factory()->for($this->product)->approved()->create([ProductReview::COLUMN_RATING => 5]);
+    ProductReview::factory()->for($this->product)->approved()->create([ProductReview::COLUMN_RATING => null]);
+    $pending = ProductReview::factory()->for($this->product)->create([ProductReview::COLUMN_RATING => 2]);
+
+    livewire(ViewProductReview::class, ['record' => $pending->getId()])->callAction('approve');
+    expect($this->product->fresh())->getRatingAverage()->toBe(3.5)->getRatingCount()->toBe(2);
+
+    livewire(ViewProductReview::class, ['record' => $pending->getId()])->callAction('reject');
+    expect($this->product->fresh())->getRatingAverage()->toBe(5.0)->getRatingCount()->toBe(1);
+});
+
+it('shows the product\'s rating above the comments and each comment\'s stars', function (): void {
+    ProductReview::factory()->for($this->product)->approved()->create([ProductReview::COLUMN_RATING => 4, ProductReview::COLUMN_BODY => 'نظر چهار ستاره']);
+    $this->product->setRating(4.0, 1)->save();
+
+    livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->assertSeeInOrder(['۴٫۰', 'امتیاز ۴٫۰ از ۵', 'از ۱ امتیاز، ۱ نظر', 'امتیاز ۴٫۰ از ۵', 'نظر چهار ستاره']);
 });

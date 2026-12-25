@@ -17,6 +17,7 @@
 
 @use('App\Modules\Catalog\Support\AnalyticsItems')
 @use('App\Modules\Catalog\Support\ProductCardData')
+@use('App\Modules\Shared\Support\PersianDigits')
 
 @php
     $card = ProductCardData::for($product, $hiddenBenefitIds);
@@ -52,7 +53,17 @@
     </div>
 
     <div class="flex flex-1 flex-col gap-0.5 p-2.5 md:p-3">
-        <p class="h-5 truncate text-xs leading-5 text-ink-500">{{ $product->getBrand()?->getNameFa() }}</p>
+        {{-- The brand, and at the row's other end the rating from the comments' stars (owner, 2026-12-26). --}}
+        <div class="flex h-5 items-center justify-between gap-2 text-xs leading-5">
+            <p class="min-w-0 truncate text-ink-500">{{ $product->getBrand()?->getNameFa() }}</p>
+            @if ($card->ratingCount > 0)
+                <p class="flex shrink-0 items-center gap-0.5 text-ink-900" aria-label="امتیاز {{ PersianDigits::toPersian(number_format($card->ratingAverage, 1, '٫', '')) }} از ۵، از {{ PersianDigits::toPersian($card->ratingCount) }} امتیاز">
+                    <x-heroicon-s-star class="size-3.5 text-warning-500" aria-hidden="true" />
+                    <span aria-hidden="true">{{ PersianDigits::toPersian(number_format($card->ratingAverage, 1, '٫', '')) }}</span>
+                    <span class="text-ink-500" aria-hidden="true">({{ PersianDigits::toPersian($card->ratingCount) }})</span>
+                </p>
+            @endif
+        </div>
         <h3 class="line-clamp-2 h-10 text-sm leading-5 text-ink-900">
             <a href="{{ $href ?? route('products.show', $product) }}" @unless ($href) wire:navigate.hover @endunless @if ($selectItem) x-data x-on:click="$dispatch('analytics', @js($selectItem))" @endif class="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-card after:focus-visible:outline-2 after:focus-visible:outline-primary-700">
                 {{ $product->getNameFa() }}

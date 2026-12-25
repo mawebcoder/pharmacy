@@ -174,18 +174,18 @@ describe('the checkout page', function (): void {
         livewire(CheckoutPage::class)->assertSet('shownTotal', 1_000_000)->assertSee('رایگان');
     });
 
-    it('tells Tehran and Karaj two to three working days for delivery and other cities three to four', function (): void {
+    it('tells Tehran and Karaj one to three working days for delivery and other cities two to four', function (): void {
         $this->actingAs($this->customer, 'customer');
         fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
         $address = homeAddress($this->customer);
 
-        livewire(CheckoutPage::class)->assertSee('زمان تحویل: ۳ تا ۴ روز کاری');
+        livewire(CheckoutPage::class)->assertSee('زمان تحویل: ۲ تا ۴ روز کاری');
 
         foreach ([DeliveryTime::TEHRAN_CITY_ID => 'تهران', DeliveryTime::KARAJ_CITY_ID => 'کرج'] as $cityId => $name) {
             City::factory()->for($this->province)->deliveryEnabled()->create([City::COLUMN_ID => $cityId, City::COLUMN_NAME_FA => $name]);
             $address->setCityId($cityId)->save();
 
-            livewire(CheckoutPage::class)->assertSee('زمان تحویل: ۲ تا ۳ روز کاری')->assertDontSee('۳ تا ۴ روز کاری');
+            livewire(CheckoutPage::class)->assertSee('زمان تحویل: ۱ تا ۳ روز کاری')->assertDontSee('۲ تا ۴ روز کاری');
         }
     });
 

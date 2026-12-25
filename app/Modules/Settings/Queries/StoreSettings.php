@@ -57,6 +57,14 @@ final readonly class StoreSettings
     /** Rial added to every order's shipping price for boxing and the trip to the Tipax branch (owner, 2026-12-22). */
     public const string SHIPPING_HANDLING_FEE = 'shipping.handling_fee';
 
+    /**
+     * Approximate shipping prices (rial) the product page shows before checkout prices the order (owner, 2026-12-25):
+     * one for Tehran and Karaj, one for every other city; 0 shows no price.
+     */
+    public const string SHIPPING_ESTIMATE_TEHRAN_KARAJ = 'shipping.estimate_tehran_karaj';
+
+    public const string SHIPPING_ESTIMATE_OTHER_CITIES = 'shipping.estimate_other_cities';
+
     /** Percent of each box's latest purchase price the customer pays with the shipping (owner, 2026-12-22). */
     public const string SHIPPING_BOX_COST_SHARE_PERCENT = 'shipping.box_cost_share_percent';
 
@@ -177,6 +185,8 @@ final readonly class StoreSettings
         self::SHIPPING_ORIGIN_CITY_ID => null,
         self::SHIPPING_MARKUP_PERCENT => 0,
         self::SHIPPING_HANDLING_FEE => 0,
+        self::SHIPPING_ESTIMATE_TEHRAN_KARAJ => 0,
+        self::SHIPPING_ESTIMATE_OTHER_CITIES => 0,
         self::SHIPPING_BOX_COST_SHARE_PERCENT => 60,
         self::SHIPPING_LOW_BOX_STOCK_BELOW => 20,
         self::SHIPPING_SENDER_NAME => '',
@@ -254,6 +264,22 @@ final readonly class StoreSettings
     public function shippingFlatRate(): int
     {
         return max(0, (int) $this->get(self::SHIPPING_FLAT_RATE));
+    }
+
+    /**
+     * The approximate shipping price (rial) the product page shows for Tehran and Karaj; 0 shows none.
+     */
+    public function shippingEstimateTehranKaraj(): int
+    {
+        return max(0, (int) $this->get(self::SHIPPING_ESTIMATE_TEHRAN_KARAJ));
+    }
+
+    /**
+     * The approximate shipping price (rial) the product page shows for every other city; 0 shows none.
+     */
+    public function shippingEstimateOtherCities(): int
+    {
+        return max(0, (int) $this->get(self::SHIPPING_ESTIMATE_OTHER_CITIES));
     }
 
     /**

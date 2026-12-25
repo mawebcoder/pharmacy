@@ -11,7 +11,7 @@ use App\Modules\Catalog\Queries\ProductListing;
 use App\Modules\Catalog\Support\ProductCardData;
 
 /*
-| «کاربرد» on product cards (owner, 2026-12-25): the product's benefits as badges on one fixed-height row, «…» and a tooltip
+| «کاربرد» on product cards (owner, 2026-12-25), and the rating in the brand row (owner, 2026-12-26): the product's benefits as badges on one fixed-height row, «…» and a tooltip
 | when they do not fit, only on cosmetics and personal care, without the benefits the list is filtered by.
 */
 
@@ -44,3 +44,13 @@ it('shows no benefits on supplements, medicines and devices', function (ProductT
 
     expect(ProductCardData::for($this->product->fresh()->load(ProductListing::CARD_RELATIONS))->benefits)->toBe([]);
 })->with([ProductType::Supplement, ProductType::Otc, ProductType::MedicalDevice]);
+
+it('shows the product\'s rating at the end of the brand row, and none before anyone rates it', function (): void {
+    $render = fn (): string => (string) $this->blade('<x-catalog::product-card :product="$product" />', ['product' => $this->product->fresh()->load(ProductListing::CARD_RELATIONS)]);
+
+    expect($render())->not->toContain('امتیاز');
+
+    $this->product->setRating(4.25, 12)->save();
+
+    expect($render())->toContain('امتیاز ۴٫۳ از ۵، از ۱۲ امتیاز');
+});

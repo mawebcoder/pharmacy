@@ -19,6 +19,8 @@ use App\Modules\Catalog\Models\ProductVariant;
  * they do not fit (owner, 2026-12-25). Only for cosmetics and personal care (on supplements, medicines and devices they would
  * read as health claims), without the values the list is already filtered by. Empty when the attribute values are not
  * loaded.
+ * $ratingAverage and $ratingCount: the product's rating from its approved comments' stars (owner, 2026-12-26), shown in
+ * the brand row; null and 0 when nobody has rated it.
  */
 final readonly class ProductCardData
 {
@@ -36,6 +38,8 @@ final readonly class ProductCardData
         public ?string $badgeTone,
         public bool $nearExpiry = false,
         public array $benefits = [],
+        public ?float $ratingAverage = null,
+        public int $ratingCount = 0,
     ) {}
 
     /**
@@ -62,6 +66,8 @@ final readonly class ProductCardData
             badgeTone: $tone,
             nearExpiry: $product->isNearExpiry(),
             benefits: self::benefits($product, $hiddenBenefitIds),
+            ratingAverage: $product->getRatingAverage(),
+            ratingCount: $product->getRatingCount(),
         );
     }
 

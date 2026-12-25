@@ -7,8 +7,9 @@ namespace App\Modules\Shipping\Support;
 use App\Modules\Shared\Support\PersianDigits;
 
 /**
- * How long delivery takes, told to the customer at checkout (owner, 2026-12-22): Tehran and Karaj two to three working
- * days, every other city three to four. Cities by their Tipax id, so the villages named «… (تهران)» are not Tehran.
+ * How long delivery takes, told to the customer on the product page and at checkout (owner, 2026-12-25): Tehran and
+ * Karaj one to three working days, every other city two to four. Cities by their Tipax id, so the villages named
+ * «… (تهران)» are not Tehran.
  */
 final class DeliveryTime
 {
@@ -16,16 +17,29 @@ final class DeliveryTime
 
     public const int KARAJ_CITY_ID = 1199;
 
+    public static function isTehranOrKaraj(int $cityId): bool
+    {
+        return in_array($cityId, [self::TEHRAN_CITY_ID, self::KARAJ_CITY_ID], true);
+    }
+
     /**
      * @return array{0: int, 1: int} the fewest and most working days
      */
     public static function workingDays(int $cityId): array
     {
-        return in_array($cityId, [self::TEHRAN_CITY_ID, self::KARAJ_CITY_ID], true) ? [2, 3] : [3, 4];
+        return self::isTehranOrKaraj($cityId) ? [1, 3] : [2, 4];
     }
 
     /**
-     * "۲ تا ۳ روز کاری".
+     * Every city's delivery time but Tehran's and Karaj's, for a shopper whose city is not known yet.
+     */
+    public static function otherCitiesLabel(): string
+    {
+        return self::label(0);
+    }
+
+    /**
+     * "۱ تا ۳ روز کاری".
      */
     public static function label(int $cityId): string
     {

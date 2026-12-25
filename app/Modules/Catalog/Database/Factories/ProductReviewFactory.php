@@ -29,6 +29,7 @@ final class ProductReviewFactory extends Factory
             // Catalog must not use Identity's models (C3 rule 1): a bare customer row unless one is given.
             ProductReview::COLUMN_CUSTOMER_ID => fn (): int => DB::table('customers')->insertGetId(['mobile' => '0912'.fake()->unique()->numerify('#######'), 'created_at' => now(), 'updated_at' => now()]),
             ProductReview::COLUMN_BODY => 'بافت سبکی دارد و زود جذب می‌شود؛ پوستم چرب نشد.',
+            ProductReview::COLUMN_RATING => 4,
             ProductReview::COLUMN_STATUS => ProductReviewStatus::Pending,
         ];
     }
