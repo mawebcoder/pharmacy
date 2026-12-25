@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Payments\Actions;
 
+use App\Modules\Orders\Queries\OrderLock;
 use App\Modules\Payments\Contracts\PaymentGateway;
 use App\Modules\Payments\Data\PaymentRequestData;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
@@ -23,7 +24,8 @@ use Illuminate\Support\Facades\DB;
  * Links are opened under a lock on the order, held from the check until the new link is saved, so two clicks (or two
  * tabs) wait for each other and the second gets the first one's link. The lock is on the order and not on its payment
  * rows because an order's first click has no row to lock. The gateway is called outside the database transaction, so
- * a slow gateway holds no database locks.
+ * a slow gateway holds no database locks; the new link is then saved with the order's row locked before its payments,
+ * as everywhere else (OrderLock).
  */
 final readonly class OpenPaymentLink
 {
@@ -40,6 +42,7 @@ final readonly class OpenPaymentLink
     public function __construct(
         private PaymentGateway $gateway,
         private ClosePaymentLinks $closePaymentLinks,
+        private OrderLock $orderLock,
     ) {}
 
     /**
@@ -77,6 +80,7 @@ final readonly class OpenPaymentLink
         $link = $this->gateway->request($request);
 
         return DB::transaction(function () use ($request, $link): string {
+            $this->orderLock->lock($request->orderId);
             ($this->closePaymentLinks)($request->orderId, self::REPLACED);
 
             $payment = (new Payment)

@@ -703,6 +703,27 @@ describe('paying', function (): void {
             ->and(Order::query()->findOrFail($placed->orderId)->getStatus())->toBe(OrderStatus::Pending);
     });
 
+    it('locks the order before its payments in the callback and when opening a link, as order edits do', function (): void {
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+        $placed = placeOrder($this->customer, 1_500_000);
+        $first = Payment::query()->sole();
+        $locked = [];
+        DB::listen(function ($query) use (&$locked): void {
+            if (str_contains($query->sql, 'for update')) {
+                $locked[] = preg_match('/from `(\w+)`/', $query->sql, $table) === 1 ? $table[1] : $query->sql;
+            }
+        });
+
+        $_ = app(OpenPaymentLink::class)(new PaymentRequestData($placed->orderId, 1_200_000, 'سفارش', '', now()->addMinutes(30)));
+        expect($locked)->toBe(['orders', 'payments']);
+
+        $locked = [];
+        $this->get(route('payments.callback', ['Authority' => Payment::query()->whereKeyNot($first->getId())->sole()->getAuthority(), 'Status' => 'OK']));
+        expect(array_slice($locked, 0, 2))->toBe(['orders', 'payments'])
+            ->and(Order::query()->findOrFail($placed->orderId)->getStatus())->toBe(OrderStatus::Paid);
+    });
+
     it('opens no link while another click is opening one for the same order', function (): void {
         fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
         homeAddress($this->customer);
