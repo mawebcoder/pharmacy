@@ -46,6 +46,8 @@ final class RolesSeeder extends Seeder
             'ViewAny:ContactMessage', 'View:ContactMessage', 'Update:ContactMessage',
             // The waiting list before launch (owner, 2026-12-12): read only.
             'ViewAny:WaitlistEntry', 'View:WaitlistEntry',
+            // Product comments (owner, 2026-12-24): mark seen, approve or reject, and answer.
+            'ViewAny:ProductReview', 'View:ProductReview', 'Update:ProductReview',
         ],
         'content_editor' => [
             // S07 Catalog: create and edit brands (deleting is left to super admins).
@@ -72,6 +74,7 @@ final class RolesSeeder extends Seeder
             'ViewAny:Menu', 'View:Menu', 'Update:Menu',
             'ViewAny:ContactMessage', 'View:ContactMessage', 'Update:ContactMessage',
             'ViewAny:WaitlistEntry', 'View:WaitlistEntry',
+            'ViewAny:ProductReview', 'View:ProductReview', 'Update:ProductReview',
         ],
     ];
 

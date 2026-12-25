@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Payments\Actions;
 
+use App\Modules\Orders\Queries\OrderLock;
 use App\Modules\Payments\Contracts\PaymentGateway;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Enums\PaymentKind;
@@ -42,7 +43,10 @@ final readonly class HandlePaymentCallback
 
     private const int LOCK_WAIT_SECONDS = 20;
 
-    public function __construct(private PaymentGateway $gateway) {}
+    public function __construct(
+        private PaymentGateway $gateway,
+        private OrderLock $orderLock,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $query
@@ -76,6 +80,10 @@ final readonly class HandlePaymentCallback
     private function settle(string $authority, array $query, int $orderId): int
     {
         return DB::transaction(function () use ($authority, $query, $orderId): int {
+            // The order first, then its payments, as everywhere else (OrderLock): PaymentSucceeded marks the order
+            // paid in this transaction, and an order edit locks the order before closing its links.
+            $this->orderLock->lock($orderId);
+
             // Every attempt of the order, locked in one go, so two callbacks of one order never both succeed.
             $attempts = Payment::query()->where(Payment::COLUMN_ORDER_ID, $orderId)->orderBy(Payment::COLUMN_ID)->lockForUpdate()->get();
             /** @var Payment $payment */

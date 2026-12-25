@@ -37,6 +37,8 @@ use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderStatusLog;
 use App\Modules\Orders\Queries\OrderInvoice;
 use App\Modules\Payments\Actions\HandlePaymentCallback;
+use App\Modules\Payments\Actions\OpenPaymentLink;
+use App\Modules\Payments\Data\PaymentRequestData;
 use App\Modules\Payments\Enums\PaymentAttemptStatus;
 use App\Modules\Payments\Exceptions\GatewayUnavailable;
 use App\Modules\Payments\Models\Payment;
@@ -53,9 +55,11 @@ use App\Modules\Shipping\Models\VariantBoxCapacity;
 use App\Modules\Shipping\Support\DeliveryTime;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 use function Pest\Livewire\livewire;
 
@@ -678,6 +682,62 @@ describe('paying', function (): void {
         livewire(OrderList::class)->call('pay', $placed->orderId);
         expect(Payment::query()->count())->toBe(2)
             ->and(Payment::query()->open()->count())->toBe(1);
+    });
+
+    it('closes the order\'s open link when a link for another amount is opened, so only one can be paid', function (): void {
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+        $placed = placeOrder($this->customer, 1_500_000);
+        $first = Payment::query()->sole();
+
+        $url = app(OpenPaymentLink::class)(new PaymentRequestData($placed->orderId, 1_200_000, 'سفارش', '', now()->addMinutes(30)));
+
+        $second = Payment::query()->whereKeyNot($first->getId())->sole();
+        expect($url)->toBe($second->getUrl())
+            ->and($first->refresh()->getStatus())->toBe(PaymentAttemptStatus::Failed)
+            ->and($first->getFailureReason())->toBe(OpenPaymentLink::REPLACED)
+            ->and(Payment::query()->open()->sole()->getId())->toBe($second->getId());
+
+        $this->get(route('payments.callback', ['Authority' => $first->getAuthority(), 'Status' => 'OK']));
+        expect($first->refresh()->getStatus())->toBe(PaymentAttemptStatus::Failed)
+            ->and(Order::query()->findOrFail($placed->orderId)->getStatus())->toBe(OrderStatus::Pending);
+    });
+
+    it('locks the order before its payments in the callback and when opening a link, as order edits do', function (): void {
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+        $placed = placeOrder($this->customer, 1_500_000);
+        $first = Payment::query()->sole();
+        $locked = [];
+        DB::listen(function ($query) use (&$locked): void {
+            if (str_contains($query->sql, 'for update')) {
+                $locked[] = preg_match('/from `(\w+)`/', $query->sql, $table) === 1 ? $table[1] : $query->sql;
+            }
+        });
+
+        $_ = app(OpenPaymentLink::class)(new PaymentRequestData($placed->orderId, 1_200_000, 'سفارش', '', now()->addMinutes(30)));
+        expect($locked)->toBe(['orders', 'payments']);
+
+        $locked = [];
+        $this->get(route('payments.callback', ['Authority' => Payment::query()->whereKeyNot($first->getId())->sole()->getAuthority(), 'Status' => 'OK']));
+        expect(array_slice($locked, 0, 2))->toBe(['orders', 'payments'])
+            ->and(Order::query()->findOrFail($placed->orderId)->getStatus())->toBe(OrderStatus::Paid);
+    });
+
+    it('opens no link while another click is opening one for the same order', function (): void {
+        fillCart($this->customer, [checkoutSku(1_000_000)->getId() => 1]);
+        homeAddress($this->customer);
+        $placed = placeOrder($this->customer, 1_500_000);
+        Payment::query()->sole()->setStatus(PaymentAttemptStatus::Failed)->save();
+        Sleep::fake(syncWithCarbon: true);
+        $held = Cache::lock('payment-link:'.$placed->orderId, 30);
+        $held->get();
+
+        expect(fn () => app(OpenPaymentLink::class)(new PaymentRequestData($placed->orderId, 1_500_000, 'سفارش', '', now()->addMinutes(30))))
+            ->toThrow(GatewayUnavailable::class)
+            ->and(Payment::query()->count())->toBe(1);
+
+        $held->release();
     });
 
     it('refuses a second successful payment for an order that is already paid', function (): void {

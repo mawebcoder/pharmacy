@@ -285,6 +285,13 @@ describe('filters', function (): void {
             ->toMatch('/برند<\/span>.{0,200}?>اوسرین<\/span>.*تخفیف<\/span>.{0,200}?>۲۰٪ و بیشتر<\/span>/su');
     });
 
+    it('gives brands a search box in the phone sheet even when they are few, but not a short attribute list', function (): void {
+        livewire(ProductListingComponent::class)
+            ->assertSeeHtml('id="sheet-search-brand"')
+            ->assertSeeHtml('placeholder="جستجو در برند"')
+            ->assertDontSeeHtml('id="sheet-search-form"');
+    });
+
     it('resets one filter group with «بازنشانی», leaving the others', function (): void {
         $listing = livewire(ProductListingComponent::class)
             ->assertDontSee('بازنشانی')

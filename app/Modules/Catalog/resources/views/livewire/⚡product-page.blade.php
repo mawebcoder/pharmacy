@@ -5,6 +5,7 @@ use App\Modules\Catalog\Support\ProductSeo;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Models\Tag;
+use App\Modules\Catalog\Queries\ProductReviews;
 use App\Modules\Settings\Queries\Pharmacists;
 use App\Modules\Settings\Queries\StoreSettings;
 use App\Modules\Shared\Livewire\Concerns\SendsAnalyticsEvents;
@@ -17,7 +18,7 @@ use Livewire\Component;
  * picker (only when there is more than one SKU), price, shelf-life guarantee, stock, shipping and add to cart, sticky on desktop
  * and repeated as a bottom bar on phones and tablets once scrolled past; tabs that show one section at a time
  * (description, «مشخصات» with every attribute, ingredients, usage, side effects, drug interactions, warnings,
- * questions); «سؤال خود را اینجا بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation). A SKU with its own photo
+ * questions, comments); «سؤال خود را اینجا بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation). A SKU with its own photo
  * (S13) puts it first in the gallery while picked. Below, loaded as they come near the screen: «محصولات مرتبط» (same
  * subcategory), «از همین برند», then «بازدیدهای اخیر» (owner, 2026-11-29). Beside the name, share (its short link) and
  * the heart. Only active products and SKUs are shown.
@@ -73,9 +74,10 @@ new class extends Component
         return $variant?->setRelation('product', $this->product);
     }
 
-    public function render(StoreSettings $settings, Pharmacists $pharmacists): \Illuminate\Contracts\View\View
+    public function render(StoreSettings $settings, Pharmacists $pharmacists, ProductReviews $reviews): \Illuminate\Contracts\View\View
     {
         return $this->view([
+            'reviewCount' => $reviews->count($this->product->getId()),
             'pharmacist' => $pharmacists->responsible(),
             // «خبرم کن» on an out-of-stock product while the admin offers it (owner, 2026-12-02).
             'offersStockAlerts' => $settings->offersStockAlerts(),
@@ -134,7 +136,9 @@ new class extends Component
     $tabs = array_slice($textTabs, 0, isset($textTabs['description']) ? 1 : 0, true)
         + ($specs !== [] ? ['specs' => 'مشخصات'] : [])
         + $textTabs
-        + ($product->getFaqs()->isNotEmpty() ? ['questions' => 'پرسش‌ها'] : []);
+        + ($product->getFaqs()->isNotEmpty() ? ['questions' => 'پرسش‌ها'] : [])
+        // Comments are always offered, so the first one can be written (owner, 2026-12-24).
+        + ['reviews' => $reviewCount > 0 ? 'نظرات ('.PersianDigits::toPersian($reviewCount).')' : 'نظرات'];
     $firstTab = array_key_first($tabs);
 @endphp
 
@@ -410,6 +414,8 @@ new class extends Component
                     this.$refs['tab-' + next].focus();
                 },
             }"
+            {{-- Coming back from sign-in to write a comment opens «نظرات» (owner, 2026-12-24). --}}
+            x-init="if (location.hash === '#reviews') pick('reviews')"
             class="scroll-mt-[var(--header-height)]"
             aria-label="اطلاعات محصول"
         >
@@ -475,6 +481,10 @@ new class extends Component
                         </div>
                     </div>
                 @endif
+
+                <div id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" tabindex="0" x-show="tab === 'reviews'" @if ($firstTab !== 'reviews') x-cloak @endif>
+                    <livewire:catalog::product-reviews :product-id="$product->getId()" wire:key="reviews-{{ $product->getId() }}" />
+                </div>
             </div>
         </section>
     @endif
