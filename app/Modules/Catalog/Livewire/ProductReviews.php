@@ -12,6 +12,7 @@ use App\Modules\Catalog\Http\Requests\StoreProductReviewRequest;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductReview;
 use App\Modules\Catalog\Queries\ProductReviews as ProductReviewsQuery;
+use App\Modules\Identity\Queries\CustomerPublicNames;
 use App\Modules\Shared\Livewire\Concerns\ThrottlesForms;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -25,7 +26,8 @@ use TallStackUi\Traits\Interactions;
  * 2026-12-25), the same on phones and desktops: a slider of the 5 newest comments, and «مشاهده همه» opens a modal with all
  * of them, 10 at a time, and the form. A signed-in customer writes a comment that waits for approval; a guest is sent
  * to sign in and comes back to the form. Every new comment carries 1 to 5 stars (owner, 2026-12-26): each card shows its
- * stars, and the heading shows the product's average and how many rated it.
+ * stars, and the heading shows the product's average and how many rated it. After sending, the customer is thanked by
+ * name, told how the comment helps others choose, and that it shows after a short check (owner, 2026-12-26).
  */
 final class ProductReviews extends Component
 {
@@ -148,6 +150,14 @@ final class ProductReviews extends Component
         $this->redirectRoute('login', navigate: true);
     }
 
+    /**
+     * «مریم احمدی» for the thank-you, or «کاربر» for a customer without a name; «عزیز» follows either.
+     */
+    private function thanksName(?string $publicName): string
+    {
+        return $publicName === null || $publicName === CustomerPublicNames::NAMELESS ? 'کاربر' : $publicName;
+    }
+
     private function customerId(): ?int
     {
         $id = auth('customer')->user()?->getAuthIdentifier();
@@ -155,12 +165,13 @@ final class ProductReviews extends Component
         return $id === null ? null : (int) $id;
     }
 
-    public function render(ProductReviewsQuery $reviews): View
+    public function render(ProductReviewsQuery $reviews, CustomerPublicNames $names): View
     {
         $customerId = $this->customerId();
         $product = Product::query()->whereKey($this->productId)->first([Product::COLUMN_ID, Product::COLUMN_RATING_AVERAGE, Product::COLUMN_RATING_COUNT]);
 
         return view('catalog::livewire.product-reviews', [
+            'thanksName' => $this->sent && $customerId !== null ? $this->thanksName($names->for([$customerId])[$customerId] ?? null) : null,
             'ratingAverage' => $product?->getRatingAverage(),
             'ratingCount' => $product?->getRatingCount() ?? 0,
             'total' => $reviews->count($this->productId),

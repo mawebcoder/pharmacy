@@ -63,7 +63,8 @@ it('saves a signed-in customer\'s comment as pending and unseen, and hides it un
         ->call('submit')
         ->assertHasNoErrors()
         ->assertSet('sent', true)
-        ->assertSee('نظر شما ثبت شد.')
+        ->assertSee('مریم احمدی عزیز، از اینکه تجربه‌تان را با ما در میان گذاشتید ممنونیم.')
+        ->assertSee('نظر شما به دیگران کمک می‌کند انتخاب بهتری داشته باشند.')
         ->assertDontSee('بافت سبکی دارد و پوستم را چرب نکرد.');
 
     expect(ProductReview::query()->sole())
@@ -289,4 +290,14 @@ it('shows the product\'s rating above the comments and each comment\'s stars', f
 
     livewire(ProductReviews::class, ['productId' => $this->product->getId()])
         ->assertSeeInOrder(['۴٫۰', 'امتیاز ۴٫۰ از ۵', 'از ۱ امتیاز، ۱ نظر', 'امتیاز ۴٫۰ از ۵', 'نظر چهار ستاره']);
+});
+
+it('thanks a customer without a name as «کاربر عزیز»', function (): void {
+    $this->actingAs(Customer::factory()->create(), 'customer');
+
+    livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->set('rating', 4)
+        ->set('body', 'بافت سبکی دارد و پوستم را چرب نکرد.')
+        ->call('submit')
+        ->assertSee('کاربر عزیز، از اینکه تجربه‌تان را با ما در میان گذاشتید ممنونیم.');
 });

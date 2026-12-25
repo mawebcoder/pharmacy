@@ -138,8 +138,8 @@
                 <div class="flex items-start gap-3 rounded-card border border-line-200 bg-primary-50 p-4" role="status">
                     <x-heroicon-o-check-circle class="size-6 shrink-0 text-primary-700" />
                     <div>
-                        <p class="font-bold text-ink-900">نظر شما ثبت شد.</p>
-                        <p class="mt-1 text-sm text-ink-500">پس از بررسی و تأیید، در همین بخش نمایش داده می‌شود.</p>
+                        <p class="font-bold text-ink-900">{{ $thanksName }} عزیز، از اینکه تجربه‌تان را با ما در میان گذاشتید ممنونیم.</p>
+                        <p class="mt-1 text-sm leading-7 text-ink-500">نظر شما به دیگران کمک می‌کند انتخاب بهتری داشته باشند. پس از یک بررسی کوتاه، در همین بخش نمایش داده می‌شود.</p>
                     </div>
                 </div>
             @elseif ($hasPending)
