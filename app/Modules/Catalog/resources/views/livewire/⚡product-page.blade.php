@@ -14,7 +14,7 @@ use Livewire\Component;
 /**
  * Product page (roadmap B5 /products/{slug}, B9.5; layout built ahead of S13 by the owner, 2026-11-14): gallery with
  * swipe, thumbnails, hover and full-screen zoom; info (brand, name, badges, the first five attributes); a buy box with the SKU
- * picker (only when there is more than one SKU), price, shelf-life guarantee, stock, shipping and add to cart, sticky on desktop
+ * picker (only when there is more than one SKU), price, shelf-life guarantee, stock, delivery time and shipping estimate («ارسال و تحویل»), add to cart, sticky on desktop
  * and repeated as a bottom bar on phones and tablets once scrolled past; tabs that show one section at a time
  * (description, «مشخصات» with every attribute, ingredients, usage, side effects, drug interactions, warnings,
  * questions); «سؤال خود را اینجا بپرسید» in the buy box (WhatsApp or Telegram from «تنظیمات فروشگاه», after a confirmation). A SKU with its own photo
@@ -352,6 +352,12 @@ new class extends Component
                     @elseif (! $variant->isInStock() && ! ($product->getDefaultVariant()?->isInStock() ?? false) && $product->isSellableType() && $offersStockAlerts)
                         {{-- «خبرم کن» with the line that a discount is texted too (owner, 2026-12-02). --}}
                         <x-catalog::stock-alert-button wire:key="alert-{{ $product->getId() }}" :product-id="$product->getId()" wide note />
+                    @endif
+
+                    {{-- Delivery time and the shipping estimate for the shopper's city (owner, 2026-12-25), so checkout holds no
+                         surprise; only for a SKU that can be bought. --}}
+                    @if (! $isRx && $variant->canAddToCart())
+                        <livewire:checkout::product-delivery :variant-id="$variant->getId()" wire:key="delivery-{{ $variant->getId() }}" />
                     @endif
 
                     {{-- Expiry guarantee (owner, 2026-12-19): nothing is sent with fewer months to its expiry date than the

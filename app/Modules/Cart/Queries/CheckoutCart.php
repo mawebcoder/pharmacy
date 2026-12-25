@@ -39,6 +39,20 @@ final readonly class CheckoutCart
     }
 
     /**
+     * How many of each SKU the shopper (customer or guest) has, and the address picked on the address step, for the
+     * shipping estimate on the product page (owner, 2026-12-25).
+     *
+     * @return array{quantities: array<int, int>, pickedAddressId: int|null}
+     */
+    public function quantitiesOf(CartOwnerData $owner): array
+    {
+        return [
+            'quantities' => $this->carts->quantities($owner),
+            'pickedAddressId' => $this->carts->find($owner)?->getAddressId(),
+        ];
+    }
+
+    /**
      * SKUs and quantities priced now, without a cart (owner, 2026-11-19: panel orders and unpaid orders being edited).
      *
      * @param  array<int, int>  $quantities  variant id => quantity

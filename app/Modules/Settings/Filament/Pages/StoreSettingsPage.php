@@ -81,6 +81,8 @@ final class StoreSettingsPage extends Page
             'shipping_origin_city_id' => $settings->shippingOriginCityId(),
             'shipping_markup_percent' => $settings->shippingMarkupPercent(),
             'shipping_handling_fee' => $settings->shippingHandlingFee(),
+            'shipping_estimate_tehran_karaj' => $settings->shippingEstimateTehranKaraj(),
+            'shipping_estimate_other_cities' => $settings->shippingEstimateOtherCities(),
             'shipping_box_cost_share_percent' => $settings->shippingBoxCostSharePercent(),
             'low_box_stock_below' => $settings->lowBoxStockBelow(),
             ...array_combine(array_map(fn (string $key): string => 'sender_'.$key, array_keys($settings->shippingSender())), $settings->shippingSender()),
@@ -213,6 +215,16 @@ final class StoreSettingsPage extends Page
                             ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
                             ->required()
                             ->helperText('وقتی تیپاکس پاسخ ندهد یا شهر مبدأ انتخاب نشده باشد، همین مبلغ حساب می‌شود؛ بالای حد ارسال رایگان یا با کوپن ارسال رایگان، رایگان است.'),
+                        TextInput::make('shipping_estimate_tehran_karaj')
+                            ->label('هزینه تقریبی ارسال؛ تهران و کرج')
+                            ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
+                            ->required()
+                            ->helperText('در صفحه محصول با عنوان «حدود …» نشان داده می‌شود تا مشتری پیش از پرداخت بداند؛ مبلغ دقیق را مرحله پرداخت از تیپاکس می‌گیرد. صفر یعنی مبلغی نشان داده نشود.'),
+                        TextInput::make('shipping_estimate_other_cities')
+                            ->label('هزینه تقریبی ارسال؛ سایر شهرها')
+                            ->toman() // @phpstan-ignore method.notFound (macro, AdminPanelProvider)
+                            ->required()
+                            ->helperText('همان «حدود …» صفحه محصول، برای همه شهرها جز تهران و کرج. صفر یعنی مبلغی نشان داده نشود.'),
                     ]),
                 Section::make('فرستنده بسته‌ها')
                     ->description('هنگام ثبت سفارش در تیپاکس («تحویل به حمل») و ثبت مرجوعی به‌عنوان فرستنده (و مقصد مرجوعی) فرستاده می‌شود؛ شهر همان «شهر مبدأ ارسال» است.')
@@ -404,6 +416,8 @@ final class StoreSettingsPage extends Page
             StoreSettings::SHIPPING_ORIGIN_CITY_ID => (int) ($data['shipping_origin_city_id'] ?? 0),
             StoreSettings::SHIPPING_MARKUP_PERCENT => (int) $data['shipping_markup_percent'],
             StoreSettings::SHIPPING_HANDLING_FEE => (int) $data['shipping_handling_fee'],
+            StoreSettings::SHIPPING_ESTIMATE_TEHRAN_KARAJ => (int) $data['shipping_estimate_tehran_karaj'],
+            StoreSettings::SHIPPING_ESTIMATE_OTHER_CITIES => (int) $data['shipping_estimate_other_cities'],
             StoreSettings::SHIPPING_BOX_COST_SHARE_PERCENT => (int) $data['shipping_box_cost_share_percent'],
             StoreSettings::SHIPPING_LOW_BOX_STOCK_BELOW => (int) $data['low_box_stock_below'],
             StoreSettings::SHIPPING_SENDER_NAME => trim(strip_tags((string) ($data['sender_name'] ?? ''))),
