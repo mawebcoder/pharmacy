@@ -18,7 +18,8 @@ suggestions: name their `#id`.
 
 Read `../hutana-marketing-analysis/references/fix-a-suggestion.md` first; it wins over everything below.
 
-- **Analysis mode** (default): research, analyse, save the run and the suggestions. Ask nothing, change nothing (no
+- **Analysis mode** (default, and step 27 of `hutana-marketing-pipeline`): research, analyse, save the run and the
+  suggestions. Inside a pass, read the runs of steps 3, 16, 19–21 and 24–26 of the same `run_key` instead of refetching. Ask nothing, change nothing (no
   code, no database, no server, no Google or social account), even after a yes.
 - **Fix mode** (the user gives a suggestion `#id`): § «Fix a suggestion».
 

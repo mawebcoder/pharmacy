@@ -37,7 +37,7 @@ The default: inside `hutana-marketing-pipeline`, and whenever the user runs a sk
   `proposed` and unassigned; the user hands them out in «پیشنهادها».
 - **Skills with no run page of their own** (`hutana-seo-optimize`, `hutana-tags`, `hutana-search-synonyms`,
   `hutana-collections`, `hutana-product-faq`): `marketing_save_suggestions` needs an `analysis_id`, so attach their suggestions to the newest
-  `hutana-marketing-analysis` run (its id from `marketing_get_context` → `skills`), as step 27 of the pipeline does
+  `hutana-marketing-analysis` run (its id from `marketing_get_context` → `skills`), as step 28 of the pipeline does
   for tags, synonyms and product FAQs; each suggestion still names its own fixer. If no such run exists, keep the suggestions as
   JSON in the scratchpad, say so, and ask nothing.
 

@@ -42,7 +42,7 @@ The mode comes from the user's message, never from a question
 - **Fix** (the user gives a suggestion `#id`): § «Fix mode» at the end.
 
 Inside the pipeline it runs as step 23, after `hutana-sitemap` and before `hutana-marketing-analysis`. It has no run of
-its own there: the rows go to the scratchpad as `pipeline-<run_key>-product-faqs.json` and step 27 saves each as a
+its own there: the rows go to the scratchpad as `pipeline-<run_key>-product-faqs.json` and step 28 saves each as a
 suggestion (`../hutana-marketing-pipeline/references/data-handoffs.md`). Run alone, it saves its suggestions itself
 (§ 6).
 
@@ -137,7 +137,7 @@ Keep `after` and `detail` under 5000 characters each (fewer questions if needed)
 of the analysis you attach to.
 
 - **Inside the pipeline:** write the rows (all the fields above) as JSON to the scratchpad file named in § «Two
-  modes»; step 27 saves them. Don't call `marketing_save_suggestions` yourself.
+  modes»; step 28 saves them. Don't call `marketing_save_suggestions` yourself.
 - **Alone:** attach to the newest `hutana-marketing-analysis` run (its id from `marketing_get_context` → `skills`),
   as `fix-a-suggestion.md` § 1 says for skills with no run page, and call `marketing_save_suggestions` in batches of at
   most 50, `idempotency_key` `product-faq-<UTC date>-<n>`. No such run: keep the JSON in the scratchpad, say so.
