@@ -21,6 +21,11 @@ final class MeasureObjectStorage implements ShouldBeUnique, ShouldQueue
 
     public int $tries = 1;
 
+    public function __construct()
+    {
+        $this->onQueue('maintenance');
+    }
+
     public function handle(ObjectStorageUsage $usage): void
     {
         $usage->measure();

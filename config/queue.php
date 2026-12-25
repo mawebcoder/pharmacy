@@ -70,8 +70,21 @@ return [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
-            // Longer than the slowest job (ProcessImage, 300 s), so a running job is never handed to a second worker.
+            // Longer than the slowest job its workers take (300 s, the short workers' timeout), so a running job is
+            // never handed to a second worker.
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 330),
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
+        // The same Redis queues, taken by the workers of slow jobs (Horizon's "supervisor-heavy" and the "commands"
+        // worker, up to an hour a job). Jobs are still pushed on "redis": the queue keys are the same, only the worker
+        // that takes a job decides how long it may run before Redis hands it to another worker.
+        'redis-long' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => env('REDIS_QUEUE', 'default'),
+            'retry_after' => (int) env('REDIS_LONG_QUEUE_RETRY_AFTER', 3660),
             'block_for' => null,
             'after_commit' => false,
         ],

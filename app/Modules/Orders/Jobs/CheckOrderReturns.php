@@ -22,6 +22,11 @@ final class CheckOrderReturns implements ShouldQueue
 
     public int $timeout = 1800;
 
+    public function __construct()
+    {
+        $this->onQueue('maintenance');
+    }
+
     public function handle(InquireOrderReturn $inquire): void
     {
         $returns = OrderReturn::query()
