@@ -73,6 +73,8 @@ final class ChangeOrderStatus
         $items = OrderItem::query()
             ->where(OrderItem::COLUMN_ORDER_ID, $order->getId())
             ->whereNotNull(OrderItem::COLUMN_FLASH_DEAL_ID)
+            // Deal rows are locked in id order, as everywhere, so two orders never lock the same deals crosswise.
+            ->orderBy(OrderItem::COLUMN_FLASH_DEAL_ID)
             ->get();
 
         foreach ($items as $item) {

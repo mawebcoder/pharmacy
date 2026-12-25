@@ -95,6 +95,7 @@ final readonly class EditPaidOrder
 
             $kept = [];
             $itemsTotal = 0;
+            $released = [];
 
             foreach ($order['items'] as $item) {
                 $new = $quantities[$item['variant_id']] ?? 0;
@@ -102,8 +103,15 @@ final readonly class EditPaidOrder
                 $itemsTotal += $new === $item['quantity'] ? $item['paid_total'] : $item['paid_unit'] * $new;
 
                 if ($item['flash_deal_id'] !== null && $new < $item['quantity']) {
-                    ($this->releaseFlashDealUnits)($item['flash_deal_id'], $item['quantity'] - $new);
+                    $released[$item['flash_deal_id']] = ($released[$item['flash_deal_id']] ?? 0) + $item['quantity'] - $new;
                 }
+            }
+
+            // In deal id order, as every lock of several deals (FlashDealLines).
+            ksort($released);
+
+            foreach ($released as $dealId => $units) {
+                ($this->releaseFlashDealUnits)($dealId, $units);
             }
 
             foreach ($newLines as $line) {

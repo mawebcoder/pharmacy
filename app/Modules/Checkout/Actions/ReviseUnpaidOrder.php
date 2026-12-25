@@ -17,6 +17,7 @@ use App\Modules\Checkout\Data\ReviseOrderData;
 use App\Modules\Checkout\Exceptions\CheckoutRefused;
 use App\Modules\Checkout\Queries\CheckoutQuote;
 use App\Modules\Checkout\Support\DiscountShares;
+use App\Modules\Checkout\Support\FlashDealLines;
 use App\Modules\Identity\Data\AddressSnapshotData;
 use App\Modules\Identity\Queries\CustomerContact;
 use App\Modules\Orders\Actions\CreateOrder;
@@ -70,10 +71,9 @@ final readonly class ReviseUnpaidOrder
             // Give back what the order held, so the new items are checked as if it held nothing.
             ($this->settleCoupon)($order['order_id'], paid: false);
 
-            foreach ($order['items'] as $item) {
-                if ($item['flash_deal_id'] !== null) {
-                    ($this->releaseFlashDealUnits)($item['flash_deal_id'], $item['quantity']);
-                }
+            // In deal id order, as every lock of several deals (FlashDealLines).
+            foreach (collect($order['items'])->whereNotNull('flash_deal_id')->sortBy('flash_deal_id') as $item) {
+                ($this->releaseFlashDealUnits)($item['flash_deal_id'], $item['quantity']);
             }
 
             $quote = $this->quotes->forItems($order['customer_id'], $data->addressId, $quantities, $order['coupon_code']);
@@ -151,13 +151,11 @@ final readonly class ReviseUnpaidOrder
                 officialInvoice: $order['official_invoice'],
             ));
 
-            foreach ($lines as $line) {
-                if ($line->variant->flashDealId !== null) {
-                    try {
-                        ($this->reserveFlashDealUnits)($line->variant->flashDealId, $line->quantity, $line->variant->productName);
-                    } catch (FlashDealRefused $refused) {
-                        throw CheckoutRefused::dealEnded($refused->getMessage());
-                    }
+            foreach (FlashDealLines::inLockOrder($lines) as $line) {
+                try {
+                    ($this->reserveFlashDealUnits)((int) $line->variant->flashDealId, $line->quantity, $line->variant->productName);
+                } catch (FlashDealRefused $refused) {
+                    throw CheckoutRefused::dealEnded($refused->getMessage());
                 }
             }
 

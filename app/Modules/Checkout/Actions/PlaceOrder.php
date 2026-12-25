@@ -17,6 +17,7 @@ use App\Modules\Checkout\Data\PlaceOrderData;
 use App\Modules\Checkout\Exceptions\CheckoutRefused;
 use App\Modules\Checkout\Queries\CheckoutQuote;
 use App\Modules\Checkout\Support\DiscountShares;
+use App\Modules\Checkout\Support\FlashDealLines;
 use App\Modules\Identity\Data\AddressSnapshotData;
 use App\Modules\Identity\Queries\CustomerContact;
 use App\Modules\Orders\Actions\CreateOrder;
@@ -129,14 +130,13 @@ final readonly class PlaceOrder
             officialInvoice: $data->officialInvoice,
         ));
 
-        // Flash deal units are counted now, locked, so the last units are never sold twice (owner, 2026-11-16).
-        foreach ($lines as $line) {
-            if ($line->variant->flashDealId !== null) {
-                try {
-                    ($this->reserveFlashDealUnits)($line->variant->flashDealId, $line->quantity, $line->variant->productName);
-                } catch (FlashDealRefused $refused) {
-                    throw CheckoutRefused::dealEnded($refused->getMessage());
-                }
+        // Flash deal units are counted now, locked, so the last units are never sold twice (owner, 2026-11-16); the
+        // deals are locked in id order (FlashDealLines).
+        foreach (FlashDealLines::inLockOrder($lines) as $line) {
+            try {
+                ($this->reserveFlashDealUnits)((int) $line->variant->flashDealId, $line->quantity, $line->variant->productName);
+            } catch (FlashDealRefused $refused) {
+                throw CheckoutRefused::dealEnded($refused->getMessage());
             }
         }
 
