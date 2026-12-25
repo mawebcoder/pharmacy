@@ -1,4 +1,5 @@
 import { listenForAnalytics } from './components/analytics';
+import benefitBadges from './components/benefit-badges';
 import cartRemoval from './components/cart-removal';
 import confirmDialog from './components/confirm-dialog';
 import copyText from './components/copy-text';
@@ -25,6 +26,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('productGallery', productGallery);
     window.Alpine.data('priceRange', priceRange);
     window.Alpine.data('payButton', payButton);
+    window.Alpine.data('benefitBadges', benefitBadges);
     window.Alpine.store('searchHistory', searchHistory);
     window.Alpine.store('recentlyViewed', recentlyViewed);
     window.Alpine.directive('swipe-close', swipeClose);
