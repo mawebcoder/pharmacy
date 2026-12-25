@@ -62,6 +62,7 @@ final readonly class ProductReviews
             isOwn: $review->getCustomerId() === $viewerId,
             date: JalaliDate::display($review->getCreatedAt()),
             body: $review->getBody(),
+            rating: $review->getRating(),
             helpfulCount: $review->getHelpfulCount(),
             votedHelpful: isset($voted[$review->getId()]),
             reply: $review->getAdminReply(),

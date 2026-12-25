@@ -36,6 +36,13 @@ final class ProductReview extends Model implements HasActivityLogLabel
 
     public const string COLUMN_BODY = 'body';
 
+    /** Stars, 1 to 5 (owner, 2026-12-26); null on comments written before stars existed. */
+    public const string COLUMN_RATING = 'rating';
+
+    public const int MIN_RATING = 1;
+
+    public const int MAX_RATING = 5;
+
     public const string COLUMN_STATUS = 'status';
 
     public const string COLUMN_HELPFUL_COUNT = 'helpful_count';
@@ -85,6 +92,18 @@ final class ProductReview extends Model implements HasActivityLogLabel
     public function setBody(string $body): static
     {
         return $this->setAttribute(self::COLUMN_BODY, $body);
+    }
+
+    public function getRating(): ?int
+    {
+        $rating = $this->getAttribute(self::COLUMN_RATING);
+
+        return $rating === null ? null : (int) $rating;
+    }
+
+    public function setRating(int $rating): static
+    {
+        return $this->setAttribute(self::COLUMN_RATING, $rating);
     }
 
     public function getStatus(): ProductReviewStatus
@@ -221,6 +240,7 @@ final class ProductReview extends Model implements HasActivityLogLabel
         return [
             self::COLUMN_PRODUCT_ID => 'integer',
             self::COLUMN_CUSTOMER_ID => 'integer',
+            self::COLUMN_RATING => 'integer',
             self::COLUMN_STATUS => ProductReviewStatus::class,
             self::COLUMN_HELPFUL_COUNT => 'integer',
             self::COLUMN_REPLIED_AT => 'datetime',

@@ -91,6 +91,10 @@ final class ProductReviewResource extends Resource
                         ->badge()
                         ->formatStateUsing(fn (ProductReviewStatus $state): string => $state->label())
                         ->color(fn (ProductReviewStatus $state): string => $state->color()),
+                    TextEntry::make(ProductReview::COLUMN_RATING)
+                        ->label('امتیاز')
+                        ->placeholder('بدون امتیاز')
+                        ->formatStateUsing(fn (int $state): string => self::stars($state)),
                     TextEntry::make(ProductReview::COLUMN_BODY)
                         ->label('متن')
                         ->columnSpanFull()
@@ -111,6 +115,14 @@ final class ProductReviewResource extends Resource
         ]);
     }
 
+    /**
+     * «★★★★☆ ۴» for a comment's stars (owner, 2026-12-26).
+     */
+    private static function stars(int $rating): string
+    {
+        return str_repeat('★', $rating).str_repeat('☆', ProductReview::MAX_RATING - $rating).' '.PersianDigits::toPersian($rating);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -123,6 +135,11 @@ final class ProductReviewResource extends Resource
                     ->state(fn (ProductReview $record): string => (string) $record->getProduct()?->getNameFa())
                     ->description(fn (ProductReview $record): string => app(CustomerLabels::class)->for([$record->getCustomerId()])[$record->getCustomerId()] ?? '')
                     ->wrap(),
+                TextColumn::make(ProductReview::COLUMN_RATING)
+                    ->label('امتیاز')
+                    ->placeholder('—')
+                    ->formatStateUsing(fn (int $state): string => self::stars($state))
+                    ->sortable(),
                 TextColumn::make(ProductReview::COLUMN_BODY)->label('متن')->limit(70)->wrap()->searchable(),
                 TextColumn::make(ProductReview::COLUMN_STATUS)
                     ->label('وضعیت')

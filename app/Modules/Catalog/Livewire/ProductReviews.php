@@ -24,7 +24,8 @@ use TallStackUi\Traits\Interactions;
  * and the admin's answer («پاسخ هوتانا»). Customers cannot answer each other. Its own section under the tabs (owner,
  * 2026-12-25), the same on phones and desktops: a slider of the 5 newest comments, and «مشاهده همه» opens a modal with all
  * of them, 10 at a time, and the form. A signed-in customer writes a comment that waits for approval; a guest is sent
- * to sign in and comes back to the form.
+ * to sign in and comes back to the form. Every new comment carries 1 to 5 stars (owner, 2026-12-26): each card shows its
+ * stars, and the heading shows the product's average and how many rated it.
  */
 final class ProductReviews extends Component
 {
@@ -40,6 +41,11 @@ final class ProductReviews extends Component
 
     public string $body = '';
 
+    /**
+     * The stars picked in the form, 0 until one is picked.
+     */
+    public int $rating = 0;
+
     public int $limit = self::PER_PAGE;
 
     public bool $sent = false;
@@ -53,6 +59,14 @@ final class ProductReviews extends Component
     {
         $this->limit = self::PER_PAGE;
         $this->showAll = true;
+    }
+
+    /**
+     * Picking stars clears the «امتیاز دهید» error from an earlier submit.
+     */
+    public function updatedRating(): void
+    {
+        $this->resetValidation(ProductReview::COLUMN_RATING);
     }
 
     public function submit(SubmitProductReview $submitReview): void
@@ -80,6 +94,7 @@ final class ProductReviews extends Component
         }
 
         $this->body = '';
+        $this->rating = 0;
         $this->sent = true;
     }
 
@@ -143,8 +158,11 @@ final class ProductReviews extends Component
     public function render(ProductReviewsQuery $reviews): View
     {
         $customerId = $this->customerId();
+        $product = Product::query()->whereKey($this->productId)->first([Product::COLUMN_ID, Product::COLUMN_RATING_AVERAGE, Product::COLUMN_RATING_COUNT]);
 
         return view('catalog::livewire.product-reviews', [
+            'ratingAverage' => $product?->getRatingAverage(),
+            'ratingCount' => $product?->getRatingCount() ?? 0,
             'total' => $reviews->count($this->productId),
             'sliderCards' => $reviews->cards($this->productId, $customerId, self::SLIDER_COUNT),
             'cards' => $this->showAll ? $reviews->cards($this->productId, $customerId, $this->limit) : [],

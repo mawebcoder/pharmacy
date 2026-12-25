@@ -8,7 +8,8 @@ use App\Modules\Catalog\Models\ProductReview;
 use App\Modules\Shared\Support\PersianNormalizer;
 
 /**
- * A comment a customer typed on a product page: plain text (tags stripped), Persian letters normalised.
+ * A comment a customer typed on a product page: its stars (1 to 5, owner 2026-12-26) and plain text (tags stripped),
+ * Persian letters normalised.
  */
 final readonly class ProductReviewData
 {
@@ -16,6 +17,7 @@ final readonly class ProductReviewData
         public int $productId,
         public int $customerId,
         public string $body,
+        public int $rating,
     ) {}
 
     /**
@@ -27,6 +29,7 @@ final readonly class ProductReviewData
             productId: $productId,
             customerId: $customerId,
             body: PersianNormalizer::normalize(trim(strip_tags((string) ($data[ProductReview::COLUMN_BODY] ?? '')))),
+            rating: (int) ($data[ProductReview::COLUMN_RATING] ?? 0),
         );
     }
 }

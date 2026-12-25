@@ -79,6 +79,12 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     /** Units sold in the last 30 days, counted nightly (S39, RecalculateProductSales). */
     public const string COLUMN_SALES_30D = 'sales_30d';
 
+    /** The average of the approved comments' stars, 1 to 5 (owner, 2026-12-26; RefreshProductRating); null with none. */
+    public const string COLUMN_RATING_AVERAGE = 'rating_average';
+
+    /** How many approved comments have stars. */
+    public const string COLUMN_RATING_COUNT = 'rating_count';
+
     /** The rank an admin gives the product (owner, 2026-12-02): higher comes first in lists, after stock. */
     public const string COLUMN_SCORE = 'score';
 
@@ -246,6 +252,23 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
     public function setSales30d(int $units): static
     {
         return $this->setAttribute(self::COLUMN_SALES_30D, $units);
+    }
+
+    public function getRatingAverage(): ?float
+    {
+        $average = $this->getAttribute(self::COLUMN_RATING_AVERAGE);
+
+        return $average === null ? null : (float) $average;
+    }
+
+    public function getRatingCount(): int
+    {
+        return (int) $this->getAttribute(self::COLUMN_RATING_COUNT);
+    }
+
+    public function setRating(?float $average, int $count): static
+    {
+        return $this->setAttribute(self::COLUMN_RATING_AVERAGE, $average)->setAttribute(self::COLUMN_RATING_COUNT, $count);
     }
 
     public function getScore(): int
@@ -997,6 +1020,8 @@ final class Product extends Model implements HasActivityLogLabel, HasImagePreset
             self::COLUMN_MAX_PER_ORDER => 'integer',
             self::COLUMN_MIN_SHELF_LIFE_MONTHS => 'integer',
             self::COLUMN_SALES_30D => 'integer',
+            self::COLUMN_RATING_AVERAGE => 'decimal:2',
+            self::COLUMN_RATING_COUNT => 'integer',
             self::COLUMN_SCORE => 'integer',
             self::COLUMN_UNITS_SOLD => 'integer',
             self::COLUMN_TIPAX_CONTENT_ID => 'integer',

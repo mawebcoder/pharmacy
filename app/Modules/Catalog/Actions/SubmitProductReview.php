@@ -13,7 +13,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Saves a signed-in customer's comment on an active product (owner, 2026-12-24). It waits for an admin's approval and
+ * Saves a signed-in customer's comment and stars on an active product (owner, 2026-12-24 and 2026-12-26). It waits for an admin's approval and
  * stays unseen until an admin presses «دیده شد». One comment per product waits at a time: the check and the save run
  * under a lock on the customer and product, so two quick submits cannot both pass the check; the second waits and is
  * refused, or is refused at once when the first holds the lock too long.
@@ -62,6 +62,7 @@ final class SubmitProductReview
             ->setProductId($data->productId)
             ->setCustomerId($data->customerId)
             ->setBody($data->body)
+            ->setRating($data->rating)
             ->setStatus(ProductReviewStatus::Pending);
         $review->save();
 

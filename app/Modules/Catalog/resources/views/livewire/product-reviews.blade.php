@@ -10,14 +10,21 @@
     x-init="if (location.hash === '#reviews') $wire.openAll()"
 >
     <div class="mb-4 flex min-h-11 items-center justify-between gap-3">
-        <div>
+        <div class="min-w-0">
             <h2 id="reviews-title" class="text-lg font-bold text-ink-900">نظرات کاربران</h2>
-            @if ($total > 0)
+            {{-- The product's rating from the approved comments' stars (owner, 2026-12-26). --}}
+            @if ($ratingCount > 0)
+                <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">
+                    <span class="text-base font-bold text-ink-900">{{ PersianDigits::toPersian(number_format($ratingAverage, 1, '٫', '')) }}</span>
+                    <x-catalog::rating-stars :rating="$ratingAverage" class="size-4" />
+                    <span>از {{ PersianDigits::toPersian($ratingCount) }} امتیاز، {{ PersianDigits::toPersian($total) }} نظر</span>
+                </p>
+            @elseif ($total > 0)
                 <p class="mt-0.5 text-xs text-ink-500">{{ PersianDigits::toPersian($total) }} نظر</p>
             @endif
         </div>
         @if ($total > 0)
-            <button type="button" wire:click="openAll" class="flex min-h-11 items-center gap-1 text-sm font-bold text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-700">
+            <button type="button" wire:click="openAll" class="flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold whitespace-nowrap text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-700">
                 مشاهده {{ PersianDigits::toPersian($total) }} نظر
                 <x-heroicon-s-chevron-left class="size-4" />
             </button>
@@ -50,7 +57,12 @@
                                                 </span>
                                             @endif
                                         </div>
-                                        <p class="mt-0.5 text-xs text-ink-500">{{ $card->date }}</p>
+                                        <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-500">
+                                            @if ($card->rating !== null)
+                                                <x-catalog::rating-stars :rating="$card->rating" class="size-3.5" />
+                                            @endif
+                                            {{ $card->date }}
+                                        </p>
                                     </div>
                                 </header>
 
@@ -137,6 +149,26 @@
                 </div>
             @elseif ($signedIn)
                 <form wire:submit="submit" class="space-y-3 rounded-card border border-line-200 p-4" novalidate x-data="{ length: 0 }">
+                    {{-- Stars, required (owner, 2026-12-26): radio buttons drawn as stars; hovering previews a choice. --}}
+                    <fieldset class="space-y-1.5" x-data="{ hovered: 0 }" @error('rating') aria-invalid="true" aria-describedby="review-rating-error" @enderror>
+                        <legend class="text-sm font-medium text-ink-900">امتیاز شما به این کالا</legend>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex" x-on:mouseleave="hovered = 0">
+                                @foreach ([1 => 'خیلی بد', 2 => 'بد', 3 => 'معمولی', 4 => 'خوب', 5 => 'عالی'] as $stars => $starLabel)
+                                    <label class="grid size-11 cursor-pointer place-items-center rounded-full has-focus-visible:outline-2 has-focus-visible:outline-primary-700" x-on:mouseenter="hovered = {{ $stars }}">
+                                        <input type="radio" name="rating" value="{{ $stars }}" wire:model.live="rating" class="sr-only">
+                                        <span class="sr-only">{{ PersianDigits::toPersian($stars) }} ستاره، {{ $starLabel }}</span>
+                                        <x-heroicon-s-star class="size-8 transition-colors" aria-hidden="true" x-bind:class="(hovered || $wire.rating) >= {{ $stars }} ? 'text-warning-500' : 'text-line-300'" />
+                                    </label>
+                                @endforeach
+                            </div>
+                            <p class="text-sm text-ink-500" aria-live="polite" x-text="['', 'خیلی بد', 'بد', 'معمولی', 'خوب', 'عالی'][hovered || $wire.rating]"></p>
+                        </div>
+                        @error('rating')
+                            <p id="review-rating-error" class="flex items-center gap-1 text-sm text-danger-600"><x-heroicon-s-exclamation-circle class="size-4 shrink-0" />{{ $message }}</p>
+                        @enderror
+                    </fieldset>
+
                     <div class="space-y-1.5">
                         <label for="review-body" class="block text-sm font-medium text-ink-900">نظر خود را دربارهٔ این کالا بنویسید</label>
                         <textarea
@@ -196,7 +228,12 @@
                                                 </span>
                                             @endif
                                         </div>
-                                        <p class="mt-0.5 text-xs text-ink-500">{{ $card->date }}</p>
+                                        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink-500">
+                                            @if ($card->rating !== null)
+                                                <x-catalog::rating-stars :rating="$card->rating" class="size-4" />
+                                            @endif
+                                            {{ $card->date }}
+                                        </p>
                                     </div>
                                 </header>
 

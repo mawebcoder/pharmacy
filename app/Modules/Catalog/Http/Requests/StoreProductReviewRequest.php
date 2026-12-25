@@ -10,7 +10,8 @@ use App\Modules\Shared\Support\PersianDigits;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Validation for a product comment (owner, 2026-12-24); the product page's comments section applies the same baseRules().
+ * Validation for a product comment and its stars (owner, 2026-12-24 and 2026-12-26); the product page's comments section
+ * applies the same baseRules().
  */
 final class StoreProductReviewRequest extends FormRequest
 {
@@ -24,6 +25,7 @@ final class StoreProductReviewRequest extends FormRequest
     public static function baseRules(): array
     {
         return [
+            ProductReview::COLUMN_RATING => ['required', 'integer', 'between:'.ProductReview::MIN_RATING.','.ProductReview::MAX_RATING],
             ProductReview::COLUMN_BODY => ['required', 'string', 'min:'.self::MIN_LENGTH, 'max:'.self::MAX_LENGTH],
         ];
     }
@@ -34,18 +36,22 @@ final class StoreProductReviewRequest extends FormRequest
     public static function fieldLabels(): array
     {
         return [
+            ProductReview::COLUMN_RATING => 'امتیاز',
             ProductReview::COLUMN_BODY => 'متن نظر',
         ];
     }
 
     /**
-     * Length errors with Persian digits.
+     * Star and length errors, with Persian digits.
      *
      * @return array<string, string>
      */
     public static function fieldMessages(): array
     {
         return [
+            ProductReview::COLUMN_RATING.'.required' => 'به این کالا از ۱ تا ۵ ستاره امتیاز دهید.',
+            ProductReview::COLUMN_RATING.'.between' => 'به این کالا از ۱ تا ۵ ستاره امتیاز دهید.',
+            ProductReview::COLUMN_RATING.'.integer' => 'به این کالا از ۱ تا ۵ ستاره امتیاز دهید.',
             ProductReview::COLUMN_BODY.'.min' => 'متن نظر باید دست‌کم '.PersianDigits::toPersian(self::MIN_LENGTH).' نویسه باشد.',
             ProductReview::COLUMN_BODY.'.max' => 'متن نظر نباید بیشتر از '.PersianDigits::toPersian(self::MAX_LENGTH).' نویسه باشد.',
         ];
