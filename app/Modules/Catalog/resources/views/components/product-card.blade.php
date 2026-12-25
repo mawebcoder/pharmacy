@@ -11,14 +11,15 @@
     :priority="true" loads the photo at once (first row of a list, above the fold: the page's largest paint); :eager="true"
     loads it with the page at normal priority (a home rail on the first screen).
     :list-id and :list-index name the list and the place, for GA4 select_item when the card is clicked (owner, 2026-12-11).
+    :hidden-benefit-ids leaves out the «کاربرد» values the list is filtered by (owner, 2026-12-25).
 --}}
-@props(['product', 'href' => null, 'priority' => false, 'eager' => false, 'listId' => null, 'listIndex' => null])
+@props(['product', 'href' => null, 'priority' => false, 'eager' => false, 'listId' => null, 'listIndex' => null, 'hiddenBenefitIds' => []])
 
 @use('App\Modules\Catalog\Support\AnalyticsItems')
 @use('App\Modules\Catalog\Support\ProductCardData')
 
 @php
-    $card = ProductCardData::for($product);
+    $card = ProductCardData::for($product, $hiddenBenefitIds);
     $selectItem = filled(config('services.google_tag_manager.container_id')) && $listId !== null
         ? ['name' => 'select_item', 'params' => ['item_list_id' => $listId, 'item_list_name' => $listId, 'items' => [AnalyticsItems::fromProduct($product, extra: array_filter(['item_list_id' => $listId, 'item_list_name' => $listId, 'index' => $listIndex], fn ($value) => $value !== null))]]]
         : null;
@@ -57,6 +58,31 @@
                 {{ $product->getNameFa() }}
             </a>
         </h3>
+
+        {{--
+            «کاربرد» (owner, 2026-12-25): each value a badge, on one row of fixed height on every card, empty when there is
+            none. Badges that do not fit are hidden behind a «…» badge, and all of them show in a tooltip on hover, or on a
+            tap on phones; only then does the row sit above the card's link, so a tap on a row that fits opens the product.
+            The tooltip never lingers, and a tap elsewhere only closes it (resources/js/components/benefit-badges.js).
+        --}}
+        @php
+            $benefitBadge = 'inline-flex h-5 shrink-0 items-center rounded-full bg-primary-50 px-2 text-xs whitespace-nowrap text-primary-700';
+        @endphp
+        <div class="relative h-5" @if ($card->benefits !== []) x-data="benefitBadges" x-on:resize.window.debounce.150ms="measure()" x-on:pointerenter="hover($event)" x-on:pointerleave="leave($event)" x-on:click.outside="close()" x-on:scroll.window.passive="close()" x-on:keydown.escape="close()" @endif>
+            @if ($card->benefits !== [])
+                <div x-ref="row" x-on:click="tap($event)" x-on:keydown.enter="tap($event)" x-bind:class="truncated && 'relative z-10 cursor-help'" x-bind:tabindex="truncated ? 0 : -1" class="flex h-5 gap-1 overflow-hidden">
+                    @foreach ($card->benefits as $benefit)
+                        <span data-benefit @class([$benefitBadge, 'min-w-0 shrink truncate' => $loop->first])>{{ $benefit }}</span>
+                    @endforeach
+                    <span x-show="truncated" x-cloak class="{{ $benefitBadge }}" aria-hidden="true">…</span>
+                </div>
+                <div x-show="open" x-cloak x-transition.opacity x-on:click="close()" role="tooltip" class="absolute bottom-full start-0 z-20 mb-1 flex w-max max-w-full flex-wrap gap-1 rounded-lg border border-line-200 bg-card p-1.5 shadow-lg">
+                    @foreach ($card->benefits as $benefit)
+                        <span class="{{ $benefitBadge }}">{{ $benefit }}</span>
+                    @endforeach
+                </div>
+            @endif
+        </div>
 
         {{-- Same height with or without a haraj or the cart row: the two-line price area, then the 44 px cart row. --}}
         <div class="mt-auto space-y-2 pt-2">

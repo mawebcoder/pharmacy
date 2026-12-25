@@ -44,7 +44,7 @@ final readonly class ProductListing
     /**
      * Relations product cards need (no brand: cards do not show it; owner, 2026-11-15).
      */
-    public const array CARD_RELATIONS = ['brand', 'media', 'variants'];
+    public const array CARD_RELATIONS = ['brand', 'media', 'variants', 'attributeValues.attribute'];
 
     /**
      * Most products a collection page can order by the collection (Meilisearch's maxTotalHits).
@@ -464,6 +464,7 @@ final readonly class ProductListing
             'brand',
             'media',
             'variants' => fn ($variants) => $variants->where(ProductVariant::COLUMN_IS_ACTIVE, true),
+            'attributeValues.attribute',
         ]);
     }
 }

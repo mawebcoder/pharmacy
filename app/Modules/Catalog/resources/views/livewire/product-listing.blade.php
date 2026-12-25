@@ -157,7 +157,7 @@
                             @php($listIndex = ($page - 1) * $this::PER_PAGE + $loop->index)
                             <li wire:key="listing-product-{{ $product->getId() }}">
                                 {{-- The first row is above the fold, so its photos load at once (GTmetrix: lazy LCP image). --}}
-                                <x-catalog::product-card :product="$product" :href="$this->productHref($product)" :priority="$page === $firstPage && $loop->index < 4" :list-id="$this->analyticsListId()" :list-index="$listIndex" />
+                                <x-catalog::product-card :product="$product" :href="$this->productHref($product)" :priority="$page === $firstPage && $loop->index < 4" :list-id="$this->analyticsListId()" :list-index="$listIndex" :hidden-benefit-ids="$this->selectedAttributeValues(\App\Modules\Catalog\Support\ProductCardData::BENEFIT_ATTRIBUTE)" />
                             </li>
                         @endforeach
                     @endforeach
