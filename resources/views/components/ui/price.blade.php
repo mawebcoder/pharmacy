@@ -3,7 +3,9 @@
     <x-ui.price :price="$variant->price" :old="$variant->official_price" />
     - discounted: old price struck through with a discount badge, then the new price
     - free (0): "رایگان" in the success colour
-    - size: sm, md (default), lg, or card (product cards: price first, old price below; sm price on phones)
+    - size: sm, md (default), lg, or card (product cards: price first, old price below; sm price on phones). On cards
+      «تومان» is smaller and lighter than the number, so the eye lands on the number (owner, 2026-12-25); the product
+      page, cart and checkout keep it full size.
 --}}
 @props([
     'price',
@@ -31,7 +33,7 @@
         @if ($price === 0)
             <span @class(['font-bold text-success-600', $priceSize])>رایگان</span>
         @else
-            <span @class(['font-bold whitespace-nowrap text-ink-900', $priceSize])>@toman($price)</span>
+            <span @class(['font-bold whitespace-nowrap text-ink-900', $priceSize])>{{ Toman::format($price, withUnit: false) }} <span class="text-[11px] font-normal text-ink-500">تومان</span></span>
         @endif
         @if ($discount > 0)
             <span class="flex h-5 items-center gap-1">

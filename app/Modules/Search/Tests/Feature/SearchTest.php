@@ -264,7 +264,7 @@ it('suggests products as cards with the default SKU price, struck-through box pr
 
     $html = livewire(InstantSearch::class)->set('value', 'ویتا')->html();
 
-    expect($html)->toMatch('/<article.*ویتامین D3 ۱۰۰۰ واحد.*۱۱۰٬۰۰۰ تومان.*<del.*۱۲۵٬۰۰۰ تومان.*۱۲٪/su')
+    expect($html)->toMatch('/<article.*ویتامین D3 ۱۰۰۰ واحد.*۱۱۰٬۰۰۰ <span[^>]*>تومان<\/span>.*<del.*۱۲۵٬۰۰۰ تومان.*۱۲٪/su')
         ->toContain(e(route('search', ['q' => 'ویتا'])));
 });
 
