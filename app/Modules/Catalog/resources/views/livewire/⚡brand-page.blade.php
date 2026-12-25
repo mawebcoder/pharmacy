@@ -64,11 +64,13 @@ new class extends Component
             @if ($brand->getCountryName())
                 <p class="mt-2 text-sm text-ink-500">کشور: {{ $brand->getCountryName() }}</p>
             @endif
-            @if ($brand->getDescription())
-                <div class="page-content mt-4 max-w-3xl">{!! \App\Modules\Catalog\Support\DescriptionHtml::toHtml($brand->getDescription()) !!}</div>
-            @endif
         </div>
     </header>
 
     <livewire:catalog::product-listing :brand-id="$brand->getId()" />
+
+    {{-- The description under the products, as on category and tag pages, so shoppers reach the products first (owner, 2026-12-25). --}}
+    @if ($brand->getDescription())
+        <div class="page-content max-w-3xl border-t border-line-200 pt-6">{!! \App\Modules\Catalog\Support\DescriptionHtml::toHtml($brand->getDescription()) !!}</div>
+    @endif
 </div>

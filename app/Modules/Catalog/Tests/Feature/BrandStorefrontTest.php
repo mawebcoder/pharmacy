@@ -81,6 +81,17 @@ it('shows the brand description with its rich-editor formatting and without scri
         ->assertDontSee('<script>alert(1)</script>', false);
 });
 
+it('shows the brand description under the product list', function (): void {
+    Brand::factory()->create([
+        Brand::COLUMN_NAME_FA => 'اوسرین',
+        Brand::COLUMN_SLUG => 'eucerin',
+        Brand::COLUMN_DESCRIPTION => '<h2>درباره اوسرین</h2>',
+    ]);
+
+    livewire('catalog::brand-page', ['slug' => 'eucerin'])
+        ->assertSeeHtmlInOrder(['<h1', 'catalog::product-listing', '<h2>درباره اوسرین</h2>']);
+});
+
 it('heads the product list filtered by one brand with its name and description, two lines and «مشاهده بیشتر»', function (): void {
     $brand = Brand::factory()->create([Brand::COLUMN_NAME_FA => 'اوسرین', Brand::COLUMN_DESCRIPTION => 'برند آلمانی مراقبت از پوست.']);
     $other = Brand::factory()->create();
