@@ -703,6 +703,36 @@ final class MarketingDataSources
                     'پوشش' => 'جدول «پوشش» برای هر رویداد تأییدشده نشان می‌دهد کدام حلقه (سایت، تریگر، تگ، GA4) کم است.',
                 ],
             ],
+            MarketingSkill::MarketingPsychology => [
+                'صفحه‌های زندهٔ سایت در مرورگر (اول موبایل)، کد قالب‌ها و پیامک‌ها، قیف خرید و صفحه‌های ورود GA4 ('.self::GA4_API.')، نظرهای خریداران، جستجوهای سایت و «خبرم کن» (فقط جمع‌ها)، و اجراهای قبلی analytics-attribution-cro، product-ux-codebase-growth و profit-unit-economics.',
+                [
+                    self::field('امتیاز مسیر', 'trust, fit, effort, motivation (1–5)', 'بازبینی مهارت', 'برای هر مرحله: اعتماد، تناسب کالا با خریدار، زحمت و انگیزه.'),
+                    self::field('افت قیف', 'view_item → purchase, of_previous', 'ga4_funnel', 'مرحله‌ای که بیشترین خریدار را از دست می‌دهد، به تفکیک دستگاه.'),
+                    self::field('نگرانی خریداران', 'comment themes, zero-result searches', 'MySQL · product_reviews, search_logs', 'پرسش‌ها و تردیدهایی که در نظرها و جستجوها تکرار می‌شوند.'),
+                    self::field('تغییر', 'principle, before, after', 'بازبینی مهارت', 'اصل رفتاری، متن فعلی و متن پیشنهادی.'),
+                ],
+                ['اخلاق' => 'هر پیشنهاد با اطلاعات درست تردید را کم می‌کند؛ فوریت ساختگی، کمبود ساختگی و ادعای درمانی هرگز.'],
+            ],
+            MarketingSkill::SalesGrowth => [
+                'پایگاه داده (سفارش‌ها، سبدها، لغو و بازگشت، «خبرم کن»؛ فقط جمع‌ها)، GA4 ('.self::GA4_API.')، کاتالوگ (موجودی، تخفیف، کالکشن)، کد پیامک‌ها و اجراهای profit-unit-economics، analytics-attribution-cro و hutana-google-trends.',
+                [
+                    self::field('میانگین سبد', 'AOV = revenue ÷ paid orders', 'MySQL · orders', 'میانگین مبلغ هر سفارش پرداخت‌شده.'),
+                    self::field('خرید دوباره', 'repeat share, days to next order', 'MySQL · orders', 'سهم سفارش‌های مشتری‌های قبلی و فاصلهٔ معمول دو خرید.'),
+                    self::field('سفارش از دست رفته', 'unpaid, expired, abandoned carts', 'MySQL · orders, carts', 'سفارش و سبدی که به پرداخت نرسید، با مبلغش.'),
+                    self::field('خرید با هم', 'pair orders, lift', 'MySQL · order_items', 'دو کالایی که بیش از انتظار در یک سفارش می‌آیند.'),
+                ],
+                ['ترتیب' => 'اول نشتی‌های بزرگ (پرداخت‌نشده، سبد رهاشده)، بعد خرید دوباره، بعد افزایش سبد.'],
+            ],
+            MarketingSkill::PricingStrategy => [
+                'سوابق قیمت هر کالا (قیمت مصرف‌کننده، قیمت فروش، حراج، نزدیک به انقضا)، هزینهٔ خرید از سند خرید و اجرای profit-unit-economics، فروش و رفتار خریدار در GA4 ('.self::GA4_API.')، پیشنهادهای شگفت‌انگیز و کدهای تخفیف، و قیمت همان کالا در ترب و چند فروشگاه ایرانی که در مرورگر خوانده می‌شود.',
+                [
+                    self::field('شاخص قیمت', 'Hutana price ÷ market median × 100', 'variant_prices + web', '۱۰۰ یعنی هم‌قیمت بازار؛ کمتر یعنی ارزان‌تر.'),
+                    self::field('حاشیهٔ سود', '(price − cost) ÷ price', 'MySQL · variant_prices, purchase documents', 'سهم سود از قیمت فروش؛ بدون هزینه، برآورد علامت می‌خورد.'),
+                    self::field('تخفیف همیشگی', 'same discount ≥ 60 days', 'variant_prices', 'تخفیفی که دیگر خود قیمت شده است.'),
+                    self::field('حساسیت قیمت', 'conversion 14 days before/after a change', 'GA4 · itemsViewed, itemsPurchased', 'اثر تغییر قیمت بر خرید؛ با نمونهٔ کم فقط نشانه است.'),
+                ],
+                ['مرز' => 'هرگز بالاتر از قیمت مصرف‌کننده، هرگز «قیمت قبلی» ساختگی، و تخفیف زیان‌ده فقط به‌عنوان هزینهٔ جذب با هدف CAC.'],
+            ],
             MarketingSkill::Sitemap => [
                 'نقشهٔ سایت که برنامه می‌سازد (seo_audit_sitemap: فایل‌ها، تعداد نشانی، lastmod، پاسخ ۲۰۰، noindex و canonical نمونه)، نقشه‌های ثبت‌شده در سرچ کنسول (gsc_list_sitemaps) و وضعیت ایندکس نمونه‌ها (gsc_inspect_url؛ '.self::GSC_API.')، صفحه‌هایی که از گوگل نمایش می‌گیرند (gsc_query_performance)، robots.txt (seo_audit_robots_and_crawl)، کاتالوگ (catalog_list_*) و کد سایت (SitemapUrls، SitemapAddresses).',
                 [

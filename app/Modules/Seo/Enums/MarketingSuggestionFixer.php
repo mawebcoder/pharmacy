@@ -35,6 +35,9 @@ enum MarketingSuggestionFixer: string implements HasLabel
     case AiVisibility = 'hutana-ai-visibility';
     case Collections = 'hutana-collections';
     case ProductFaq = 'hutana-product-faq';
+    case MarketingPsychology = 'hutana-marketing-psychology';
+    case SalesGrowth = 'hutana-sales-growth';
+    case PricingStrategy = 'hutana-pricing-strategy';
     case Manual = 'manual';
 
     /**
@@ -95,6 +98,9 @@ enum MarketingSuggestionFixer: string implements HasLabel
             self::AiVisibility => 'تنظیم‌های جستجوی هوش مصنوعی، مثل Bing Webmaster Tools، IndexNow و اطلاعات برند در حساب‌ها.',
             self::Collections => 'کالکشن تازه و محصول‌هایی که به کالکشن اضافه می‌شوند؛ مدیر آن را در پنل می‌سازد.',
             self::ProductFaq => 'پرسش‌های متداول یک محصول؛ مدیر آن‌ها را در «پرسش‌های متداول» همان محصول در پنل اضافه می‌کند.',
+            self::MarketingPsychology => 'اعتمادسازی و کارهای بیرون از کد، مثل متن‌های اعتماد که مدیر می‌نویسد، درخواست نظر پس از تحویل و بسته‌بندی؛ با راهنمای قدم‌به‌قدم در پنل.',
+            self::SalesGrowth => 'کمپین‌های فروش، پیامک‌هایی که مدیر از پنل می‌فرستد، ترتیب سفارش موجودی و درخواست نظر؛ با راهنمای قدم‌به‌قدم در پنل.',
+            self::PricingStrategy => 'قیمت فروش، تخفیف، حراج، عمق پیشنهاد شگفت‌انگیز، کد تخفیف، آستانهٔ ارسال رایگان و قیمت بسته‌ها؛ مدیر آن را در فرم قیمت کالا اعمال می‌کند.',
             self::Manual => 'فقط پیشنهادهای قدیمی؛ پیشنهاد تازه همیشه مهارت مربوط به خودش را دارد.',
         };
     }

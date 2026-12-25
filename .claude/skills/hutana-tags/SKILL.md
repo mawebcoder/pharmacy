@@ -57,7 +57,7 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
   after they say it is done. Never change the suggestion's status.
 
 Inside `hutana-marketing-pipeline` it runs as step 16, after `hutana-search-filters` and before
-`hutana-search-synonyms`. It has no run of its own there: the tag table goes to the scratchpad for step 24
+`hutana-search-synonyms`. It has no run of its own there: the tag table goes to the scratchpad for step 27
 (`../hutana-marketing-pipeline/references/data-handoffs.md`).
 Run alone in analysis mode, it saves each tag (name, slug, type, featured, products, texts) as a suggestion (fixer
 `hutana-tags`) with `marketing_save_suggestions`.
@@ -151,7 +151,7 @@ brand.
 **Analysis mode** (no suggestion `#id`): don't ask (owner, 2026-12-18). Save each tag (create or attach, name, slug,
 type, recommended `is_featured`, products, why, and draft SEO title, meta and intro) as a suggestion with
 `marketing_save_suggestions` (fixer `hutana-tags`), or, inside the pipeline, write the table to the scratchpad for
-step 24, and reply. Steps 6–9 below run only in fix mode.
+step 27, and reply. Steps 6–9 below run only in fix mode.
 
 **Fix mode:** after explaining the suggestion, ask the user to modify its names, slugs, types and products, and to decide `is_featured` per tag.
 Use AskUserQuestion for yes/no decisions. Repeat until the user says which tags to create or fill.

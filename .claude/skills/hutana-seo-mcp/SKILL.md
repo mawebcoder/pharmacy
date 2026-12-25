@@ -21,6 +21,17 @@ the user asking.
 The `catalog_*` read tools list categories, brands, tags, collections and products (with lowest current price in
 toman, stock and a `popular` sort without figures; never cost, commission or sales numbers).
 
+**Sales, prices and shoppers** (owner, 2026-12-26): three read-only tools for `hutana-sales-growth`,
+`hutana-pricing-strategy` and `hutana-marketing-psychology`, built on query classes so no tool touches the database
+itself: `sales_report` (`Queries/SalesReport`: order totals, basket quartiles, weekly trend, new and returning buyers,
+repeat interval, unpaid, expired and cancelled orders, abandoned carts, best sellers, products bought together, RFM
+segments, «خبرم کن» requests), `pricing_list_prices` (`Queries/PriceReport`: every SKU for sale with box, selling,
+haraj, deal and charged price, discount, near expiry, stock, units and revenue of 90 days, price history) and
+`shopper_signals` (`Queries/ShopperSignals`: reviews per product, the most helpful review texts without their writer,
+site searches). Totals only, amounts in toman. Margin is a whole percent and a band (`Support/MarginBand`); the cost
+in toman, supplier and commission never leave the server, nor any customer, phone, address or order number. Tests in
+`Tests/Feature/SalesPricingMcpTest.php`.
+
 **Tags** (user request, 2026-12-07): `catalog_stage_tag_proposals` stages new tags (name, English name, slug, type
 nutrient / need / general, whether featured, optional products) or products to tag with an existing one in
 `tag_proposals` (`StageTagProposals`). `catalog_apply_tag_proposals` (`ApplyTagProposal`, through the admin's
@@ -187,7 +198,8 @@ pricing events. Using them for a two-field change risks side effects. So `ApplyS
 - [ ] Proposing for a record that doesn't exist or is soft-deleted: `not_found`.
 - [ ] More than 20 records in one call: `batch_too_large`.
 - [ ] Tool output never contains customer, order, payment, address, phone, email, commission, cost or supplier
-      fields. Responses are built from explicit arrays, never `toArray()` on a model.
+      fields. Only `sales_report`, `pricing_list_prices` and `shopper_signals` give order totals and a margin percent
+      (owner, 2026-12-26), never a row or the cost itself. Responses are built from explicit arrays, never `toArray()` on a model.
 - [ ] Only `seo_apply_proposals` writes live data (a grep test over `Mcp/` proves it). It applies **pending**
       proposals only, through `ApplySeoProposal`, and its description tells Claude to call it only after the user's
       yes in chat. The Filament approve action requires `Approve:SeoProposal`.
