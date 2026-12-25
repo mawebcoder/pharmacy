@@ -99,6 +99,7 @@ return [
     */
 
     'waits' => [
+        'redis:sms' => 30,
         'redis:default' => 60,
     ],
 
@@ -199,14 +200,18 @@ return [
     |
     */
 
-    // Two workers, one process each, sized for the current server (1 GB RAM, 1 core): every PHP process is about
-    // 50 MB. A worker takes its queues in the order listed. Jobs that set their own tries keep them. "memory" is when a
-    // worker restarts after a job (PHP's own memory_limit is 256 MB), so a big job does not leave its memory held;
-    // maxJobs and maxTime restart them now and then to clear slow growth.
+    // Two workers, one process each, sized for the server (2 GB RAM, 2 cores, ~450 MB free on 2026-12-25): each
+    // supervisor adds two PHP processes of about 80 MB (the supervisor and its worker), so a third is not worth it. A
+    // worker takes its queues in the order listed but never stops a running job for a higher one, so anything slow
+    // goes to the heavy worker. Jobs that set their own tries keep them. "memory" is when a worker restarts after a job
+    // (PHP's own memory_limit is 256 MB), so a big job does not leave its memory held; maxJobs and maxTime restart them
+    // now and then to clear slow growth. A job's timeout stays under its worker's and under its connection's
+    // retry_after ("redis" 330 s, "redis-long" 3660 s, config/queue.php).
     'defaults' => [
-        // Short jobs. "sms" first, so sign-in codes never wait behind other work (roadmap D11.6, S19). One process,
-        // so a SKU's price records are written in order ("pricing", D3.2, D9) and a product's updates reach
-        // Meilisearch in order ("search", S12): parallel workers let an older snapshot overwrite a newer one (S14).
+        // Short jobs, up to 5 minutes. "sms" first, so sign-in codes wait at most for the short job already running
+        // (roadmap D11.6, S19). One process, so a SKU's price records are written in order ("pricing", D3.2, D9) and a
+        // product's updates reach Meilisearch in order ("search", S12): parallel workers let an older snapshot
+        // overwrite a newer one (S14). Never give it more processes or balancing.
         'supervisor-1' => [
             'connection' => 'redis',
             'queue' => ['sms', 'default', 'pricing', 'search'],
@@ -222,13 +227,15 @@ return [
             'force' => true,
         ],
 
-        // Slow jobs, one at a time: image processing (AVIF encoding, S09), catalog imports (reading the file, then
-        // chunks of about 100 rows with their image downloads; one process, so chunks never create the same brand or
-        // category twice), supplier price imports (D9, S18) and the marketing panel's Search Console refreshes ("reports":
-        // one URL Inspection request per page).
+        // Slow jobs, one at a time, up to 30 minutes: image processing (AVIF encoding, S09), catalog imports (reading
+        // the file, then chunks of about 100 rows with their image downloads; one process, so chunks never create the
+        // same brand or category twice), supplier price imports (D9, S18), the marketing panel's Search Console
+        // refreshes ("reports": one URL Inspection request per page), exports (the chunks and the file built from
+        // them: an exporter's getJobQueue() returns "exports") and the nightly Tipax checks and storage measuring
+        // ("maintenance"). On "redis-long", so a job past 330 s is not handed out again.
         'supervisor-heavy' => [
-            'connection' => 'redis',
-            'queue' => ['media', 'catalog-import', 'price-import', 'reports'],
+            'connection' => 'redis-long',
+            'queue' => ['media', 'catalog-import', 'price-import', 'exports', 'reports', 'maintenance'],
             'balance' => false,
             'maxProcesses' => 1,
             'maxTime' => 3600,

@@ -27,6 +27,11 @@ final class MarkDeliveredOrders implements ShouldQueue
 
     public int $timeout = 1800;
 
+    public function __construct()
+    {
+        $this->onQueue('maintenance');
+    }
+
     public function handle(ParcelTrackingStatus $parcels, OrderParcels $orderParcels, ChangeOrderStatus $changeStatus): void
     {
         $orders = Order::query()
