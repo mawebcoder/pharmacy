@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Checkout\Actions;
 
-use App\Modules\Cart\Data\CartLineData;
 use App\Modules\Catalog\Actions\ReserveFlashDealUnits;
 use App\Modules\Catalog\Exceptions\FlashDealRefused;
 use App\Modules\Checkout\Data\PanelOrderData;
 use App\Modules\Checkout\Exceptions\CheckoutRefused;
 use App\Modules\Checkout\Queries\CheckoutQuote;
 use App\Modules\Checkout\Support\DiscountShares;
+use App\Modules\Checkout\Support\FlashDealLines;
 use App\Modules\Identity\Data\AddressSnapshotData;
 use App\Modules\Identity\Queries\CustomerContact;
 use App\Modules\Orders\Actions\CreateOrder;
@@ -113,14 +113,11 @@ final readonly class PlaceOrderForCustomer
                 manualDiscountReason: $data->manualDiscount > 0 && $reason !== '' ? $reason : null,
             ));
 
-            foreach ($lines as $line) {
-                /** @var CartLineData $line */
-                if ($line->variant->flashDealId !== null) {
-                    try {
-                        ($this->reserveFlashDealUnits)($line->variant->flashDealId, $line->quantity, $line->variant->productName);
-                    } catch (FlashDealRefused $refused) {
-                        throw CheckoutRefused::dealEnded($refused->getMessage());
-                    }
+            foreach (FlashDealLines::inLockOrder($lines) as $line) {
+                try {
+                    ($this->reserveFlashDealUnits)((int) $line->variant->flashDealId, $line->quantity, $line->variant->productName);
+                } catch (FlashDealRefused $refused) {
+                    throw CheckoutRefused::dealEnded($refused->getMessage());
                 }
             }
 

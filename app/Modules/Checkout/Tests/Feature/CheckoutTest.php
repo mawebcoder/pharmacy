@@ -795,6 +795,26 @@ describe('paying', function (): void {
             ->and($variant->fresh()->currentPrice())->toBe(800_000);
     });
 
+    it('locks the order\'s flash deals in id order, whatever the order of the cart', function (): void {
+        $cream = checkoutSku(1_000_000, 'کرم اوره');
+        $serum = checkoutSku(1_000_000, 'سرم ویتامین سی');
+        $creamDeal = FlashDeal::factory()->create([FlashDeal::COLUMN_VARIANT_ID => $cream->getId(), FlashDeal::COLUMN_DEAL_PRICE => 800_000]);
+        $serumDeal = FlashDeal::factory()->create([FlashDeal::COLUMN_VARIANT_ID => $serum->getId(), FlashDeal::COLUMN_DEAL_PRICE => 800_000]);
+        app(SyncFlashDealPrices::class)();
+        fillCart($this->customer, [$serum->getId() => 1, $cream->getId() => 1]);
+        homeAddress($this->customer);
+        $locked = [];
+        DB::listen(function ($query) use (&$locked): void {
+            if (str_contains($query->sql, 'from `flash_deals`') && str_contains($query->sql, 'for update')) {
+                $locked[] = $query->bindings[0];
+            }
+        });
+
+        placeOrder($this->customer, 2 * 800_000 + 500_000);
+
+        expect($locked)->toBe([$creamDeal->getId(), $serumDeal->getId()]);
+    });
+
     it('refuses the order when the deal sold out since the page was shown', function (): void {
         $variant = checkoutSku(1_000_000);
         $deal = FlashDeal::factory()->limitedTo(1)->create([FlashDeal::COLUMN_VARIANT_ID => $variant->getId(), FlashDeal::COLUMN_DEAL_PRICE => 800_000]);
