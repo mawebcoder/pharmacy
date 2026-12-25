@@ -23,7 +23,10 @@ use App\Modules\Seo\Filament\Pages\MarketingInternalLinksPage;
 use App\Modules\Seo\Filament\Pages\MarketingKeywordStrategyPage;
 use App\Modules\Seo\Filament\Pages\MarketingLandingPagesPage;
 use App\Modules\Seo\Filament\Pages\MarketingPageSpeedPage;
+use App\Modules\Seo\Filament\Pages\MarketingPricingStrategyPage;
 use App\Modules\Seo\Filament\Pages\MarketingProfitUnitEconomicsPage;
+use App\Modules\Seo\Filament\Pages\MarketingPsychologyPage;
+use App\Modules\Seo\Filament\Pages\MarketingSalesGrowthPage;
 use App\Modules\Seo\Filament\Pages\MarketingSearchFiltersPage;
 use App\Modules\Seo\Filament\Pages\MarketingSitemapPage;
 use App\Modules\Seo\Filament\Pages\MarketingTagManagerPage;
@@ -341,6 +344,10 @@ describe('panel', function (): void {
         livewire(MarketingAnalyticsEventsPage::class)->assertOk()->assertSee(['رویدادهای آنالیتیکس', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingTagManagerPage::class)->assertOk()->assertSee(['کانتینر تگ منیجر', 'هنوز اجرایی از این مهارت ذخیره نشده است'])
             ->mountAction('guide')->assertMountedActionModalSee(['Export container', 'firingTriggerId', 'Submit → Publish']);
+        livewire(MarketingPsychologyPage::class)->assertOk()->assertSee(['روان‌شناسی بازاریابی', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingSalesGrowthPage::class)->assertOk()->assertSee(['فروش و افزایش سفارش', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
+        livewire(MarketingPricingStrategyPage::class)->assertOk()->assertSee(['راهبرد قیمت‌گذاری', 'هنوز اجرایی از این مهارت ذخیره نشده است'])
+            ->mountAction('guide')->assertMountedActionModalSee(['قیمت مصرف‌کننده', 'شاخص قیمت']);
         $this->get('/admin/marketing/analyses')->assertOk()->assertSee('اجرای قدیمی');
     });
 

@@ -246,6 +246,7 @@ final class HomeWidgetResource extends Resource
             HomeWidgetType::Tags => $count(count($widget->getItemIds()), 'برچسب'),
             HomeWidgetType::Trust => 'مجوزها، داروساز، ارسال، مرجوعی',
             HomeWidgetType::FlashDeal => 'پیشنهادهای لحظه‌ای در حال اجرا',
+            HomeWidgetType::RecentlyViewed => 'محصولاتی که بازدیدکننده اخیراً دیده',
         };
     }
 

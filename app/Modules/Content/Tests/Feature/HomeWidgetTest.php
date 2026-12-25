@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Actions\AddProductsToCollection;
+use App\Modules\Catalog\Enums\StockStatus;
+use App\Modules\Catalog\Livewire\RecentlyViewed;
 use App\Modules\Catalog\Models\Brand;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
@@ -228,6 +230,35 @@ describe('home page', function (): void {
         app(SetPlaceBanners::class)(BannerPlace::HomeWidget, $slider->getId(), [Banner::factory()->create([Banner::COLUMN_TITLE => 'حراج تابستان'])->getId()]);
 
         $this->get(route('home'))->assertSee('aria-label="حراج تابستان (1 از 1)"', escape: false);
+    });
+
+    it('puts «بازدیدهای اخیر» on the page even after the first widgets, asking the browser without recording a product', function (): void {
+        titledWidget('اول', 1);
+        titledWidget('دوم', 2);
+        HomeWidget::factory()->ofType(HomeWidgetType::RecentlyViewed)->create([HomeWidget::COLUMN_SORT => 3]);
+
+        $this->get(route('home'))
+            ->assertSee('$wire.show($store.recentlyViewed.ids)', escape: false)
+            ->assertDontSee('$store.recentlyViewed.add(', escape: false)
+            ->assertDontSee('x-intersect.once.margin.300px="$wire.load()"', escape: false);
+    });
+
+    it('shows the products the browser viewed that can be bought now, newest viewed first', function (): void {
+        $older = Product::factory()->active()->withVariants()->create([Product::COLUMN_NAME_FA => 'شامپو قدیمی‌تر']);
+        $newer = Product::factory()->active()->withVariants()->create([Product::COLUMN_NAME_FA => 'ضدآفتاب تازه']);
+        $draft = Product::factory()->withVariants()->create([Product::COLUMN_NAME_FA => 'محصول پیش‌نویس']);
+        $soldOut = Product::factory()->active()->has(ProductVariant::factory()->state([ProductVariant::COLUMN_STOCK_STATUS => StockStatus::OutOfStock]), 'variants')
+            ->create([Product::COLUMN_NAME_FA => 'محصول ناموجود']);
+
+        livewire(RecentlyViewed::class, ['title' => 'دیده‌های شما'])
+            ->assertDontSee('دیده‌های شما')
+            ->call('show', [$newer->getId(), 'x', $draft->getId(), $soldOut->getId(), $older->getId(), 999_999])
+            ->assertSeeHtmlInOrder(['دیده‌های شما', 'ضدآفتاب تازه', 'شامپو قدیمی‌تر'])
+            ->assertDontSee(['محصول پیش‌نویس', 'محصول ناموجود']);
+    });
+
+    it('shows nothing to a visitor who viewed no product', function (): void {
+        livewire(RecentlyViewed::class)->call('show', [])->assertDontSee('بازدیدهای اخیر');
     });
 });
 

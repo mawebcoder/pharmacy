@@ -63,6 +63,28 @@ final readonly class ProductNeighbours
     }
 
     /**
+     * The home page's «بازدیدهای اخیر»: the first LIMIT of the browser's recently viewed ids that a shopper can buy now,
+     * in the browser's order (newest viewed first). At most 13 ids, so the database answers without the search engine.
+     *
+     * @param  list<int>  $recentIds
+     * @return Collection<int, Product>
+     */
+    public function recent(array $recentIds): Collection
+    {
+        $recentIds = array_values(array_unique(array_filter(array_slice($recentIds, 0, self::RECENT_CANDIDATES + 1), fn (int $id): bool => $id > 0)));
+
+        if ($recentIds === []) {
+            return new Collection;
+        }
+
+        return Product::query()->active()->with(ProductListing::CARD_RELATIONS)->whereKey($recentIds)->get()
+            ->filter(fn (Product $product): bool => $product->isSellableType() && ($product->getDefaultVariant()?->isInStock() ?? false))
+            ->sortBy(fn (Product $product): int|false => array_search($product->getId(), $recentIds, true))
+            ->take(self::LIMIT)
+            ->values();
+    }
+
+    /**
      * @param  list<int>  $recentIds
      * @return array{related: Collection<int, Product>, brand: Collection<int, Product>, recent: Collection<int, Product>}
      */

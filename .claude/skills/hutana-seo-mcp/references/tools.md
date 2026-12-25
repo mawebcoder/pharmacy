@@ -428,6 +428,17 @@ server whose own address Google refuses. Without credentials every tool answers 
 Google errors are `search_console_failed` (with Google's message) and a network failure is
 `search_console_unreachable`. Tests: `Tests/Feature/SearchConsoleMcpTest.php` (Google faked).
 
+## Sales, prices and shoppers (read-only, owner 2026-12-26)
+
+| Tool | Input | Answers |
+|---|---|---|
+| `sales_report` | `days` 7–365 (default 90) | `period`, `totals` (paid orders, revenue, AOV, items per order, discounts, shipping subsidy, payment fees, coupon share, refunds), `basket` (quartiles), `weekly`, `customers` (new, returning, repeat share), `repeat_interval_days` (overall and per main category), `lost_orders` (placed, unpaid, expired, cancelled with value), `abandoned_carts`, `top_products` (with `margin_percent`), `product_pairs` (≥ 3 orders together, lift), `rfm_segments`, `stock_alerts` |
+| `pricing_list_prices` | `category_id`, `brand_id`, `near_expiry_only`, `discounted_only`, `page` | 100 SKUs for sale per page: box, selling, haraj, deal and charged price (toman), `discount_from_box_percent`, near expiry, stock, `margin_percent` and `margin_band` (loss, 0-10, 10-20, 20-30, 30+), `units_90d`, `revenue_90d_toman`, `price_changes_90d`, `biggest_move_90d_percent`, `current_price_since`, `discounted_since`; `has_more` |
+| `shopper_signals` | `days` 7–365 (default 90) | `reviews` (approved, waiting, per product with helpful votes and replies), `helpful_reviews` (50 texts, 300 characters, no writer), `searches` (total, zero-result share, click share, top, zero results) |
+
+Totals only. Never a customer, phone, address, order number, the cost in toman, the supplier or the commission.
+Paid = paid in the window and not refunded. Amounts are toman (the database keeps rial).
+
 ## Error codes
 
 | Code | When |

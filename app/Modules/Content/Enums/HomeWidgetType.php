@@ -9,7 +9,8 @@ use App\Modules\Shared\Enums\LabelledEnum;
 
 /**
  * Kinds of home page widget (roadmap D3.6, S14). Each shows at most 6 items. S28 adds flash deals (bundles follow in
- * S28b). A single banner is one banner, without the slider's arrows (owner, 2026-11-30).
+ * S28b). A single banner is one banner, without the slider's arrows (owner, 2026-11-30). «بازدیدهای اخیر» shows the
+ * products this browser viewed last, only to a visitor who viewed some (owner, 2026-12-26).
  */
 enum HomeWidgetType: string implements HasLabel
 {
@@ -23,6 +24,7 @@ enum HomeWidgetType: string implements HasLabel
     case Tags = 'tags';
     case Trust = 'trust';
     case FlashDeal = 'flash_deal';
+    case RecentlyViewed = 'recently_viewed';
 
     public const int MAX_ITEMS = 6;
 
@@ -37,6 +39,7 @@ enum HomeWidgetType: string implements HasLabel
             self::Tags => 'برچسب‌ها (نیازها و مواد مغذی)',
             self::Trust => 'اعتماد (مجوزها، داروساز، ارسال، مرجوعی)',
             self::FlashDeal => 'پیشنهاد لحظه‌ای (با شمارش معکوس)',
+            self::RecentlyViewed => 'بازدیدهای اخیر (فقط برای بازدیدکننده‌ای که محصولی دیده)',
         };
     }
 
@@ -51,6 +54,7 @@ enum HomeWidgetType: string implements HasLabel
             self::Tags => 'heroicon-o-hashtag',
             self::Trust => 'heroicon-o-shield-check',
             self::FlashDeal => 'heroicon-o-bolt',
+            self::RecentlyViewed => 'heroicon-o-clock',
         };
     }
 
@@ -60,6 +64,15 @@ enum HomeWidgetType: string implements HasLabel
     public function hasBanners(): bool
     {
         return $this === self::Slider || $this === self::Banner;
+    }
+
+    /**
+     * Whether the widget waits by itself until the visitor scrolls near it (the browser holds what it shows), so the
+     * home page never defers it behind a placeholder.
+     */
+    public function loadsOnScroll(): bool
+    {
+        return $this === self::RecentlyViewed;
     }
 
     /**

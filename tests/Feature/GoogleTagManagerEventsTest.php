@@ -80,6 +80,19 @@ it('sends view_item_list with the list and the place of each product, and filter
         ->assertDispatched('analytics', fn (string $event, array $data): bool => $data['name'] === 'filter_list' && $data['params']['filter_type'] === 'in_stock');
 });
 
+it('names the product page rails, so view_item_list and select_item show which rail sold', function (): void {
+    $product = trackedSku()->getProduct();
+    Product::factory()->active()->withVariants()->create([Product::COLUMN_BRAND_ID => $product->getBrandId(), Product::COLUMN_NAME_FA => 'شامپو هم‌برند']);
+
+    livewire('catalog::product-neighbours', ['productId' => $product->getId()])
+        ->assertSeeHtml("x-intersect.once=\"\$dispatch('analytics'")
+        ->assertSeeHtml('\\u0022name\\u0022:\\u0022view_item_list\\u0022,\\u0022params\\u0022:{\\u0022item_list_id\\u0022:\\u0022pdp_brand\\u0022')
+        ->assertSeeHtml('\\u0022name\\u0022:\\u0022select_item\\u0022,\\u0022params\\u0022:{\\u0022item_list_id\\u0022:\\u0022pdp_brand\\u0022');
+
+    config(['services.google_tag_manager.container_id' => null]);
+    livewire('catalog::product-neighbours', ['productId' => $product->getId()])->assertSee('شامپو هم‌برند')->assertDontSeeHtml('pdp_brand');
+});
+
 it('sends add_to_wishlist when a customer saves a product', function (): void {
     $sku = trackedSku();
     $this->actingAs(Customer::factory()->create(), 'customer');

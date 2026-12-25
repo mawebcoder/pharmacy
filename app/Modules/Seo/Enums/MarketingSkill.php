@@ -38,6 +38,9 @@ enum MarketingSkill: string implements HasLabel
     case Sitemap = 'hutana-sitemap';
     case AnalyticsEvents = 'hutana-analytics-events';
     case TagManager = 'hutana-tag-manager';
+    case MarketingPsychology = 'hutana-marketing-psychology';
+    case SalesGrowth = 'hutana-sales-growth';
+    case PricingStrategy = 'hutana-pricing-strategy';
     case MarketingAnalysis = 'hutana-marketing-analysis';
 
     public function label(): string
@@ -63,6 +66,9 @@ enum MarketingSkill: string implements HasLabel
             self::Sitemap => 'نقشهٔ سایت',
             self::AnalyticsEvents => 'رویدادهای آنالیتیکس',
             self::TagManager => 'کانتینر تگ منیجر',
+            self::MarketingPsychology => 'روان‌شناسی بازاریابی',
+            self::SalesGrowth => 'فروش و افزایش سفارش',
+            self::PricingStrategy => 'راهبرد قیمت‌گذاری',
             self::MarketingAnalysis => 'تحلیل جامع بازاریابی',
         };
     }
@@ -90,6 +96,9 @@ enum MarketingSkill: string implements HasLabel
             self::Sitemap => Heroicon::OutlinedMap,
             self::AnalyticsEvents => Heroicon::OutlinedCursorArrowRays,
             self::TagManager => Heroicon::OutlinedPuzzlePiece,
+            self::MarketingPsychology => Heroicon::OutlinedLightBulb,
+            self::SalesGrowth => Heroicon::OutlinedShoppingCart,
+            self::PricingStrategy => Heroicon::OutlinedReceiptPercent,
             self::MarketingAnalysis => Heroicon::OutlinedDocumentChartBar,
         };
     }
@@ -107,7 +116,7 @@ enum MarketingSkill: string implements HasLabel
             self::AiVisibility => AdminNavigation::MARKETING_AI,
             self::InternalLinks => AdminNavigation::MARKETING_INTERNAL_LINKS,
             self::GuideContent => AdminNavigation::MARKETING_CONTENT,
-            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::Categories, self::SearchFilters, self::LandingPages, self::KeywordStrategy, self::HomepageLayout, self::Sitemap => AdminNavigation::MARKETING_SITE,
+            self::AppDbDataGatherer, self::SearchSeoStrategist, self::EcommerceSeo, self::ProfitUnitEconomics, self::PageSpeed, self::ProductUxCodebaseGrowth, self::Categories, self::SearchFilters, self::LandingPages, self::KeywordStrategy, self::HomepageLayout, self::Sitemap, self::MarketingPsychology, self::SalesGrowth, self::PricingStrategy => AdminNavigation::MARKETING_SITE,
         };
     }
 

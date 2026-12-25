@@ -55,9 +55,9 @@ new class extends Component
 
 <div class="space-y-8">
     @if ($this->rails['related']->isNotEmpty())
-        <x-catalog::product-rail id="related-products" title="محصولات مرتبط" :products="$this->rails['related']" :more-href="$this->moreLinks['related']" />
+        <x-catalog::product-rail id="related-products" title="محصولات مرتبط" :products="$this->rails['related']" :more-href="$this->moreLinks['related']" list-id="pdp_related" />
     @endif
     @if ($this->rails['brand']->isNotEmpty())
-        <x-catalog::product-rail id="brand-products" title="از همین برند" :products="$this->rails['brand']" :more-href="$this->moreLinks['brand']" />
+        <x-catalog::product-rail id="brand-products" title="از همین برند" :products="$this->rails['brand']" :more-href="$this->moreLinks['brand']" list-id="pdp_brand" />
     @endif
 </div>
