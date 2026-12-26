@@ -73,7 +73,7 @@
             «کاربرد» (owner, 2026-12-25): each value a badge, on one row of fixed height on every card, empty when there is
             none. Badges that do not fit are hidden behind a «…» badge, and all of them show in a tooltip on hover, or on a
             tap on phones; only then does the row sit above the card's link, so a tap on a row that fits opens the product.
-            The tooltip never lingers, and a tap elsewhere only closes it (resources/js/components/benefit-badges.js).
+            The tooltip lists them one per line above the row, scrolling when the card has no room for all; it never lingers, and a tap elsewhere only closes it (resources/js/components/benefit-badges.js).
         --}}
         @php
             $benefitBadge = 'inline-flex h-5 shrink-0 items-center rounded-full bg-primary-50 px-2 text-xs whitespace-nowrap text-primary-700';
@@ -86,10 +86,17 @@
                     @endforeach
                     <span x-show="truncated" x-cloak class="{{ $benefitBadge }}" aria-hidden="true">…</span>
                 </div>
-                <div x-show="open" x-cloak x-transition.opacity x-on:click="close()" role="tooltip" class="absolute bottom-full start-0 z-20 mb-1 flex w-max max-w-full flex-wrap gap-1 rounded-lg border border-line-200 bg-card p-1.5 shadow-lg">
-                    @foreach ($card->benefits as $benefit)
-                        <span class="{{ $benefitBadge }}">{{ $benefit }}</span>
-                    @endforeach
+                <div x-show="open" x-cloak x-transition.opacity x-on:click="close()" x-bind:style="{ maxHeight }" role="tooltip" class="absolute inset-x-0 bottom-full z-20 mb-2 flex flex-col rounded-xl border border-line-200 bg-card p-3 shadow-lg">
+                    <p class="mb-1.5 text-xs font-medium text-ink-500">کاربرد</p>
+                    <ul class="min-h-0 space-y-1 overflow-y-auto overscroll-contain">
+                        @foreach ($card->benefits as $benefit)
+                            <li class="flex items-start gap-2 text-xs leading-5 text-ink-900">
+                                <span class="mt-2 size-1.5 shrink-0 rounded-full bg-primary-600" aria-hidden="true"></span>
+                                {{ $benefit }}
+                            </li>
+                        @endforeach
+                    </ul>
+                    <span class="absolute start-4 -bottom-1.5 size-3 rotate-45 border-e border-b border-line-200 bg-card" aria-hidden="true"></span>
                 </div>
             @endif
         </div>
