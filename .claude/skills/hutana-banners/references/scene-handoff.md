@@ -45,7 +45,16 @@ the photo links listed above it in the order they are attached. Sections, in thi
 
 1. **Style:** "Create a premium beauty e-commerce hero banner, photorealistic 3D product render, soft cinematic
    <season> light, shallow depth of field, crisp and high-end, like a top cosmetics store's homepage slider." (An
-   illustrated style instead only when the idea is illustrated, like Jute.)
+   illustrated style instead only when the idea is illustrated, like Jute.) Then the banner type from step 0
+   (SKILL.md «Banner type»):
+   - **Studio / abstract:** "Clean high-end studio product photography on a seamless abstract gradient backdrop
+     (<colours>), soft glowing light, delicate curved light lines, no real-world environment, no props except
+     <one or two abstract shapes or the product's texture, such as a cream swatch or water drops>."
+   - **Lifestyle / in-use:** "Natural lifestyle photography, a real everyday moment (<the moment>), the background
+     softly out of focus, warm natural light, editorial and candid, not posed."
+   - **Metaphorical / editorial:** "Artistic editorial still life, the products with symbolic natural elements
+     (<balanced river stones, calm water, stepping stones, gentle morning light, or the ingredient's world>), calm,
+     premium and timeless."
 2. **PRODUCTS:** "render premium 3D versions of the real products in the attached photos, faithful to them", then one
    line per attached image: what it is (shape, colours), the brand name in Latin letters exactly as printed
    («"SPARK wooden"», «"Giulietta Osti"»), and its place (the main product: largest, centre, in front; the others
@@ -53,25 +62,34 @@ the photo links listed above it in the order they are attached. Sections, in thi
    name exactly. Keep the other printed text minimal and soft; never add new words, claims or numbers to the packs."
    Never write a role word the model could print on a pack («hero», «main», «sale»): on 2026-12-26 a box came out
    reading "HERO wooden".
-3. **SCENE:** the idea in one sentence, then the world that makes the shopper feel the concern and shows the products
+3. **SCENE:** the idea in one sentence, within the banner type (a studio scene is only the backdrop, the light and
+   the packs' texture, with at most a subtle matte-to-glow shift behind the packs as its concern; a lifestyle scene is
+   the moment of use and its place, the concern in the place, never on the person), then the world that makes the
+   shopper feel the concern and shows the products
    as the relief (design-criteria rule 16, owner 2026-12-26): the problem side as texture (cracked dry frost or earth
    for dry, cracked skin; a grey, matte world for dull skin; flaking ground for dehydration), turning into the relief
    side around the products (smooth, glossy, dewy, glowing, water droplets). Then the season or ingredient (snow,
    wool, water, milk and silk, citrus, Yalda's pomegranate), how the products sit in it (real soft shadows and
    reflections), the foreground and background in layers, and where the light comes from. A hand or skin close-up only
    when the concern needs it (dry hands), subtle and real, never a face, never a before-and-after of the same skin.
-4. **COMPOSITION:** the product group in the left-centre at about 60% of the height; "the right 45% of the image is
+4. **CHARACTER** (only in a lifestyle banner, as step 0 asked, SKILL.md «A character»): who, in one line («a young Iranian woman in
+   a soft cream headscarf and a loose knitted sweater»), what they do with which product («smoothing a little of the
+   pink tube's cream onto the back of her hand, the tube in her other hand, its brand name facing the camera»), their
+   calm, comfortable expression, and that they are softer and partly out of frame when the packs need the room. Hands
+   only: "only a hand and wrist, no face, no body", with what the hand does.
+5. **COMPOSITION:** the product group (and the character) in the left-centre at about 60% of the height; "the right 45% of the image is
    calm and simple … reserved for Persian text added later"; everything important away from the edges.
-5. **Colours:** the story's colours and the packs' own, with one warm or contrasting accent.
-6. **Exclusions:** "No text, letters or numbers anywhere except the brand names on the packs. No logos other than the
-   packs' own, no watermark, no frame, no border, no people, no hands."
-7. **Format:** "Aspect ratio 21:9, highest resolution." Then a second message in the same chat: "Same image, aspect
+6. **Colours:** the story's colours and the packs' own, with one warm or contrasting accent.
+7. **Exclusions:** "No text, letters or numbers anywhere except the brand names on the packs. No logos other than the
+   packs' own, no watermark, no frame, no border, no people, no hands." With a character, replace the last part with
+   "no other people, no celebrity likeness, no white coat, modest clothing, natural hands with five fingers".
+8. **Format:** "Aspect ratio 21:9, highest resolution." Then a second message in the same chat: "Same image, aspect
    ratio 2:1" (tablet and mobile).
 
 Attach at most three products, one photo each, from Hutana's own product pages (the `-product-1600-jpg.jpg` file, see
 SKILL.md step 2). The more products, the more the model drifts from the real packs.
 
-### Worked example (winter dry skin, 2026-12-26)
+### Worked example (winter dry skin, metaphorical type, 2026-12-26)
 
 Work folder `storage/app/banners/2026-12-26-winter-dry-skin-soft3d/`: `brief.md`, `gemini-prompt.md` (the full
 prompt), `spec.json`, `banner.html`, `render/`.

@@ -224,6 +224,8 @@ Fed by: psychology #<analysis_id> <date>; sales #<analysis_id> <date>; pricing #
 Angle: <scene in one line>
 Visual idea: <one line: the world, the products' place in it, rules 14 and 16>
 Concern felt: <the problem's sensation and how the picture shows it turning into relief>
+Banner type: <studio / abstract | lifestyle / in-use | metaphorical / editorial, and why it fits the purpose>
+Character: <none (products only) | hands only: what the hand does | a person: who, and how they use which product; lifestyle type only>
 Draft headline: <2–5 words>
 Hook: <one true reason to click, from hutana-facts.md or today's catalog>
 Goal: <what to measure and the review date>
