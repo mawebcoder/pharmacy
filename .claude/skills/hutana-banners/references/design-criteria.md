@@ -173,7 +173,9 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
     picture, the relief nearest the products, so the eye moves from the feeling to the answer.
     - Show it in the world, as texture and metaphor. A hand or skin close-up only when the concern needs it (dry
       hands), with the dryness subtle and real, never gross, never a face, and never next to a "fixed" version of the
-      same skin: that is a before-and-after (rule 9).
+      same skin: that is a before-and-after (rule 9). A character the user asked for at step 0 (a hand or a person
+      using the products, SKILL.md «A character») shows the relief, calm and comfortable; the problem stays in the
+      world around them, never on their face.
     - The words name the same feeling in the shopper's language («دستات تو سرما ترک خورده؟»، «پوستت کدر شده؟»), and
       the promise stays cosmetic («نرم بمونه»، «آبرسانی»), never «ترمیم»، «درمان» or «رفع».
     - No fear, shame or disgust (rule 13): the problem looks like a real winter moment the shopper recognises, not a
@@ -220,7 +222,10 @@ drawn families stay in `assets/template.html` only for when the user asks for a 
 - [ ] A story scene (rule 14): one bold idea written in `brief.md`, the products its clear subject, one colour
       contrast, depth in layers; no copied scene or wording.
 - [ ] The concern is felt (rule 16): the picture shows the problem's sensation and the products as the relief, in
-      one picture; no before-and-after on skin, no face, nothing gross or shaming.
+      one picture; no before-and-after on skin, no face (unless step 0 asked for a person, who shows the relief),
+      nothing gross or shaming.
+- [ ] A character only when step 0 asked for one: modest, Iran-appropriate, no medical look or celebrity likeness,
+      natural hands and face, the packs still the hero with their brand names readable.
 
 ## Scorecard (each 1–5; show it to the user with the renders)
 

@@ -60,12 +60,18 @@ the photo links listed above it in the order they are attached. Sections, in thi
    wool, water, milk and silk, citrus, Yalda's pomegranate), how the products sit in it (real soft shadows and
    reflections), the foreground and background in layers, and where the light comes from. A hand or skin close-up only
    when the concern needs it (dry hands), subtle and real, never a face, never a before-and-after of the same skin.
-4. **COMPOSITION:** the product group in the left-centre at about 60% of the height; "the right 45% of the image is
+4. **CHARACTER** (only when step 0 asked for one, SKILL.md «A character»): who, in one line («a young Iranian woman in
+   a soft cream headscarf and a loose knitted sweater»), what they do with which product («smoothing a little of the
+   pink tube's cream onto the back of her hand, the tube in her other hand, its brand name facing the camera»), their
+   calm, comfortable expression, and that they are softer and partly out of frame when the packs need the room. Hands
+   only: "only a hand and wrist, no face, no body", with what the hand does.
+5. **COMPOSITION:** the product group (and the character) in the left-centre at about 60% of the height; "the right 45% of the image is
    calm and simple … reserved for Persian text added later"; everything important away from the edges.
-5. **Colours:** the story's colours and the packs' own, with one warm or contrasting accent.
-6. **Exclusions:** "No text, letters or numbers anywhere except the brand names on the packs. No logos other than the
-   packs' own, no watermark, no frame, no border, no people, no hands."
-7. **Format:** "Aspect ratio 21:9, highest resolution." Then a second message in the same chat: "Same image, aspect
+6. **Colours:** the story's colours and the packs' own, with one warm or contrasting accent.
+7. **Exclusions:** "No text, letters or numbers anywhere except the brand names on the packs. No logos other than the
+   packs' own, no watermark, no frame, no border, no people, no hands." With a character, replace the last part with
+   "no other people, no celebrity likeness, no white coat, modest clothing, natural hands with five fingers".
+8. **Format:** "Aspect ratio 21:9, highest resolution." Then a second message in the same chat: "Same image, aspect
    ratio 2:1" (tablet and mobile).
 
 Attach at most three products, one photo each, from Hutana's own product pages (the `-product-1600-jpg.jpg` file, see

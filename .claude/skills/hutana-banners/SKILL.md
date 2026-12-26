@@ -1,6 +1,6 @@
 ---
 name: hutana-banners
-description: Senior art director and digital-marketer workflow that makes professional, creative banners («بنر») for hutana.ir's home page slider and landing pages, asking the user only twice (owner, 2026-12-26): the purpose and a short description of it (marketing, CTA, trust, or discount and promotion) at the start, and the finished banner at the end; the link, products and creative idea it decides itself. Reads what the banner is for (a collection, brand, category, tag, season or occasion, a landing page, or a marketing suggestion's #id), picks real in-stock products from the catalog through the hutana-seo MCP server, knows the business first (references/hutana-facts.md: who Hutana is, what it sells, the hooks it can use and the promises it never makes, such as fast delivery), invents one bold visual idea from the product's truth (like Khanoumi's milk-pour, hair-wave, splash and foam banners), and writes a Gemini (Nano Banana) prompt with the links of Hutana's own product photos as references. The user generates the picture in the free Gemini app or AI Studio (the Gemini API has no free image tier) and sends it back; Gemini renders the products into the scene with real light, because pasting Hutana's small flat photos into a photo-real scene looks fake (owner, 2026-12-26). The skill then checks every pack against the real one (shape, colours, brand name, nothing invented), softens the garbled small print, crops the picture for desktop 1920×600, tablet 1536×768 and mobile 800×400, sets the Persian headline, trust chip and button in Vazirmatn on the calm side, renders WebP with the local Chrome, reviews it against a checklist and an art director's scorecard, shows it, and only after the user's yes uploads it through content_create_banner, switched off for an admin to place in «بنرها» (references/scene-handoff.md). Before the brief it is fed by the hutana-marketing-psychology, hutana-sales-growth and hutana-pricing-strategy runs, running a skill first when its run is missing or stale. Every banner must make people click: attractive, an obvious button, one trust signal joined with one honest persuasion principle, emotional engagement, a one-second value proposition and a curiosity hook, in a warm colloquial voice addressed to «تو», never fake urgency, fear or clickbait. Use when the user asks for a banner, slider image, hero image, campaign artwork or landing page banner for hutana.ir, or says the current banners look bad.
+description: Senior art director and digital-marketer workflow that makes professional, creative banners («بنر») for hutana.ir's home page slider and landing pages, asking the user only twice (owner, 2026-12-26): the purpose and a short description of it (marketing, CTA, trust, or discount and promotion) and whether the picture shows a real character using the products (none, hands only, or a person) at the start, and the finished banner at the end; the link, products and creative idea it decides itself. Reads what the banner is for (a collection, brand, category, tag, season or occasion, a landing page, or a marketing suggestion's #id), picks real in-stock products from the catalog through the hutana-seo MCP server, knows the business first (references/hutana-facts.md: who Hutana is, what it sells, the hooks it can use and the promises it never makes, such as fast delivery), invents one bold visual idea from the product's truth (like Khanoumi's milk-pour, hair-wave, splash and foam banners), and writes a Gemini (Nano Banana) prompt with the links of Hutana's own product photos as references. The user generates the picture in the free Gemini app or AI Studio (the Gemini API has no free image tier) and sends it back; Gemini renders the products into the scene with real light, because pasting Hutana's small flat photos into a photo-real scene looks fake (owner, 2026-12-26). The skill then checks every pack against the real one (shape, colours, brand name, nothing invented), softens the garbled small print, crops the picture for desktop 1920×600, tablet 1536×768 and mobile 800×400, sets the Persian headline, trust chip and button in Vazirmatn on the calm side, renders WebP with the local Chrome, reviews it against a checklist and an art director's scorecard, shows it, and only after the user's yes uploads it through content_create_banner, switched off for an admin to place in «بنرها» (references/scene-handoff.md). Before the brief it is fed by the hutana-marketing-psychology, hutana-sales-growth and hutana-pricing-strategy runs, running a skill first when its run is missing or stale. Every banner must make people click: attractive, an obvious button, one trust signal joined with one honest persuasion principle, emotional engagement, a one-second value proposition and a curiosity hook, in a warm colloquial voice addressed to «تو», never fake urgency, fear or clickbait. Use when the user asks for a banner, slider image, hero image, campaign artwork or landing page banner for hutana.ir, or says the current banners look bad.
 ---
 
 # Banners for hutana.ir (senior art director)
@@ -100,8 +100,8 @@ Scripts (run with `python3 -I`, from this skill's folder):
 
 ## Workflow
 
-Two questions only (owner, 2026-12-26: too many gates): the purpose at step 0 (unless the message states it) and the
-finished banner at step 6, plus the upload's yes. The link target, placement, dates, products and idea you decide
+Two questions only (owner, 2026-12-26: too many gates): the purpose and the character at step 0, in one call (unless
+the message states them), and the finished banner at step 6, plus the upload's yes. The link target, placement, dates, products and idea you decide
 yourself from the brief, the catalog and the marketing runs, and write them in `brief.md`; ask at steps 1–3 only when
 the message and the data leave a real fork you can't settle (two equally good link targets with different products).
 The Gemini hand-off (step 4) is not a question: give the prompt and the photo links, then wait for the picture.
@@ -110,7 +110,11 @@ The Gemini hand-off (step 4) is not a question: give the prompt and the photo li
 Before anything else, ask what the banner is for, then a short description of that purpose. One `AskUserQuestion`
 with the purpose (single choice; the user can pick "Other"), then, in the same call or right after, a free-text
 question: «در یکی دو جمله بگو این بنر دقیقاً برای چیه؟» (what, for whom, what should happen after the click; dates
-if any). Write both in `brief.md` and let the purpose drive every later choice:
+if any). In the same call, ask whether the picture shows a real character using the products (owner, 2026-12-26):
+«یه شخصیت واقعی که داره از محصولا استفاده می‌کنه توی تصویر باشه؟» with three options: **no, products only** (the
+products are the whole story, as before), **hands only** (a hand applying, holding or squeezing the product, no face),
+**a person** (a real-looking person using the products in the scene). Rules for each in «A character» below. Write
+all three answers in `brief.md` and let the purpose drive every later choice:
 
 | Purpose | Its job | Headline and copy | Corner badge | Button | Picture | Measured by |
 |---|---|---|---|---|---|---|
@@ -121,7 +125,25 @@ if any). Write both in `brief.md` and let the purpose drive every later choice:
 
 A promotion needs a real offer: check it on the product pages and against the pricing run (discount ladder, «what
 not to discount»); if there is none, say so and suggest another purpose. A brief from `hutana-banner-ideas` carries
-its purpose; ask only when it doesn't.
+its purpose; ask only when it doesn't. The same for its «Character» line.
+
+#### A character (owner, 2026-12-26)
+When the user wants a hand or a person in the picture, Gemini renders them with the products, in the same light; never
+paste a stock photo or a real, identifiable person.
+- **The products stay the hero:** the character uses them naturally (a drop of the serum on the back of a hand, cream
+  being smoothed on a cheek, a tube held toward the light), the packs faithful, sharp and turned so the brand name
+  reads; the character never covers a brand name and is softer or partly out of frame when the packs need the room.
+- **Who:** an ordinary, warm Iranian shopper who fits the products and the season (a young woman for a face
+  hydrator, a man for a men's product), never a celebrity look-alike. Never a doctor, nurse or pharmacist look (no
+  white coat, no stethoscope): Hutana has no pharmacist on staff (`hutana-facts.md`).
+- **Modest and Iran-appropriate:** a woman wears a headscarf and loose, modest clothing; no bare shoulders, no
+  suggestive pose; men dressed simply. A banner Iranian advertising rules would refuse never reaches the site.
+- **The concern stays in the world, not on the person:** the person looks calm and comfortable (the relief); no
+  flaky, red or cracked skin on a face, no before-and-after, no frown of shame (rules 9, 13 and 16). Hands only may
+  show subtle winter dryness on the hand when the concern is dry hands, never gross.
+- **Layout:** the character and the products share the left-centre; the right side stays calm for the Persian text.
+- **Check it like a pack:** five fingers on each hand, natural joints and nails, a natural face and eyes, no warped
+  skin or plastic look, no extra limbs; a fault means a corrected prompt, not a soften box.
 
 ### 1. Brief
 If the user doesn't know what banner to make, or asks whether the current banners fit, run `hutana-banner-ideas`
@@ -178,7 +200,8 @@ Work folder: `storage/app/banners/<yyyy-mm-dd>-<slug>/` (git-ignored).
 
 1. **Prompt.** Write the chosen idea as a Gemini prompt (`references/scene-handoff.md` → «The prompt»: style,
    products faithful to the attached photos with their brand names, the scene, the calm right side for the Persian
-   text, no text except the brand names, 21:9) and save it as `gemini-prompt.md`. Give it to the user: the photo links
+   text, the character when step 0 asked for one, no text except the brand names, 21:9) and save it as
+   `gemini-prompt.md`. Give it to the user: the photo links
    in the order to attach them, the prompt in a code block, the follow-up «Same image, aspect ratio 2:1», and one line
    on what to do (a new chat in the free Gemini app or AI Studio, attach the photos, paste, send both images back).
    Then end the turn and wait.
@@ -238,6 +261,8 @@ switched-off banner; change the text; a new picture; not now). On a change, fix,
 
 ## Never
 
+- Add a person or hand the user didn't ask for at step 0, a real or famous person's likeness, a medical look (white
+  coat, stethoscope), immodest clothing, or a skin problem or before-and-after on the character.
 - Show a pack with a wrong brand name or shape, an invented word, claim or number on it, or a product Hutana doesn't
   sell in stock; or ask Gemini to write anything on a pack beyond its brand name.
 - Paste cut-out product photos into a Gemini picture, or ask Gemini to print Persian text: the Persian is always
