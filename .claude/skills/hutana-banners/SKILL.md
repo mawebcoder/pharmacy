@@ -1,7 +1,7 @@
 ---
 name: hutana-banners
-description: Senior art director and digital-marketer workflow that designs professional banners («بنر») for hutana.ir's home page slider and landing pages from the site's own content, asking the user at four gates (the brief: link target, placement and dates; the
-products; one of two or three concepts; the rendered banner). Reads what the banner is for (a collection, brand, category, tag, season or occasion, a landing page, or a marketing suggestion's #id), picks real in-stock products from the catalog through the hutana-seo MCP server, takes their photos from the product pages, knows the business first (references/hutana-facts.md: who Hutana is, what it sells, its look, the hooks it can use and the promises it never makes, such as fast delivery), writes the Persian message (headline, hook, button, an eyebrow only when it adds something) from those facts and under the health-claim rules, and designs the scene itself in HTML, CSS and SVG in one of three layout families (stage, split, texture) with the products grouped in depth (no image AI, no API key) after the criteria drawn from professional beauty and health stores (Khanoumi, Douglas, Lookfantastic, Cult Beauty). Renders the three banner sizes (desktop 1920×600, tablet 1536×768, mobile 800×400) with the local Chrome, reviews two variants against a checklist and an art director's scorecard, shows them to the user, and only after the user's yes in chat uploads them through content_create_banner, which creates the banner switched off for an admin to place and switch on in «بنرها». Before the brief it is fed by the hutana-marketing-psychology (shopper doubts, honest persuasion, tactics to avoid), hutana-sales-growth (campaigns, banner levers, products bought together) and hutana-pricing-strategy (discount ladder, margin floor, clearance) runs, running a skill first when its run is missing or stale (owner, 2026-12-26). Every banner must make people click: attractive, an obvious button, one trust signal joined with one honest persuasion principle, emotional engagement, a one-second value proposition and a curiosity hook, in a warm colloquial voice addressed to «تو», never fake urgency, fear or clickbait. Use when the user asks for a banner, slider image, hero image, campaign artwork or landing page banner for hutana.ir, or says the current banners look bad.
+description: Senior art director and digital-marketer workflow that designs professional banners («بنر») for hutana.ir's home page slider and landing pages from the site's own content, asking the user at five gates (the purpose and a short description of it: marketing, CTA, trust, or discount and promotion; the brief: link target, placement and dates; the
+products; one of two or three concepts; the rendered banner). Reads what the banner is for (a collection, brand, category, tag, season or occasion, a landing page, or a marketing suggestion's #id), picks real in-stock products from the catalog through the hutana-seo MCP server, takes their photos from Hutana's own product pages (never images from other websites), knows the business first (references/hutana-facts.md: who Hutana is, what it sells, its look, the hooks it can use and the promises it never makes, such as fast delivery), writes the Persian message (headline, hook, button, an eyebrow only when it adds something) from those facts and under the health-claim rules, and designs the scene itself in HTML, CSS and SVG as a story scene (or the stage, split or texture family when asked) with the products grouped in depth (no image AI, no API key) after the criteria drawn from professional beauty and health stores (Khanoumi, Douglas, Lookfantastic, Cult Beauty). Renders the three banner sizes (desktop 1920×600, tablet 1536×768, mobile 800×400) with the local Chrome, reviews two variants against a checklist and an art director's scorecard, shows them to the user, and only after the user's yes in chat uploads them through content_create_banner, which creates the banner switched off for an admin to place and switch on in «بنرها». Before the brief it is fed by the hutana-marketing-psychology (shopper doubts, honest persuasion, tactics to avoid), hutana-sales-growth (campaigns, banner levers, products bought together) and hutana-pricing-strategy (discount ladder, margin floor, clearance) runs, running a skill first when its run is missing or stale (owner, 2026-12-26). Every banner is Hutana brand-friendly (Hutana's palette, type, calm caring mood, voice and shapes, never another store's look) and a story scene (one concept from the product's truth, the real pack as its hero, colour harmony with one contrast, an illustrated world drawn in SVG, owner 2026-12-26). Every banner must make people click: attractive, an obvious button, one trust signal joined with one honest persuasion principle, emotional engagement, a one-second value proposition and a curiosity hook, in a warm colloquial voice addressed to «تو», never fake urgency, fear or clickbait. Use when the user asks for a banner, slider image, hero image, campaign artwork or landing page banner for hutana.ir, or says the current banners look bad.
 ---
 
 # Banners for hutana.ir (senior art director)
@@ -18,11 +18,13 @@ Before anything else, read both references (owner, 2026-12-23):
   never make («ارسال سریع» was one). Every word on a banner comes from this file or from today's catalog.
 - `references/design-criteria.md`: the rules, the house style, the checklist and the scorecard that gate every banner.
 
-**House style (owner, 2026-12-23): every banner is built with `assets/template.html` in its split teal layout**, the
-design of banner #9 «مکمل روزانهٔ آقایان و بانوان»: a deep teal panel (`#0c5550`) on the right holding white text and a
-white button, the real products in depth on a light teal field (`#f3f8f7` → `#d9ebe7`) on the left. All slides then
-read as one Hutana set. Concepts differ in their copy, products and small accents, never in the layout or palette. The
-stage and texture families stay in the template only for when the user asks for one by name.
+**Every banner is a story scene (owner, 2026-12-26; this replaces the split teal house style of 2026-12-23):** one
+small story built from the product's truth (an ingredient, its use, the season, its packaging), the real product as
+its hero at 55–65% of the height, the pack's colour repeated against one contrasting colour, an illustrated world drawn
+in SVG and CSS with depth, always in Hutana's brand palette (teals, light teal, ink, white, a little coral; never an
+off-brand night, neon or purple world), little text on the calm side, and a corner badge that serves the banner's purpose
+(`references/design-criteria.md` rule 14, with the three reference banners the owner chose). The split, stage and
+texture families of `assets/template.html` stay for when the user asks for one by name or for a calm trust banner.
 
 **Always a button (owner, 2026-12-23):** every banner carries its button on all three sizes, a verb that says where
 the click goes («مشاهده محصولات»، «مشاهده کالکشن»، «خرید»), in the white pill on the teal panel. Never drop it to make
@@ -37,6 +39,12 @@ one trust signal with one honest persuasion principle (`references/design-criter
 carries **emotional engagement** (one true feeling of the shopper's moment), a **value proposition** (what they get
 and why from Hutana, readable in one second) and **curiosity and engagement** (a question or open loop the click
 closes), all in rule 13. True and dull is a failed banner; persuasive and untrue is never allowed.
+
+**Hutana brand-friendly (owner, 2026-12-26):** every banner must look and feel like Hutana at a glance, without a
+logo: Hutana's palette (teals, light teal, ink, white, a little coral), Vazirmatn, a clean, calm and caring mood, the
+warm voice, soft rounded shapes and pill buttons, and never another store's look or badges
+(`references/design-criteria.md` rule 15). A banner that could pass for another store's is changed before the user
+sees it.
 
 **Voice (owner, 2026-12-26):** warm, colloquial Persian that talks to the shopper as «تو», like a friend who knows
 skin care («سرما پوستتو خشک کرده؟»، «آبرسانتو پیدا کن»), never formal «شما» copy and never street slang
@@ -86,10 +94,28 @@ Scripts (run with `python3 -I`, from this skill's folder):
 
 ## Workflow
 
-The user decides at four gates, each one question with `AskUserQuestion` (your recommendation first, marked
-"(Recommended)"): the brief (step 1), the products (step 2), the concept (step 3) and the rendered banner (step 6).
+The user decides at five gates, each with `AskUserQuestion` (your recommendation first, marked "(Recommended)"): the
+purpose (step 0), the brief (step 1), the products (step 2), the concept (step 3) and the rendered banner (step 6).
 Don't ask what the user's message already settles, and wait for each answer before the next step. If the user says to
-go ahead without questions, skip gates 1–3 and use your recommendations; gate 6 and the upload's yes are never skipped.
+go ahead without questions, skip gates 1–3 and use your recommendations; the purpose (unless the message already
+states it), gate 6 and the upload's yes are never skipped.
+
+### 0. Purpose (gate 0, owner, 2026-12-26)
+Before anything else, ask what the banner is for, then a short description of that purpose. One `AskUserQuestion`
+with the purpose (single choice; the user can pick "Other"), then, in the same call or right after, a free-text
+question: «در یکی دو جمله بگو این بنر دقیقاً برای چیه؟» (what, for whom, what should happen after the click; dates
+if any). Write both in `brief.md` and let the purpose drive every later choice:
+
+| Purpose | Its job | Headline and copy | Corner badge | Button | Scene | Measured by |
+|---|---|---|---|---|---|---|
+| **Marketing** (campaign, season, occasion, a new brand or category) | be noticed and remembered | the story and the emotion lead | none, or the occasion | «ببین چی داریم»، «کالکشنو ببین» | the boldest story scene | banner clicks, sessions on the page |
+| **CTA** (send people to one page or product now) | a click and an add-to-cart | the value proposition leads, one product or page | none | the strongest, most specific verb («آبرسانتو پیدا کن»، «همین الان بخر») | the hero product biggest, the scene simpler | clicks, add_to_cart on the page |
+| **Trust** (genuine, expiry, advice, delivery) | remove a doubt | the trust hook is the headline («اصلِ اصل، با ضمانت اصالت»، «دست‌کم ۹ ماه تا انقضا») | the trust line | «با خیال راحت ببین» | calm, clean | clicks, conversion of new visitors |
+| **Discount and promotion** (a real haraj, deal or coupon) | sell during the offer | the real offer and the occasion lead | «تا ٪X» or «٪X تخفیف» only when the pages show it today | «تخفیف‌ها رو ببین» | festive, the offer readable from afar | clicks, orders in the offer window |
+
+A promotion needs a real offer: check it on the product pages and against the pricing run (discount ladder, «what
+not to discount»); if there is none, say so and suggest another purpose. A brief from `hutana-banner-ideas` carries
+its purpose; ask only when it doesn't.
 
 ### 1. Brief (gate 1)
 If the user doesn't know what banner to make, or asks whether the current banners fit, run `hutana-banner-ideas`
@@ -112,7 +138,16 @@ look good together (one hero, the rest supporting). Lead with what the sales run
 campaign or banner lever on this target, products bought together) and leave out a SKU the pricing run says not to
 discount when the banner shows a discount. For each, read the product page (`url`):
 - the photo: the page's `og:image` with `-product-share-jpg.jpg` replaced by `-product-1600-jpg.jpg` (fall back to
-  `-product-1200-jpg.jpg`); the share image itself is cropped, don't use it;
+  `-product-1200-jpg.jpg`); the share image itself is cropped, don't use it. Use only Hutana's own product photos
+  (owner, 2026-12-26): never search for or download product images from other websites;
+- **its resolution (owner, 2026-12-26):** check the largest photo on the product page (the gallery's `-product-1600`
+  file is often only the original size). A banner needs about 1200 px or more on the photo's long side; below that
+  it looks soft and low quality. Then: (1) tell the user which products are below it, with their pixel size, and ask
+  whether someone can upload a higher-resolution original to that product in the admin panel (it stays Hutana's own
+  photo); (2) meanwhile improve what you have: clean the JPEG noise (median 3), upscale 2–2.5× with Lanczos, sharpen
+  (unsharp mask), build the alpha from the photo whose background `cutout.py --keep-background` lifted to pure white
+  (threshold about 253, erode 2 px, feather about 1 px), and never show a product larger than the improved photo can
+  hold; look at the cut-out on the scene colour, zoomed, before using it;
 - the shown price and old price, if you will mention a discount.
 A percentage goes on the banner only when the pages show it today, and «تا ٪X» only for the largest. Check the live
 facts the hook may lean on (`hutana-facts.md`, the rows marked live): free shipping only when
@@ -129,7 +164,8 @@ hook from `hutana-facts.md`) and the one honest persuasion principle that pulls 
 self-relevance, gain framing, a real price anchor, a real time frame, choice made easy, curiosity, a known brand).
 Name the emotion the banner evokes, write the value proposition line («برای <who> که <need>، <what they get>، چون
 <the Hutana reason>») and the curiosity hook (the question or open loop, and how the linked page answers it). Then write two or three concepts
-in `brief.md`, before any HTML, all in the house style (split teal). They differ in the message and the products'
+in `brief.md`, before any HTML, each a story scene with its own one-line concept (rule 14) that serves the purpose of
+step 0. They differ in the concept, the message and the products'
 order: the eyebrow (or none), headline (2–5 words), one supporting line, the hook, the button, which product is the
 hero, the principle each concept uses (name it), and at most one small accent on the light field (a soft shape for the season, occasion or ingredient, only when
 there is one). Persian, natural, specific
@@ -140,9 +176,10 @@ user can change any line in their answer.
 ### 4. Build
 Work folder: `storage/app/banners/<yyyy-mm-dd>-<slug>/` (git-ignored). Copy `assets/template.html` as `banner.html`
 and `assets/Vazirmatn-Variable.woff2` next to it; save the photos as `product-1.jpg` (hero), `product-2.jpg`, … after
-`cutout.py`. Keep `<body class="layout-split">` and the template's palette (the house style); change only the
-products, the text and, when there is a reason, one soft accent shape on the light field, off the text and the
-panel. Arrange the group with depth: the hero in the centre at full height, the others as
+`cutout.py` (transparent cut-outs, without `--keep-background`, on a coloured or dark scene). Keep the template's
+fonts, product rules and media queries, and replace the scene with the concept's world (rule 14): its colours from the
+hero pack and one contrast, its layers, its props, the corner badge of the purpose; the split, stage or texture
+family only when the user asked for one. Arrange the group with depth: the hero in the centre at full height, the others as
 `<figure class="item">` with `--h` (height) and `--lift` (set back) staggered, never equal steps; mark the one product
 kept beside the hero on a phone with `phone` and drop extras on tablet with `desk-only`. Keep the three media-query
 layouts; adjust their numbers until each size is balanced.
@@ -183,7 +220,13 @@ stay in the work folder.
 
 ## Never
 
-- Draw, generate or edit a product, or show one Hutana doesn't sell in stock.
+- Draw, generate or edit a product, or show one Hutana doesn't sell in stock. Drawn props beside or over a pack's
+  edge (a scarf, skis, a ribbon) are fine; the pack itself stays the real photo, never redrawn or recoloured.
+- Start without the purpose and its short description (step 0), or copy another store's banner, scene or wording.
+- Show a banner that isn't Hutana brand-friendly (rule 15): off-brand colours, a loud or cheap look, another store's
+  style.
+- Put an instalment, payment-partner or other badge on a banner that Hutana can't back.
+- Use a product image from another website: only Hutana's own product photos (owner, 2026-12-26).
 - Show a banner without its button on any size, or with a button that doesn't stand out.
 - Use a pressure trick: fake urgency or scarcity, a countdown, invented proof, or anything on the psychology run's
   `avoid` list; play on fear, shame or insecurity; or promise in a curiosity hook what the linked page doesn't give.
