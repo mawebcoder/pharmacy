@@ -20,7 +20,8 @@ this file and tell the user.
 - **Look:** Hutana teal `#0b6b63` (primary-700), deep teal `#0c5550` (primary-800), light teal `#eef8f6`
   (primary-50), ink `#10242b`, soft ink `#5b6b70`, coral accent `#ff7a59` (sparingly). Vazirmatn type. The shield-
   and-plus logo is in the site header right above the slider, so a banner carries no logo; it looks like Hutana
-  through its teal button, its calm type and true, plain copy.
+  through its teal button, its calm type and true copy in a warm, colloquial voice that talks to the shopper as «تو»
+  (owner, 2026-12-26; `design-criteria.md` rule 2).
 - **Spelling:** «جولیتا اُستی» (Giulietta Osti) everywhere.
 
 ## What it sells (live)

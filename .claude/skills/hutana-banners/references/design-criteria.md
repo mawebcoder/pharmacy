@@ -28,6 +28,12 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
    most one supporting line (desktop and tablet only), one hook taken from `hutana-facts.md` («اصل»، brand names, a
    real discount; never «ارسال سریع» or free shipping while it is off), and one button with a verb («مشاهده محصولات»،
    «خرید»). Nothing else.
+   **Voice: warm and colloquial (owner, 2026-12-26).** Banners talk to the shopper like a friend who knows skin care,
+   in everyday spoken Persian addressed to «تو», never stiff or formal: «سرما پوستتو خشک کرده؟» not «پوست شما در سرما
+   خشک شده؟»، «آبرسانتو پیدا کن» not «انتخاب آبرسان»، «مخصوص روزای سرد» not «مراقبت پوست در زمستان»، «اصلِ اصل، با
+   ضمانت اصالت» not «اصل، با ضمانت اصالت». Middle colloquial only: spoken forms (‑تو، ‑ات، روزای، هرچی) and warm
+   words, no street slang, no vulgar or mocking words, no English or Finglish, no emoji. Brand and product names stay
+   as written («جولیتا اُستی»). Warm words are still true words: every rule below holds.
 3. **Offers are true.** A percentage or price only when the catalog shows it today (on sale or a live flash deal), and
    «تا ٪X» only when X is the largest discount among the linked products. No invented countdowns, «فقط امروز», ratings,
    badges or «نماد».
@@ -60,6 +66,49 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
     alt text says what the banner says and shows.
 12. **It leads where it promises.** The link target is the collection, brand, category or tag page whose products the
     banner shows, with those products in stock.
+13. **It makes people click (owner, 2026-12-26).** A banner that is true but gives no reason to tap has failed. Every
+    banner is attractive, has an obvious button and joins one trust signal with one honest persuasion principle:
+    - **Attractive:** the hero pack large, lit and touchable, a scene with a mood (the season, the ingredient, the
+      texture), one strong colour contrast between the teal panel and the light field. It should look like the best
+      slide on Khanoumi or Lookfantastic, not like a price list.
+    - **Obvious CTA:** the button is the second thing the eye lands on after the headline: the white pill on the teal
+      panel, its text a verb that says what happens («مشاهده محصولات»، «خرید شامپوی ضدریزش»، «انتخاب ضدآفتاب»), at least
+      as tall as two lines of the supporting text, with space round it and the ‹ arrow toward the products. One button,
+      never two; never a pale or outlined button.
+    - **Trust:** one line or chip from `hutana-facts.md`'s hooks that answers the shopper's biggest doubt (the
+      `shopper_doubts` of the `hutana-marketing-psychology` run): a fake product → «اصل، با ضمانت اصالت»؛ the wrong
+      product → «مشاوره رایگان پیش از خرید»؛ old stock → «تاریخ انقضای مطمئن»؛ a far city → «ارسال با تیپاکس به سراسر
+      ایران»؛ and the brand names on the packs.
+    - **Motivation (honest persuasion):** one principle, named in `brief.md`, that pulls the shopper in without
+      pressure: *self-relevance* (the headline names their concern in their words: «موهایت کم‌پشت شده؟»), *gain framing*
+      (what they get: «پوست نرم تا آخر زمستان»), *a real price anchor* (a real «تا ٪X» or the old price next to the new
+      one, from the product pages today), *a real time frame* (the occasion's own date: «برای یلدا»، «تا نوروز»), *choice
+      made easy* (a small curated set: «۴ انتخاب مطمئن برای پوست خشک»), *curiosity* (a question the click answers),
+      *authority of the brand* (a brand shoppers know, by name). Never fake urgency or scarcity, countdowns, «فقط
+      امروز»، «آخرین فرصت»، «موجودی محدود» without stock data, invented proof, ratings or «پرفروش‌ترین»: those are on
+      «Never promise» and the psychology skill's `avoid` list.
+    - **Emotional engagement (owner, 2026-12-26):** the banner makes the shopper feel something true about their own
+      moment before they read a detail: relief, comfort, care for themselves, warmth on a cold day, the pleasure of
+      soft skin or healthy-looking hair. Words and scene work together: the headline names the feeling or the moment
+      («سرما پوستتو خشک کرده؟»، «یه کم به خودت برس»)، the scene carries the mood (frost and soft light for winter,
+      warm light for an evening gift). Name the one emotion in `brief.md`. Never fear, shame or insecurity («پوستت
+      داغونه»، «با این موها خجالت نمی‌کشی؟»), never guilt, and never a feeling the products can't honestly answer.
+    - **Value proposition (owner, 2026-12-26):** in one second the shopper knows what they get and why from Hutana.
+      One benefit in their words, not a feature list (cosmetic wording only: «پوستت نرم بمونه»، «یه روتین کامل برای
+      پوست خشک»، not «حاوی ۲٪ هیالورونیک اسید» on its own and never «درمان»), plus one Hutana reason from the hooks (اصل
+      و ضمانت اصالت، تاریخ انقضای مطمئن، the brand names, a real discount). Write it in `brief.md` as one line: «برای
+      <who> که <need>، <what they get>، چون <the Hutana reason>». The headline or the supporting line carries the
+      benefit, the trust chip the reason.
+    - **Curiosity and engagement (owner, 2026-12-26):** give the eye a reason to stay and the thumb a reason to tap:
+      a question the shopper answers in their head («سرما پوستتو خشک کرده؟»)، an open loop the click closes («ببین
+      کدوم مال پوست توئه»)، a small curated number («۴ انتخاب برای پوست خشک»، only when it is the true count of
+      products shown or linked)، a button that invites an action with a result («آبرسانتو پیدا کن»، «روتینتو بچین»)
+      rather than a dead «مشاهده». The landing page must deliver what the curiosity promised: no clickbait, no
+      mystery the linked page doesn't answer, no fake «راز» or «ترفند».
+    - **Sales and price fit:** the products and the offer come from the `hutana-sales-growth` run (its seasonal
+      campaigns, banner levers, products bought together) and the `hutana-pricing-strategy` run (the discount ladder
+      and margin floor, near-expiry clearance, what not to discount); a discount never goes on a banner for a SKU the
+      pricing run says not to discount.
 
 ## Layout families
 
@@ -87,6 +136,13 @@ texture stay in the template only for when the user asks for one by name.
 - [ ] No word alone on a last line; text readable on the mobile render.
 - [ ] No grey rectangles or bitten edges around the product photos.
 - [ ] The three files are within their size limits.
+- [ ] The button is the second thing the eye lands on, on every size; a verb that says where the click goes; one only.
+- [ ] One trust line or chip that answers the shopper's biggest doubt, and one honest persuasion principle, named in
+      `brief.md` (rule 13); no fake urgency, scarcity or proof.
+- [ ] The products and any offer agree with the latest `hutana-sales-growth` and `hutana-pricing-strategy` runs.
+- [ ] The emotion, the value proposition line and the curiosity hook are named in `brief.md` and visible on the
+      mobile render; no fear, shame or clickbait.
+- [ ] Warm, colloquial Persian addressed to «تو» (rule 2 voice); no formal «شما» copy, no street slang.
 
 ## Scorecard (each 1–5; show it to the user with the renders)
 
@@ -96,7 +152,13 @@ say plainly why it stays.
 | Line | 5 means |
 |---|---|
 | One-second read | on the phone render, the concern and the reason to click are clear at a glance |
+| Click pull | a shopper with this concern would want to tap: it speaks to them, the trust line answers their doubt, the motivation is real |
+| CTA | the button is unmistakable on the phone, says what happens, and nothing competes with it |
+| Emotion | it touches a true feeling of the shopper's moment (relief, comfort, self-care), never fear or shame |
+| Value | in one second you know what you get and why from Hutana |
+| Curiosity | a question or open loop makes you want to tap, and the linked page answers it |
+| Attraction | it stops the scroll: mood, light, the hero pack you want to pick up; it stands next to the best beauty stores' slides |
 | Product appeal | the packs look real and touchable, the hero is unmistakable, the group reads as one |
 | Craft | balanced space, a clear type hierarchy, a palette that feels deliberate, no clip-art |
 | Truth | every word passes `hutana-facts.md` and the health rules |
-| Fit | it looks like Hutana (teal, calm, plain) and like the page it links to |
+| Fit | it looks and sounds like Hutana (teal button, warm colloquial voice, true words) and like the page it links to |
