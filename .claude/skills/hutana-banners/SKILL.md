@@ -100,32 +100,39 @@ Scripts (run with `python3 -I`, from this skill's folder):
 
 ## Workflow
 
-Two questions only (owner, 2026-12-26: too many gates): the purpose, the banner type and the character at step 0, in
-one call (unless the message states them), and the finished banner at step 6, plus the upload's yes. The link target, placement, dates, products and idea you decide
+Two questions only (owner, 2026-12-26: too many gates): the purpose, the banner type and the character at step 0
+(unless the message states them), and the finished banner at step 6, plus the upload's yes. The link target, placement, dates, products and idea you decide
 yourself from the brief, the catalog and the marketing runs, and write them in `brief.md`; ask at steps 1–3 only when
 the message and the data leave a real fork you can't settle (two equally good link targets with different products).
 The Gemini hand-off (step 4) is not a question: give the prompt and the photo links, then wait for the picture.
 
 ### 0. Purpose (gate 0, owner, 2026-12-26)
-Before anything else, ask what the banner is for, then a short description of that purpose. One `AskUserQuestion`
-with the purpose (single choice; the user can pick "Other"), then, in the same call or right after, a free-text
-question: «در یکی دو جمله بگو این بنر دقیقاً برای چیه؟» (what, for whom, what should happen after the click; dates
-if any). In the same call, ask the banner type (owner, 2026-12-26): «بنر از کدوم نوع باشه؟» with three options,
-each with its one-line description from «Banner type» below: **Studio / abstract** (product-first),
-**Lifestyle / in-use** (human and emotional), **Metaphorical / editorial** (concept and storytelling). Put the one
-you recommend for this purpose first, marked (Recommended). In the same call, ask the character for a lifestyle
-banner: «اگه لایف‌استایل باشه، شخصیتش چی باشه؟» with **hands only** (a hand applying, holding or squeezing the
-product, no face) and **a person** (a real-looking person using the products in the scene); the answer counts only
-when the type is lifestyle. Studio and metaphorical banners are products only, no character, unless the user says
-otherwise in "Other". Rules in «A character» below. Write all the answers in `brief.md` and let the purpose and the
-type drive every later choice:
+Before anything else, ask what the banner is for, then a short description of that purpose, and then the banner
+type with the one that fits the purpose recommended (owner, 2026-12-26). Two short `AskUserQuestion` calls:
 
-| Purpose | Its job | Headline and copy | Corner badge | Button | Picture | Measured by |
-|---|---|---|---|---|---|---|
-| **Marketing** (campaign, season, occasion, a new brand or category) | be noticed and remembered | the story and the emotion lead | none, or the occasion | «ببین چی داریم»، «کالکشنو ببین» | the boldest idea | banner clicks, sessions on the page |
-| **CTA** (send people to one page or product now) | a click and an add-to-cart | the value proposition leads, one product or page | none | the strongest, most specific verb («آبرسانتو پیدا کن»، «همین الان بخر») | one product biggest, the world simpler | clicks, add_to_cart on the page |
-| **Trust** (genuine, expiry, advice, delivery) | remove a doubt | the trust hook is the headline («اصلِ اصل، با ضمانت اصالت»، «دست‌کم ۹ ماه تا انقضا») | the trust line | «با خیال راحت ببین» | calm, clean | clicks, conversion of new visitors |
-| **Discount and promotion** (a real haraj, deal or coupon) | sell during the offer | the real offer and the occasion lead | «تا ٪X» or «٪X تخفیف» only when the pages show it today | «تخفیف‌ها رو ببین» | festive, the offer readable from afar | clicks, orders in the offer window |
+1. **Purpose:** the purpose (single choice; the user can pick "Other") and, in the same call, a free-text question:
+   «در یکی دو جمله بگو این بنر دقیقاً برای چیه؟» (what, for whom, what should happen after the click; dates if any).
+2. **Type and character**, once the purpose is known: «بنر از کدوم نوع باشه؟» with three options, each with its
+   one-line description from «Banner type» below: **Studio / abstract** (product-first), **Lifestyle / in-use** (human
+   and emotional), **Metaphorical / editorial** (concept and storytelling). The type the purpose recommends (the
+   «Recommended type» column below, adjusted by the products and the description) goes first, marked
+   «(Recommended)», and its option description says in a few words why it fits this purpose. In the same call, the
+   character for a lifestyle banner: «اگه لایف‌استایل باشه، شخصیتش چی باشه؟» with **hands only** (a hand applying,
+   holding or squeezing the product, no face) and **a person** (a real-looking person using the products in the
+   scene); the answer counts only when the type is lifestyle, and when Lifestyle is the recommended type, mark the
+   character that fits the products as recommended too. Studio and metaphorical banners are products only, no
+   character, unless the user says otherwise in "Other". Rules in «A character» below.
+
+When the message already states the purpose, skip the first call and ask only the second, with the recommendation.
+Write all the answers in `brief.md`, with the recommended type and whether the user took it, and let the purpose and
+the type drive every later choice:
+
+| Purpose | Its job | Headline and copy | Corner badge | Button | Picture | Recommended type | Measured by |
+|---|---|---|---|---|---|---|---|
+| **Marketing** (campaign, season, occasion, a new brand or category) | be noticed and remembered | the story and the emotion lead | none, or the occasion | «ببین چی داریم»، «کالکشنو ببین» | the boldest idea | **Metaphorical** (storytelling campaigns, a memorable brand moment); **Lifestyle** when the products are worn or used on the body (supports, braces, hand and body care) | banner clicks, sessions on the page |
+| **CTA** (send people to one page or product now) | a click and an add-to-cart | the value proposition leads, one product or page | none | the strongest, most specific verb («آبرسانتو پیدا کن»، «همین الان بخر») | one product biggest, the world simpler | **Studio** (the pack leads, the clearest space for the button) | clicks, add_to_cart on the page |
+| **Trust** (genuine, expiry, advice, delivery) | remove a doubt | the trust hook is the headline («اصلِ اصل، با ضمانت اصالت»، «دست‌کم ۹ ماه تا انقضا») | the trust line | «با خیال راحت ببین» | calm, clean | **Metaphorical** (calm, trustworthy, above generic clinical sites); **Studio** when the doubt is about the pack itself (genuine seal, expiry date) | clicks, conversion of new visitors |
+| **Discount and promotion** (a real haraj, deal or coupon) | sell during the offer | the real offer and the occasion lead | «تا ٪X» or «٪X تخفیف» only when the pages show it today | «تخفیف‌ها رو ببین» | festive, the offer readable from afar | **Studio** (high-converting, the offer and badge read with the highest contrast) | clicks, orders in the offer window |
 
 A promotion needs a real offer: check it on the product pages and against the pricing run (discount ladder, «what
 not to discount»); if there is none, say so and suggest another purpose. A brief from `hutana-banner-ideas` carries
