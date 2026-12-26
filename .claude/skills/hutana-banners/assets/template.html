@@ -1,8 +1,9 @@
 <!doctype html>
 <!--
   hutana-banners starting template. Copy it into the banner's work folder as banner.html, then pick a layout family on
-  <body>: layout-split, the house style (owner, 2026-12-23: every banner looks like banner #9); layout-stage and
-  layout-texture only when the user asks. Keep the palette; change the products and the text. One file, three sizes: render.py opens it at 1920×600 (desktop), 1536×768 (tablet) and
+  <body>: layout-scene by default (owner, 2026-12-26: the picture is rendered by Gemini, products included, and
+  cropped by scripts/compose.py; see references/scene-handoff.md); layout-split, layout-stage and layout-texture only
+  when the user asks for a drawn banner. Keep the palette; change the products and the text. One file, three sizes: render.py opens it at 1920×600 (desktop), 1536×768 (tablet) and
   800×400 (mobile) and the media queries pick the layout.
   Layout (RTL): the message on the right, the products on the left, empty space between. Nothing important within 6%
   of an edge (the slider's arrows and dots sit there). Text is real HTML text in Vazirmatn, never an image, and every
@@ -132,6 +133,17 @@
   .layout-texture .scene .texture { display: block; inset: auto; left: -2%; top: -12%; width: 56%; height: 124%; }
   .layout-texture .item:not(.hero) { height: 46%; }   /* overrides the inline --h: one hero, small companions */
 
+  /* ---------- Family: scene (default; references/scene-handoff.md) ----------
+     The picture Gemini rendered, products included, cropped per size by scripts/compose.py into bg-desktop.png,
+     bg-tablet.png and bg-mobile.png next to this file. No product layer: delete the .products block. Only the Persian
+     text and the button go on top, on the picture's calm side. */
+  .layout-scene { background: #e6f1f0 url('bg-desktop.png') center / cover no-repeat; }
+  .layout-scene .headline em { font-style: normal; color: var(--cta-bg); }   /* the one key word in Hutana teal */
+  .layout-scene .headline { text-shadow: 0 2px 18px rgba(255, 255, 255, .6); }
+  .layout-scene .hook { white-space: nowrap; color: var(--cta-bg); background: rgba(255, 255, 255, .82);
+                        box-shadow: 0 6px 18px rgba(16, 36, 43, .08); }
+  .layout-scene .hook::before { content: '✓ '; }
+
   /* ---------- Tablet 1536×768 (2:1): taller, products bigger ---------- */
   @media (max-width: 1700px) and (min-width: 1000px) {
     .products { left: 5%; width: 48%; height: 74%; bottom: 12%; }
@@ -144,6 +156,7 @@
     .cta { font-size: 1.7vw; }
     .layout-split .scene .panel { width: 56%; }
     .layout-split .message { width: 40%; }
+    .layout-scene { background-image: url('bg-tablet.png'); }
   }
 
   /* ---------- Mobile 800×400 (2:1): read at arm's length, so fewer words and bigger type ---------- */
@@ -161,6 +174,7 @@
     .layout-split .scene .panel { width: 58%; }
     .layout-split .message { width: 46%; right: 5%; }
     .layout-split .products { left: 7%; width: 34%; height: 60%; }   /* clear of the panel: a multiplied photo on teal turns dark */
+    .layout-scene { background-image: url('bg-mobile.png'); }
   }
 </style>
 </head>
