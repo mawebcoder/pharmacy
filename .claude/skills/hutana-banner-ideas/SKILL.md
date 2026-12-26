@@ -1,6 +1,6 @@
 ---
 name: hutana-banner-ideas
-description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. Knows the business first (hutana-banners/references/hutana-facts.md: scope, look, true hooks, promises never made). Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input, then asks whether to run hutana-banners now to create it. When the user names a topic, it reads that topic's Trends, decides the dates from them when the user gave none, and gives the points on the topic with a go, schedule or hold verdict. Use when the user asks what banner to make, a banner for a given topic, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
+description: Senior digital-marketer review that says which banners hutana.ir should show now and whether the banners live today still fit. Reads the active home page banners (slider and single banner) and their links, then the moment Hutana is in (today's Persian date, the season and the occasions of the next weeks), Google Trends, Search Console and GA4, the catalog (stock, live discounts) and what competitors' home sliders push now. It reuses the other SEO and marketing skills, reading their latest saved runs (hutana-google-trends, google-stack-data-gatherer, hutana-keyword-strategy, profit-unit-economics, hutana-homepage-layout, hutana-landing-pages, hutana-categories) and running a skill itself when its run is missing or stale. The hutana-sales-growth, hutana-pricing-strategy and hutana-marketing-psychology runs are required and feed every idea (campaigns and product pairs, the discount ladder and clearance, the shopper's doubt and an honest persuasion principle), so each banner gives a reason to click with an obvious button (owner, 2026-12-26). Knows the business first (hutana-banners/references/hutana-facts.md: scope, look, true hooks, promises never made). Gives an honest verdict on every live banner (keep, replace, end, fix) with the evidence, and says plainly whether they suit this moment or not and why. Ranks 3–5 banner ideas, each tied to one collection, category, subcategory, tag or brand, with why now, the dates, the products and the message. Answers in chat only and saves nothing. At the end it asks whether the user agrees, and only after a yes gives the banner brief (link, placement, dates, products, angle, headline, hook) that hutana-banners takes as input, then asks whether to run hutana-banners now to create it. When the user names a topic, it reads that topic's Trends, decides the dates from them when the user gave none, and gives the points on the topic with a go, schedule or hold verdict. Use when the user asks what banner to make, a banner for a given topic, which banners fit now, whether the current banners are good, or for banner or campaign ideas for hutana.ir.
 ---
 
 # Banner ideas for hutana.ir (senior digital marketer)
@@ -33,9 +33,16 @@ runs that are fresh with `marketing_get_analysis`, and don't refetch what they a
 | `profit-unit-economics` | which categories and brands earn (no figures in your answer) | ≤ 60 days |
 | `hutana-homepage-layout` | the slider's place and job on the page, seasonal swaps it planned | ≤ 30 days |
 | `hutana-landing-pages`, `hutana-categories` | pages worth pushing, thin or empty pages to avoid | ≤ 60 days |
+| `hutana-sales-growth` | `sales_calendar`, `campaigns`, `levers` on the banner or home page channel, `product_pairs`, best sellers | ≤ 30 days |
+| `hutana-pricing-strategy` | `discount_ladder` and margin floor, `clearance`, what not to discount, the free-shipping rule | ≤ 14 days |
+| `hutana-marketing-psychology` | `shopper_doubts`, `changes` for the home page and banners, `avoid` | ≤ 60 days |
 
 - **Trends is required.** If its run is missing or stale, say so in one line and run the `hutana-google-trends` skill
   (Skill tool) first, then continue with its run.
+- **The sales, pricing and psychology runs are required too (owner, 2026-12-26):** they feed every idea before
+  `hutana-banners` starts. A missing or stale one: say so in one line and run it first (Skill tool), in this order:
+  `hutana-sales-growth`, `hutana-pricing-strategy`, `hutana-marketing-psychology`. They save their own run and
+  suggestions and change nothing.
 - For the others, a missing or stale run is not a reason to run the whole skill: read what you need live
   (`gsc_compare_periods`, `gsc_query_performance`, `ga4_run_report` by item category or landing page) and say which run
   was missing.
@@ -118,6 +125,13 @@ each candidate and keep the best 3–5:
   product page shows it.
 - **A true hook**: one reason to click from `hutana-facts.md`'s hooks or today's catalog (a brand name, «اصل», a real
   discount). No true hook, a weaker idea.
+- **The sales plan wants it**: a campaign in the sales run's `sales_calendar` or a lever on the banner or home page
+  channel, or a product pair that sells together; an idea the sales run argues against needs a reason.
+- **The price holds it**: any offer follows the pricing run's discount ladder and margin floor; near-expiry stock in
+  its `clearance` can be a banner, labelled honestly; no discount on a SKU it says not to discount.
+- **A reason to click**: the shopper's doubt (psychology run's `shopper_doubts`) has a true answer on the banner, and
+  one honest persuasion principle fits (`../hutana-banners/references/design-criteria.md` rule 13). An idea that is
+  true but gives no reason to tap scores low.
 - **Worth it**: GA4 revenue or conversion for the area, margin from the profit run (no figures in your answer).
 - **Not already covered**: no live banner on it, or the live one is weak.
 - **A landing that holds**: the page is indexable, not thin, and owns the query (keyword run).
@@ -159,7 +173,12 @@ In Persian or English as the user writes, short and plain:
      user named, the topic points and the go, schedule or hold verdict of § 4 «When the user names the topic»;
    - dates: `starts_at` and `ends_at`;
    - 3–5 in-stock products (name, brand), the hero first; any real discount;
-   - the insight: in one line, what the shopper wants («موهایم کم‌پشت شده و دنبال شامپوی مطمئن‌ام»);
+   - the insight: in one line, what the shopper wants («موهایم کم‌پشت شده و دنبال شامپوی مطمئن‌ام»), the doubt that
+     stops them and the trust line that answers it (psychology run);
+   - the pull: the honest persuasion principle (criteria rule 13), the emotion, the value proposition line, the
+     curiosity hook and the button text, all in the warm colloquial voice of criteria rule 2;
+   - the sales and price fit: the campaign or lever it serves (sales run) and the price rule the offer follows
+     (pricing run);
    - the angle: the hero product and one line for the message (every banner is built in the house style, the split
      teal layout of `../hutana-banners/references/design-criteria.md`), a draft headline (2–5 words) and the hook, which comes from
      `hutana-facts.md`; cosmetic and usage wording only;
@@ -189,6 +208,15 @@ Occasion: <season or occasion, or none>
 Products (hero first): <name> #<id> <URL>; <name> #<id> <URL>; …
 Real discount: <«تا ٪X» from the product pages today, or none>
 Insight: <what the shopper wants, in one line>
+Doubt and trust line: <the doubt from the psychology run> → <the trust hook from hutana-facts.md>
+Persuasion principle: <one from design-criteria.md rule 13, and how it shows on the banner>
+Emotion: <the one true feeling the banner evokes>
+Value proposition: <برای … که …، …، چون …>
+Curiosity hook: <the question or open loop, and how the linked page answers it>
+Button: <verb that says where the click goes>
+Sales fit: <the campaign, lever or product pair from the sales run, or none>
+Price rule: <the discount ladder tier or clearance row it follows, or «no offer»>
+Fed by: psychology #<analysis_id> <date>; sales #<analysis_id> <date>; pricing #<analysis_id> <date>
 Angle: <scene in one line>
 Layout family: split (house style)
 Draft headline: <2–5 words>
@@ -214,4 +242,6 @@ exactly which banner ids and what to change.
 - Suggest a hook or angle that `../hutana-banners/references/hutana-facts.md` doesn't back, or an idea in an area with
   nothing for sale.
 - Suggest a target with fewer than 4 in-stock products, an inactive page, or a health claim.
+- Suggest fake urgency, scarcity or proof, or a tactic on the psychology run's `avoid` list.
+- Give ideas without the sales, pricing and psychology runs (read them, or run the skill when one is missing or stale).
 - Get around a site's bot check or Google's limits.
