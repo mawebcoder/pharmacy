@@ -224,7 +224,10 @@ drawn families stay in `assets/template.html` only for when the user asks for a 
 - [ ] The concern is felt (rule 16): the picture shows the problem's sensation and the products as the relief, in
       one picture; no before-and-after on skin, no face (unless step 0 asked for a person, who shows the relief),
       nothing gross or shaming.
-- [ ] A character only when step 0 asked for one: modest, Iran-appropriate, no medical look or celebrity likeness,
+- [ ] The banner type chosen at step 0 (SKILL.md «Banner type»): studio is a clean abstract backdrop with clear
+      space for the text, lifestyle a real moment of use softly out of focus, metaphorical a symbol or the
+      ingredient's world; never a mix that blurs the type.
+- [ ] A character only in a lifestyle banner, as step 0 asked: modest, Iran-appropriate, no medical look or celebrity likeness,
       natural hands and face, the packs still the hero with their brand names readable.
 
 ## Scorecard (each 1–5; show it to the user with the renders)
