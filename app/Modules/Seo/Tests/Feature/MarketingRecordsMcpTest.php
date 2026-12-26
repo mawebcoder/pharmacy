@@ -15,6 +15,7 @@ use App\Modules\Seo\Filament\Pages\MarketingAiVisibilityPage;
 use App\Modules\Seo\Filament\Pages\MarketingAnalyticsEventsPage;
 use App\Modules\Seo\Filament\Pages\MarketingCategoriesPage;
 use App\Modules\Seo\Filament\Pages\MarketingEcommerceSeoPage;
+use App\Modules\Seo\Filament\Pages\MarketingEntertainingMarketingPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleStackDataGathererPage;
 use App\Modules\Seo\Filament\Pages\MarketingGoogleTrendsPage;
 use App\Modules\Seo\Filament\Pages\MarketingGuideContentPage;
@@ -348,6 +349,8 @@ describe('panel', function (): void {
         livewire(MarketingSalesGrowthPage::class)->assertOk()->assertSee(['فروش و افزایش سفارش', 'هنوز اجرایی از این مهارت ذخیره نشده است']);
         livewire(MarketingPricingStrategyPage::class)->assertOk()->assertSee(['راهبرد قیمت‌گذاری', 'هنوز اجرایی از این مهارت ذخیره نشده است'])
             ->mountAction('guide')->assertMountedActionModalSee(['قیمت مصرف‌کننده', 'شاخص قیمت']);
+        livewire(MarketingEntertainingMarketingPage::class)->assertOk()->assertSee(['بازاریابی سرگرم‌کننده', 'هنوز اجرایی از این مهارت ذخیره نشده است'])
+            ->mountAction('guide')->assertMountedActionModalSee(['سطح شاهد', 'مسیر تا سبد']);
         $this->get('/admin/marketing/analyses')->assertOk()->assertSee('اجرای قدیمی');
     });
 

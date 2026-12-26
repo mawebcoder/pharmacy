@@ -733,6 +733,16 @@ final class MarketingDataSources
                 ],
                 ['مرز' => 'هرگز بالاتر از قیمت مصرف‌کننده، هرگز «قیمت قبلی» ساختگی، و تخفیف زیان‌ده فقط به‌عنوان هزینهٔ جذب با هدف CAC.'],
             ],
+            MarketingSkill::EntertainingMarketing => [
+                'نظرها و جستجوهای خریداران، فروش، کالاهای هم‌خرید و قیمت‌ها از سرور MCP (shopper_signals، sales_report، pricing_list_prices؛ فقط جمع‌ها)، کاتالوگ (catalog_list_*)، قیف و تعامل در GA4 ('.self::GA4_API.')، پرسش‌های جستجو در سرچ کنسول ('.self::GSC_API.')، گوگل ترندز، و صفحه‌های امروز فروشگاه‌های هم‌حوزه و گزارش‌های منتشرشده که در مرورگر خوانده می‌شوند.',
+                [
+                    self::field('رادار ترند', 'trend, source, date, direction', 'Google Trends + web', 'ترند یا مناسبتی که امروز رو به رشد است و به کالاهای هوتانا می‌خورد.'),
+                    self::field('قالب رقبا', 'store × format, read on', 'web (built-in browser)', 'قالب‌های سرگرم‌کننده‌ای که فروشگاه‌های هم‌حوزه امروز اجرا می‌کنند.'),
+                    self::field('سطح شاهد', 'A published · B seen live · C trend only', 'بازبینی مهارت', 'A یعنی نتیجهٔ اندازه‌گیری‌شدهٔ منتشرشده با نشانی؛ C فقط آزمایش کوچک.'),
+                    self::field('مسیر تا سبد', 'taps from format to add_to_cart', 'GA4 · add_to_cart', 'هر قالب باید با یکی دو ضربه به صفحهٔ کالا یا سبد برسد.'),
+                ],
+                ['مرز' => 'سرگرمی هدف نیست، راه خرید است؛ بدون شانس و قرعه، بدون فوریت ساختگی و بدون ادعای درمانی.'],
+            ],
             MarketingSkill::Sitemap => [
                 'نقشهٔ سایت که برنامه می‌سازد (seo_audit_sitemap: فایل‌ها، تعداد نشانی، lastmod، پاسخ ۲۰۰، noindex و canonical نمونه)، نقشه‌های ثبت‌شده در سرچ کنسول (gsc_list_sitemaps) و وضعیت ایندکس نمونه‌ها (gsc_inspect_url؛ '.self::GSC_API.')، صفحه‌هایی که از گوگل نمایش می‌گیرند (gsc_query_performance)، robots.txt (seo_audit_robots_and_crawl)، کاتالوگ (catalog_list_*) و کد سایت (SitemapUrls، SitemapAddresses).',
                 [
