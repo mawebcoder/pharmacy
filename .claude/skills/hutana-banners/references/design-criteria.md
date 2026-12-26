@@ -50,8 +50,10 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
    clean brand-colour field. Drawn in CSS and SVG, behind the products, never over the text. A few large soft shapes
    beat many small icons; no clip-art scatter.
 7. **One palette per campaign.** Two background tones, one ink, one accent, taken from the hero product's packaging,
-   the season or Hutana's teals (`hutana-facts.md`), and Hutana teal (`#0b6b63`) for the button. Light scenes for skin
-   and personal care, deeper tones for gifts and evening campaigns.
+   the season or Hutana's teals (`hutana-facts.md`). The button is the highest-contrast object on the banner: Hutana
+   teal (`#0b6b63`) on light scenes, a white or near-black pill on teal, aqua or deep scenes (owner, 2026-12-26). Light
+   scenes for skin and personal care, deeper tones for gifts and evening campaigns; a story scene (rule 14) may be bold
+   and saturated when its metaphor asks for it.
 8. **Type.** Vazirmatn only, real text (never baked into a photo). Headline 800–900 weight and clearly the largest
    thing on the banner after the hero product, the rest 500–700. Persian digits (۲۵٪). Text contrast at least 4.5:1
    against what is behind it. No word alone on a last line (`text-wrap: balance`).
@@ -110,17 +112,76 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
       and margin floor, near-expiry clearance, what not to discount); a discount never goes on a banner for a SKU the
       pricing run says not to discount.
 
+14. **A story scene (owner, 2026-12-26).** The best beauty banners in Iran tell one small story with the product as
+    its hero, so the eye stops before it reads. Three references the owner chose (2026-12-26):
+    - *Collagen Gold:* the packs under water among peach coral and pearls. Metaphor (marine collagen, moisture,
+      precious skin); the coral repeats the pack's peach and the turquoise water is its opposite, so the product jumps
+      out; light rays and bubbles add freshness; the pack fills about 60% of the height.
+    - *SynSkin:* two tubes skiing down fresh snow wearing knitted scarves. Personification and humour: sunscreen in
+      winter, told as a scene you smile at; one cold palette with the gold packs as the warm contrast.
+    - *Jute:* two toners in an open shell in an illustrated, neon underwater world with fish and jellyfish. A flat
+      illustrated fantasy, bold purple with green and orange accents, the shell as a stage for the hero products.
+    What they share, and what every Hutana banner now does:
+    - **One concept, from the product's truth:** an ingredient (water and droplets for hyaluronic acid, citrus for
+      vitamin C, leaves for herbal, honey or milk), its use (sunscreen in snow or sun, a cream on a cold day), the
+      season or occasion (Yalda's pomegranate, Nowruz's sabzeh), or the packaging's own colour and shape. Write the
+      concept in one line in `brief.md` («تونرهای آبرسان در یه صدف، تو یه دنیای زیر آب»). A scene with no idea behind it is
+      decoration, not a story.
+    - **The product as the hero, or as a character:** it fills 55–65% of the banner's height, stands on a stage the
+      story gives it (a shell, an ice floe, a podium of coral, a slope of snow), and may play a role through drawn
+      props around it (a scarf, skis, a sledge, a gift ribbon). The pack itself is the real catalog photo, never
+      redrawn, recoloured or reshaped; props are drawn beside it or over its edges in SVG.
+    - **Hutana's brand colours first (owner, 2026-12-26):** every story world is built in Hutana's palette
+      (`hutana-facts.md` → Look): teal `#0b6b63` and deep teal `#0c5550` for the water, ground, hills or shapes, light
+      teal `#eef8f6` → `#d9ebe7` for the sky and calm areas, ink `#10242b` for text, white for snow, ice, light and
+      highlights, and coral `#ff7a59` only as a small warm accent (a glow, a sun, one prop). The hero pack's own colour
+      appears only in the pack itself and at most one echo. No night-navy, neon, purple or other off-brand worlds,
+      however well they fit the story: the reference banners teach the storytelling, not their colours. A banner that
+      looks like another store's is off-brand.
+    - **Colour harmony with one contrast:** inside that palette, set the hero against its contrast (teal against
+      coral, an aqua pack on deep teal water, a warm pack on light teal), and keep to the brand families plus the
+      button.
+    - **Depth in layers:** foreground props (coral, snow spray, plants), the product in the middle, the world behind
+      (water, sky, light), and a reflection or contact shadow under the product.
+    - **Drawn, not generated:** Hutana draws the world itself in SVG and CSS, so the illustrated style of the Jute
+      banner (flat shapes, bold colour, simple creatures and plants, bubbles, light rays, snowflakes, pearls) is the
+      natural fit; photo-real scenes like Collagen Gold need image AI, which this skill never uses. A photo on a
+      coloured or dark scene needs a transparent cut-out (`cutout.py` without `--keep-background`).
+    - **Little text in clean space:** the brand or concern in one line, one line of benefit, the button; on the calm
+      part of the scene, never over the busy part.
+    - **A corner badge that serves the purpose** (step 0 of SKILL.md): a real discount for a promotion («تا ٪X» only
+      when the pages show it), a trust line for trust («اصلِ اصل»، «ضمانت اصالت»), nothing invented. Never an
+      instalment or payment-partner badge: Hutana offers neither (`hutana-facts.md`).
+    - **Never copy** another store's banner, scene or wording: take the principle, build Hutana's own story from
+      Hutana's products. Their result claims («ضدچروک و جوان‌کننده») stay out (rule 9).
+
+15. **Hutana brand-friendly (owner, 2026-12-26).** Every banner must look and feel like Hutana at a glance, even
+    without a logo, and sit well next to Hutana's other slides and the site around it:
+    - **Colours:** Hutana's palette only (rule 14 «Hutana's brand colours first»): teals, light teal, ink, white, a
+      little coral. The button in Hutana teal, or white on a teal scene.
+    - **Type:** Vazirmatn, the same weights and hierarchy on every banner (headline 800–900, the rest 500–700).
+    - **Mood:** clean, calm, caring and trustworthy, a knowledgeable friend; never loud, cheap, cluttered, neon or
+      shouty, even in a festive or promotion banner.
+    - **Voice:** warm, colloquial Persian addressed to «تو» (rule 2), true words only (`hutana-facts.md`).
+    - **Shapes and details:** soft rounded shapes, pill buttons and chips, gentle shadows, the shield or check icon
+      for trust; the same corner-badge style on every banner.
+    - **Its own look:** never a copy of another store's look, colours or badges (no instalment or payment-partner
+      badges), however good their banner is.
+    If a banner could be mistaken for another store's, it is not brand-friendly: change it before showing it.
+
 ## Layout families
 
-**House style: split** (owner, 2026-12-23). Every banner uses the split teal layout of banner #9, so the slides read
-as one Hutana set: the deep teal panel `#0c5550` with white text and a white button on the right, the products on the
-light teal field `#f3f8f7` → `#d9ebe7` on the left. The template opens in it (`body` class `layout-split`). Stage and
-texture stay in the template only for when the user asks for one by name.
+**Default: a story scene** (rule 14; owner, 2026-12-26, replacing the split teal house style of 2026-12-23 after
+the owner asked twice for another template). Each banner gets its own world from its concept, built in its own
+`banner.html` (start from `assets/template.html` for the fonts, the product rules and the three media queries, then
+replace the scene). The split, stage and texture families stay in the template for when the user asks for one by
+name, or for a calm trust banner that wants no story.
 
 | Family | Looks like | Best for |
 |---|---|---|
 | **Stage** (`layout-stage`) | a soft arch and a podium in a seasonal or ingredient scene, the product group standing on it | seasons and occasions, gift sets, a group from several brands |
-| **Split** (`layout-split`, the house style) | the deep teal panel on the right holding the text, the products on a light teal field on the left, the seam a gentle curve | every banner, unless the user asks for another family |
+| **Story** (default, rule 14) | a whole illustrated world built from the concept (under water, snow, a garden, a night sky), the product its hero, text on the calm side | every banner, unless the user asks for another family |
+| **Split** (`layout-split`) | the deep teal panel on the right holding the text, the products on a light teal field on the left, the seam a gentle curve | when the user asks for it, or a calm trust banner |
 | **Texture** (`layout-texture`) | a large drawn texture (cream swirl, droplets, leaves) filling the left, the hero product standing in it, one or two others small | one hero product, an ingredient story (کافئین، هیالورونیک اسید) |
 
 ## Checklist before showing the user
@@ -135,6 +196,8 @@ texture stay in the template only for when the user asks for one by name.
 - [ ] The hero is the biggest product and in front; every product has a contact shadow; no flat row of equal heights.
 - [ ] No word alone on a last line; text readable on the mobile render.
 - [ ] No grey rectangles or bitten edges around the product photos.
+- [ ] Product photos look sharp at their size on every render (about 1200 px or more on the source's long side, or
+      improved and kept small enough); low-resolution photos are reported to the user.
 - [ ] The three files are within their size limits.
 - [ ] The button is the second thing the eye lands on, on every size; a verb that says where the click goes; one only.
 - [ ] One trust line or chip that answers the shopper's biggest doubt, and one honest persuasion principle, named in
@@ -143,6 +206,11 @@ texture stay in the template only for when the user asks for one by name.
 - [ ] The emotion, the value proposition line and the curiosity hook are named in `brief.md` and visible on the
       mobile render; no fear, shame or clickbait.
 - [ ] Warm, colloquial Persian addressed to «تو» (rule 2 voice); no formal «شما» copy, no street slang.
+- [ ] The purpose (SKILL.md step 0) shows: the headline, badge and button do that purpose's job.
+- [ ] Hutana brand-friendly (rule 15): Hutana's palette, type, calm mood, voice and shapes; it could not be mistaken
+      for another store's banner and sits well next to Hutana's other slides.
+- [ ] A story scene (rule 14): one concept written in `brief.md`, the hero at 55–65% of the height, the pack's colour
+      repeated against one contrast, depth in layers; the real pack untouched, no copied scene or wording.
 
 ## Scorecard (each 1–5; show it to the user with the renders)
 
@@ -157,6 +225,9 @@ say plainly why it stays.
 | Emotion | it touches a true feeling of the shopper's moment (relief, comfort, self-care), never fear or shame |
 | Value | in one second you know what you get and why from Hutana |
 | Curiosity | a question or open loop makes you want to tap, and the linked page answers it |
+| Brand | it is unmistakably Hutana: palette, type, calm caring mood, voice, shapes |
+| Story | one idea you get at a glance, the product its hero, a world that is Hutana's own |
+| Purpose | it does the job it was made for (marketing, a click, trust, or a real promotion) |
 | Attraction | it stops the scroll: mood, light, the hero pack you want to pick up; it stands next to the best beauty stores' slides |
 | Product appeal | the packs look real and touchable, the hero is unmistakable, the group reads as one |
 | Craft | balanced space, a clear type hierarchy, a palette that feels deliberate, no clip-art |

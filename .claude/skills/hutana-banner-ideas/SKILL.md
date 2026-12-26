@@ -179,8 +179,9 @@ In Persian or English as the user writes, short and plain:
      curiosity hook and the button text, all in the warm colloquial voice of criteria rule 2;
    - the sales and price fit: the campaign or lever it serves (sales run) and the price rule the offer follows
      (pricing run);
-   - the angle: the hero product and one line for the message (every banner is built in the house style, the split
-     teal layout of `../hutana-banners/references/design-criteria.md`), a draft headline (2–5 words) and the hook, which comes from
+   - the purpose (marketing, CTA, trust, or discount and promotion) and its one-line description;
+   - the angle: the hero product, the story concept (a scene built from the product's truth, rule 14 of
+     `../hutana-banners/references/design-criteria.md`) and one line for the message, a draft headline (2–5 words) and the hook, which comes from
      `hutana-facts.md`; cosmetic and usage wording only;
    - the goal: what tells you it worked (clicks on it, sessions on the linked page from the home page, add-to-carts
      there) and the date to review it; say when banner clicks aren't measured yet (no `select_promotion`) and what
@@ -202,6 +203,7 @@ fenced block the user can paste after `/hutana-banners`:
 ```
 Banner brief (hutana-banner-ideas, <date>)
 Link: <collection | category | subcategory | tag | brand> #<id> «<Persian name>» <URL>
+Purpose: <marketing | CTA | trust | discount and promotion>, <one or two sentences: what, for whom, what should happen after the click>
 Placement: <home slider | that page's banner>
 Dates: <starts_at> → <ends_at> (ISO 8601, +03:30), or «from now, no end»
 Occasion: <season or occasion, or none>
@@ -218,7 +220,7 @@ Sales fit: <the campaign, lever or product pair from the sales run, or none>
 Price rule: <the discount ladder tier or clearance row it follows, or «no offer»>
 Fed by: psychology #<analysis_id> <date>; sales #<analysis_id> <date>; pricing #<analysis_id> <date>
 Angle: <scene in one line>
-Layout family: split (house style)
+Story concept: <one line: the scene and the product's role in it, design-criteria.md rule 14>
 Draft headline: <2–5 words>
 Hook: <one true reason to click, from hutana-facts.md or today's catalog>
 Goal: <what to measure and the review date>
