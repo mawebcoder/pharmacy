@@ -22,7 +22,9 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
 ## The rules
 
 1. **Real products Hutana sells.** Recognisable packaging from the catalog, in stock, from the page the banner links
-   to. Never invented or AI-drawn products: they are what makes a banner look cheap and they mislead.
+   to. Gemini renders them from Hutana's own product photos (owner, 2026-12-26), faithful to the real pack: its shape,
+   colours and brand name, nothing invented on it (`scene-handoff.md` → checking). Never a product Hutana doesn't
+   sell, an invented pack, or a pack with a wrong brand name or a printed claim: they mislead.
 2. **One idea, true words.** One concern or occasion per banner, named in plain Persian. Eyebrow optional (1–3 words,
    only when it adds the occasion or the brand; leave it out rather than invent a season), a headline of 2–5 words, at
    most one supporting line (desktop and tablet only), one hook taken from `hutana-facts.md` («اصل»، brand names, a
@@ -33,27 +35,27 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
    خشک شده؟»، «آبرسانتو پیدا کن» not «انتخاب آبرسان»، «مخصوص روزای سرد» not «مراقبت پوست در زمستان»، «اصلِ اصل، با
    ضمانت اصالت» not «اصل، با ضمانت اصالت». Middle colloquial only: spoken forms (‑تو، ‑ات، روزای، هرچی) and warm
    words, no street slang, no vulgar or mocking words, no English or Finglish, no emoji. Brand and product names stay
-   as written («جولیتا اُستی»). Warm words are still true words: every rule below holds.
+   as written («جولیتا اُستی»). Playful and witty is welcome (owner, 2026-12-26: the rules were too strict), as long
+   as a shopper gets it in a second. Warm words are still true words: every rule below holds.
 3. **Offers are true.** A percentage or price only when the catalog shows it today (on sale or a live flash deal), and
    «تا ٪X» only when X is the largest discount among the linked products. No invented countdowns, «فقط امروز», ratings,
    badges or «نماد».
-4. **Layout (RTL).** The message on the right, the products on the left, empty space between them. Nothing important
-   within 6% of an edge (the slider's arrows and dots). Pick one of the layout families below.
-5. **A product group with depth.** One hero, biggest and in front; two to three supporting products smaller and set
-   back (a little lower, a little smaller, staggered heights, never a flat row of equal steps). Every product stands
-   on the surface with a soft contact shadow under it, and the surface shows a faint reflection or light pool. Keep
-   the English text of the packs from shouting: the packs are seen, the Persian headline is read.
-6. **A scene with a reason.** The backdrop tells the season or occasion only when there is one (Yalda: pomegranate,
-   deep red, warm night light; winter: cool blue, soft snow; Nowruz: fresh green, sabzeh, spring light; summer: bright
-   sun, sand, water; back to school; Mother's Day). For a concern with no occasion (hair loss, oily skin), the scene
-   tells the ingredient or the texture instead (leaves for herbal, droplets for hydration, a cream swirl), or stays a
-   clean brand-colour field. Drawn in CSS and SVG, behind the products, never over the text. A few large soft shapes
-   beat many small icons; no clip-art scatter.
-7. **One palette per campaign.** Two background tones, one ink, one accent, taken from the hero product's packaging,
-   the season or Hutana's teals (`hutana-facts.md`). The button is the highest-contrast object on the banner: Hutana
-   teal (`#0b6b63`) on light scenes, a white or near-black pill on teal, aqua or deep scenes (owner, 2026-12-26). Light
-   scenes for skin and personal care, deeper tones for gifts and evening campaigns; a story scene (rule 14) may be bold
-   and saturated when its metaphor asks for it.
+4. **Layout (RTL), free composition (owner, 2026-12-26).** The products and the world go wherever the idea is
+   strongest; the only fixed part is a calm area for the Persian text (usually the right side) where nothing busy sits
+   behind it, on every size. Nothing important within 6% of an edge (the slider's arrows and dots).
+5. **Products that look touchable.** One product leads (biggest, sharpest, in front) and the rest support it, at
+   different heights, with real contact shadows and light, as Gemini renders them in the scene. Keep the English
+   small print from shouting: the packs are seen, the Persian headline is read.
+6. **A picture with a reason.** The world tells the season or occasion when there is one (Yalda: pomegranate, deep
+   red, warm night light; winter: snow, frost, wool; Nowruz: fresh green, sabzeh, spring light; summer: bright sun,
+   sand, water; Mother's Day), or the ingredient or texture when there isn't (leaves for herbal, droplets for
+   hydration, milk and silk, a cream swirl). Rendered by Gemini with photo-quality light and depth of field; never a
+   clip-art scatter.
+7. **Colours from the story (owner, 2026-12-26: the palette rule was too strict).** The picture takes the colours its
+   world and the packs ask for (frost and teal for winter, deep red for Yalda, gold for a serum splash), with one
+   contrast that makes the packs jump out. Hutana stays in the typography: ink text, the Hutana teal (`#0b6b63`)
+   accent word and button on light pictures, a white pill on dark ones. The button is the highest-contrast object on
+   the banner.
 8. **Type.** Vazirmatn only, real text (never baked into a photo). Headline 800–900 weight and clearly the largest
    thing on the banner after the hero product, the rest 500–700. Persian digits (۲۵٪). Text contrast at least 4.5:1
    against what is behind it. No word alone on a last line (`text-wrap: balance`).
@@ -61,20 +63,20 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
    cure, prevention or guaranteed-result wording («درمان»، «رفع قطعی»، «جلوگیری»، «رویش»، «تضمینی»), no
    before-and-after, no medical or pharmacist authority (Hutana has no pharmacist on staff). Cosmetic and usage
    wording only («آبرسان»، «برای پوست خشک»، «مراقبت از موی کم‌پشت»).
-10. **Three layouts, not one image scaled.** Desktop 1920×600 (wide: text beside products), tablet 1536×768 (taller:
-    bigger products and type), mobile 800×400 (read at arm's length: no supporting line, the hero plus at most one
-    more, the headline at least 7% of the width).
+10. **Three crops, not one image squashed.** Desktop 1920×600 (a 3.2:1 band of Gemini's 21:9), tablet 1536×768 and
+    mobile 800×400 (a 2:1 window, ideally from Gemini's own 2:1 run). Each crop keeps the products whole and the text on
+    calm ground; mobile is read at arm's length: no supporting line, the headline at least 7% of the width.
 11. **Light files.** WebP, under about 400 KB on desktop, 350 KB on tablet and 150 KB on mobile (render.py warns). The
     alt text says what the banner says and shows.
 12. **It leads where it promises.** The link target is the collection, brand, category or tag page whose products the
     banner shows, with those products in stock.
 13. **It makes people click (owner, 2026-12-26).** A banner that is true but gives no reason to tap has failed. Every
     banner is attractive, has an obvious button and joins one trust signal with one honest persuasion principle:
-    - **Attractive:** the hero pack large, lit and touchable, a scene with a mood (the season, the ingredient, the
-      texture), one strong colour contrast between the teal panel and the light field. It should look like the best
-      slide on Khanoumi or Lookfantastic, not like a price list.
-    - **Obvious CTA:** the button is the second thing the eye lands on after the headline: the white pill on the teal
-      panel, its text a verb that says what happens («مشاهده محصولات»، «خرید شامپوی ضدریزش»، «انتخاب ضدآفتاب»), at least
+    - **Attractive:** the products large, lit and touchable, a picture with a mood (the season, the ingredient, the
+      texture), one strong colour contrast. It should look like the best slide on Khanoumi or Digikala, not like a
+      price list.
+    - **Obvious CTA:** the button is the second thing the eye lands on after the headline: the teal pill (white on a
+      dark picture), its text a verb that says what happens («مشاهده محصولات»، «خرید شامپوی ضدریزش»، «انتخاب ضدآفتاب»), at least
       as tall as two lines of the supporting text, with space round it and the ‹ arrow toward the products. One button,
       never two; never a pale or outlined button.
     - **Trust:** one line or chip from `hutana-facts.md`'s hooks that answers the shopper's biggest doubt (the
@@ -113,7 +115,8 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
       pricing run says not to discount.
 
 14. **A story scene (owner, 2026-12-26).** The best beauty banners in Iran tell one small story with the product as
-    its hero, so the eye stops before it reads. Three references the owner chose (2026-12-26):
+    its hero, so the eye stops before it reads (more in `scene-handoff.md`: Khanoumi's and Digikala's sliders). Three
+    references the owner chose (2026-12-26):
     - *Collagen Gold:* the packs under water among peach coral and pearls. Metaphor (marine collagen, moisture,
       precious skin); the coral repeats the pack's peach and the turquoise water is its opposite, so the product jumps
       out; light rays and bubbles add freshness; the pack fills about 60% of the height.
@@ -127,26 +130,17 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
       season or occasion (Yalda's pomegranate, Nowruz's sabzeh), or the packaging's own colour and shape. Write the
       concept in one line in `brief.md` («تونرهای آبرسان در یه صدف، تو یه دنیای زیر آب»). A scene with no idea behind it is
       decoration, not a story.
-    - **The product as the hero, or as a character:** it fills 55–65% of the banner's height, stands on a stage the
-      story gives it (a shell, an ice floe, a podium of coral, a slope of snow), and may play a role through drawn
-      props around it (a scarf, skis, a sledge, a gift ribbon). The pack itself is the real catalog photo, never
-      redrawn, recoloured or reshaped; props are drawn beside it or over its edges in SVG.
-    - **Hutana's brand colours first (owner, 2026-12-26):** every story world is built in Hutana's palette
-      (`hutana-facts.md` → Look): teal `#0b6b63` and deep teal `#0c5550` for the water, ground, hills or shapes, light
-      teal `#eef8f6` → `#d9ebe7` for the sky and calm areas, ink `#10242b` for text, white for snow, ice, light and
-      highlights, and coral `#ff7a59` only as a small warm accent (a glow, a sun, one prop). The hero pack's own colour
-      appears only in the pack itself and at most one echo. No night-navy, neon, purple or other off-brand worlds,
-      however well they fit the story: the reference banners teach the storytelling, not their colours. A banner that
-      looks like another store's is off-brand.
-    - **Colour harmony with one contrast:** inside that palette, set the hero against its contrast (teal against
-      coral, an aqua pack on deep teal water, a warm pack on light teal), and keep to the brand families plus the
-      button.
-    - **Depth in layers:** foreground props (coral, snow spray, plants), the product in the middle, the world behind
-      (water, sky, light), and a reflection or contact shadow under the product.
-    - **Drawn, not generated:** Hutana draws the world itself in SVG and CSS, so the illustrated style of the Jute
-      banner (flat shapes, bold colour, simple creatures and plants, bubbles, light rays, snowflakes, pearls) is the
-      natural fit; photo-real scenes like Collagen Gold need image AI, which this skill never uses. A photo on a
-      coloured or dark scene needs a transparent cut-out (`cutout.py` without `--keep-background`).
+    - **The product as the hero, or as a character:** the products are the clear subject (about 55–65% of the height
+      is a good start, not a rule), sitting in a stage the story gives them (a shell, an ice floe, a wool nest, a
+      slope of snow), and may play a role through props around them (a scarf, skis, a gift ribbon). Gemini renders the
+      packs faithful to Hutana's photos; never a reshaped, recoloured or relabelled pack.
+    - **Colour harmony with one contrast:** the story's colours, with the packs set against their contrast (a pink
+      tube and a sky-blue bottle on frosty teal, an amber serum in warm light), so they jump out.
+    - **Depth in layers:** a blurred foreground (wool loops, snow spray, petals), the products sharp in the middle,
+      the world soft behind (a window, the sky, light), with real shadows and reflections.
+    - **Rendered, not drawn (owner, 2026-12-26):** Gemini renders the picture from the prompt and Hutana's photos
+      (`scene-handoff.md`); photo-real like Collagen Gold, or illustrated like Jute when the idea is illustrated. SVG
+      and CSS drawing only when the user asks for a drawn banner.
     - **Little text in clean space:** the brand or concern in one line, one line of benefit, the button; on the calm
       part of the scene, never over the busy part.
     - **A corner badge that serves the purpose** (step 0 of SKILL.md): a real discount for a promotion («تا ٪X» only
@@ -157,8 +151,8 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
 
 15. **Hutana brand-friendly (owner, 2026-12-26).** Every banner must look and feel like Hutana at a glance, even
     without a logo, and sit well next to Hutana's other slides and the site around it:
-    - **Colours:** Hutana's palette only (rule 14 «Hutana's brand colours first»): teals, light teal, ink, white, a
-      little coral. The button in Hutana teal, or white on a teal scene.
+    - **Colours:** the picture follows its story (rule 7); the typography carries Hutana: ink text, a teal accent
+      word, the teal pill button (white on a dark picture) and the white trust chip.
     - **Type:** Vazirmatn, the same weights and hierarchy on every banner (headline 800–900, the rest 500–700).
     - **Mood:** clean, calm, caring and trustworthy, a knowledgeable friend; never loud, cheap, cluttered, neon or
       shouty, even in a festive or promotion banner.
@@ -169,20 +163,34 @@ hierarchy where the headline wins, and nothing on the banner that isn't true.
       badges), however good their banner is.
     If a banner could be mistaken for another store's, it is not brand-friendly: change it before showing it.
 
+16. **Feel the concern, then the relief (owner, 2026-12-26).** The picture makes the shopper *feel* the problem the
+    products answer before they read a word, and shows the products as the relief. Dry, cracked winter hands
+    («دستای ترک‌خورده»): a parched, cracked surface (cracked frost, dry cracked earth or bark, a cracked wax or clay
+    texture) that turns smooth, glossy and dewy where the products stand. Dull, tired skin: a grey, matte, flat world
+    that lights up with glow and clarity around the products. Dehydrated skin: dry, flaking ground that drinks up water
+    droplets. Hair loss or thin hair: sparse, brittle strands against full, glossy ones in the world, not on a head.
+    Oily skin: shine and oil drops calmed into a clean matte surface. The problem side and the relief side sit in one
+    picture, the relief nearest the products, so the eye moves from the feeling to the answer.
+    - Show it in the world, as texture and metaphor. A hand or skin close-up only when the concern needs it (dry
+      hands), with the dryness subtle and real, never gross, never a face, and never next to a "fixed" version of the
+      same skin: that is a before-and-after (rule 9).
+    - The words name the same feeling in the shopper's language («دستات تو سرما ترک خورده؟»، «پوستت کدر شده؟»), and
+      the promise stays cosmetic («نرم بمونه»، «آبرسانی»), never «ترمیم»، «درمان» or «رفع».
+    - No fear, shame or disgust (rule 13): the problem looks like a real winter moment the shopper recognises, not a
+      flaw to be ashamed of.
+
 ## Layout families
 
-**Default: a story scene** (rule 14; owner, 2026-12-26, replacing the split teal house style of 2026-12-23 after
-the owner asked twice for another template). Each banner gets its own world from its concept, built in its own
-`banner.html` (start from `assets/template.html` for the fonts, the product rules and the three media queries, then
-replace the scene). The split, stage and texture families stay in the template for when the user asks for one by
-name, or for a calm trust banner that wants no story.
+**Default: a Gemini scene** (`layout-scene`; owner, 2026-12-26): the picture Gemini renders from the prompt and
+Hutana's photos, cropped per size by `compose.py`, with the Persian text and button in HTML on its calm side. The
+drawn families stay in `assets/template.html` only for when the user asks for a drawn banner:
 
 | Family | Looks like | Best for |
 |---|---|---|
-| **Stage** (`layout-stage`) | a soft arch and a podium in a seasonal or ingredient scene, the product group standing on it | seasons and occasions, gift sets, a group from several brands |
-| **Story** (default, rule 14) | a whole illustrated world built from the concept (under water, snow, a garden, a night sky), the product its hero, text on the calm side | every banner, unless the user asks for another family |
-| **Split** (`layout-split`) | the deep teal panel on the right holding the text, the products on a light teal field on the left, the seam a gentle curve | when the user asks for it, or a calm trust banner |
-| **Texture** (`layout-texture`) | a large drawn texture (cream swirl, droplets, leaves) filling the left, the hero product standing in it, one or two others small | one hero product, an ingredient story (کافئین، هیالورونیک اسید) |
+| **Scene** (`layout-scene`, default) | Gemini's photo-quality picture, the products rendered in it, text on the calm side | every banner |
+| **Stage** (`layout-stage`) | a soft arch and a podium drawn in CSS, the product photos standing on it | a drawn banner on request |
+| **Split** (`layout-split`) | a deep teal panel holding the text, the product photos on a light teal field | a drawn banner on request |
+| **Texture** (`layout-texture`) | a large drawn texture (cream swirl, droplets, leaves), one product photo in it | a drawn banner on request |
 
 ## Checklist before showing the user
 
@@ -192,12 +200,12 @@ name, or for a calm trust banner that wants no story.
       supporting line; no eyebrow that only invents a season.
 - [ ] Every number is true today (catalog data) and in Persian digits.
 - [ ] No health claim; no pharmacist; no invented badge, rating or deadline.
-- [ ] Text right, products left, nothing important near an edge, no overlap of text and products.
-- [ ] The hero is the biggest product and in front; every product has a contact shadow; no flat row of equal heights.
-- [ ] No word alone on a last line; text readable on the mobile render.
-- [ ] No grey rectangles or bitten edges around the product photos.
-- [ ] Product photos look sharp at their size on every render (about 1200 px or more on the source's long side, or
-      improved and kept small enough); low-resolution photos are reported to the user.
+- [ ] The text on calm ground on every size, nothing important near an edge, no overlap of text and products.
+- [ ] One product leads (biggest, sharpest, in front); real shadows; no flat row of equal heights.
+- [ ] No word alone on a last line, the trust chip on one line; text readable on the mobile render.
+- [ ] Every pack passed the check in `scene-handoff.md`: real shape, colours and brand name; no invented word, claim
+      or number; garbled small print softened without blurring a brand name.
+- [ ] No text, logo, watermark (Gemini's ✦) or frame left in the picture.
 - [ ] The three files are within their size limits.
 - [ ] The button is the second thing the eye lands on, on every size; a verb that says where the click goes; one only.
 - [ ] One trust line or chip that answers the shopper's biggest doubt, and one honest persuasion principle, named in
@@ -207,10 +215,12 @@ name, or for a calm trust banner that wants no story.
       mobile render; no fear, shame or clickbait.
 - [ ] Warm, colloquial Persian addressed to «تو» (rule 2 voice); no formal «شما» copy, no street slang.
 - [ ] The purpose (SKILL.md step 0) shows: the headline, badge and button do that purpose's job.
-- [ ] Hutana brand-friendly (rule 15): Hutana's palette, type, calm mood, voice and shapes; it could not be mistaken
-      for another store's banner and sits well next to Hutana's other slides.
-- [ ] A story scene (rule 14): one concept written in `brief.md`, the hero at 55–65% of the height, the pack's colour
-      repeated against one contrast, depth in layers; the real pack untouched, no copied scene or wording.
+- [ ] Hutana brand-friendly (rule 15): Hutana's type, voice, teal button and chip, a premium caring mood; it could
+      not be mistaken for another store's banner and sits well next to Hutana's other slides.
+- [ ] A story scene (rule 14): one bold idea written in `brief.md`, the products its clear subject, one colour
+      contrast, depth in layers; no copied scene or wording.
+- [ ] The concern is felt (rule 16): the picture shows the problem's sensation and the products as the relief, in
+      one picture; no before-and-after on skin, no face, nothing gross or shaming.
 
 ## Scorecard (each 1–5; show it to the user with the renders)
 
@@ -227,6 +237,7 @@ say plainly why it stays.
 | Curiosity | a question or open loop makes you want to tap, and the linked page answers it |
 | Brand | it is unmistakably Hutana: palette, type, calm caring mood, voice, shapes |
 | Story | one idea you get at a glance, the product its hero, a world that is Hutana's own |
+| Concern felt | a shopper with this problem recognises the feeling in the picture and sees the products as the relief |
 | Purpose | it does the job it was made for (marketing, a click, trust, or a real promotion) |
 | Attraction | it stops the scroll: mood, light, the hero pack you want to pick up; it stands next to the best beauty stores' slides |
 | Product appeal | the packs look real and touchable, the hero is unmistakable, the group reads as one |

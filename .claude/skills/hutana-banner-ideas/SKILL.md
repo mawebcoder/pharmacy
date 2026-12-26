@@ -180,8 +180,10 @@ In Persian or English as the user writes, short and plain:
    - the sales and price fit: the campaign or lever it serves (sales run) and the price rule the offer follows
      (pricing run);
    - the purpose (marketing, CTA, trust, or discount and promotion) and its one-line description;
-   - the angle: the hero product, the story concept (a scene built from the product's truth, rule 14 of
-     `../hutana-banners/references/design-criteria.md`) and one line for the message, a draft headline (2–5 words) and the hook, which comes from
+   - the angle: the main product, the visual idea (a world built from the product's truth that makes the shopper
+     feel the concern and shows the products as the relief, rules 14 and 16 of
+     `../hutana-banners/references/design-criteria.md`; `hutana-banners` turns it into a Gemini picture rendered from
+     Hutana's own product photos, `references/scene-handoff.md`) and one line for the message, a draft headline (2–5 words) and the hook, which comes from
      `hutana-facts.md`; cosmetic and usage wording only;
    - the goal: what tells you it worked (clicks on it, sessions on the linked page from the home page, add-to-carts
      there) and the date to review it; say when banner clicks aren't measured yet (no `select_promotion`) and what
@@ -220,7 +222,8 @@ Sales fit: <the campaign, lever or product pair from the sales run, or none>
 Price rule: <the discount ladder tier or clearance row it follows, or «no offer»>
 Fed by: psychology #<analysis_id> <date>; sales #<analysis_id> <date>; pricing #<analysis_id> <date>
 Angle: <scene in one line>
-Story concept: <one line: the scene and the product's role in it, design-criteria.md rule 14>
+Visual idea: <one line: the world, the products' place in it, rules 14 and 16>
+Concern felt: <the problem's sensation and how the picture shows it turning into relief>
 Draft headline: <2–5 words>
 Hook: <one true reason to click, from hutana-facts.md or today's catalog>
 Goal: <what to measure and the review date>
