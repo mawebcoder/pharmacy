@@ -113,8 +113,9 @@ demand that the product's facts can answer.
 ### 5. Write and check
 
 Write each answer from the facts (ground rule 1), then run the texts through `hutana-article-editor`
-(`../hutana-article-editor/SKILL.md`, as a product text, `--ymyl` when `ymyl` is true): human voice, same facts,
-refused words, نیم‌فاصله and digits. Ignore its length and keyword-placement checks, which are for page bodies.
+(`../hutana-article-editor/SKILL.md`, as a product text): it fixes typography and writing without changing the
+content. Then run `check_article.py` without `--proofread` (`--type product`, `--ymyl` when `ymyl` is true) for refused
+words; ignore its length and keyword-placement checks, which are for page bodies.
 
 ### 6. Save the suggestions (analysis mode ends here)
 

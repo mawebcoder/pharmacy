@@ -16,10 +16,14 @@ use Livewire\Component;
  * from the body, so no two pages share the site's default one; the page carries breadcrumb structured data.
  * An article (owner, 2026-12-15) goes through «مجلهٔ سلامت» in its trail, shows its publish and update dates, its
  * reading time and its reviewer under the title, its featured products for sale as cards (where the text says [[products]], else after it)
- * and a link to its hub, and carries Article structured data.
+ * and a link to its hub, and carries Article structured data. With two or more H2 sections it opens with a «فهرست مطالب»
+ * linking to each H2 and H3 (owner, 2026-12-28; ArticleBody::withContents).
  */
 new class extends Component
 {
+    /** An article shows its «فهرست مطالب» from this many H2 sections. */
+    private const int MIN_CONTENTS_SECTIONS = 2;
+
     public Page $page;
 
     public function mount(string $slug): void
@@ -32,6 +36,8 @@ new class extends Component
         $html = PageContent::toHtml($this->page);
         $text = ArticleBody::strip($html);
         $isArticle = $this->page->isArticle();
+        [$html, $contents] = $isArticle ? ArticleBody::withContents($html) : [$html, []];
+        $contents = collect($contents)->where('level', 2)->count() >= self::MIN_CONTENTS_SECTIONS ? $contents : [];
         [$before, $after] = $isArticle ? ArticleBody::split($html) : [$text, null];
         $products = $isArticle ? app(FeaturedProducts::class)->sellable($this->page->getProductIds()) : collect();
         $hub = $isArticle ? $this->page->hubLink() : null;
@@ -46,6 +52,7 @@ new class extends Component
             'before' => $before,
             'after' => $after,
             'isArticle' => $isArticle,
+            'contents' => $contents,
             'products' => $products,
             'hub' => $hub,
         ])
@@ -104,6 +111,19 @@ new class extends Component
                     بازبینی‌شده توسط {{ $page->getReviewer() }}
                 </p>
             @endif
+        @endif
+
+        @if ($contents !== [])
+            <nav aria-labelledby="article-contents-title" class="mt-6 rounded-card border border-line-200 bg-surface-50 px-4 py-4 md:px-6">
+                <p id="article-contents-title" class="text-base font-bold text-ink-900">فهرست مطالب</p>
+                <ol class="mt-3 space-y-1.5 text-sm leading-7">
+                    @foreach ($contents as $entry)
+                        <li @class(['ps-4' => $entry['level'] === 3])>
+                            <a href="#{{ $entry['id'] }}" class="text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-700">{{ $entry['text'] }}</a>
+                        </li>
+                    @endforeach
+                </ol>
+            </nav>
         @endif
 
         @if ($before !== '' || $after !== null)

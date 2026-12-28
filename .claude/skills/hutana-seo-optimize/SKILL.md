@@ -1,6 +1,6 @@
 ---
 name: hutana-seo-optimize
-description: The big SEO optimizer of hutana.ir (senior SEO) through the connected hutana-seo MCP server. Covers technical SEO (crawl, index, canonical, robots, sitemaps, structured data, speed, /llms.txt), on-page SEO (SEO titles and meta descriptions, descriptions, page bodies, alt text, internal links; never names, H1s, slugs or prices), e-commerce SEO (with the hutana-ecommerce-seo run), format SEO (images, rich results) and AI-era search (generative engines and AI agents: structured data, entity facts, answerable content, AI crawler access, Bing and IndexNow), driven by Google Search Console and the site's own audits and following Google's guidelines. A run without a suggestion #id only saves each change as a suggestion in «پیشنهادها» (before and after, data behind it), asking nothing and changing nothing (owner, 2026-12-18). Only when the user gives a suggestion's #id does it analyse it on the live site, explain it, ask whether to apply it, then apply in gates: stages only after the user's yes (seo_stage_metadata_update), applies only the ids the user confirms (seo_apply_proposals; an admin can approve in «پیشنهادهای سئو»), then verifies the rendered page and measures the effect. Code and data issues go to a developer or an admin. Local and off-page SEO are out of scope. Use when the user asks to audit, optimize, fix, improve or apply SEO, rankings, Search Console performance, SEO titles, meta descriptions, descriptions, alt text, internal links, schema, llms.txt or AI search visibility on hutana.ir.
+description: The big SEO optimizer of hutana.ir (senior SEO) through the connected hutana-seo MCP server. Covers technical SEO (crawl, index, canonical, robots, sitemaps, structured data, speed, /llms.txt), on-page SEO (SEO titles and meta descriptions, descriptions, page bodies, alt text, internal links; never names, H1s, slugs or prices), e-commerce SEO (with the hutana-ecommerce-seo run), format SEO (images, rich results) and AI-era search (generative engines and AI agents: structured data, entity facts, answerable content, AI crawler access, Bing and IndexNow), driven by Google Search Console and the site's own audits and following Google's guidelines. A run without a suggestion #id only saves each change as a suggestion in «پیشنهادها» (before and after, data behind it), asking nothing and changing nothing (owner, 2026-12-18). Only when the user gives a suggestion's #id does it analyse it on the live site, explain it, ask whether to apply it, then apply in gates: stages only after the user's yes (seo_stage_metadata_update), applies only the ids the user confirms (seo_apply_proposals; an admin can approve in «پیشنهادهای سئو»), then verifies the rendered page and measures the effect. Article mode (`/hutana-seo-optimize article <page id>`, or a yes at the end of hutana-article-editor; owner, 2026-12-28) reads one article through the MCP server and says exactly where its internal links go (the sentence and the anchor words already in it, the target page, and which other pages should link to it) and suggests its SEO title and meta description, then stages them only after the user's yes. Code and data issues go to a developer or an admin. Local and off-page SEO are out of scope. Use when the user asks to audit, optimize, fix, improve or apply SEO, rankings, Search Console performance, SEO titles, meta descriptions, descriptions, alt text, internal links, schema, llms.txt or AI search visibility on hutana.ir.
 ---
 
 # The big SEO optimizer for hutana.ir
@@ -37,7 +37,7 @@ Read before working:
 
 If a reference disagrees with what the tools return, the tools win; say so in the report.
 
-## Two modes: analyse, or fix a suggestion by its #id (owner, 2026-12-18)
+## Three modes: analyse, fix a suggestion by its #id (owner, 2026-12-18), or one article (owner, 2026-12-28)
 
 This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is `hutana-seo-optimize`. The mode comes from the user's message, never from a question
 (`../hutana-marketing-analysis/references/fix-a-suggestion.md` § 1), and **that file wins over every gate, «ask» or
@@ -54,6 +54,50 @@ This skill fixes the marketing suggestions whose «اجرا با» (`fixer`) is 
   benefit and risk), then **ask whether to apply it on the server**. Only on that yes carry it out through this
   skill's own confirmed steps below, or, when no tool can apply it, give the admin click-by-click steps and verify
   after they say it is done. Never change the suggestion's status.
+- **Article** (the user gives an article page id: `/hutana-seo-optimize article <id>`, a bare id with «مقاله», or a
+  yes to the question at the end of `hutana-article-editor`): follow «Article mode» below. It saves nothing on
+  «پیشنهادها» and stages only after the user's yes.
+
+## Article mode: where the internal links go, and the SEO title and meta (owner, 2026-12-28)
+
+One static page (usually a guide, `type: article`), read through `hutana-seo-prod`. The text stays the author's:
+links go on words **already in the article**, never on new sentences, and nothing about its facts is changed or
+checked (that is not this mode's job; the wording is `hutana-article-editor`'s).
+
+1. **Read the article:** `seo_get_entity_snapshot` (`entity_type: page`, `identifier: <id>`): title, slug, URL,
+   body (`editable.body`), SEO title and meta, hub and featured products. When `hutana-article-editor` just made a
+   `<name>.edited.html` for this page, use that body (it only fixes typography) and say so. Its main keyword: the
+   query it already gets most (`gsc_query_performance`, `page` filter, dimension `query`, 28 days), else the H1;
+   check it with `seo_map_keywords_to_urls` so no other page owns it.
+2. **Find the targets** among indexable, live pages: the article's hub (category, subcategory, brand or tag),
+   the categories, subcategories, brands and tags the text names (`catalog_list_categories`, `catalog_list_brands`,
+   `catalog_list_tags`), products it names that are for sale (`catalog_list_products`, in stock), and other guides
+   on the same or a neighbouring topic (`seo_list_entities`, `entity_type: page`). `seo_audit_internal_links` with
+   `paths: ["page:<id>"]` gives what the article links to today, which pages link to it and the anchors used.
+3. **Place each outbound link** (4–10 in a guide, content-playbook «Internal linking plan»): the hub first, in the
+   opening or the first H2 section; then one link per target, each once, on the first natural mention. For each
+   say: the section (H2) and paragraph number, the exact sentence as it is, the anchor (the words in that sentence
+   that describe the target, 2–6 words, never «اینجا» or «بیشتر بخوانید»), the target URL and type, and why
+   (the reader's next step, the query the target owns). When no sentence names a good target, say so and leave
+   it out; don't propose a new sentence. Don't link the `[[products]]` paragraph, the caution line, headings or
+   `/pharmacist`.
+4. **Inbound links:** the 3–5 pages that should link **to** this article (its hub's intro, sibling guides, the
+   products it explains), each with the sentence or field where the link fits and its anchor, from their own
+   snapshots; flag the article as orphan or weak when `seo_audit_internal_links` says so.
+5. **SEO title and meta:** the current ones next to a suggested SEO title (10–51 characters, main keyword first,
+   no «هوتانا»; the site adds « | هوتانا») and meta description (70–155 characters, what the reader learns, in
+   natural Persian, only what the article says), with their character counts. Title and slug are never changed
+   here (ground rule 6).
+6. **Answer in chat** in Persian: the main keyword and the data behind it; a table «لینک‌های خروجی» (بخش،
+   جمله، انکر، مقصد، دلیل); a table «لینک‌های ورودی» (صفحهٔ مبدأ، جایگاه، انکر); the SEO title and meta table
+   (فعلی، پیشنهادی، تعداد حروف); then the body with the links in place as Markdown, and its HTML saved as
+   `article-<id>.seo.html` in the scratchpad. Run `check_article.py <file> --type guide --keyword "…" --seo-title
+   "…" --meta "…"` (add `--ymyl` for health topics) on it and fix every `FAIL` that this mode caused.
+7. **Ask** with AskUserQuestion whether to stage: the outbound links and the SEO title and meta on this article
+   (all, a subset, or changes). Only on yes, `seo_stage_metadata_update` for the page (`body` with the links,
+   `seo_title`, `seo_description`; one `rationale` each), show the staged ids and apply them only after the user's
+   yes to exactly those ids (workflow «3a», steps 3–6). Inbound links on other pages are staged the same way, page
+   by page, only after their own yes. YMYL pages need the `review_note` when applied.
 
 ## Honest expectations (say this when the user asks for "#1 on Google")
 
@@ -169,10 +213,11 @@ and unique; internal links to indexable site paths with descriptive anchors; no 
 data behind it in `before`, `after` and `detail`), ask nothing, and reply. Steps 1–7 run only in fix mode, for the
 suggestion the user gave:
 
-1. **Edit first:** run `hutana-article-editor` (`../hutana-article-editor/SKILL.md`; owner, 2026-12-22) on every
-   description, page body, SEO title and meta in the batch (the record's `--type`, its main phrase, `--ymyl` for health
-   records): human voice, same facts, every SEO rule checked. Show only the edited texts, with its checklist. After the
-   user's edits, run it again before showing them.
+1. **Proofread, then check:** run `hutana-article-editor` (`../hutana-article-editor/SKILL.md`; owner, 2026-12-22,
+   proofreading only since 2026-12-28) on every description and page body in the batch: it fixes typography and
+   writing without changing the content. Then run `check_article.py` on each without `--proofread` (the record's
+   `--type`, its main phrase, `--seo-title`, `--meta`, `--ymyl` for health records) for the SEO rules. Show the
+   corrected texts with both results. After the user's edits, run both again before showing them.
 2. **Show the batch in chat:** a table per record type with id, URL, field, before, after, characters and the data
    behind it; YMYL rows marked «نیاز به بازبینی داروساز». Ask with AskUserQuestion: all, a subset, or changes.
 3. **Stage** the agreed rows with `seo_stage_metadata_update` (≤ 20 items a call; one `rationale` each, with the

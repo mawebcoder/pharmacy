@@ -181,6 +181,26 @@ describe('the article page', function (): void {
             ->and(collect($blocks['BreadcrumbList']['itemListElement'])->pluck('name')->all())->toBe([config('app.display_name'), 'مجلهٔ سلامت', 'راهنمای انتخاب ضدآفتاب']);
     });
 
+    it('opens with a table of contents linking to each H2 and H3, also after [[products]]', function (): void {
+        saveGuide([
+            Page::COLUMN_BODY => '<p>مقدمه</p><h2>ضدآفتاب چیست؟</h2><p>الف</p><h3>SPF یعنی چه</h3><p>[[products]]</p><h2>ضدآفتاب چیست؟</h2><p>ب</p>',
+            'products' => [guideProduct('ضدآفتاب کرمی')->getId()],
+        ]);
+
+        $this->get('/pages/sunscreen-guide')
+            ->assertOk()
+            ->assertSeeInOrder(['فهرست مطالب', 'href="#ضدآفتاب-چیست"', 'href="#SPF-یعنی-چه"', 'href="#ضدآفتاب-چیست-2"', 'مقدمه'], false)
+            ->assertSee('<h2 id="ضدآفتاب-چیست">', false)
+            ->assertSee('<h3 id="SPF-یعنی-چه">', false)
+            ->assertSee('<h2 id="ضدآفتاب-چیست-2">', false);
+    });
+
+    it('shows no table of contents for an article with fewer than two H2 sections', function (): void {
+        saveGuide([Page::COLUMN_BODY => '<p>مقدمه</p><h2>ضدآفتاب چیست؟</h2><p>الف</p>']);
+
+        $this->get('/pages/sunscreen-guide')->assertOk()->assertDontSee('فهرست مطالب');
+    });
+
     it('names the store as reviewer when the reviewer line names it', function (): void {
         saveGuide([Page::COLUMN_REVIEWER => 'داروساز مسئول '.config('app.display_name')]);
 

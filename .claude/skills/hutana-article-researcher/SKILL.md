@@ -115,9 +115,9 @@ Make a working folder `research-<slug>/` in the scratchpad. Load each reference 
 11. **Ask about the editor** (topic mode). After the output below, ask the user with `AskUserQuestion` whether to run
     `hutana-article-editor` on the article (options: «بله، ویرایش شود» / «نه، همین متن بماند»).
     - **Yes:** run the editor (`../hutana-article-editor/SKILL.md`) on `article.html` with the same arguments. Check
-      that it changed no fact, number or link and every claim is still in the source map, then show its report (the five fields, the edited
-      article in full, «تغییرات ویرایش», «بررسی سئو»), put the edited article in C of `report.md` and update scores 7
-      and 8 of the quality report.
+      that it changed no fact, number or link and every claim is still in the source map, then show its report (its
+      corrections, writing suggestions and structure check, and the corrected article in full), put the corrected
+      article in C of `report.md` and update scores 7 and 8 of the quality report.
     - **No:** keep the draft as it is; say that `hutana-guide-content` will still run the editor before staging it.
 
 ## Output
@@ -163,8 +163,8 @@ question; it is the last thing in the reply.
    Markdown, with a short evidence summary, the source list (in chat, not in the article) and the self-check result. Ask the user to approve it or
    ask for changes; after changes, rerun step 9's script and show it again.
 6. **Editor, approval 2.** Run `hutana-article-editor` on the approved text (main keyword, `--type guide`, `--ymyl` for
-   health topics). Check it changed no fact, number or link and every claim is still in the source map. Show its report (five fields, the edited
-   article in full, «تغییرات ویرایش», «بررسی سئو») and ask the user to approve the edited text or ask for changes
+   health topics). Check it changed no fact, number or link and every claim is still in the source map. Show its report (its
+   corrections, writing suggestions and structure check, and the corrected article in full) and ask the user to approve the edited text or ask for changes
    (then edit, rerun the editor's script, show again).
 7. **Stage.** Only after approval 2: `seo_stage_metadata_update` (`entity_type: page`, the page id) with `body`,
    `seo_title` and `seo_description` (and `title` only if the page's current title is empty or the user asked for
