@@ -54,6 +54,41 @@ final class ArticleBody
     }
 
     /**
+     * The text with an id on every H2 and H3, and its table of contents («فهرست مطالب», owner, 2026-12-28): one entry
+     * per heading, in order. Ids come from the heading's words («نکات-مهم»), numbered when two headings read the same.
+     * It runs on the cleaned text (PageHtml strips ids), so the ids it adds are the only ones.
+     *
+     * @return array{0: string, 1: list<array{id: string, text: string, level: int}>}
+     */
+    public static function withContents(string $html): array
+    {
+        $contents = [];
+        $used = [];
+
+        $html = (string) preg_replace_callback('#<h([23])\b([^>]*)>(.*?)</h\1>#is', static function (array $match) use (&$contents, &$used): string {
+            $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($match[3]), ENT_QUOTES | ENT_HTML5)));
+
+            if ($text === '') {
+                return $match[0];
+            }
+
+            $base = trim(mb_substr((string) preg_replace('/[^\p{L}\p{N}\x{200C}]+/u', '-', $text), 0, 60), '-') ?: 'section';
+            $id = $base;
+
+            for ($number = 2; isset($used[$id]); $number++) {
+                $id = $base.'-'.$number;
+            }
+
+            $used[$id] = true;
+            $contents[] = ['id' => $id, 'text' => $text, 'level' => (int) $match[1]];
+
+            return '<h'.$match[1].$match[2].' id="'.e($id).'">'.$match[3].'</h'.$match[1].'>';
+        }, $html);
+
+        return [$html, $contents];
+    }
+
+    /**
      * The address of the text's first image, for the article's structured data.
      */
     public static function firstImage(string $html): ?string

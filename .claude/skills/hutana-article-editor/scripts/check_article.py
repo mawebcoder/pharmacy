@@ -2,6 +2,8 @@
 """Check a Hutana text (HTML body or description) against the SEO, Persian and YMYL rules.
 
 Prints one line per rule (PASS, WARN or FAIL) and exits 1 when anything fails.
+--proofread keeps only the typography, writing and structure checks (hutana-article-editor, owner, 2026-12-28):
+no SEO, keyword, link, source or claim checks.
 Standard library only.
 """
 
@@ -137,6 +139,59 @@ def check_short_field(report, name, value, low, high):
     report.check(not found, f"{name} refused words", "، ".join(found))
 
 
+def check_typography(report, text, body):
+    persian = PERSIAN_LETTER
+    latin_marks = sorted({m.group(0).strip() for m in re.finditer(persian + r"\s*[,;?](?=\s|$)", text)})
+    report.check(not latin_marks, "Persian punctuation", "Latin marks after Persian text: " + " ".join(latin_marks[:8]),
+                 warn=True)
+    before = re.findall(persian + r"\s+[،؛؟.:]", text)
+    report.check(not before, "no space before punctuation", f"{len(before)} found", warn=True)
+    after = re.findall(r"[،؛؟](?=" + persian + ")", text)
+    report.check(not after, "space after punctuation", f"{len(after)} marks with no space after", warn=True)
+    doubled = sum(1 for p in body.paragraphs + body.list_items if "  " in p)
+    report.check(not doubled, "no double spaces", f"{doubled} paragraphs with double spaces", warn=True)
+    report.check('"' not in text, "«» quotes", 'straight quotes "…" found; use «…»', warn=True)
+    report.check("..." not in text, "ellipsis", "«...» found; use «…»", warn=True)
+    repeated = sorted({m.group(0) for m in re.finditer(r"(?<!" + persian + r")(" + persian + r"+) \1(?!" + persian + ")",
+                                                       text)})
+    report.check(not repeated, "repeated words", "، ".join(repeated[:8]), warn=True)
+
+
+def check_structure(report, source, body, record_type):
+    levels = [level for level, _ in body.headings]
+    report.check(1 not in levels, "no H1 in body", "body has an <h1>; the page title is the H1")
+    skipped = any(b - a > 1 for a, b in zip([1] + levels, levels))
+    report.check(not skipped, "heading order", "a heading level is skipped (e.g. H3 before any H2)")
+    report.check(not body.headings or source.lstrip().lower().startswith("<p"), "opening paragraph",
+                 "the body starts with a heading; open with a paragraph", warn=True)
+    texts = [t for _, t in body.headings]
+    report.check(all(texts), "no empty headings", "an empty heading found")
+    dupes = sorted({t for t in texts if t and texts.count(t) > 1})
+    report.check(not dupes, "unique headings", "، ".join(dupes), warn=True)
+    # The site lists every H2 and H3 in the article's «فهرست مطالب» (owner, 2026-12-28).
+    toc_bad = [t for t in texts if len(t.split()) > 9 or re.search(r"[.:：]$", t)]
+    report.check(not toc_bad, "headings read well in «فهرست مطالب»",
+                 "too long or ending in «.»/«:»: " + " | ".join(toc_bad[:5]), warn=True)
+    long_paragraphs = [p for p in body.paragraphs if len([s for s in re.split(r"[.؟?!]\s", p) if s.strip()]) > 5]
+    report.check(not long_paragraphs, "paragraph length", f"{len(long_paragraphs)} paragraphs over 5 sentences",
+                 warn=True)
+    sentences = [s for p in body.paragraphs + body.list_items for s in re.split(r"[.؟?؛]", p) if s.strip()]
+    long_ones = [s for s in sentences if len(s.split()) > 35]
+    report.check(not long_ones, "sentence length", f"{len(long_ones)} sentences over 35 words", warn=True)
+    stiff = [p for p in BUREAUCRATIC if word_pattern(p).search(" ".join(body.paragraphs))]
+    report.check(not stiff, "bureaucratic words", "، ".join(stiff), warn=True)
+    report.check("!" not in body.text(), "no exclamation marks", "found «!»", warn=True)
+    if record_type == "guide":
+        markers = source.count("[[products]]")
+        alone = any(p.strip() == "[[products]]" for p in body.paragraphs)
+        report.check(markers <= 1 and (markers == 0 or alone), "[[products]] placement",
+                     f"{markers} found; at most one, alone in its paragraph")
+    if CAUTION in body.text():
+        last = body.paragraphs[-1] if body.paragraphs else ""
+        report.check(CAUTION in last, "caution line at the end", "the caution line is not the last paragraph",
+                     warn=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("file")
@@ -147,6 +202,7 @@ def main():
     parser.add_argument("--seo-title")
     parser.add_argument("--meta")
     parser.add_argument("--ymyl", action="store_true")
+    parser.add_argument("--proofread", action="store_true")
     args = parser.parse_args()
 
     with open(args.file, encoding="utf-8") as handle:
@@ -158,8 +214,9 @@ def main():
     words = len(re.findall(r"\S+", text))
     report = Report()
 
-    found = sorted({w for w in REFUSED_WORDS if word_pattern(w).search(text)})
-    report.check(not found, "refused words", "، ".join(found))
+    if not args.proofread:
+        found = sorted({w for w in REFUSED_WORDS if word_pattern(w).search(text)})
+        report.check(not found, "refused words", "، ".join(found))
 
     report.check("ي" not in text and "ك" not in text, "ی and ک", "Arabic ي or ك found")
 
@@ -168,6 +225,12 @@ def main():
 
     zwnj = sorted({m.group(0) for p in MISSING_ZWNJ for m in re.finditer(p, text)})
     report.check(not zwnj, "نیم‌فاصله", "، ".join(zwnj[:10]), warn=True)
+
+    check_typography(report, text, body)
+    if args.proofread:
+        check_structure(report, source, body, args.type)
+        print("\n".join(report.lines))
+        sys.exit(1 if report.failed else 0)
 
     # No sources in published text (owner, 2026-12-24): no «منابع» list, no [۱] citations, no named source.
     report.check(not re.search(r"<h[2-6][^>]*>\s*(منابع|منبع|References)\s*</h[2-6]>", source),

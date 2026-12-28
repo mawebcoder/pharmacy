@@ -38,7 +38,8 @@ Read before working:
 - `../hutana-seo-optimize/references/content-playbook.md` («Static pages», «Internal linking plan», «Persian», «YMYL
   wording») and `../hutana-seo-optimize/references/google-guidelines.md` (§ 2 and 3: helpful content, E-E-A-T, YMYL).
 - `../hutana-marketing-analysis/references/save-run.md`: how to save the run (follow it exactly).
-- `../hutana-article-editor/SKILL.md` (write mode): the edit and SEO check every draft passes before it is shown.
+- `../hutana-article-editor/SKILL.md` (write mode): the proofreading (typography, writing, structure) every draft passes
+  before it is shown; it never changes the content (owner, 2026-12-28).
 
 ## Ground rules
 
@@ -78,9 +79,11 @@ Read before working:
 11. **Every article text goes through `hutana-article-editor`, automatically** (owner, 2026-12-22). Whenever this
     skill writes or rewrites text for an article page (a new guide, an improvement of an existing one, a change
     after the user's edits), run the editor (`../hutana-article-editor/SKILL.md`) on it before the user sees it. Don't
-    ask whether to run it and don't mention skipping it: it is part of writing. The user only ever sees the edited
-    draft with its «تغییرات ویرایش» and «بررسی سئو», and only a draft whose last version passed the editor's checks is
-    staged.
+    ask whether to run it and don't mention skipping it: it is part of writing. Since 2026-12-28 the editor only
+    proofreads (typography, writing and structure, no content change), so this skill writes in the human voice itself
+    (`../hutana-article-editor/references/human-voice.md`) and runs `check_article.py` without `--proofread` for the
+    SEO rules. The user only ever sees the proofread draft with the editor's report and the SEO check, and only a
+    draft whose last version passed both is staged.
 
 ## Plan mode
 
@@ -178,9 +181,10 @@ JSON in the scratchpad and give its path; never claim it was saved.
 4. **Draft** the body as `references/guide-writing.md` says (with one `[[products]]` paragraph where the product cards
    go), plus the H1, SEO title and meta, as HTML in the scratchpad (`guide-<slug>.html`).
    **Then run `hutana-article-editor`** (`../hutana-article-editor/SKILL.md`; owner, 2026-12-22) on it, with the main
-   keyword, `--type guide` and `--ymyl` for health guides: it rewrites the draft in a calm, human, expert voice without
-   changing a fact and checks every SEO rule (`guide-<slug>.edited.html`). Show the user the edited draft in full
-   (rendered as Markdown in chat), with its «تغییرات ویرایش» and «بررسی سئو», the sources, every link and the products
+   keyword, `--type guide` and `--ymyl` for health guides: it fixes typography and writing without changing the
+   content (`guide-<slug>.edited.html`); then run `check_article.py` on that file without `--proofread` for the SEO
+   rules (rule 11). Show the user the draft in full (rendered as Markdown in chat), with the editor's corrections and
+   structure check, the SEO check, the sources, every link and the products
    it names. Ask for edits and a yes; after edits, run the editor again before showing it. Never stage a draft the
    editor hasn't passed, and never before the user's yes.
 5. **Stage** with `seo_stage_metadata_update` (`entity_type: page`, the page id): `title`, `body`, `seo_title`,
@@ -234,7 +238,7 @@ guide; nothing on the site changes before the user's yes.
    drop items.
 5. **Rewrite and edit.** Rewrite only what the user kept, keeping every fact sourced as in write mode, in
    `guide-<slug>.html` in the scratchpad, then run `hutana-article-editor` on it (rule 11). Show the edited draft in
-   full with «تغییرات ویرایش», «بررسی سئو» and a before → after for the H1, SEO title and meta; ask for a yes.
+   full with the editor's corrections, the SEO check and a before → after for the H1, SEO title and meta; ask for a yes.
 6. **Stage, apply, report** as in write mode steps 5, 6 and 8 (one `rationale` each naming the main keyword and
    `article <id>`, `requires_medical_review: true` for health guides). Then give the admin's steps (slug, hub,
    products, reviewer) click by click, and offer the links in through `hutana-seo-optimize`. For a live page, check the

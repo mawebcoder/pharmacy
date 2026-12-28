@@ -354,6 +354,8 @@
 
         & h2 { @apply mt-8 text-xl font-bold; }
         & h3 { @apply mt-6 text-lg font-bold; }
+        /* «فهرست مطالب» jumps land below the sticky header. */
+        & :is(h2, h3)[id] { scroll-margin-top: calc(var(--header-height) + 1rem); }
         & a { @apply text-primary-700 underline underline-offset-4 hover:text-primary-800; }
         & ul { @apply list-disc space-y-1 ps-6; }
         & ol { @apply list-decimal space-y-1 ps-6; }
