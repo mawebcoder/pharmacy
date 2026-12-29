@@ -56,9 +56,11 @@ new class extends Component
 
     /**
      * GA4 view_item (owner, 2026-12-11): the product with the picked SKU, on opening and on picking another SKU.
+     * Livewire restores the product without its relations on a SKU pick, so brand and categories are loaded again.
      */
     private function sendViewItem(): void
     {
+        $this->product->loadMissing(['brand', 'primaryCategory', 'primarySubcategory']);
         $item = AnalyticsItems::fromProduct($this->product, $this->selectedVariant);
 
         $this->sendAnalyticsEvent('view_item', ['currency' => AnalyticsItems::CURRENCY, 'value' => AnalyticsItems::value([$item]), 'items' => [$item]]);

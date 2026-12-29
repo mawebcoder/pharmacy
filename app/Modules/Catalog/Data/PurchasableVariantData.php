@@ -8,7 +8,8 @@ use App\Modules\Media\Contracts\StoredImage;
 
 /**
  * What the cart needs to know about one SKU now (roadmap D13.3, S21): current prices (rial), whether it can be
- * bought and why not, and its limit per order (SKU, else product, else the store setting).
+ * bought and why not, and its limit per order (SKU, else product, else the store setting). The main category and
+ * subcategory names are for GA4's item_category and item_category2.
  */
 final readonly class PurchasableVariantData
 {
@@ -38,6 +39,8 @@ final readonly class PurchasableVariantData
         public ?string $productType = null,
         public bool $requiresPrescription = false,
         public ?int $flashDealId = null,
+        public ?string $categoryName = null,
+        public ?string $subcategoryName = null,
     ) {}
 
     public function canBuy(): bool

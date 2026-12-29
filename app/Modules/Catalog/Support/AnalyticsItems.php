@@ -57,6 +57,8 @@ final class AnalyticsItems
             'item_id' => $variant->sku,
             'item_name' => $variant->productName,
             'item_brand' => $variant->brandName,
+            'item_category' => $variant->categoryName,
+            'item_category2' => $variant->subcategoryName,
             'item_variant' => $variant->hasOtherVariants ? $variant->variantTitle : null,
             'price' => Toman::fromRial($variant->price),
             'discount' => $variant->compareAtPrice === null ? null : Toman::fromRial($variant->compareAtPrice - $variant->price),
