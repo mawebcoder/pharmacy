@@ -74,6 +74,18 @@ it('saves a signed-in customer\'s comment as pending and unseen, and hides it un
         ->isViewed()->toBeFalse();
 });
 
+it('keeps the comment as written: half-spaces, digits and Latin case, with Arabic ye and kaf made Persian', function (): void {
+    $this->actingAs($this->customer, 'customer');
+
+    livewire(ProductReviews::class, ['productId' => $this->product->getId()])
+        ->set('rating', 4)
+        ->set('body', "بعد از ۲ هفته پوستم نرم\u{200C}تر شد؛ با ويتامين C هم می\u{200C}زنم.")
+        ->call('submit')
+        ->assertHasNoErrors();
+
+    expect(ProductReview::query()->sole()->getBody())->toBe("بعد از ۲ هفته پوستم نرم\u{200C}تر شد؛ با ویتامین C هم می\u{200C}زنم.");
+});
+
 it('refuses a short comment and a second one while the first waits', function (): void {
     $this->actingAs($this->customer, 'customer');
     $component = livewire(ProductReviews::class, ['productId' => $this->product->getId()])->set('rating', 4);

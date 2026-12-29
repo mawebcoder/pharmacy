@@ -76,6 +76,20 @@ describe('admin', function (): void {
             ->getLicenseNumber()->toBe('98765');
     });
 
+    it('keeps half-spaces in the name and bio', function (): void {
+        livewire(ManagePharmacists::class)
+            ->callAction(TestAction::make(CreateAction::class), [
+                Pharmacist::COLUMN_FULL_NAME => "دکتر سارا کریمی\u{200C}زاده",
+                Pharmacist::COLUMN_LICENSE_NUMBER => '98765',
+                Pharmacist::COLUMN_BIO => "داروساز با ۱۰ سال تجربه در مراقبت\u{200C}های پوست",
+            ])
+            ->assertHasNoFormErrors();
+
+        expect(Pharmacist::query()->sole())
+            ->getFullName()->toBe("دکتر سارا کریمی\u{200C}زاده")
+            ->getBio()->toBe("داروساز با ۱۰ سال تجربه در مراقبت\u{200C}های پوست");
+    });
+
     it('takes only digits as the council number', function (): void {
         livewire(ManagePharmacists::class)
             ->callAction(TestAction::make(CreateAction::class), [Pharmacist::COLUMN_FULL_NAME => 'دکتر سارا کریمی', Pharmacist::COLUMN_LICENSE_NUMBER => 'abc'])

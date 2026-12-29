@@ -28,7 +28,7 @@ final readonly class ProductReviewData
         return new self(
             productId: $productId,
             customerId: $customerId,
-            body: PersianNormalizer::normalize(trim(strip_tags((string) ($data[ProductReview::COLUMN_BODY] ?? '')))),
+            body: PersianNormalizer::clean(trim(strip_tags((string) ($data[ProductReview::COLUMN_BODY] ?? '')))),
             rating: (int) ($data[ProductReview::COLUMN_RATING] ?? 0),
         );
     }

@@ -30,7 +30,7 @@ final readonly class WaitlistEntryData
         $mobile = (string) ($data[WaitlistEntry::COLUMN_MOBILE] ?? '');
 
         return new self(
-            name: PersianNormalizer::normalize(trim(strip_tags((string) ($data[WaitlistEntry::COLUMN_NAME] ?? '')))),
+            name: PersianNormalizer::clean(trim(strip_tags((string) ($data[WaitlistEntry::COLUMN_NAME] ?? '')))),
             mobile: IranMobile::normalize($mobile) ?? $mobile,
             source: $source,
             customerId: $customerId,
