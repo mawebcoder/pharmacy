@@ -174,7 +174,7 @@ question; it is the last thing in the reply.
    (`seo_list_proposals`).
 8. **Apply.** Only after the user's yes to exactly those ids: `seo_apply_proposals`, with `review_note` for health
    topics saying who reviewed the wording (a name only if the user gives it). An admin can also approve them in
-   «پیشنهادهای سئو».
+   «پیشنهادها».
 9. **Report.** What was applied (ids), the page, what the admin still does (slug change, hub, products, a reviewer
    only if a real one exists, turning the page active), links into it later through `hutana-seo-optimize`, and save
    `report.md` as in «Output». Remind the user to mark the suggestion applied in «پیشنهاد راهنماها» once the page is

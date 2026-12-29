@@ -44,7 +44,7 @@ final class CatalogApplyTagProposals extends SeoTool
                 $tag = $proposal->refresh()->getTag();
                 $results[] = [
                     'proposal_id' => $id,
-                    'status' => $status->value,
+                    'status' => $status->apiName(),
                     'tag_id' => $tag?->getId(),
                     'url' => $tag === null ? null : route('tags.show', $tag->getSlug()),
                     'products_count' => $tag?->products()->count(),

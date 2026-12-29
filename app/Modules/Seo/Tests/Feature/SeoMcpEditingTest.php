@@ -76,6 +76,23 @@ it('marks a proposal stale instead of overwriting a value an admin changed meanw
         ->and(SeoChange::query()->count())->toBe(0);
 });
 
+it('stages a second proposal for a field that already has one with a warning, and applying one turns the other stale', function (): void {
+    $category = Category::factory()->create();
+    stage('category', $category->getId(), ['seo_title' => 'خرید شامپو و محصولات مراقبت مو']);
+    $first = SeoProposal::query()->sole();
+
+    HutanaSeoServer::tool(SeoStageMetadataUpdate::class, ['items' => [['entity_type' => 'category', 'entity_id' => $category->getId(), 'updates' => ['seo_title' => 'شامپو و ماسک مو برای انواع مو'], 'rationale' => 'x']]])
+        ->assertHasNoErrors()
+        ->assertSee('pending_warning')
+        ->assertSee("#{$first->getId()}");
+    $second = SeoProposal::query()->whereKeyNot($first->getId())->sole();
+
+    HutanaSeoServer::tool(SeoApplyProposals::class, ['proposal_ids' => [$second->getId()]])->assertSee('"status":"applied"');
+    HutanaSeoServer::tool(SeoApplyProposals::class, ['proposal_ids' => [$first->getId()]])->assertSee('"status":"stale"');
+
+    expect($category->fresh()->getSeoTitle())->toBe('شامپو و ماسک مو برای انواع مو');
+});
+
 it('needs a review note to apply health content', function (): void {
     $product = Product::factory()->active()->create([Product::COLUMN_PRODUCT_TYPE => ProductType::Supplement, Product::COLUMN_NAME_FA => 'کپسول امگا ۳']);
     stage('product', $product->getId(), ['seo_title' => 'خرید کپسول امگا ۳ روغن ماهی']);

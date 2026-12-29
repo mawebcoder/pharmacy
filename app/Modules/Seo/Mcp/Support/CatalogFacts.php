@@ -136,7 +136,7 @@ final class CatalogFacts
             'is_featured' => $proposal->getIsFeatured(),
             'product_ids' => $proposal->getProductIds(),
             'rationale' => $proposal->getRationale(),
-            'status' => $proposal->getStatus()->value,
+            'status' => $proposal->getStatus()->apiName(),
             'review_note' => $proposal->getReviewNote(),
             'created_at' => $proposal->getCreatedAt()?->toIso8601String(),
         ];
@@ -158,7 +158,7 @@ final class CatalogFacts
             'before_subcategory_ids' => $move->getBeforeSubcategoryIds(),
             'suggestion_id' => $move->getMarketingSuggestionId(),
             'rationale' => $move->getRationale(),
-            'status' => $move->getStatus()->value,
+            'status' => $move->getStatus()->apiName(),
             'review_note' => $move->getReviewNote(),
             'created_at' => $move->getCreatedAt()?->toIso8601String(),
         ];

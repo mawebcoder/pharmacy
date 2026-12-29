@@ -164,14 +164,14 @@ it('gives the agent names, spellings the search already joins, synonyms and zero
         ->assertDontSee(['09121234567', '"customer_id"', '"query":"کرم"']);
 });
 
-it('lets only admins with Approve:SynonymProposal approve in the admin', function (): void {
+it('lets only admins with Approve:SynonymProposal approve on «پیشنهادها» in the admin', function (): void {
     $editor = AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::ContentEditor)->create();
     $proposal = SynonymProposal::factory()->create();
 
     expect(fn () => app(ApplySynonymProposal::class)($proposal, $editor))->toThrow(SeoProposalRefused::class);
-    $this->actingAs($editor, 'admin')->get('/admin/synonym-proposals')->assertForbidden();
+    $this->actingAs($editor, 'admin')->get('/admin/marketing/suggestions')->assertForbidden();
 
     $admin = AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create();
-    $this->actingAs($admin, 'admin')->get('/admin/synonym-proposals')->assertOk()->assertSee('سرم');
+    $this->actingAs($admin, 'admin')->get('/admin/marketing/suggestions')->assertOk()->assertSee('سرم');
     expect(app(ApplySynonymProposal::class)($proposal, $admin))->toBe(SeoProposalStatus::Applied);
 });

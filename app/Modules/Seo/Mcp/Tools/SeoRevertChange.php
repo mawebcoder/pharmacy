@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('seo_revert_change')]
-#[Description('Undoes a logged change by staging a proposal that sets the field back to the value it had before. Nothing changes on the site: show the user the proposal and apply it with seo_apply_proposals only after they confirm. Refused with pending_exists when the field already has a pending proposal, or stale when the field changed again since.')]
+#[Description('Undoes a logged change by staging a proposal that sets the field back to the value it had before. Nothing changes on the site: show the user the proposal and apply it with seo_apply_proposals only after they confirm. Refused with stale when the field changed again since; when the field already has a pending proposal, the undo is staged anyway and pending_warning names it.')]
 final class SeoRevertChange extends SeoTool
 {
     public function handle(Request $request, StageSeoProposals $stage): Response|ResponseFactory
@@ -43,7 +43,8 @@ final class SeoRevertChange extends SeoTool
             'before' => $proposal->getBefore(),
             'after' => $proposal->getAfter(),
             'flags' => $proposal->getFlags(),
-            'status' => $proposal->getStatus()->value,
+            'pending_warning' => $proposal->pendingWarning(),
+            'status' => $proposal->getStatus()->apiName(),
         ]]);
     }
 

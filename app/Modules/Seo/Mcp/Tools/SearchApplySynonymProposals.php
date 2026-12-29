@@ -43,7 +43,7 @@ final class SearchApplySynonymProposals extends SeoTool
                 $status = $apply($proposal, null);
                 $results[] = [
                     'proposal_id' => $id,
-                    'status' => $status->value,
+                    'status' => $status->apiName(),
                     'action' => $proposal->getAction()->value,
                     'term' => $proposal->getTerm(),
                     'search_synonym_id' => $proposal->refresh()->getSearchSynonymId(),

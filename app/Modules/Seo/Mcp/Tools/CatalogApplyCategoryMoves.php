@@ -41,7 +41,7 @@ final class CatalogApplyCategoryMoves extends SeoTool
 
             try {
                 $status = $apply($move, null);
-                $results[] = ['move_id' => $id, 'status' => $status->value, 'url' => $move->getToSubcategory()?->url(), 'products_count' => count($move->getProductIds())];
+                $results[] = ['move_id' => $id, 'status' => $status->apiName(), 'url' => $move->getToSubcategory()?->url(), 'products_count' => count($move->getProductIds())];
             } catch (SeoProposalRefused $refused) {
                 $results[] = ['move_id' => $id, 'status' => 'refused', 'reason' => $refused->reason, 'message' => $refused->getMessage()];
             }

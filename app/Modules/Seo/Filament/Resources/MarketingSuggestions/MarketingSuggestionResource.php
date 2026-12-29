@@ -11,11 +11,15 @@ use App\Modules\Seo\Enums\MarketingArea;
 use App\Modules\Seo\Enums\MarketingSkill;
 use App\Modules\Seo\Enums\MarketingSuggestionFixer;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
+use App\Modules\Seo\Enums\SeoProposalStatus;
+use App\Modules\Seo\Enums\StagedChangeKind;
 use App\Modules\Seo\Exceptions\MarketingRecordRefused;
+use App\Modules\Seo\Exceptions\SeoProposalRefused;
 use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
+use App\Modules\Seo\Models\SeoProposal;
 use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
 use App\Modules\Shared\Support\JalaliDate;
@@ -34,6 +38,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -42,7 +47,10 @@ use UnitEnum;
  * 2026-12-12), and linked to the run and findings it comes from. The user gives the #id to the fixing skill. Statuses are bookkeeping: an admin with Approve:MarketingSuggestion approves or
  * dismisses a suggestion, makes the change itself in the panel, then marks it applied (ChangeMarketingSuggestionStatus,
  * logged). An admin with Delete:MarketingSuggestion deletes a suggestion for good, one at a time after a
- * confirmation, with its status history (owner, 2026-12-22). Nothing here changes the site.
+ * confirmation, with its status history (owner, 2026-12-22). Nothing here changes the site, except staged changes:
+ * since the merge (owner, 2026-12-29) the SEO field changes, search synonyms, tags and product category moves the agent
+ * staged are rows here too («نوع»), and an admin with that kind's permission applies them («اعمال», the same action
+ * as the user's yes in chat, with its stale check and change log) or rejects them («رد»).
  */
 final class MarketingSuggestionResource extends Resource
 {
@@ -61,6 +69,12 @@ final class MarketingSuggestionResource extends Resource
     protected static ?string $modelLabel = 'پیشنهاد';
 
     protected static ?string $pluralModelLabel = 'پیشنهادها';
+
+    /** The «نوع» filter value for marketing ideas, which have no change kind. */
+    private const string IDEA = 'idea';
+
+    /** Staged changes applied or rejected at once, as the apply tools allow. */
+    private const int MAX_BULK = 20;
 
     public static function getNavigationBadge(): ?string
     {
@@ -88,7 +102,12 @@ final class MarketingSuggestionResource extends Resource
                         default => 'gray',
                     }),
                 TextColumn::make(MarketingSuggestion::COLUMN_TITLE)->label('پیشنهاد')->wrap()->searchable()
-                    ->description(fn (MarketingSuggestion $record): string => str($record->getDetail())->limit(180)->toString()),
+                    ->description(fn (MarketingSuggestion $record): string => $record->isStagedChange()
+                        ? self::plain($record->getAfterText()).' — '.str($record->getDetail())->limit(120)->toString()
+                        : str($record->getDetail())->limit(180)->toString()),
+                TextColumn::make(MarketingSuggestion::COLUMN_CHANGE_KIND)->label('نوع')->badge()->placeholder('ایده')
+                    ->formatStateUsing(fn (StagedChangeKind $state): string => $state->label())
+                    ->color('primary'),
                 TextColumn::make(MarketingSuggestion::COLUMN_AREA)->label('حوزه')->badge()
                     ->formatStateUsing(fn (MarketingArea $state): string => $state->label()),
                 TextColumn::make(MarketingSuggestion::COLUMN_TARGET_PATH)->label('صفحه')->placeholder('—')
@@ -105,14 +124,21 @@ final class MarketingSuggestionResource extends Resource
                     ->formatStateUsing(fn (MarketingSuggestionStatus $state): string => $state->label())
                     ->color(fn (MarketingSuggestionStatus $state): string => $state->color())
                     ->description(fn (MarketingSuggestion $record): ?string => $record->getStatusNote()),
-                TextColumn::make(MarketingSuggestion::COLUMN_MARKETING_ANALYSIS_ID)->label('مهارت')
-                    ->formatStateUsing(fn (MarketingSuggestion $record): string => $record->getAnalysis()->getSkill()->value)
-                    ->description(fn (MarketingSuggestion $record): string => $record->getAnalysis()->getSkill()->label().' — '.JalaliDate::display($record->getAnalysis()->getCreatedAt()))
-                    ->url(fn (MarketingSuggestion $record): string => url('/admin/'.$record->getAnalysis()->getSkill()->slug()).'?analysis='.$record->getMarketingAnalysisId())
+                TextColumn::make(MarketingSuggestion::COLUMN_MARKETING_ANALYSIS_ID)->label('مهارت')->placeholder('—')
+                    ->formatStateUsing(fn (MarketingSuggestion $record): string => (string) $record->getAnalysis()?->getSkill()->value)
+                    ->description(fn (MarketingSuggestion $record): ?string => $record->getAnalysis() === null ? null : $record->getAnalysis()->getSkill()->label().' — '.JalaliDate::display($record->getAnalysis()->getCreatedAt()))
+                    ->url(fn (MarketingSuggestion $record): ?string => $record->getAnalysis() === null ? null : url('/admin/'.$record->getAnalysis()->getSkill()->slug()).'?analysis='.$record->getMarketingAnalysisId())
                     ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make(MarketingSuggestion::COLUMN_STATUS)->label('وضعیت')->options(MarketingSuggestionStatus::options()),
+                SelectFilter::make(MarketingSuggestion::COLUMN_CHANGE_KIND)->label('نوع')
+                    ->options([self::IDEA => 'ایده', ...StagedChangeKind::options()])
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        null, '' => $query,
+                        self::IDEA => $query->whereNull(MarketingSuggestion::COLUMN_CHANGE_KIND),
+                        default => $query->where(MarketingSuggestion::COLUMN_CHANGE_KIND, $data['value']),
+                    }),
                 SelectFilter::make(MarketingSuggestion::COLUMN_AREA)->label('حوزه')->options(MarketingArea::options()),
                 SelectFilter::make(MarketingSuggestion::COLUMN_FIXER)->label('اجرا با')->options(MarketingSuggestionFixer::options()),
                 SelectFilter::make(MarketingSuggestion::COLUMN_ASSIGNED_ADMIN_ID)->label('مسئول')->options(fn (): array => self::adminOptions()),
@@ -134,6 +160,27 @@ final class MarketingSuggestionResource extends Resource
                     ->modalContent(fn (MarketingSuggestion $record) => view('seo::filament.marketing-suggestion', ['suggestion' => $record->load('events')]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('بستن'),
+                Action::make('apply')
+                    ->label('اعمال')
+                    ->icon(Heroicon::OutlinedCheck)
+                    ->color('success')
+                    ->visible(fn (MarketingSuggestion $record): bool => self::isPendingChange($record) && self::mayApply($record))
+                    ->modalDescription(fn (MarketingSuggestion $record): string => 'این تغییر همین حالا روی سایت می‌نشیند: «'.self::plain($record->getAfterText()).'»')
+                    ->schema(fn (MarketingSuggestion $record): array => [
+                        Textarea::make('note')
+                            ->label(self::needsReviewNote($record) ? 'یادداشت بازبینی (لازم)' : 'یادداشت (اختیاری)')
+                            ->required(self::needsReviewNote($record))
+                            ->maxLength(1000)
+                            ->rows(3),
+                    ])
+                    ->action(fn (MarketingSuggestion $record, array $data) => self::applyChanges(collect([$record]), $data['note'] ?? null)),
+                Action::make('reject')
+                    ->label('رد')
+                    ->icon(Heroicon::OutlinedXMark)
+                    ->color('danger')
+                    ->visible(fn (MarketingSuggestion $record): bool => self::isPendingChange($record) && self::mayApply($record))
+                    ->schema([Textarea::make('note')->label('دلیل رد (به عامل نشان داده می‌شود)')->required()->maxLength(1000)->rows(3)])
+                    ->action(fn (MarketingSuggestion $record, array $data) => self::rejectChanges(collect([$record]), $data['note'])),
                 Action::make('assign')
                     ->label('تعیین مسئول')
                     ->icon(Heroicon::OutlinedUserPlus)
@@ -146,6 +193,7 @@ final class MarketingSuggestionResource extends Resource
                 self::statusAction(MarketingSuggestionStatus::Applied, 'اجراشده', Heroicon::OutlinedCheckBadge, 'success'),
                 self::statusAction(MarketingSuggestionStatus::Dismissed, 'کنار گذاشتن', Heroicon::OutlinedXMark, 'danger'),
                 DeleteAction::make()
+                    ->visible(fn (MarketingSuggestion $record): bool => ! $record->isStagedChange())
                     ->label('حذف')
                     ->modalHeading('حذف پیشنهاد')
                     ->modalDescription('این پیشنهاد و تاریخچهٔ وضعیتش برای همیشه حذف شود؟')
@@ -159,6 +207,20 @@ final class MarketingSuggestionResource extends Resource
                     ->visible(fn (): bool => self::mayReview())
                     ->schema(self::assignSchema())
                     ->action(fn (Collection $records, array $data) => self::assign($records, $data))
+                    ->deselectRecordsAfterCompletion(),
+                BulkAction::make('applySelected')
+                    ->label('اعمال تغییرهای انتخاب‌شده')
+                    ->icon(Heroicon::OutlinedCheck)
+                    ->color('success')
+                    ->schema([Textarea::make('note')->label('یادداشت (برای تغییرهای سلامت لازم است)')->maxLength(1000)->rows(3)])
+                    ->action(fn (Collection $records, array $data) => self::applyChanges($records, $data['note'] ?? null))
+                    ->deselectRecordsAfterCompletion(),
+                BulkAction::make('rejectSelected')
+                    ->label('رد تغییرهای انتخاب‌شده')
+                    ->icon(Heroicon::OutlinedXMark)
+                    ->color('danger')
+                    ->schema([Textarea::make('note')->label('دلیل رد')->required()->maxLength(1000)->rows(3)])
+                    ->action(fn (Collection $records, array $data) => self::rejectChanges($records, $data['note']))
                     ->deselectRecordsAfterCompletion(),
                 self::bulkStatusAction(MarketingSuggestionStatus::Approved, 'تأیید انتخاب‌شده‌ها', Heroicon::OutlinedCheck, 'success'),
                 self::bulkStatusAction(MarketingSuggestionStatus::Dismissed, 'کنار گذاشتن انتخاب‌شده‌ها', Heroicon::OutlinedXMark, 'danger'),
@@ -176,7 +238,7 @@ final class MarketingSuggestionResource extends Resource
             ->label($label)
             ->icon($icon)
             ->color($color)
-            ->visible(fn (MarketingSuggestion $record): bool => $record->getStatus()->canBecome($status) && self::mayReview())
+            ->visible(fn (MarketingSuggestion $record): bool => ! $record->isStagedChange() && $record->getStatus()->canBecome($status) && self::mayReview())
             ->schema([Textarea::make('note')->label('یادداشت')->required()->maxLength(1000)->rows(3)])
             ->action(fn (MarketingSuggestion $record, array $data) => self::change(collect([$record]), $status, $data['note']));
     }
@@ -207,6 +269,123 @@ final class MarketingSuggestionResource extends Resource
         }
 
         Notification::make()->title($status->label().': '.PersianDigits::toPersian(count($changed)))->success()->send();
+    }
+
+    /**
+     * Applies each pending staged change on its own (the action of its kind, as the user's yes in chat does), so one
+     * stale or refused row does not block the others. Ideas and rows already reviewed are skipped.
+     *
+     * @param  Collection<int, MarketingSuggestion>  $records
+     */
+    private static function applyChanges(Collection $records, ?string $note): void
+    {
+        if (self::tooMany($records)) {
+            return;
+        }
+
+        $counts = ['applied' => 0, 'stale' => 0, 'refused' => []];
+
+        foreach ($records->filter(fn (MarketingSuggestion $record): bool => self::isPendingChange($record)) as $record) {
+            $kind = $record->getChangeKind();
+            $change = $record->getStagedChange();
+
+            if ($kind === null || $change === null || ! self::mayApply($record)) {
+                $counts['refused'][] = '#'.PersianDigits::toPersian($record->getId()).': اجازهٔ اعمال این نوع تغییر را ندارید.';
+
+                continue;
+            }
+
+            try {
+                $status = app($kind->applyAction())($change, self::admin(), $note);
+                $status === SeoProposalStatus::Applied ? $counts['applied']++ : $counts['stale']++;
+            } catch (SeoProposalRefused $refused) {
+                $counts['refused'][] = '#'.PersianDigits::toPersian($record->getId()).': '.$refused->getMessage();
+            }
+        }
+
+        $notes = [
+            ...($counts['stale'] > 0 ? ['تغییر کهنه یعنی مقدار فعلی پس از پیشنهاد عوض شده بود؛ چیزی تغییر نکرد.'] : []),
+            ...$counts['refused'],
+        ];
+
+        Notification::make()
+            ->title('اعمال شد: '.PersianDigits::toPersian($counts['applied']).' — کهنه: '.PersianDigits::toPersian($counts['stale']).' — نپذیرفته: '.PersianDigits::toPersian(count($counts['refused'])))
+            ->body($notes === [] ? null : implode("\n", $notes))
+            ->status($counts['refused'] === [] ? 'success' : 'warning')
+            ->send();
+    }
+
+    /**
+     * @param  Collection<int, MarketingSuggestion>  $records
+     */
+    private static function rejectChanges(Collection $records, string $note): void
+    {
+        if (self::tooMany($records)) {
+            return;
+        }
+
+        $rejected = 0;
+
+        foreach ($records->filter(fn (MarketingSuggestion $record): bool => self::isPendingChange($record) && self::mayApply($record)) as $record) {
+            $kind = $record->getChangeKind();
+            $change = $record->getStagedChange();
+
+            if ($kind === null || $change === null) {
+                continue;
+            }
+
+            try {
+                app($kind->rejectAction())($change, self::admin(), $note);
+                $rejected++;
+            } catch (SeoProposalRefused) {
+                // Already reviewed: left as it is.
+            }
+        }
+
+        Notification::make()->title('رد شد: '.PersianDigits::toPersian($rejected))->success()->send();
+    }
+
+    /**
+     * @param  Collection<int, MarketingSuggestion>  $records
+     */
+    private static function tooMany(Collection $records): bool
+    {
+        if ($records->count() <= self::MAX_BULK) {
+            return false;
+        }
+
+        Notification::make()->title('حداکثر '.PersianDigits::toPersian(self::MAX_BULK).' تغییر را با هم انتخاب کنید.')->danger()->send();
+
+        return true;
+    }
+
+    private static function isPendingChange(MarketingSuggestion $record): bool
+    {
+        return $record->isStagedChange() && $record->getStatus() === MarketingSuggestionStatus::Proposed;
+    }
+
+    private static function needsReviewNote(MarketingSuggestion $record): bool
+    {
+        $change = $record->getStagedChange();
+
+        return $change instanceof SeoProposal && $change->needsYmylReview();
+    }
+
+    private static function mayApply(MarketingSuggestion $record): bool
+    {
+        $kind = $record->getChangeKind();
+
+        return $kind !== null && (auth('admin')->user()?->can($kind->permission()) ?? false);
+    }
+
+    /**
+     * Rich text (descriptions, page bodies) as plain text, shortened, for the list; links show their target.
+     */
+    private static function plain(?string $value): string
+    {
+        $value = (string) preg_replace('#<a\s[^>]*href="([^"]*)"[^>]*>(.*?)</a>#is', '$2 [$1]', (string) $value);
+
+        return Str::limit(trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 600);
     }
 
     /**

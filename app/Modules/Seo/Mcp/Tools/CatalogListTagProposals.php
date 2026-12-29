@@ -25,12 +25,12 @@ final class CatalogListTagProposals extends SeoTool
     public function handle(Request $request): ResponseFactory
     {
         $input = $request->validate([
-            'status' => ['sometimes', 'string', 'in:'.implode(',', array_column(SeoProposalStatus::cases(), 'value'))],
+            'status' => ['sometimes', 'string', 'in:'.implode(',', SeoProposalStatus::apiNames())],
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
         $page = (int) ($input['page'] ?? 1);
         $proposals = TagProposal::query()
-            ->when(isset($input['status']), fn ($query) => $query->where(TagProposal::COLUMN_STATUS, $input['status']))
+            ->when(isset($input['status']), fn ($query) => $query->where(TagProposal::COLUMN_STATUS, SeoProposalStatus::fromApi($input['status'])))
             ->latest(TagProposal::COLUMN_ID)
             ->forPage($page, self::PER_PAGE + 1)
             ->get();
@@ -45,7 +45,7 @@ final class CatalogListTagProposals extends SeoTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'status' => $schema->string()->enum(array_column(SeoProposalStatus::cases(), 'value')),
+            'status' => $schema->string()->enum(SeoProposalStatus::apiNames()),
             'page' => $schema->integer(),
         ];
     }

@@ -47,7 +47,7 @@ final class MarketingGetContext extends SeoTool
         }
 
         $latest = MarketingAnalysis::query()->latest(MarketingAnalysis::COLUMN_ID)->first();
-        $counts = MarketingSuggestion::query()->toBase()->selectRaw('status, count(*) as total')->groupBy(MarketingSuggestion::COLUMN_STATUS)->pluck('total', 'status');
+        $counts = MarketingSuggestion::query()->ideas()->toBase()->selectRaw('status, count(*) as total')->groupBy(MarketingSuggestion::COLUMN_STATUS)->pluck('total', 'status');
 
         return $this->answer([
             'sources' => [

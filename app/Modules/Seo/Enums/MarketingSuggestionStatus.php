@@ -20,6 +20,7 @@ enum MarketingSuggestionStatus: string implements HasLabel
     case Approved = 'approved';
     case Applied = 'applied';
     case Dismissed = 'dismissed';
+    case Stale = 'stale';
 
     public function label(): string
     {
@@ -28,6 +29,7 @@ enum MarketingSuggestionStatus: string implements HasLabel
             self::Approved => 'تأییدشده',
             self::Applied => 'اجراشده',
             self::Dismissed => 'کنارگذاشته',
+            self::Stale => 'کهنه',
         };
     }
 
@@ -37,7 +39,7 @@ enum MarketingSuggestionStatus: string implements HasLabel
             self::Proposed => 'warning',
             self::Approved => 'info',
             self::Applied => 'success',
-            self::Dismissed => 'gray',
+            self::Dismissed, self::Stale => 'gray',
         };
     }
 
@@ -54,7 +56,7 @@ enum MarketingSuggestionStatus: string implements HasLabel
         return match ($this) {
             self::Proposed => [self::Approved, self::Dismissed],
             self::Approved => [self::Applied, self::Dismissed],
-            self::Applied, self::Dismissed => [],
+            self::Applied, self::Dismissed, self::Stale => [],
         };
     }
 

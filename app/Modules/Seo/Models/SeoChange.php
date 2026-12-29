@@ -38,7 +38,7 @@ final class SeoChange extends Model
 
     public const string COLUMN_APPROVED_VIA = 'approved_via';
 
-    /** An admin approved it in «پیشنهادهای سئو». */
+    /** An admin approved it in «پیشنهادها». */
     public const string VIA_ADMIN = 'admin';
 
     /** The user said yes in chat and allowed the seo_apply_proposals call. */

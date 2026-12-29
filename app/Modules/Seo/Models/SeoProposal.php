@@ -4,69 +4,41 @@ declare(strict_types=1);
 
 namespace App\Modules\Seo\Models;
 
-use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Database\Factories\SeoProposalFactory;
 use App\Modules\Seo\Enums\SeoEntityType;
 use App\Modules\Seo\Enums\SeoProposalStatus;
+use App\Modules\Seo\Enums\StagedChangeKind;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * One SEO field change proposed by the SEO MCP agent (hutana-seo-mcp phase 1): the record, the field, its value when
- * proposed and the new value. It goes live when the user confirms it in chat (seo_apply_proposals) or an admin
- * approves it in «پیشنهادهای سئو» (both run ApplySeoProposal); an admin can also reject it (RejectSeoProposal).
+ * proposed and the new value. A row of marketing_suggestions since the merge (owner, 2026-12-29): the value before and
+ * after sit in before_text and after_text, the record in the change column, and it shows on «پیشنهادها». It goes live
+ * when the user confirms it in chat (seo_apply_proposals) or an admin approves it there (both run ApplySeoProposal); an
+ * admin can also reject it (RejectSeoProposal).
  */
-final class SeoProposal extends Model
+final class SeoProposal extends StagedChange
 {
     /** @use HasFactory<SeoProposalFactory> */
     use HasFactory;
 
-    public const string COLUMN_ID = 'id';
+    public const string COLUMN_ENTITY_TYPE = 'change->entity_type';
 
-    public const string COLUMN_ENTITY_TYPE = 'entity_type';
+    public const string COLUMN_ENTITY_ID = 'change->entity_id';
 
-    public const string COLUMN_ENTITY_ID = 'entity_id';
+    public const string COLUMN_URL = 'change->url';
 
-    public const string COLUMN_URL = 'url';
+    public const string COLUMN_FIELD = 'change->field';
 
-    public const string COLUMN_FIELD = 'field';
+    public const string COLUMN_BEFORE = 'before_text';
 
-    public const string COLUMN_BEFORE = 'before';
-
-    public const string COLUMN_AFTER = 'after';
-
-    public const string COLUMN_RATIONALE = 'rationale';
-
-    public const string COLUMN_FLAGS = 'flags';
-
-    public const string COLUMN_STATUS = 'status';
-
-    public const string COLUMN_PROPOSED_BY = 'proposed_by';
-
-    public const string COLUMN_REVIEWED_BY = 'reviewed_by';
-
-    public const string COLUMN_REVIEW_NOTE = 'review_note';
-
-    public const string COLUMN_REVIEWED_AT = 'reviewed_at';
-
-    public const string COLUMN_APPLIED_AT = 'applied_at';
-
-    public const string COLUMN_CREATED_AT = 'created_at';
+    public const string COLUMN_AFTER = 'after_text';
 
     /** Supplement, medicine, medical-device or health wording: approving needs a reviewer note. */
     public const string FLAG_YMYL_REVIEW = 'ymyl_review';
 
     /** The value uses a health-claim word (SeoContentRules::claimWordIn): staged, but shown as a warning. */
     public const string FLAG_CLAIM_WORD = 'claim_word';
-
-    protected $guarded = [self::COLUMN_ID];
-
-    public function getId(): int
-    {
-        return (int) $this->getAttribute(self::COLUMN_ID);
-    }
 
     public function getEntityType(): SeoEntityType
     {
@@ -98,11 +70,6 @@ final class SeoProposal extends Model
         return $this->getAttribute(self::COLUMN_AFTER);
     }
 
-    public function getRationale(): string
-    {
-        return (string) $this->getAttribute(self::COLUMN_RATIONALE);
-    }
-
     /**
      * @return list<string>
      */
@@ -116,78 +83,65 @@ final class SeoProposal extends Model
         return in_array(self::FLAG_YMYL_REVIEW, $this->getFlags(), true);
     }
 
-    public function getStatus(): SeoProposalStatus
+    /**
+     * The other pending proposals for the same record and field. Staging no longer refuses a field that already has
+     * one (owner, 2026-12-29): both wait side by side, and applying one marks the others stale.
+     *
+     * @return list<int>
+     */
+    public function otherPendingIds(): array
     {
-        return $this->getAttribute(self::COLUMN_STATUS);
-    }
-
-    public function setStatus(SeoProposalStatus $status): static
-    {
-        return $this->setAttribute(self::COLUMN_STATUS, $status);
-    }
-
-    public function isPending(): bool
-    {
-        return $this->getStatus() === SeoProposalStatus::Pending;
-    }
-
-    public function getProposedBy(): string
-    {
-        return (string) $this->getAttribute(self::COLUMN_PROPOSED_BY);
-    }
-
-    public function getReviewNote(): ?string
-    {
-        return $this->getAttribute(self::COLUMN_REVIEW_NOTE);
-    }
-
-    public function getReviewedAt(): ?Carbon
-    {
-        return $this->getAttribute(self::COLUMN_REVIEWED_AT);
-    }
-
-    public function getAppliedAt(): ?Carbon
-    {
-        return $this->getAttribute(self::COLUMN_APPLIED_AT);
-    }
-
-    public function getCreatedAt(): ?Carbon
-    {
-        return $this->getAttribute(self::COLUMN_CREATED_AT);
+        return array_values(self::query()
+            ->where(self::COLUMN_ENTITY_TYPE, $this->getEntityType())
+            ->where(self::COLUMN_ENTITY_ID, $this->getEntityId())
+            ->where(self::COLUMN_FIELD, $this->getField())
+            ->where(self::COLUMN_STATUS, SeoProposalStatus::Pending)
+            ->whereKeyNot($this->getId())
+            ->orderBy(self::COLUMN_ID)
+            ->pluck(self::COLUMN_ID)
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all());
     }
 
     /**
-     * @param  AdminUser|null  $reviewer  null when the user confirmed in chat
+     * A warning for the agent to show the user when this field has other pending proposals, or null.
      */
-    public function markReviewed(SeoProposalStatus $status, ?AdminUser $reviewer, ?string $note): static
+    public function pendingWarning(): ?string
     {
-        return $this->setStatus($status)->forceFill([
-            self::COLUMN_REVIEWED_BY => $reviewer?->getKey(),
-            self::COLUMN_REVIEW_NOTE => $note,
-            self::COLUMN_REVIEWED_AT => now(),
-        ]);
+        $others = $this->otherPendingIds();
+
+        if ($others === []) {
+            return null;
+        }
+
+        $ids = implode(', ', array_map(fn (int $id): string => "#{$id}", $others));
+
+        return "{$this->getField()} also has pending proposal {$ids}; show the user both, apply only the one they choose (the others then turn stale), or reject the others in «پیشنهادها».";
     }
 
-    /**
-     * @return BelongsTo<AdminUser, $this>
-     */
-    public function reviewer(): BelongsTo
+    public static function kind(): StagedChangeKind
     {
-        return $this->belongsTo(AdminUser::class, self::COLUMN_REVIEWED_BY);
+        return StagedChangeKind::SeoField;
+    }
+
+    protected function changeTitle(): string
+    {
+        return $this->getField().' — '.$this->getEntityType()->label().' #'.$this->getEntityId();
+    }
+
+    protected function targetPath(): ?string
+    {
+        return rawurldecode((string) parse_url($this->getUrl(), PHP_URL_PATH)) ?: null;
     }
 
     /**
      * @return array<string, string>
      */
-    protected function casts(): array
+    protected function changeCasts(): array
     {
         return [
             self::COLUMN_ENTITY_TYPE => SeoEntityType::class,
             self::COLUMN_ENTITY_ID => 'integer',
-            self::COLUMN_FLAGS => 'array',
-            self::COLUMN_STATUS => SeoProposalStatus::class,
-            self::COLUMN_REVIEWED_AT => 'datetime',
-            self::COLUMN_APPLIED_AT => 'datetime',
         ];
     }
 }

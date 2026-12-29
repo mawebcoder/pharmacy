@@ -11,7 +11,7 @@ use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Actions\ApplyProductCategoryMove;
 use App\Modules\Seo\Enums\SeoProposalStatus;
 use App\Modules\Seo\Exceptions\SeoProposalRefused;
-use App\Modules\Seo\Filament\Resources\ProductCategoryMoves\Pages\ManageProductCategoryMoves;
+use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketingSuggestions;
 use App\Modules\Seo\Mcp\HutanaSeoServer;
 use App\Modules\Seo\Mcp\Tools\CatalogApplyCategoryMoves;
 use App\Modules\Seo\Mcp\Tools\CatalogListCategoryMoves;
@@ -83,7 +83,7 @@ it('turns stale and changes nothing when a product moved since the move was stag
     expect($product->fresh()->getPrimarySubcategoryId())->toBe($elsewhere->getId());
 });
 
-it('lets only admins with Approve:ProductCategoryMove approve a move in the panel', function (): void {
+it('lets only admins with Approve:ProductCategoryMove apply a move on «پیشنهادها» in the panel', function (): void {
     Filament::setCurrentPanel('admin');
     $this->seed(RolesSeeder::class);
     $move = ProductCategoryMove::factory()->create();
@@ -92,9 +92,10 @@ it('lets only admins with Approve:ProductCategoryMove approve a move in the pane
     expect(fn () => app(ApplyProductCategoryMove::class)($move, $editor))->toThrow(SeoProposalRefused::class);
 
     $this->actingAs(AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create(), 'admin');
-    livewire(ManageProductCategoryMoves::class)
-        ->assertCanSeeTableRecords([$move])
-        ->callTableAction('approve', $move)
+    $row = MarketingSuggestion::query()->findOrFail($move->getId());
+    livewire(ManageMarketingSuggestions::class)
+        ->assertCanSeeTableRecords([$row])
+        ->callTableAction('apply', $row)
         ->assertHasNoTableActionErrors();
 
     expect($move->fresh()->getStatus())->toBe(SeoProposalStatus::Applied);

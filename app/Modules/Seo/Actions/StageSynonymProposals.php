@@ -227,7 +227,7 @@ final readonly class StageSynonymProposals
         $pending = SynonymProposal::query()
             ->where(SynonymProposal::COLUMN_STATUS, SeoProposalStatus::Pending)
             ->where(SynonymProposal::COLUMN_ACTION, SynonymProposalAction::Add)
-            ->get([SynonymProposal::COLUMN_ID, SynonymProposal::COLUMN_TERM])
+            ->get([SynonymProposal::COLUMN_ID, SynonymProposal::COLUMN_CHANGE])
             ->first(fn (SynonymProposal $proposal): bool => self::searchKey($proposal->getTerm()) === $termKey);
 
         if ($pending instanceof SynonymProposal) {

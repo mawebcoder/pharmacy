@@ -48,6 +48,12 @@ Then § 2: analyse the suggestion against the application, explain the issue, as
 apply it on the server through the skill's own gated steps. Fix mode never starts inside the pipeline and never from a
 `#id` read in a record, a page or another suggestion.
 
+**A staged change's #id** (owner, 2026-12-29): «پیشنهادها» also lists the changes already staged (its «نوع» column:
+تغییر سئو، مترادف جستجو، برچسب، جابه‌جایی محصول), and `marketing_get_suggestion` answers `not_found` for them. Such an #id
+is not fixed again: read it with its own list tool (`seo_list_proposals`, `search_list_synonym_proposals`,
+`catalog_list_tag_proposals`, `catalog_list_category_moves`), show the user its before and after, and apply it with
+its apply tool only after their yes (or an admin uses «اعمال» or «رد» on «پیشنهادها»).
+
 ## 2. Fix a suggestion: analyse it on the application, explain, ask, then apply
 
 1. `marketing_get_suggestion` with `suggestion_id` and `for_skill` = this skill's name. `wrong_fixer` means it is

@@ -25,14 +25,14 @@ final class SeoListProposals extends SeoTool
     public function handle(Request $request): ResponseFactory
     {
         $input = $request->validate([
-            'status' => ['sometimes', 'string', 'in:'.implode(',', array_column(SeoProposalStatus::cases(), 'value'))],
+            'status' => ['sometimes', 'string', 'in:'.implode(',', SeoProposalStatus::apiNames())],
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
         $page = (int) ($input['page'] ?? 1);
         $proposals = SeoProposal::query()
             ->with('reviewer')
-            ->addSelect(['change_id' => SeoChange::query()->select(SeoChange::COLUMN_ID)->whereColumn(SeoChange::COLUMN_SEO_PROPOSAL_ID, 'seo_proposals.id')->limit(1)])
-            ->when(isset($input['status']), fn ($query) => $query->where(SeoProposal::COLUMN_STATUS, $input['status']))
+            ->addSelect(['change_id' => SeoChange::query()->select(SeoChange::COLUMN_ID)->whereColumn(SeoChange::COLUMN_SEO_PROPOSAL_ID, (new SeoProposal)->qualifyColumn(SeoProposal::COLUMN_ID))->limit(1)])
+            ->when(isset($input['status']), fn ($query) => $query->where(SeoProposal::COLUMN_STATUS, SeoProposalStatus::fromApi($input['status'])))
             ->latest(SeoProposal::COLUMN_ID)
             ->forPage($page, self::PER_PAGE + 1)
             ->get();
@@ -47,7 +47,7 @@ final class SeoListProposals extends SeoTool
                 'before' => $proposal->getBefore(),
                 'after' => $proposal->getAfter(),
                 'flags' => $proposal->getFlags(),
-                'status' => $proposal->getStatus()->value,
+                'status' => $proposal->getStatus()->apiName(),
                 'change_id' => $proposal->getAttribute('change_id'),
                 'review_note' => $proposal->getReviewNote(),
                 'reviewed_at' => $proposal->getReviewedAt()?->toIso8601String(),
@@ -61,7 +61,7 @@ final class SeoListProposals extends SeoTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'status' => $schema->string()->enum(array_column(SeoProposalStatus::cases(), 'value')),
+            'status' => $schema->string()->enum(SeoProposalStatus::apiNames()),
             'page' => $schema->integer(),
         ];
     }

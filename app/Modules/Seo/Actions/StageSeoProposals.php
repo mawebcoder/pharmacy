@@ -19,13 +19,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Stores changes proposed by the agent as pending proposals, one per record and field (hutana-seo-mcp,
+ * Stores changes proposed by the agent as pending proposals, one per record and field in each call (hutana-seo-mcp,
  * seo_stage_metadata_update). Nothing on the site changes until the user confirms in chat (seo_apply_proposals) or
  * an admin approves. Values are cleaned like the admin forms clean them and checked against Google's guidance: no
  * numbers the record does not state, no text copied from another record, internal links only to
  * pages that open and are indexable, and names and slugs that are well formed and unique. All or nothing: if one value breaks a rule, nothing of the call is stored.
  * A health-claim word no longer refuses the value (owner, 2026-12-28): the proposal is staged with the claim_word and
  * ymyl_review flags, so the user sees the word and confirms the wording with a review note when applying.
+ * A field that already has a pending proposal no longer refuses a new one (owner, 2026-12-29): both are staged and
+ * the tools warn with the other ids (SeoProposal::pendingWarning); applying one marks the others stale.
  */
 final readonly class StageSeoProposals
 {
@@ -75,7 +77,7 @@ final readonly class StageSeoProposals
 
     /**
      * A proposal that puts a logged change back (seo_revert_change). Only the allowlist, the column rule and the
-     * pending and stale checks apply: the old value was live before.
+     * stale check apply: the old value was live before.
      *
      * @throws SeoProposalRefused
      */
@@ -91,7 +93,6 @@ final readonly class StageSeoProposals
             throw SeoProposalRefused::stale("{$field} changed again after change #{$change->getId()}; read the record and propose the value you want.");
         }
 
-        $this->assertNotPending($type, (int) $record->getKey(), $field);
         SeoFieldAllowlist::validate($type, (int) $record->getKey(), $field, $change->getBefore());
 
         return SeoProposal::query()->create(self::row($type, $record, $field, $current, $change->getBefore(), "Undo change #{$change->getId()}.", SeoContentRules::needsYmylReview($record), $proposedBy));
@@ -149,7 +150,6 @@ final readonly class StageSeoProposals
             throw SeoProposalRefused::noChange($field);
         }
 
-        $this->assertNotPending($type, $id, $field);
         $isIdentity = in_array($field, SeoFieldAllowlist::IDENTITY_FIELDS, true);
 
         if ($after === null) {
@@ -201,23 +201,6 @@ final readonly class StageSeoProposals
             $this->assertNotCopied($type, $id, $field, $text);
         } elseif (! $isIdentity) {
             $this->assertUnique($type, $id, $field, $after, $seen);
-        }
-    }
-
-    /**
-     * @throws SeoProposalRefused
-     */
-    private function assertNotPending(SeoEntityType $type, int $id, string $field): void
-    {
-        $pending = SeoProposal::query()
-            ->where(SeoProposal::COLUMN_ENTITY_TYPE, $type)
-            ->where(SeoProposal::COLUMN_ENTITY_ID, $id)
-            ->where(SeoProposal::COLUMN_FIELD, $field)
-            ->where(SeoProposal::COLUMN_STATUS, SeoProposalStatus::Pending)
-            ->value(SeoProposal::COLUMN_ID);
-
-        if ($pending !== null) {
-            throw SeoProposalRefused::pendingExists($field, (int) $pending);
         }
     }
 

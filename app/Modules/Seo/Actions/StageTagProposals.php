@@ -208,7 +208,7 @@ final readonly class StageTagProposals
 
         $proposed = TagProposal::query()
             ->where(TagProposal::COLUMN_STATUS, SeoProposalStatus::Pending)
-            ->where($column, $value)
+            ->where($column === Tag::COLUMN_SLUG ? TagProposal::COLUMN_SLUG : TagProposal::COLUMN_NAME_FA, $value)
             ->value(TagProposal::COLUMN_ID);
 
         if ($proposed !== null) {

@@ -39,6 +39,7 @@ final class MarketingListSuggestions extends SeoTool
         ]);
         $page = (int) ($input['page'] ?? 1);
         $suggestions = MarketingSuggestion::query()
+            ->ideas()
             ->with(['events', 'analysis', 'assignedAdmin'])
             ->when(isset($input['status']), fn ($query) => $query->where(MarketingSuggestion::COLUMN_STATUS, $input['status']))
             ->when(isset($input['area']), fn ($query) => $query->where(MarketingSuggestion::COLUMN_AREA, $input['area']))

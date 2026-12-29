@@ -73,7 +73,7 @@ final class MarketingFacts
         return [
             'suggestion_id' => $suggestion->getId(),
             'analysis_id' => $suggestion->getMarketingAnalysisId(),
-            'suggested_by' => $suggestion->getAnalysis()->getSkill()->value,
+            'suggested_by' => $suggestion->getAnalysis()?->getSkill()->value,
             'area' => $suggestion->getArea()->value,
             'type' => $suggestion->getType(),
             'fixer' => $suggestion->getFixer()?->value,

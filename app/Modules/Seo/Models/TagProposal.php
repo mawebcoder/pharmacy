@@ -6,66 +6,40 @@ namespace App\Modules\Seo\Models;
 
 use App\Modules\Catalog\Enums\TagType;
 use App\Modules\Catalog\Models\Tag;
-use App\Modules\Identity\Models\AdminUser;
 use App\Modules\Seo\Database\Factories\TagProposalFactory;
-use App\Modules\Seo\Enums\SeoProposalStatus;
+use App\Modules\Seo\Enums\StagedChangeKind;
 use App\Modules\Seo\Enums\TagProposalAction;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * A tag proposed by the SEO MCP agent (hutana-seo-mcp): a new tag (name, English name, slug, type, whether it is
  * featured, optionally its products) or products to attach to an existing one. It changes the site when the user
- * confirms it in chat (catalog_apply_tag_proposals) or an admin approves it in «پیشنهادهای برچسب» (both run
+ * confirms it in chat (catalog_apply_tag_proposals) or an admin approves it in «پیشنهادها» (both run
  * ApplyTagProposal); an admin can also reject it. Once a new tag is created, tag_id points to it.
+ * A row of marketing_suggestions since the merge (owner, 2026-12-29), shown on «پیشنهادها»; the tag is in the
+ * change column.
  */
-final class TagProposal extends Model
+final class TagProposal extends StagedChange
 {
     /** @use HasFactory<TagProposalFactory> */
     use HasFactory;
 
-    public const string COLUMN_ID = 'id';
+    public const string COLUMN_ACTION = 'change->action';
 
-    public const string COLUMN_ACTION = 'action';
+    public const string COLUMN_TAG_ID = 'change->tag_id';
 
-    public const string COLUMN_TAG_ID = 'tag_id';
+    public const string COLUMN_NAME_FA = 'change->name_fa';
 
-    public const string COLUMN_NAME_FA = 'name_fa';
+    public const string COLUMN_NAME_EN = 'change->name_en';
 
-    public const string COLUMN_NAME_EN = 'name_en';
+    public const string COLUMN_SLUG = 'change->slug';
 
-    public const string COLUMN_SLUG = 'slug';
+    public const string COLUMN_TYPE = 'change->type';
 
-    public const string COLUMN_TYPE = 'type';
+    public const string COLUMN_IS_FEATURED = 'change->is_featured';
 
-    public const string COLUMN_IS_FEATURED = 'is_featured';
-
-    public const string COLUMN_PRODUCT_IDS = 'product_ids';
-
-    public const string COLUMN_RATIONALE = 'rationale';
-
-    public const string COLUMN_STATUS = 'status';
-
-    public const string COLUMN_PROPOSED_BY = 'proposed_by';
-
-    public const string COLUMN_REVIEWED_BY = 'reviewed_by';
-
-    public const string COLUMN_REVIEW_NOTE = 'review_note';
-
-    public const string COLUMN_REVIEWED_AT = 'reviewed_at';
-
-    public const string COLUMN_APPLIED_AT = 'applied_at';
-
-    public const string COLUMN_CREATED_AT = 'created_at';
-
-    protected $guarded = [self::COLUMN_ID];
-
-    public function getId(): int
-    {
-        return (int) $this->getAttribute(self::COLUMN_ID);
-    }
+    public const string COLUMN_PRODUCT_IDS = 'change->product_ids';
 
     public function getAction(): TagProposalAction
     {
@@ -119,63 +93,6 @@ final class TagProposal extends Model
         return array_values(array_map(intval(...), $this->getAttribute(self::COLUMN_PRODUCT_IDS) ?? []));
     }
 
-    public function getRationale(): string
-    {
-        return (string) $this->getAttribute(self::COLUMN_RATIONALE);
-    }
-
-    public function getStatus(): SeoProposalStatus
-    {
-        return $this->getAttribute(self::COLUMN_STATUS);
-    }
-
-    public function setStatus(SeoProposalStatus $status): static
-    {
-        return $this->setAttribute(self::COLUMN_STATUS, $status);
-    }
-
-    public function isPending(): bool
-    {
-        return $this->getStatus() === SeoProposalStatus::Pending;
-    }
-
-    public function getProposedBy(): string
-    {
-        return (string) $this->getAttribute(self::COLUMN_PROPOSED_BY);
-    }
-
-    public function getReviewNote(): ?string
-    {
-        return $this->getAttribute(self::COLUMN_REVIEW_NOTE);
-    }
-
-    public function getReviewedAt(): ?Carbon
-    {
-        return $this->getAttribute(self::COLUMN_REVIEWED_AT);
-    }
-
-    public function getAppliedAt(): ?Carbon
-    {
-        return $this->getAttribute(self::COLUMN_APPLIED_AT);
-    }
-
-    public function getCreatedAt(): ?Carbon
-    {
-        return $this->getAttribute(self::COLUMN_CREATED_AT);
-    }
-
-    /**
-     * @param  AdminUser|null  $reviewer  null when the user confirmed in chat
-     */
-    public function markReviewed(SeoProposalStatus $status, ?AdminUser $reviewer, ?string $note): static
-    {
-        return $this->setStatus($status)->forceFill([
-            self::COLUMN_REVIEWED_BY => $reviewer?->getKey(),
-            self::COLUMN_REVIEW_NOTE => $note,
-            self::COLUMN_REVIEWED_AT => now(),
-        ]);
-    }
-
     /**
      * @return BelongsTo<Tag, $this>
      */
@@ -189,18 +106,30 @@ final class TagProposal extends Model
         return $this->tag()->withTrashed()->first();
     }
 
-    /**
-     * @return BelongsTo<AdminUser, $this>
-     */
-    public function reviewer(): BelongsTo
+    public static function kind(): StagedChangeKind
     {
-        return $this->belongsTo(AdminUser::class, self::COLUMN_REVIEWED_BY);
+        return StagedChangeKind::Tag;
+    }
+
+    protected function changeTitle(): string
+    {
+        return $this->getAction()->label().': '.($this->getNameFa() ?? '#'.$this->getTagId());
+    }
+
+    protected function changeSummary(): string
+    {
+        return trim(($this->getNameFa() ?? '').' '.($this->getSlug() === null ? '' : '('.$this->getSlug().')')).' — '.count($this->getProductIds()).' محصول';
+    }
+
+    protected function targetPath(): ?string
+    {
+        return $this->getSlug() === null ? null : '/t/'.$this->getSlug();
     }
 
     /**
      * @return array<string, string>
      */
-    protected function casts(): array
+    protected function changeCasts(): array
     {
         return [
             self::COLUMN_ACTION => TagProposalAction::class,
@@ -208,9 +137,6 @@ final class TagProposal extends Model
             self::COLUMN_TYPE => TagType::class,
             self::COLUMN_IS_FEATURED => 'boolean',
             self::COLUMN_PRODUCT_IDS => 'array',
-            self::COLUMN_STATUS => SeoProposalStatus::class,
-            self::COLUMN_REVIEWED_AT => 'datetime',
-            self::COLUMN_APPLIED_AT => 'datetime',
         ];
     }
 }

@@ -16,7 +16,7 @@ use App\Modules\Seo\Models\SynonymProposal;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Makes a pending synonym proposal live (hutana-search-synonyms): an admin approving it in «پیشنهادهای مترادف», or,
+ * Makes a pending synonym proposal live (hutana-search-synonyms): an admin approving it in «پیشنهادها», or,
  * with no admin, the user having confirmed it in chat (search_apply_synonym_proposals). It writes through the Search
  * module's own SaveSearchSynonym and DeleteSearchSynonym, which queue SyncSearchSynonyms to send every group to the
  * Meilisearch indexes. If the group changed since the proposal was made (a new group's term now exists, a group to

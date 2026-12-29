@@ -136,14 +136,14 @@ it('marks the proposal stale and creates nothing when the slug was taken after i
         ->and(Tag::query()->where(Tag::COLUMN_SLUG, $proposal->getSlug())->count())->toBe(1);
 });
 
-it('lets only admins with Approve:TagProposal approve in the admin', function (): void {
+it('lets only admins with Approve:TagProposal approve on «پیشنهادها» in the admin', function (): void {
     $editor = AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::ContentEditor)->create();
     $proposal = TagProposal::factory()->create();
 
     expect(fn () => app(ApplyTagProposal::class)($proposal, $editor))->toThrow(SeoProposalRefused::class);
-    $this->actingAs($editor, 'admin')->get('/admin/tag-proposals')->assertForbidden();
+    $this->actingAs($editor, 'admin')->get('/admin/marketing/suggestions')->assertForbidden();
 
     $admin = AdminUser::factory()->withTwoFactorAuthentication()->withRole(AdminRole::SuperAdmin)->create();
-    $this->actingAs($admin, 'admin')->get('/admin/tag-proposals')->assertOk()->assertSee('پوست خشک');
+    $this->actingAs($admin, 'admin')->get('/admin/marketing/suggestions')->assertOk()->assertSee('پوست خشک');
     expect(app(ApplyTagProposal::class)($proposal, $admin))->toBe(SeoProposalStatus::Applied);
 });

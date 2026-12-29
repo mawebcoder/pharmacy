@@ -87,9 +87,9 @@ use Laravel\Mcp\Transport\JsonRpcResponse;
  * Hutana's internal SEO MCP server (.claude/skills/hutana-seo-mcp): the agent reads the catalog, audits the whole site
  * inside the app and reads Google Search Console (read-only) for real search performance, URL inspection and sitemaps.
  * SEO fields (titles, meta descriptions, descriptions, page bodies, alt text, names, slugs) are staged by the agent and
- * applied only after the user confirms in chat or an admin approves them in «پیشنهادهای سئو» (owner, 2026-12-11; it was
+ * applied only after the user confirms in chat or an admin approves them in «پیشنهادها» (owner, 2026-12-11; it was
  * report-only from 2026-12-08). Collections stay read-only. Tags and search synonyms are staged and applied the same
- * way (or approved in «پیشنهادهای برچسب» or «پیشنهادهای مترادف»). Every run of a marketing skill is saved on the server
+ * way (or approved in «پیشنهادها»; all staged changes are rows of marketing_suggestions since 2026-12-29). Every run of a marketing skill is saved on the server
  * (marketing_save_analysis, marketing_save_suggestions) for its page in the marketing panel; those records never
  * change the site.
  * Run over SSH with `php artisan mcp:start hutana-seo`; there is no HTTP endpoint.

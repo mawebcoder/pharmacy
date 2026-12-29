@@ -12,7 +12,7 @@ Start it with `php artisan mcp:start hutana-seo`.
 2026-12-11 SEO was report-only; on 2026-12-11 the SEO write path came back for the big optimizer
 (`hutana-seo-optimize`): `seo_stage_metadata_update` (`StageSeoProposals`), `seo_list_proposals`,
 `seo_apply_proposals` (`ApplySeoProposal`, only ids the user confirmed in chat) and `seo_revert_change`, the
-«پیشنهادهای سئو» page (`Approve:SeoProposal`), the allowlist (`SeoFieldAllowlist`; tags take SEO title, meta and intro,
+«پیشنهادها» page (`Approve:SeoProposal`), the allowlist (`SeoFieldAllowlist`; tags take SEO title, meta and intro,
 never a name or slug) and `seo_change_log`. Collections stay read-only (`hutana-collections` writes a PDF report): the
 collection stage and apply tools stay removed. `SeoMcpTest` lists every tool that writes and greps `Mcp/Tools` so only
 the apply tools reach their Apply Actions; tests in `SeoMcpEditingTest`. Never add a collection write tool back without
@@ -36,7 +36,7 @@ in toman, supplier and commission never leave the server, nor any customer, phon
 nutrient / need / general, whether featured, optional products) or products to tag with an existing one in
 `tag_proposals` (`StageTagProposals`). `catalog_apply_tag_proposals` (`ApplyTagProposal`, through the admin's
 `SaveTag` and `AttachProductsToTag`, which rebuilds the products' search documents) applies them only after the
-user's yes in chat; admins approve in «پیشنهادهای برچسب» with `Approve:TagProposal`. Tags are never renamed,
+user's yes in chat; admins approve in «پیشنهادها» with `Approve:TagProposal`. Tags are never renamed,
 untagged or deleted through the server. The workflow is the `hutana-tags` skill; tests in
 `app/Modules/Seo/Tests/Feature/TagProposalMcpTest.php`.
 
@@ -82,7 +82,7 @@ fixing skills pick the mode from the message (analysis without a `#id`: suggesti
 **Product category moves** (owner, 2026-12-12): `catalog_stage_category_moves` (`StageProductCategoryMoves`),
 `catalog_list_category_moves` and `catalog_apply_category_moves` (`ApplyProductCategoryMove`, only after the user's
 yes; sets the main subcategory and its category, rebuilds search; stale if a product moved since), the
-«جابه‌جایی محصول‌ها» page (`Approve:ProductCategoryMove`); table `product_category_moves`; tests in
+«پیشنهادها» page (`Approve:ProductCategoryMove`); rows of `marketing_suggestions` with `change_kind` category_move since 2026-12-29; tests in
 `Tests/Feature/ProductCategoryMoveMcpTest.php`.
 **GA4 key events** (owner, 2026-12-12): `ga4_create_key_events` marks events as key events through the Admin API with
 the `analytics.edit` scope, only with `user_confirmed`; the service account needs Editor on the property.

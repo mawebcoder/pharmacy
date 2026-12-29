@@ -14,7 +14,7 @@ no web route. Claude Code starts it as a subprocess, locally through Docker or r
 - [ ] The phase 1 code is committed and its tests pass: `docker exec pharmacy-app-1 php artisan test --compact app/Modules/Seo/Tests`.
 - [ ] `laravel/mcp` is in `require` (not `require-dev`) in `composer.json`, so the production build includes it.
 - [ ] Locally, migrations ran: `docker exec pharmacy-app-1 php artisan migrate --no-interaction`, which creates
-      `seo_proposals` and `seo_change_log`.
+      `marketing_suggestions` (staged changes, since 2026-12-29) and `seo_change_log`.
 - [ ] For production, the user has merged `dev` into `main`. CI deploys from `main` only, and `deploy/release.sh`
       runs the migrations. **Never push to `main` or deploy yourself.** Say what's needed and wait.
 
@@ -95,7 +95,7 @@ cache and log files that break the site. Every tag and synonym proposal is recor
 Only tags and synonyms are approved, two ways, both through `ApplyTagProposal` / `ApplySynonymProposal`:
 - **In chat:** the user says yes to the shown proposals, Claude calls the apply tool, and the user allows the tool
   call. The review note records `user-confirmed-in-chat`.
-- **In the admin:** /admin → «پیشنهادهای برچسب» or «پیشنهادهای مترادف». The policies check `Approve:TagProposal` and
+- **In the admin:** /admin → «پیشنهادها» («اعمال» or «رد» on a staged change). The policies check `Approve:TagProposal` and
   `Approve:SynonymProposal`. To let another role approve, add the key to that role in
   `app/Modules/Identity/Database/Seeders/RolesSeeder.php` and re-run the seeder. That's a permission change, so ask
   first.

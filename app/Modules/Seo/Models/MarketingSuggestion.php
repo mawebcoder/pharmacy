@@ -9,6 +9,8 @@ use App\Modules\Seo\Database\Factories\MarketingSuggestionFactory;
 use App\Modules\Seo\Enums\MarketingArea;
 use App\Modules\Seo\Enums\MarketingSuggestionFixer;
 use App\Modules\Seo\Enums\MarketingSuggestionStatus;
+use App\Modules\Seo\Enums\StagedChangeKind;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +22,9 @@ use Illuminate\Support\Carbon;
  * do, where (a site path), the main keyword, priority, impact and effort, the findings it comes from, and an optional
  * before and after text, the skill that carries it out (fixer) and the admin responsible (owner, 2026-12-12). Its
  * status is bookkeeping only (ChangeMarketingSuggestionStatus, logged in MarketingSuggestionEvent); the fixing skill or
- * the admin makes the change itself.
+ * the admin makes the change itself. Staged changes (an SEO field, a synonym group, a tag or a category move) are rows
+ * of this table too (owner, 2026-12-29): change_kind says which, and they move only by being applied or rejected
+ * (StagedChange and its models).
  */
 final class MarketingSuggestion extends Model
 {
@@ -42,6 +46,8 @@ final class MarketingSuggestion extends Model
     public const string COLUMN_TYPE = 'type';
 
     public const string COLUMN_FIXER = 'fixer';
+
+    public const string COLUMN_CHANGE_KIND = 'change_kind';
 
     public const string COLUMN_ASSIGNED_ADMIN_ID = 'assigned_admin_id';
 
@@ -84,24 +90,69 @@ final class MarketingSuggestion extends Model
         return (int) $this->getAttribute(self::COLUMN_ID);
     }
 
-    public function getMarketingAnalysisId(): int
+    /**
+     * The run the suggestion was saved for; null for a staged change, which does not come from a run.
+     */
+    public function getMarketingAnalysisId(): ?int
     {
-        return (int) $this->getAttribute(self::COLUMN_MARKETING_ANALYSIS_ID);
+        $value = $this->getAttribute(self::COLUMN_MARKETING_ANALYSIS_ID);
+
+        return $value === null ? null : (int) $value;
     }
 
-    public function getBatchKey(): string
+    public function getBatchKey(): ?string
     {
-        return (string) $this->getAttribute(self::COLUMN_BATCH_KEY);
+        return $this->getAttribute(self::COLUMN_BATCH_KEY);
     }
 
-    public function getBatchHash(): string
+    public function getBatchHash(): ?string
     {
-        return (string) $this->getAttribute(self::COLUMN_BATCH_HASH);
+        return $this->getAttribute(self::COLUMN_BATCH_HASH);
     }
 
-    public function getPosition(): int
+    public function getPosition(): ?int
     {
-        return (int) $this->getAttribute(self::COLUMN_POSITION);
+        $value = $this->getAttribute(self::COLUMN_POSITION);
+
+        return $value === null ? null : (int) $value;
+    }
+
+    /**
+     * What the row changes when applied, or null for a marketing idea that changes nothing by itself.
+     */
+    public function getChangeKind(): ?StagedChangeKind
+    {
+        return $this->getAttribute(self::COLUMN_CHANGE_KIND);
+    }
+
+    public function isStagedChange(): bool
+    {
+        return $this->getChangeKind() !== null;
+    }
+
+    /**
+     * The same row as its staged change model (SeoProposal, SynonymProposal, TagProposal or ProductCategoryMove), to
+     * apply or reject it; null for an idea.
+     */
+    public function getStagedChange(): ?StagedChange
+    {
+        return $this->getChangeKind()?->modelClass()::query()->find($this->getId());
+    }
+
+    public function getReviewNote(): ?string
+    {
+        return $this->getAttribute(StagedChange::COLUMN_REVIEW_NOTE);
+    }
+
+    /**
+     * Only the marketing ideas, without the staged changes.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeIdeas(Builder $query): Builder
+    {
+        return $query->whereNull(self::COLUMN_CHANGE_KIND);
     }
 
     public function getArea(): MarketingArea
@@ -253,9 +304,9 @@ final class MarketingSuggestion extends Model
         return $this->belongsTo(MarketingAnalysis::class, self::COLUMN_MARKETING_ANALYSIS_ID);
     }
 
-    public function getAnalysis(): MarketingAnalysis
+    public function getAnalysis(): ?MarketingAnalysis
     {
-        /** @var MarketingAnalysis */
+        /** @var MarketingAnalysis|null */
         return $this->getRelationValue('analysis');
     }
 
@@ -277,6 +328,7 @@ final class MarketingSuggestion extends Model
             self::COLUMN_POSITION => 'integer',
             self::COLUMN_AREA => MarketingArea::class,
             self::COLUMN_FIXER => MarketingSuggestionFixer::class,
+            self::COLUMN_CHANGE_KIND => StagedChangeKind::class,
             self::COLUMN_ASSIGNED_ADMIN_ID => 'integer',
             self::COLUMN_PRIORITY => 'integer',
             self::COLUMN_FINDING_REFS => 'array',
