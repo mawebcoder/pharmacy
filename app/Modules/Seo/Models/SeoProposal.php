@@ -58,6 +58,9 @@ final class SeoProposal extends Model
     /** Supplement, medicine, medical-device or health wording: approving needs a reviewer note. */
     public const string FLAG_YMYL_REVIEW = 'ymyl_review';
 
+    /** The value uses a health-claim word (SeoContentRules::claimWordIn): staged, but shown as a warning. */
+    public const string FLAG_CLAIM_WORD = 'claim_word';
+
     protected $guarded = [self::COLUMN_ID];
 
     public function getId(): int
