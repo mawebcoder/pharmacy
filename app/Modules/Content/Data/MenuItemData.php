@@ -37,7 +37,7 @@ final readonly class MenuItemData
 
         return new self(
             menuId: (int) ($data[MenuItem::COLUMN_MENU_ID] ?? 0),
-            title: PersianNormalizer::normalize(trim(strip_tags((string) ($data[MenuItem::COLUMN_TITLE] ?? '')))),
+            title: PersianNormalizer::clean(trim(strip_tags((string) ($data[MenuItem::COLUMN_TITLE] ?? '')))),
             icon: $icon instanceof MenuIcon ? $icon : MenuIcon::tryFrom((string) $icon),
             linkType: $type,
             linkId: $type->needsItem() && filled($data[MenuItem::COLUMN_LINK_ID] ?? null) ? (int) $data[MenuItem::COLUMN_LINK_ID] : null,

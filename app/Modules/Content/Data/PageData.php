@@ -40,7 +40,7 @@ final readonly class PageData
      */
     public static function fromArray(array $data): self
     {
-        $text = static fn (string $key): string => PersianNormalizer::normalize(trim(strip_tags((string) ($data[$key] ?? ''))));
+        $text = static fn (string $key): string => PersianNormalizer::clean(trim(strip_tags((string) ($data[$key] ?? ''))));
         $optional = static fn (string $key): ?string => ($value = $text($key)) === '' ? null : $value;
         $body = $data[Page::COLUMN_BODY] ?? null;
         $type = PageType::tryFrom((string) ($data[Page::COLUMN_TYPE] ?? '')) ?? PageType::Page;

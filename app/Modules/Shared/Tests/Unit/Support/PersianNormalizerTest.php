@@ -17,6 +17,15 @@ it('makes Persian text comparable', function (string $input, string $expected): 
     'line breaks and tabs' => ["قرص\n\tجوشان", 'قرص جوشان'],
 ]);
 
+it('cleans shown text without changing how it is written', function (string $input, string $expected): void {
+    expect(PersianNormalizer::clean($input))->toBe($expected);
+})->with([
+    'half-spaces kept' => ["ترکیب\u{200C}ها و می\u{200C}کند", "ترکیب\u{200C}ها و می\u{200C}کند"],
+    'Latin case and Persian digits kept' => ['ویتامین C ۲۰٪', 'ویتامین C ۲۰٪'],
+    'Arabic ye and kaf, spaces' => ['  ويتامين   كودك ', 'ویتامین کودک'],
+    'invisible marks removed' => ["سرم\u{200F}\u{200B} مو", 'سرم مو'],
+]);
+
 it('converts only digits when asked', function (): void {
     expect(PersianNormalizer::digits('۰۹۱۲-١٢٣'))->toBe('0912-123');
 });

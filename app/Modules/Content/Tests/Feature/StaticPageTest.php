@@ -95,6 +95,18 @@ describe('cleaning the body', function (): void {
             ->and($page->getSeoDescription())->toBe('توضیح');
     });
 
+    it('keeps half-spaces, digits and Latin case in the title and SEO texts', function (): void {
+        $page = app(SavePage::class)(PageData::fromArray([
+            Page::COLUMN_TITLE => "نیاسینامید چیست؟ ترکیب\u{200C}ها",
+            Page::COLUMN_SLUG => 'what-is-niacinamide',
+            Page::COLUMN_IS_ACTIVE => true,
+            Page::COLUMN_SEO_DESCRIPTION => "چه می\u{200C}کند؟ ترکیب با ويتامين C، غلظت ۲ تا ۵ درصد",
+        ]));
+
+        expect($page->getTitle())->toBe("نیاسینامید چیست؟ ترکیب\u{200C}ها")
+            ->and($page->getSeoDescription())->toBe("چه می\u{200C}کند؟ ترکیب با ویتامین C، غلظت ۲ تا ۵ درصد");
+    });
+
     it('cleans the stored body again when the page is shown', function (): void {
         $page = Page::factory()->create([Page::COLUMN_SLUG => 'guide']);
         DB::table('pages')->where('id', $page->getId())->update(['body' => '<p>امن</p><p onmouseover="alert(1)">x</p><script>alert(2)</script>']);
