@@ -29,7 +29,7 @@ final readonly class ContactMessageData
      */
     public static function fromArray(array $data, ?int $customerId = null, ?string $ipAddress = null): self
     {
-        $text = static fn (string $key): string => PersianNormalizer::normalize(trim(strip_tags((string) ($data[$key] ?? ''))));
+        $text = static fn (string $key): string => PersianNormalizer::clean(trim(strip_tags((string) ($data[$key] ?? ''))));
         $subject = $data[ContactMessage::COLUMN_SUBJECT] ?? ContactSubject::Other;
         $email = mb_strtolower(trim((string) ($data[ContactMessage::COLUMN_EMAIL] ?? '')));
         $mobile = (string) ($data[ContactMessage::COLUMN_MOBILE] ?? '');

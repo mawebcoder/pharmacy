@@ -25,10 +25,10 @@ final readonly class PharmacistData
      */
     public static function fromArray(array $data): self
     {
-        $bio = PersianNormalizer::normalize(trim(strip_tags((string) ($data[Pharmacist::COLUMN_BIO] ?? ''))));
+        $bio = PersianNormalizer::clean(trim(strip_tags((string) ($data[Pharmacist::COLUMN_BIO] ?? ''))));
 
         return new self(
-            fullName: PersianNormalizer::normalize(trim(strip_tags((string) ($data[Pharmacist::COLUMN_FULL_NAME] ?? '')))),
+            fullName: PersianNormalizer::clean(trim(strip_tags((string) ($data[Pharmacist::COLUMN_FULL_NAME] ?? '')))),
             licenseNumber: PersianDigits::toLatin(trim((string) ($data[Pharmacist::COLUMN_LICENSE_NUMBER] ?? ''))),
             bio: $bio === '' ? null : $bio,
             isResponsible: (bool) ($data[Pharmacist::COLUMN_IS_RESPONSIBLE] ?? false),

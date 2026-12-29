@@ -37,8 +37,8 @@ final readonly class CustomerProfileData
         $email = mb_strtolower(trim((string) ($data[Customer::COLUMN_EMAIL] ?? '')));
 
         return new self(
-            firstName: PersianNormalizer::normalize(trim((string) ($data[Customer::COLUMN_FIRST_NAME] ?? ''))),
-            lastName: PersianNormalizer::normalize(trim((string) ($data[Customer::COLUMN_LAST_NAME] ?? ''))),
+            firstName: PersianNormalizer::clean(trim((string) ($data[Customer::COLUMN_FIRST_NAME] ?? ''))),
+            lastName: PersianNormalizer::clean(trim((string) ($data[Customer::COLUMN_LAST_NAME] ?? ''))),
             nationalId: $nationalId === '' ? null : IranNationalId::normalize($nationalId),
             email: $email === '' ? null : $email,
             birthDate: blank($data[Customer::COLUMN_BIRTH_DATE] ?? null) ? null : Carbon::parse((string) $data[Customer::COLUMN_BIRTH_DATE])->startOfDay(),
