@@ -125,11 +125,11 @@ checked (that is not this mode's job; the wording is `hutana-article-editor`'s).
    5. each inbound link, one question per source page.
 
    Keep a running list of what was accepted and show it after each answer. When the article's own steps (1–4) are
-   answered, build the body from the accepted ones only (`article-<id>.seo.html`), rerun `check_article.py`; for
-   each sentence with a health-claim word (the script's «refused words»), ask, one at a time, whether to keep it or
-   use a cosmetic or usage wording that keeps its meaning (never decide it yourself). The server stages a kept word
-   with a `claim_word` flag and a `claim_warning` instead of refusing it (owner, 2026-12-28): show that warning, and
-   applying needs a `review_note` with what the user confirmed. Then show
+   answered, build the body from the accepted ones only (`article-<id>.seo.html`) and rerun `check_article.py`;
+   only the `FAIL`s this mode caused are yours. The article's own words, facts, claims, length, voice and FAQ are
+   the author's and are not questioned here (ground rule 8). The server may stage the body with a `claim_word` flag
+   and `claim_warning`: say so in one line when showing the staged id, and apply with a `review_note` that the
+   wording is the author's. Then show
    the final body and the accepted fields, and ask once more before staging. On yes, `seo_stage_metadata_update`
    for the page (`body`, `seo_title`, `seo_description` as accepted; one `rationale` each; a body has only one
    pending proposal, so it goes as one item), show the staged ids and apply only after the user's yes to exactly
@@ -172,6 +172,12 @@ user asks for "tricks". Explain why, and suggest the legitimate alternative.
    the admin; put the better wording in the `seo_title` instead. **Exception:** article mode suggests a guide's
    title and slug and asks about each (step 5a; owner, 2026-12-28).
 7. **Production.** Say which server you read from (`hutana-seo-prod` is production).
+8. **SEO and marketing only (owner, 2026-12-29).** Suggest only SEO and marketing changes: search intent and
+   keywords, SEO title and meta, internal links and anchors, headings as they read in search and «فهرست مطالب»,
+   hub, `[[products]]` place, structured data, indexing, speed, and what brings clicks or sales. Never suggest or
+   question scientific or medical content: no rewording of claims or health words, no adding or checking facts,
+   studies, doses or evidence, no asking for more depth, length, an FAQ or a different voice. A content problem the
+   tools flag (a claim word, a fact) is passed on in one line as the server's flag, never turned into a question.
 
 ## Workflow
 
@@ -261,8 +267,9 @@ suggestion the user gave:
    behind it; YMYL rows marked «نیاز به بازبینی داروساز». Ask with AskUserQuestion: all, a subset, or changes.
 3. **Stage** the agreed rows with `seo_stage_metadata_update` (≤ 20 items a call; one `rationale` each, with the
    query or check behind it). Refusals (`field_not_allowed`, `length_out_of_range`, `link_invalid`,
-   `duplicate_value`, `unverified_fact`, `pending_exists`) are fixed and restaged, never forced. A `claim_warning`
-   on a staged proposal is shown to the user before the apply question.
+   `duplicate_value`, `unverified_fact`) are fixed and restaged, never forced. A `claim_warning` or a
+   `pending_warning` (the field already had a pending proposal: show both and apply only the one the user picks; the
+   others turn stale) on a staged proposal is shown to the user before the apply question.
 4. **Show the staged ids** (`seo_list_proposals`) and ask for the yes to exactly those ids.
 5. **Apply** with `seo_apply_proposals` (≤ 20 a call), with the pharmacist's `review_note` for YMYL ids. A `stale`
    answer means the field changed since staging: re-read and restage.
