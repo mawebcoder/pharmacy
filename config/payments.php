@@ -36,6 +36,16 @@ return [
     // Zibal takes no expiry with a request, so a payment finished after it is never verified and Zibal returns the money.
     'pending_expiry_minutes' => 15,
 
+    // The unpaid-order reminder SMS (owner, 2026-12-29): a site order still unpaid «after_minutes» after it was placed
+    // gets its payment link once, while at least «min_left_minutes» of its window remain. A customer who went to the
+    // gateway less than «gateway_minutes» ago and has not come back is taken to be on the bank's page, so they get
+    // no SMS until then.
+    'reminder' => [
+        'after_minutes' => 5,
+        'gateway_minutes' => 8,
+        'min_left_minutes' => 3,
+    ],
+
     'zarinpal' => [
         'merchant_id' => env('ZARINPAL_MERCHANT_ID'),
         'sandbox' => (bool) env('ZARINPAL_SANDBOX', true),
