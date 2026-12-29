@@ -242,6 +242,18 @@ describe('the admin', function (): void {
         $this->get('/pages/about')->assertOk()->assertSee('فروشگاه آنلاین از ۱۴۰۵.');
     });
 
+    it('saves an article whose body has a list inside a list', function (): void {
+        $this->actingAs(pageAdmin(AdminRole::ContentEditor), 'admin');
+        $article = Page::factory()->article()->create([Page::COLUMN_BODY => '<ul><li><p>رده سنی</p><ul><li><p>جوان‌ها</p></li></ul></li></ul>']);
+
+        livewire(EditPage::class, ['record' => $article->getKey()])
+            ->set('data.body.content.0.content.0.content.1.content.0.content.0.content.0.text', 'میان‌سال‌ها')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect($article->refresh()->getBody())->toContain('میان‌سال‌ها');
+    });
+
     it('opens the page list filtered to articles', function (): void {
         $this->actingAs(pageAdmin(AdminRole::ContentEditor), 'admin');
         $article = Page::factory()->article()->create();
