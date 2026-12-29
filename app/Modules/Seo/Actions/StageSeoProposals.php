@@ -22,8 +22,10 @@ use Illuminate\Support\Facades\DB;
  * Stores changes proposed by the agent as pending proposals, one per record and field (hutana-seo-mcp,
  * seo_stage_metadata_update). Nothing on the site changes until the user confirms in chat (seo_apply_proposals) or
  * an admin approves. Values are cleaned like the admin forms clean them and checked against Google's guidance: no
- * health claims, no numbers the record does not state, no text copied from another record, internal links only to
+ * numbers the record does not state, no text copied from another record, internal links only to
  * pages that open and are indexable, and names and slugs that are well formed and unique. All or nothing: if one value breaks a rule, nothing of the call is stored.
+ * A health-claim word no longer refuses the value (owner, 2026-12-28): the proposal is staged with the claim_word and
+ * ymyl_review flags, so the user sees the word and confirms the wording with a review note when applying.
  */
 final readonly class StageSeoProposals
 {
@@ -108,10 +110,30 @@ final readonly class StageSeoProposals
             SeoProposal::COLUMN_BEFORE => $before,
             SeoProposal::COLUMN_AFTER => $after,
             SeoProposal::COLUMN_RATIONALE => $rationale,
-            SeoProposal::COLUMN_FLAGS => $ymyl ? [SeoProposal::FLAG_YMYL_REVIEW] : [],
+            SeoProposal::COLUMN_FLAGS => self::flags($after, $ymyl),
             SeoProposal::COLUMN_STATUS => SeoProposalStatus::Pending,
             SeoProposal::COLUMN_PROPOSED_BY => $proposedBy,
         ];
+    }
+
+    /**
+     * The review flags: ymyl_review for health records, and claim_word with it when the value uses a health-claim word.
+     *
+     * @return list<string>
+     */
+    private static function flags(?string $after, bool $ymyl): array
+    {
+        $hasClaim = $after !== null && SeoContentRules::claimWordIn(self::plainText($after)) !== null;
+
+        return array_values(array_filter([
+            $ymyl || $hasClaim ? SeoProposal::FLAG_YMYL_REVIEW : null,
+            $hasClaim ? SeoProposal::FLAG_CLAIM_WORD : null,
+        ]));
+    }
+
+    private static function plainText(string $value): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 
     /**
@@ -138,7 +160,7 @@ final readonly class StageSeoProposals
             return;
         }
 
-        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($after), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $text = self::plainText($after);
 
         if ($isIdentity && ($problem = SeoContentRules::identityProblem($field, $text)) !== null) {
             throw SeoProposalRefused::validationFailed($field, $problem);
@@ -158,10 +180,6 @@ final readonly class StageSeoProposals
 
         if ($field === SeoFieldAllowlist::FIELD_TITLE && str_contains($text, 'هوتانا')) {
             throw SeoProposalRefused::validationFailed($field, 'leave out «هوتانا»; the site adds « | هوتانا» to every title.');
-        }
-
-        if (($word = SeoContentRules::claimWordIn($text)) !== null) {
-            throw SeoProposalRefused::ymylClaim($field, $word);
         }
 
         // Before the admin rules, so a taken slug reads as duplicate_value, not as a failed unique rule.

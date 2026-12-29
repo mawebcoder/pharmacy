@@ -129,12 +129,19 @@ it('refuses numbers the record does not state and text copied from another recor
         ->assertHasErrors(['duplicate_content']);
 });
 
-it('refuses health claims in every editable field', function (): void {
+it('stages a health-claim word with a warning instead of refusing it, in text and names', function (array $updates): void {
     $category = Category::factory()->create();
 
-    HutanaSeoServer::tool(SeoStageMetadataUpdate::class, ['items' => [['entity_type' => 'category', 'entity_id' => $category->getId(), 'rationale' => 'x', 'updates' => ['description' => '<p>این مکمل‌ها برای درمان ریزش مو هستند.</p>']]]])
-        ->assertHasErrors(['ymyl_claim']);
-});
+    HutanaSeoServer::tool(SeoStageMetadataUpdate::class, ['items' => [['entity_type' => 'category', 'entity_id' => $category->getId(), 'rationale' => 'x', 'updates' => $updates]]])
+        ->assertHasNoErrors()
+        ->assertSee('claim_warning')
+        ->assertSee('درمان');
+
+    expect(SeoProposal::query()->sole()->getFlags())->toBe([SeoProposal::FLAG_YMYL_REVIEW, SeoProposal::FLAG_CLAIM_WORD]);
+})->with([
+    'description' => [['description' => '<p>این مکمل‌ها برای درمان ریزش مو هستند.</p>']],
+    'name' => [['name_fa' => 'درمان پوست']],
+]);
 
 it('writes Persian alt text on an existing image', function (): void {
     Storage::fake(variantsDisk());
@@ -192,7 +199,6 @@ it('refuses names and slugs that are malformed, taken, cleared or claim a cure',
     'cleared slug' => ['category', ['slug' => ''], 'validation_failed'],
     'Persian in the English name' => ['category', ['name_en' => 'Skin مراقبت'], 'validation_failed'],
     'Latin-only Persian name' => ['category', ['name_fa' => 'Skin Care'], 'validation_failed'],
-    'treatment claim in the name' => ['category', ['name_fa' => 'درمان پوست'], 'ymyl_claim'],
     'name too long' => ['category', ['name_fa' => str_repeat('مراقبت پوست ', 10)], 'length_out_of_range'],
     'a page slug' => ['page', ['slug' => 'new-page'], 'field_not_allowed'],
 ]);

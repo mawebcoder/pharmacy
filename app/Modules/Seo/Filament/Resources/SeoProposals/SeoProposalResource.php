@@ -84,7 +84,11 @@ final class SeoProposalResource extends Resource
                 TextColumn::make(SeoProposal::COLUMN_BEFORE)->label('مقدار فعلی')->formatStateUsing(fn (string $state): string => self::plain($state))->wrap()->placeholder('— خالی —')->description(fn (SeoProposal $record): string => self::length($record->getBefore())),
                 TextColumn::make(SeoProposal::COLUMN_AFTER)->label('پیشنهاد')->formatStateUsing(fn (string $state): string => self::plain($state))->wrap()->placeholder('— پاک‌کردن —')->description(fn (SeoProposal $record): string => self::length($record->getAfter())),
                 TextColumn::make(SeoProposal::COLUMN_RATIONALE)->label('دلیل')->wrap()->limit(160)->toggleable(),
-                TextColumn::make(SeoProposal::COLUMN_FLAGS)->label('بازبینی')->badge()->color('warning')->formatStateUsing(fn (string $state): string => $state === SeoProposal::FLAG_YMYL_REVIEW ? 'سلامت' : $state),
+                TextColumn::make(SeoProposal::COLUMN_FLAGS)->label('بازبینی')->badge()->color('warning')->formatStateUsing(fn (string $state): string => match ($state) {
+                    SeoProposal::FLAG_YMYL_REVIEW => 'سلامت',
+                    SeoProposal::FLAG_CLAIM_WORD => 'واژهٔ ادعای سلامت',
+                    default => $state,
+                }),
                 TextColumn::make(SeoProposal::COLUMN_STATUS)->label('وضعیت')->badge()->formatStateUsing(fn (SeoProposalStatus $state): string => $state->label())
                     ->color(fn (SeoProposalStatus $state): string => match ($state) {
                         SeoProposalStatus::Pending => 'warning',

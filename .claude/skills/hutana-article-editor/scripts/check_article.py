@@ -35,7 +35,7 @@ SOURCE_NAMES = [
 FORMAL_FORMS = ["اگر", "بگذارید", "این‌گونه", "بسیاری از", "می‌توانید", "نمی‌توانید", "هستید", "بزنید", "کنید",
                 "می‌کنید", "می‌شود", "نمی‌شود", "آن‌ها", "یک "]
 
-BUREAUCRATIC = ["می‌باشد", "میباشد", "می‌گردد", "می‌نماید", "نمودن", "فلذا", "لذا", "مذکور"]
+BUREAUCRATIC = ["می‌باشد", "نمی‌باشد", "میباشد", "جهت", "می‌گردد", "می‌نماید", "نمودن", "فلذا", "لذا", "مذکور"]
 
 MISSING_ZWNJ = [
     r"(?<!\S)ن?می (?=" + PERSIAN_LETTER + ")", r"ضد آفتاب", r"مرطوب کننده", r"پاک کننده", r"روشن کننده",
@@ -139,8 +139,15 @@ def check_short_field(report, name, value, low, high):
     report.check(not found, f"{name} refused words", "، ".join(found))
 
 
-def check_typography(report, text, body):
+def inline_text(source):
+    """The text with inline tags (links, bold, italics) removed in place, so «چرب</a>.» stays «چرب.»."""
+    flat = re.sub(r"</?(?:a|strong|b|em|i|u|s|span)\b[^>]*>", "", source)
+    return html.unescape(re.sub(r"<[^>]+>", " ", flat))
+
+
+def check_typography(report, text, body, source):
     persian = PERSIAN_LETTER
+    text = inline_text(source)
     latin_marks = sorted({m.group(0).strip() for m in re.finditer(persian + r"\s*[,;?](?=\s|$)", text)})
     report.check(not latin_marks, "Persian punctuation", "Latin marks after Persian text: " + " ".join(latin_marks[:8]),
                  warn=True)
@@ -158,6 +165,17 @@ def check_typography(report, text, body):
 
 
 def check_structure(report, source, body, record_type):
+    # Pasted text often fakes the structure: bold lines for headings, «*» for bullets, «***» for a divider.
+    fake_headings = re.findall(r"<p[^>]*>\s*<(?:strong|b)>([^<]{3,90})</(?:strong|b)>\s*</p>", source)
+    report.check(not fake_headings or body.headings, "real headings",
+                 f"no H2/H3, {len(fake_headings)} bold paragraphs look like headings; the site builds «فهرست مطالب» "
+                 "only from H2/H3")
+    text_bullets = sum(1 for p in body.paragraphs if re.match(r"^\s*[*•\-–]\s", p))
+    report.check(not text_bullets, "real lists", f"{text_bullets} paragraphs start with «*», «•» or «-»; use <ul>")
+    report.check(not any(re.fullmatch(r"\s*(\*{3,}|-{3,}|_{3,})\s*", p) for p in body.paragraphs), "real divider",
+                 "a «***» paragraph; use <hr> or remove it", warn=True)
+    padded = re.findall(r"<(?:strong|b|em|h[2-3])[^>]*>\s+\S", source)
+    report.check(not padded, "no space inside bold or headings", f"{len(padded)} start with a space", warn=True)
     levels = [level for level, _ in body.headings]
     report.check(1 not in levels, "no H1 in body", "body has an <h1>; the page title is the H1")
     skipped = any(b - a > 1 for a, b in zip([1] + levels, levels))
@@ -186,6 +204,8 @@ def check_structure(report, source, body, record_type):
         alone = any(p.strip() == "[[products]]" for p in body.paragraphs)
         report.check(markers <= 1 and (markers == 0 or alone), "[[products]] placement",
                      f"{markers} found; at most one, alone in its paragraph")
+        report.check(markers == 1, "[[products]] present",
+                     "no [[products]]: the featured products show only after the whole text", warn=True)
     if CAUTION in body.text():
         last = body.paragraphs[-1] if body.paragraphs else ""
         report.check(CAUTION in last, "caution line at the end", "the caution line is not the last paragraph",
@@ -226,7 +246,7 @@ def main():
     zwnj = sorted({m.group(0) for p in MISSING_ZWNJ for m in re.finditer(p, text)})
     report.check(not zwnj, "نیم‌فاصله", "، ".join(zwnj[:10]), warn=True)
 
-    check_typography(report, text, body)
+    check_typography(report, text, body, source)
     if args.proofread:
         check_structure(report, source, body, args.type)
         print("\n".join(report.lines))

@@ -70,7 +70,7 @@ Read before editing:
 - lists: a list item that is really a paragraph, a numbered list for things that are not steps, a list of one item;
   tables with empty cells or a header row missing;
 - FAQ: each question as a heading or bold line ending in «؟», its answer right under it;
-- guides: one `[[products]]` alone in its paragraph, and the caution line, when there is one, at the end in its own
+- guides: one `[[products]]` alone in its paragraph (when missing, step 5 asks the user where it goes), and the caution line, when there is one, at the end in its own
   paragraph, unchanged.
 
 ## Input
@@ -91,28 +91,42 @@ with `seo_get_entity_snapshot` (`entity_type: page`, read only) and edit its bod
 
    `--proofread` reports only typography, writing and structure (no SEO, keyword, link or claim checks). Read each
    line it prints; it finds the mechanical slips, the reading finds the rest.
-3. **Make the copy**: save `<name>.edited.html` next to the original (the calling skill's file name with `.edited`)
-   with only the typography corrections, the one-word writing corrections of rule 2 and the markup fixes of rule 4.
+3. **Make the draft copy**: save `<name>.edited.html` next to the original (the calling skill's file name with
+   `.edited`) with only the typography corrections, the one-word writing corrections of rule 2 and the markup fixes
+   of rule 4. It is a draft until the user accepts each edit in step 5.
    Rerun the script on it until no typography `FAIL` is left. Diff it against the original yourself: any change
    beyond those is undone.
 4. **Report** in Persian:
    - **خلاصه**: the number of issues per kind (تایپوگرافی، نگارش، ساختار) and one line on the text's shape;
    - **اصلاحات تایپوگرافی و نگارشی**: a table with the columns جایگاه (H2 / paragraph), متن فعلی, متن اصلاح‌شده and
      نوع, one row per correction made in the copy (group repeats of the same correction in one row with their count);
-   - **پیشنهادهای نگارشی** (not applied): sentences that need rewording, with the current text and a suggested
-     wording, for the user to accept or not;
+   - **پیشنهادهای نگارشی**: sentences that need rewording, with the current text and a suggested wording;
    - **بررسی ساختار**: a table with the columns قاعده, وضعیت (درست / نیاز به اصلاح) and توضیح, including how the
      «فهرست مطالب» will read (the H2s and H3s as the site will list them);
    - the path of `<name>.edited.html`.
 
    No SEO title, meta, slug, keyword, link or fact review here: those belong to `hutana-seo-optimize`.
-5. **Run alone, ask about SEO** (owner, 2026-12-28). When the user ran this skill themselves (not a content skill),
+5. **Ask before each edit, step by step** (owner, 2026-12-28). After the report, nothing goes into the copy the
+   user hasn't said yes to. Go through the edits one at a time with AskUserQuestion («اعمال شود» / «رد شود» /
+   «تغییر بده»; on «تغییر بده», take the user's wording, show it again and ask again), in this order: the
+   typography corrections (one question per group of the same correction, with its places and count), the markup
+   fixes (one question per kind: headings, lists, divider), then each «پیشنهاد نگارشی» on its own, then each
+   «بررسی ساختار» row marked «نیاز به اصلاح» that has a concrete fix (one question per heading rewording, per line
+   to remove or unbold), then, for a guide with featured products and no `[[products]]`, where the product cards go
+   (owner, 2026-12-28): name the products (snapshot `products`, sellable only), propose a place after a section
+   where the reader is ready to choose (never inside a list or before the first H2) with two other sections as
+   options, and put `<p>[[products]]</p>` where the user says (the hub is suggested and asked in
+   `hutana-seo-optimize` article mode, step 7.0); a structure issue only the author can fix by rewriting (variety of shape, a missing FAQ)
+   is said plainly and not asked. Each question
+   shows the place, the current text and the new text. Keep a running list of what was accepted and show it after
+   each answer. Then rebuild `<name>.edited.html` from the accepted edits only, rerun step 2 on it and give its
+   path. The user can stop at any question; what they didn't accept stays as the author wrote it.
+6. **Run alone, ask about SEO** (owner, 2026-12-28). When the user ran this skill themselves (not a content skill),
    end with AskUserQuestion: «بهینه‌سازی سئوی همین مقاله هم انجام شود؟ (لینک‌های داخلی، عنوان سئو و توضیحات متا)»
    with the options «بله، سئوی مقاله را بررسی کن» and «نه، فقط ویرایش». On yes, run `hutana-seo-optimize` in article
    mode (`../hutana-seo-optimize/SKILL.md` § «Article mode») on the same page id (or the edited copy, when the text
    is not a page yet): it says where the internal links go and suggests the SEO title and meta description. When a
    content skill called this editor, skip the question: that skill has its own next steps.
 
-When the user accepts some of the «پیشنهادهای نگارشی», apply exactly those to the copy, rerun step 2 and show the
-changed rows again. To put the corrected text on the site, the user asks `hutana-seo-optimize` (article mode) or the
+When a content skill called this editor, it still asks step 5's questions before the calling skill shows the draft. To put the corrected text on the site, the user asks `hutana-seo-optimize` (article mode) or the
 content skill that owns it to stage it through its gates.

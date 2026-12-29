@@ -204,7 +204,8 @@ The spec's `meta_description` is `seo_description` in the code. Accept only `seo
   renders 200 and isn't `noindex`. Other hosts, `javascript:`, broken paths and `noindex` targets are refused with
   `link_invalid` (naming the href). No `rel=nofollow` on internal links.
 - **Facts:** numbers and percentages in a new description must already appear in the record's text
-  (`unverified_fact`). Health-claim words are refused in every field (`ymyl_claim`). A description over 80%
+  (`unverified_fact`). Health-claim words are flagged, not refused (`claim_word`, `claim_warning`; tags and
+  synonyms still refuse them with `ymyl_claim`). A description over 80%
   identical to another record's is refused (`duplicate_content`).
 - `duplicate_value` applies to titles and meta descriptions only.
 
@@ -377,10 +378,13 @@ Input (1–20 items):
 ```
 For each item: check the allowlist, load the record (not trashed), validate with the column rule and the editorial
 limits, refuse a value that duplicates another live value or pending proposal of the same type
-(`duplicate_value`), refuse health-claim words (`ymyl_claim`), and create one `SeoProposal` **per field** with
+(`duplicate_value`), and create one `SeoProposal` **per field** with
 `before` = the current value. It's all-or-nothing per call. `ymyl_review` is forced on (whatever
 `requires_medical_review` says) when the record is in the supplements category tree, its `ProductType` is
-`Supplement`, `Otc`, `Rx` or `MedicalDevice`, or its text matches the health-claim word list.
+`Supplement`, `Otc`, `Rx` or `MedicalDevice`, or its text matches the health-claim word list. A health-claim word
+in the proposed value no longer refuses it (owner, 2026-12-28): the proposal gets `claim_word` and `ymyl_review` and
+the answer a `claim_warning` naming the word, so the agent tells the user and applying needs a `review_note`. Tags
+and synonyms still refuse them (`ymyl_claim`).
 
 Output: `{ "proposals": [ { "proposal_id": 812, "entity_type": "category", "entity_id": 3, "url": "…", "field": "seo_title", "before": null, "after": "…", "checks": { "length": "ok", "unique": "ok", "ymyl": "ok" }, "status": "pending" } ] }`
 
@@ -451,7 +455,7 @@ Paid = paid in the window and not refunded. Amounts are toman (the database keep
 | `validation_failed` | The column rule fails (the message from the validator). |
 | `length_out_of_range` | Outside the editorial limits. |
 | `duplicate_value` | Same title or description as another record or pending proposal of the same type. |
-| `ymyl_claim` | The proposed text contains a health-claim word. |
+| `ymyl_claim` | A tag or synonym contains a health-claim word (SEO fields are flagged with `claim_word` instead). |
 | `pending_exists` | A pending proposal already exists for that record and field. |
 | `no_change` | The proposed value equals the live value. |
 | `batch_too_large` | Over the item limit for the tool. |
