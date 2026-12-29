@@ -26,7 +26,7 @@ final readonly class FaqData
     public static function fromArray(array $data): self
     {
         $group = $data[Faq::COLUMN_GROUP] ?? FaqGroup::Other;
-        $text = static fn (string $key): string => PersianNormalizer::normalize(trim(strip_tags((string) ($data[$key] ?? ''))));
+        $text = static fn (string $key): string => PersianNormalizer::clean(trim(strip_tags((string) ($data[$key] ?? ''))));
 
         return new self(
             group: $group instanceof FaqGroup ? $group : FaqGroup::from((string) $group),

@@ -218,7 +218,8 @@ with `review_note_required`.
 
 ### `seo_revert_change`
 Input: `{ "change_id": 41 }`. It stages a proposal setting the field back to the change's logged `before` value
-(refused with `pending_exists` if one is pending, or `stale` if the live value is no longer the change's `after`).
+(refused with `stale` if the live value is no longer the change's `after`; when the field already has a pending
+proposal, the undo is staged anyway and `pending_warning` names it).
 It doesn't apply anything; apply it with `seo_apply_proposals` after the user confirms.
 
 ### Phase 2 (each needs approval; migrations where noted)
@@ -456,7 +457,7 @@ Paid = paid in the window and not refunded. Amounts are toman (the database keep
 | `length_out_of_range` | Outside the editorial limits. |
 | `duplicate_value` | Same title or description as another record or pending proposal of the same type. |
 | `ymyl_claim` | A tag or synonym contains a health-claim word (SEO fields are flagged with `claim_word` instead). |
-| `pending_exists` | A pending proposal already exists for that record and field. |
+| `pending_exists` | Synonyms only: a pending proposal already exists for that term or group. SEO fields are staged anyway, with the other pending ids in `pending_warning` (owner, 2026-12-29); applying one marks the others stale. |
 | `no_change` | The proposed value equals the live value. |
 | `batch_too_large` | Over the item limit for the tool. |
 | `invalid_path` | A path that isn't on the app, or an external host. |

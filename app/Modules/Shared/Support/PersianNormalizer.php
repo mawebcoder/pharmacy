@@ -54,6 +54,25 @@ final class PersianNormalizer
     }
 
     /**
+     * Arabic letters that differ from the Persian ones only in their code point, fixed in shown text too.
+     */
+    private const array DISPLAY_LETTERS = ['ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'ڪ' => 'ک'];
+
+    /**
+     * Text to store and show as typed, such as a page title or an FAQ answer: Unicode NFKC, invisible characters
+     * removed, Arabic ye and kaf as Persian, single spaces, trimmed. Half-spaces, digits, letter case and «ۀ» stay as
+     * written, unlike normalize(): «ترکیب‌ها با ويتامين C ۲۰٪» → «ترکیب‌ها با ویتامین C ۲۰٪».
+     */
+    public static function clean(string $text): string
+    {
+        $text = (string) preg_replace(self::INVISIBLE, '', $text);
+        $text = \Normalizer::normalize($text, \Normalizer::FORM_KC) ?: $text;
+        $text = strtr($text, self::DISPLAY_LETTERS);
+
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /**
      * The comparable form: Unicode NFKC first (Arabic presentation forms such as «ﻛ» become base letters), invisible
      * characters removed, Persian letters, Latin digits, no diacritics or stretch marks, half-spaces as spaces, lowercase
      * Latin, single spaces, trimmed. "  ويتامين  D3 كودك " → "ویتامین d3 کودک".

@@ -14,7 +14,7 @@ final class SaveMenu
 {
     public function __invoke(Menu $menu, ?string $title): void
     {
-        $title = PersianNormalizer::normalize(trim(strip_tags((string) $title)));
+        $title = PersianNormalizer::clean(trim(strip_tags((string) $title)));
 
         $menu->setTitle($title === '' ? null : $title)->save();
     }
