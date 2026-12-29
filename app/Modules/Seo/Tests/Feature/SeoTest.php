@@ -241,6 +241,13 @@ describe('sitemap and robots', function (): void {
             ->assertSee([route('seo.sitemap.section', 'brands'), route('seo.sitemap.products', 1)], false);
     });
 
+    it('lists the fixed pages without the pharmacist and deals pages', function (): void {
+        $this->get('/sitemaps/pages.xml')
+            ->assertOk()
+            ->assertSee([route('home'), route('faq'), route('contact')], false)
+            ->assertDontSee([route('pharmacist'), route('deals')], false);
+    });
+
     it('lists only products for sale, and only active brands and categories that have one', function (): void {
         $brand = Brand::factory()->create([Brand::COLUMN_SLUG => 'shown-brand']);
         $category = Category::factory()->create([Category::COLUMN_SLUG => 'shown-category']);

@@ -11,7 +11,8 @@ use Illuminate\Support\Carbon;
 /**
  * The addresses in sitemap.xml (roadmap S38), by section: the fixed pages and the static pages (Content), and the
  * catalog's categories, brands, tags, collections and product files (Catalog\Queries\SitemapAddresses). A new section is
- * one more name in SECTIONS and one more case below.
+ * one more name in SECTIONS and one more case below. The pharmacist page and the deals page stay out of it (owner,
+ * 2026-12-29).
  */
 final readonly class SitemapUrls
 {
@@ -43,7 +44,7 @@ final readonly class SitemapUrls
 
         $fixed = array_map(
             fn (string $route): array => ['loc' => route($route), 'lastmod' => null],
-            ['home', 'products.index', 'categories.index', 'collections.index', 'needs.index', 'deals', 'faq', 'contact', 'pharmacist'],
+            ['home', 'products.index', 'categories.index', 'collections.index', 'needs.index', 'faq', 'contact'],
         );
 
         return [...$fixed, ...$this->pages->active()];

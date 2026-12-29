@@ -1,4 +1,4 @@
-{{-- «پیشنهادها» details: its #id, the skill that fixes it and the admin responsible, the skill that suggested it (exact name), the suggestion in full, its before and after text, the findings it comes from and its status history. --}}
+{{-- «پیشنهادها» details: its #id, what it changes when it is a staged change, the skill that fixes it and the admin responsible, the skill that suggested it (exact name), the suggestion in full, its before and after text, the findings it comes from and its status history. --}}
 @use('App\Modules\Seo\Support\BidiText')
 @use('App\Modules\Shared\Support\JalaliDate')
 @use('App\Modules\Shared\Support\PersianDigits')
@@ -10,7 +10,13 @@
         <dt style="font-weight: 600;">مسئول</dt><dd>{{ $suggestion->getAssignedAdmin()?->getName() ?? 'بدون مسئول' }}</dd>
     </dl>
 
-    <p style="font-size: 0.8125rem; opacity: 0.75;">پیشنهاد مهارت <span dir="ltr" style="font-weight: 600;">{{ $suggestion->getAnalysis()->getSkill()->value }}</span> («{{ $suggestion->getAnalysis()->getSkill()->label() }}»)، اجرای {{ JalaliDate::display($suggestion->getAnalysis()->getCreatedAt()) }}</p>
+    @if ($suggestion->getAnalysis() !== null)
+        <p style="font-size: 0.8125rem; opacity: 0.75;">پیشنهاد مهارت <span dir="ltr" style="font-weight: 600;">{{ $suggestion->getAnalysis()->getSkill()->value }}</span> («{{ $suggestion->getAnalysis()->getSkill()->label() }}»)، اجرای {{ JalaliDate::display($suggestion->getAnalysis()->getCreatedAt()) }}</p>
+    @endif
+
+    @if ($suggestion->isStagedChange())
+        <p style="font-size: 0.8125rem; opacity: 0.75;">تغییر آماده («{{ $suggestion->getChangeKind()->label() }}»): با «اعمال» روی سایت می‌نشیند، با «رد» کنار می‌رود.@if ($suggestion->getReviewNote() !== null) یادداشت بازبین: {{ $suggestion->getReviewNote() }}@endif</p>
+    @endif
 
     <p style="white-space: pre-line;">{{ BidiText::isolateLatin($suggestion->getDetail()) }}</p>
 

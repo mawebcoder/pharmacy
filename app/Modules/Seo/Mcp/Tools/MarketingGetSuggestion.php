@@ -31,7 +31,7 @@ final class MarketingGetSuggestion extends SeoTool
             'for_skill' => ['sometimes', 'string', Rule::enum(MarketingSuggestionFixer::class)],
         ]);
 
-        $suggestion = MarketingSuggestion::query()->with(['analysis', 'assignedAdmin', 'events'])->find((int) $input['suggestion_id']);
+        $suggestion = MarketingSuggestion::query()->ideas()->with(['analysis', 'assignedAdmin', 'events'])->find((int) $input['suggestion_id']);
 
         if (! $suggestion instanceof MarketingSuggestion) {
             return $this->refusedMarketing(MarketingRecordRefused::notFound('suggestion', (int) $input['suggestion_id']));

@@ -193,7 +193,7 @@ JSON in the scratchpad and give its path; never claim it was saved.
    `duplicate_value`, `length_out_of_range`) is fixed in the text and restaged, never forced; show the user what you
    changed. Links to a page that is not live are refused: leave them out and list them for later.
 6. **Apply** only after the user's yes to exactly the staged ids (`seo_list_proposals`), with `seo_apply_proposals`
-   and, for health guides, `review_note` saying who reviewed the wording (a name only if the user gives it). An admin can also approve them in «پیشنهادهای سئو».
+   and, for health guides, `review_note` saying who reviewed the wording (a name only if the user gives it). An admin can also approve them in «پیشنهادها».
 7. **Publish and link.** Tell the user the admin now has the wording reviewed (by a doctor when one is available), fills «بازبین» only
    with a real reviewer's name or role (left empty when there is none), and turns it **active** in «صفحه‌های ثابت» (the publish date is set then). Once it is live
    (the page answers 200 at `/pages/<slug>` and is listed at `/mag`), the hub's page links it under «مجلهٔ سلامت» by

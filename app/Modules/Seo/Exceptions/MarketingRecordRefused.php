@@ -57,6 +57,11 @@ final class MarketingRecordRefused extends RuntimeException
         return new self('invalid_transition', "{$what} {$id} is {$from} and cannot become {$to}.", 'Allowed: proposed → approved or dismissed; approved → applied or dismissed. Nothing was changed.');
     }
 
+    public static function stagedChange(int $id): self
+    {
+        return new self('staged_change', "Suggestion #{$id} is a staged change; it moves only by being applied or rejected.", 'Apply it with its own apply tool after the user\'s yes (seo_apply_proposals, search_apply_synonym_proposals, catalog_apply_tag_proposals, catalog_apply_category_moves), or an admin uses «اعمال» or «رد» on «پیشنهادها». Nothing was changed.');
+    }
+
     public static function confirmationRequired(string $to): self
     {
         return new self('confirmation_required', "Setting {$to} needs user_confirmed: true.", 'Show the user the suggestions and ask; send user_confirmed: true only after their yes in chat. Nothing was changed.');

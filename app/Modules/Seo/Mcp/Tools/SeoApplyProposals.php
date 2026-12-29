@@ -44,7 +44,7 @@ final class SeoApplyProposals extends SeoTool
 
             try {
                 $status = $apply($proposal, null, $input['review_note'] ?? null);
-                $result = ['proposal_id' => $id, 'status' => $status->value, 'reason' => null, 'url' => $proposal->getUrl()];
+                $result = ['proposal_id' => $id, 'status' => $status->apiName(), 'reason' => null, 'url' => $proposal->getUrl()];
 
                 // A new slug moves the page; the old url now redirects (301) to this one.
                 if ($status === SeoProposalStatus::Applied && $proposal->getField() === SeoFieldAllowlist::FIELD_SLUG) {

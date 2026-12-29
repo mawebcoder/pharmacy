@@ -18,7 +18,7 @@ use App\Modules\Seo\Models\TagProposal;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Makes a pending tag proposal live (hutana-seo-mcp): an admin approving it in «پیشنهادهای برچسب», or, with no
+ * Makes a pending tag proposal live (hutana-seo-mcp): an admin approving it in «پیشنهادها», or, with no
  * admin, the user having confirmed it in chat (catalog_apply_tag_proposals). A new tag is created through the admin's
  * own SaveTag (which indexes it for search) at the end of the chip order, and products are attached through
  * AttachProductsToTag (which refreshes their search documents). Products no longer for sale are left out. If the name

@@ -16,7 +16,7 @@ use App\Modules\Seo\Models\SeoChange;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Makes a pending product category move live (owner, 2026-12-12): an admin approving it in «جابه‌جایی محصول‌ها», or,
+ * Makes a pending product category move live (owner, 2026-12-12): an admin approving it in «پیشنهادها», or,
  * with no admin, the user having confirmed it in chat (catalog_apply_category_moves). Each product gets the new main
  * subcategory and its category (products belong to subcategories, as in UpdateProduct), the new subcategory leaves its
  * extra subcategories, and the products' search documents are rebuilt. If the subcategory was deleted, a product

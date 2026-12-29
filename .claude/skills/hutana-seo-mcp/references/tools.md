@@ -2,6 +2,8 @@
 
 > **2026-12-08:** SEO fields and collections are read-only (user decision). `seo_stage_metadata_update`, `seo_list_proposals`, `seo_apply_proposals`, `seo_revert_change` and the three `catalog_*_collection_proposals` tools, with their Actions, policies and admin pages, were removed; the `seo_proposals`, `seo_change_log` and `collection_proposals` tables and models stay as history. Only the tag and synonym tools write. Where this file describes the removed tools, it is history; the code wins.
 
+> **2026-12-29:** All staged changes are rows of `marketing_suggestions` (owner): SEO field proposals, search synonym proposals, tag proposals and product category moves (`change_kind` seo_field, synonym, tag, category_move; what is particular to each in the `change` JSON column, SEO before and after in `before_text` and `after_text`, the reason in `detail`, `proposed_by` in `created_by`). Their models (`SeoProposal`, `SynonymProposal`, `TagProposal`, `ProductCategoryMove`) extend `StagedChange` and see only their kind. Stored statuses are the marketing ones (proposed, dismissed, applied, stale); the tools still say pending, rejected, applied, stale. The tables `seo_proposals`, `synonym_proposals`, `tag_proposals` and `product_category_moves` were copied over and dropped; `seo_change_log.seo_proposal_id` points at `marketing_suggestions`. Admins apply or reject on «پیشنهادها» (`/admin/marketing/suggestions`, «اعمال» and «رد», same `Approve:*` permissions per kind). Tool names, inputs and ids (now suggestion ids) are unchanged; the marketing tools (`marketing_list_suggestions`, `marketing_get_suggestion`, status changes) keep to the ideas.
+
 Tool names follow the spec (`references/spec.md`, sections 1–18). Where the spec
 and the code disagree, the code wins and the difference is noted here.
 
@@ -68,7 +70,7 @@ Error codes added: `product_not_sellable`, `already_in_collection`.
 | `catalog_list_tag_proposals` | no | by status, 50 per page |
 | `catalog_apply_tag_proposals` | **yes**, `IsDestructive` | only after the user's yes; `ApplyTagProposal` creates through the admin's `SaveTag` (sort = last + 1) and tags through `AttachProductsToTag`, which fires `ProductsSearchFieldsChanged` so product search documents are rebuilt; stale when the name or slug was taken or the tag deleted; non-sellable products dropped |
 
-Admins approve or reject in «پیشنهادهای برچسب» (`/admin/tag-proposals`, `Approve:TagProposal`). Tags are never
+Admins approve or reject in «پیشنهادها» (`/admin/marketing/suggestions`, `Approve:TagProposal`). Tags are never
 renamed, untagged, reordered or deleted through the server, and their icon is set in the admin.
 
 Error code added: `already_tagged`.
@@ -89,7 +91,7 @@ category, subcategory and tag indexes by `SyncSearchSynonyms` → `ApplySearchSy
 Phrases are compared by `StageSynonymProposals::searchKey()` (`SearchText::normalize`, spaces dropped), the form the
 search already matches. Error codes added: `already_equal` (two phrases the search reads as one). Also used:
 `validation_failed` (empty group, direction differs from the existing group), `length_out_of_range`, `ymyl_claim`,
-`duplicate_value`, `no_change`, `pending_exists`, `not_found`. Admins approve in «پیشنهادهای مترادف» with
+`duplicate_value`, `no_change`, `pending_exists`, `not_found`. Admins approve in «پیشنهادها» with
 `Approve:SynonymProposal`.
 
 ## Google Analytics 4 tools (phase 3, user request 2026-12-10)

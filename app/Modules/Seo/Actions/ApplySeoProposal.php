@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /**
- * Makes a pending SEO proposal live (hutana-seo-mcp): an admin approving it in «پیشنهادهای سئو», or, with no admin,
+ * Makes a pending SEO proposal live (hutana-seo-mcp): an admin approving it in «پیشنهادها», or, with no admin,
  * the user having confirmed it in chat (seo_apply_proposals). The one field is written to the live record and the
  * change is logged with how it was approved. Only that column is saved; the full update Actions are not used, as they
  * rewrite every field of the record. If the live value changed since the proposal was made, nothing is written and

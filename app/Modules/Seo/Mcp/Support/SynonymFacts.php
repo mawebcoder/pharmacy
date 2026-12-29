@@ -41,7 +41,7 @@ final class SynonymFacts
             'is_one_way' => $proposal->isOneWay(),
             'normalized' => array_map(SearchText::normalize(...), [$proposal->getTerm(), ...$proposal->getSynonyms()]),
             'rationale' => $proposal->getRationale(),
-            'status' => $proposal->getStatus()->value,
+            'status' => $proposal->getStatus()->apiName(),
             'review_note' => $proposal->getReviewNote(),
             'created_at' => $proposal->getCreatedAt()?->toIso8601String(),
         ];

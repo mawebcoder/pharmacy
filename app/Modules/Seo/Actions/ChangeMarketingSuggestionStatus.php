@@ -49,6 +49,10 @@ final readonly class ChangeMarketingSuggestionStatus
             foreach ($suggestionIds as $id) {
                 $suggestion = $suggestions->get($id) ?? throw MarketingRecordRefused::notFound('suggestion', $id);
 
+                if ($suggestion->isStagedChange()) {
+                    throw MarketingRecordRefused::stagedChange($id);
+                }
+
                 if ($suggestion->getStatus() !== $next && ! $suggestion->getStatus()->canBecome($next)) {
                     throw MarketingRecordRefused::invalidTransition($id, $suggestion->getStatus()->value, $next->value);
                 }
