@@ -48,9 +48,14 @@ final class SeoChange extends Model
 
     protected $guarded = [self::COLUMN_ID];
 
-    public function getSeoProposalId(): int
+    /**
+     * Null once the suggestion row it came from was deleted in «پیشنهادها».
+     */
+    public function getSeoProposalId(): ?int
     {
-        return (int) $this->getAttribute(self::COLUMN_SEO_PROPOSAL_ID);
+        $id = $this->getAttribute(self::COLUMN_SEO_PROPOSAL_ID);
+
+        return $id === null ? null : (int) $id;
     }
 
     public function getField(): string
