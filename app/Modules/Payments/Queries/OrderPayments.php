@@ -15,9 +15,17 @@ final readonly class OrderPayments
 {
     public function lastFailureReason(int $orderId): ?string
     {
-        $last = Payment::query()->where(Payment::COLUMN_ORDER_ID, $orderId)->where(Payment::COLUMN_KIND, '!=', PaymentKind::Refund)->latest(Payment::COLUMN_ID)->first();
+        $last = $this->lastAttempt($orderId);
 
         return $last instanceof Payment && $last->getStatus() === PaymentAttemptStatus::Failed ? $last->getFailureReason() : null;
+    }
+
+    /**
+     * The order's latest attempt at the gateway (never a refund), or null when no payment link was opened for it.
+     */
+    public function lastAttempt(int $orderId): ?Payment
+    {
+        return Payment::query()->where(Payment::COLUMN_ORDER_ID, $orderId)->where(Payment::COLUMN_KIND, '!=', PaymentKind::Refund)->latest(Payment::COLUMN_ID)->first();
     }
 
     /**

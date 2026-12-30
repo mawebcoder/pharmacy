@@ -11,6 +11,10 @@ use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Checkout\Livewire\PaymentResult;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Payments\Enums\PaymentAttemptStatus;
+use App\Modules\Payments\Enums\PaymentKind;
+use App\Modules\Payments\Gateways\Zibal\ZibalStatus;
+use App\Modules\Payments\Models\Payment;
 
 use function Pest\Livewire\livewire;
 
@@ -119,5 +123,48 @@ it('sends purchase once per paid order, never for an unpaid one, and never with 
                 && ! array_key_exists('customer_id', $data['params']);
         });
     livewire(PaymentResult::class, ['order' => $paid->getId()])->assertNotDispatched('analytics');
-    livewire(PaymentResult::class, ['order' => $unpaid->getId()])->assertNotDispatched('analytics');
+    livewire(PaymentResult::class, ['order' => $unpaid->getId()])
+        ->assertNotDispatched('analytics', fn (string $event, array $data): bool => $data['name'] === 'purchase');
+});
+
+/**
+ * A finished attempt of the order at the gateway.
+ */
+function gatewayAttempt(Order $order, PaymentAttemptStatus $status, ?string $failureReason = null): Payment
+{
+    $payment = (new Payment)->setOrderId($order->getId())->setKind(PaymentKind::Order)->setGateway('zibal')
+        ->setAmount($order->getTotal())->setAuthority('A'.$order->getId().fake()->unique()->numberBetween(1, 9999))
+        ->setUrl('https://gateway.test/pay')->setStatus($status)->setExpiresAt($order->getExpiresAt());
+    $payment->setFailureReason($failureReason)->save();
+
+    return $payment;
+}
+
+it('sends payment_failed with why the order was not paid, once per attempt and never with the customer', function (): void {
+    $customer = Customer::factory()->create();
+    $this->actingAs($customer, 'customer');
+    $order = Order::factory()->create([Order::COLUMN_CUSTOMER_ID => $customer->getId(), Order::COLUMN_TOTAL => 2_500_000]);
+    $failedWith = fn (string $reason): Closure => function (string $event, array $data) use ($order, $customer, $reason): bool {
+        $payload = (string) json_encode($data);
+
+        return $data['name'] === 'payment_failed'
+            && $data['params'] === ['transaction_id' => (string) $order->getNumber(), 'currency' => 'USD', 'value' => 250_000, 'payment_type' => $data['params']['payment_type'], 'reason' => $reason]
+            && ! str_contains($payload, $customer->getMobile());
+    };
+
+    livewire(PaymentResult::class, ['order' => $order->getId()])->assertDispatched('analytics', $failedWith('gateway_unreachable'));
+
+    gatewayAttempt($order, PaymentAttemptStatus::Failed, ZibalStatus::CancelledByPayer->message());
+    livewire(PaymentResult::class, ['order' => $order->getId()])->assertDispatched('analytics', $failedWith('cancelled'));
+    livewire(PaymentResult::class, ['order' => $order->getId()])->assertNotDispatched('analytics');
+
+    gatewayAttempt($order, PaymentAttemptStatus::Failed, ZibalStatus::InsufficientBalance->message());
+    livewire(PaymentResult::class, ['order' => $order->getId()])->assertDispatched('analytics', $failedWith('declined'));
+
+    gatewayAttempt($order, PaymentAttemptStatus::Pending);
+    livewire(PaymentResult::class, ['order' => $order->getId()])->assertNotDispatched('analytics');
+
+    $expired = Order::factory()->expired()->create([Order::COLUMN_CUSTOMER_ID => $customer->getId(), Order::COLUMN_TOTAL => 2_500_000]);
+    livewire(PaymentResult::class, ['order' => $expired->getId()])
+        ->assertDispatched('analytics', fn (string $event, array $data): bool => $data['name'] === 'payment_failed' && $data['params']['reason'] === 'expired');
 });
