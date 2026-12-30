@@ -15,6 +15,15 @@ it('prepares text for search the same way for products and queries', function (s
     'stopwords removed' => ['شامپو برای مو چرب', 'شامپو مو چرب'],
 ]);
 
+it('tells a URL template\'s placeholder from a real search', function (string $query, bool $isPlaceholder): void {
+    expect(SearchText::isPlaceholder($query))->toBe($isPlaceholder);
+})->with([
+    'the SearchAction placeholder' => ['{search_term_string}', true],
+    'with spaces around' => [' {q} ', true],
+    'a search with braces inside' => ['کرم {جدید}', false],
+    'a plain search' => ['ویتامین', false],
+]);
+
 it('indexes joined forms of neighbouring words', function (): void {
     expect(SearchText::forIndex('کرم ضد آفتاب'))->toBe('کرم ضد افتاب کرمضد ضدافتاب');
 });

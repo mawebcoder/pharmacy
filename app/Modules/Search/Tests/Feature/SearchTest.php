@@ -82,6 +82,16 @@ it('logs searches without results and suggests other ways', function (): void {
     expect(SearchLog::query()->sole()->getResultsCount())->toBe(0);
 });
 
+it('treats the structured data\'s search template opened by bots as an empty search and does not log it', function (): void {
+    $this->get('/search?q={search_term_string}')
+        ->assertOk()
+        ->assertDontSee('«{search_term_string}»', false);
+
+    $this->get('/search?q=ویتامین')->assertOk();
+
+    expect(SearchLog::query()->sole()->getNormalizedQuery())->toBe('ویتامین');
+});
+
 it('records the product opened from the results', function (): void {
     $this->get('/search?q=ویتامین');
     $log = SearchLog::query()->sole();

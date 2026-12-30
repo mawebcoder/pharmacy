@@ -40,6 +40,10 @@ final class SearchPage extends Component
     {
         $this->q = mb_substr(trim($this->q), 0, 120);
 
+        if (SearchText::isPlaceholder($this->q)) {
+            $this->q = '';
+        }
+
         if (SearchText::normalize($this->q) === '') {
             return;
         }
