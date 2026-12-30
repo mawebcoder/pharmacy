@@ -30,6 +30,7 @@ final class AnalyticsSiteEvents
         'apply_coupon' => ['label' => 'ثبت کوپن', 'stage' => 'checkout', 'fires' => 'پذیرفته شدن یک کد تخفیف در تسویه.', 'ecommerce' => false],
         'add_shipping_info' => ['label' => 'انتخاب نشانی و ارسال', 'stage' => 'checkout', 'fires' => 'تکمیل مرحلهٔ نشانی و روش ارسال.', 'ecommerce' => true],
         'add_payment_info' => ['label' => 'رفتن به پرداخت', 'stage' => 'checkout', 'fires' => 'ثبت سفارش و رفتن به درگاه.', 'ecommerce' => true],
+        'payment_failed' => ['label' => 'پرداخت ناموفق', 'stage' => 'checkout', 'fires' => 'بازگشت از درگاه بدون پرداخت (لغو، رد بانک، وصل‌نشدن به درگاه) یا سفارش منقضی، یک بار برای هر تلاش پرداخت.', 'ecommerce' => false],
         'purchase' => ['label' => 'خرید', 'stage' => 'purchase', 'fires' => 'بازگشت از درگاه با سفارش پرداخت‌شده، یک بار برای هر سفارش.', 'ecommerce' => true],
         'login' => ['label' => 'ورود', 'stage' => 'account', 'fires' => 'ورود مشتری با کد پیامکی.', 'ecommerce' => false],
         'sign_up' => ['label' => 'ثبت‌نام', 'stage' => 'account', 'fires' => 'نخستین ورود مشتری تازه.', 'ecommerce' => false],

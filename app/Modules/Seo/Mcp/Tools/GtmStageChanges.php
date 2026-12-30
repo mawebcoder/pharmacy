@@ -33,7 +33,6 @@ final class GtmStageChanges extends SeoTool
             'items.*.kind' => ['required', 'string', Rule::enum(GtmChangeKind::class)],
             'items.*.name' => ['required', 'string', 'max:200'],
             'items.*.resource' => ['required', 'array'],
-            'items.*.resource.type' => ['required', 'string', 'max:40'],
             'items.*.firing_triggers' => ['sometimes', 'array', 'max:10'],
             'items.*.firing_triggers.*' => ['string', 'max:200'],
             'items.*.reason' => ['required', 'string', 'max:2000'],
