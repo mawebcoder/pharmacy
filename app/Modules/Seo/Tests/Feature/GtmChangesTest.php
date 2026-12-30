@@ -82,6 +82,19 @@ it('stages a run\'s changes without calling Google, and refuses Custom HTML, unk
     Http::assertNothingSent();
 });
 
+it('stores the whole resource body, with the tag\'s parameter and the trigger\'s customEventFilter', function (): void {
+    Http::fake();
+    $run = MarketingAnalysis::factory()->forSkill(MarketingSkill::TagManager)->create();
+    $items = gtmChangeSet($run->getId())['items'];
+
+    HutanaSeoServer::tool(GtmStageChanges::class, [...gtmChangeSet($run->getId()), 'items' => [...$items, ['kind' => 'variable', 'name' => 'DLV - coupon', 'resource' => ['parameter' => [['type' => 'template', 'key' => 'name', 'value' => 'coupon']]], 'reason' => 'کد کوپن.', 'preview_check' => 'مقدار داشته باشد.']]])->assertHasErrors(['gtm_change_refused']);
+    HutanaSeoServer::tool(GtmStageChanges::class, gtmChangeSet($run->getId()))->assertOk();
+
+    $resources = GtmChangeProposal::query()->get()->mapWithKeys(fn (GtmChangeProposal $proposal): array => [$proposal->getName() => $proposal->getResource()])->all();
+    expect($resources['GA4 - Event - ecommerce'])->toEqual($items[0]['resource'])
+        ->and($resources['CE - ecommerce events'])->toEqual($items[1]['resource']);
+});
+
 it('applies only with the user\'s yes, triggers before tags with their GTM ids, and logs it', function (): void {
     connectTagManager();
     $run = MarketingAnalysis::factory()->forSkill(MarketingSkill::TagManager)->create();
@@ -103,7 +116,8 @@ it('applies only with the user\'s yes, triggers before tags with their GTM ids, 
 
     $urls = collect(Http::recorded())->map(fn (array $pair): string => $pair[0]->method().' '.$pair[0]->url())->filter(fn (string $call): bool => str_starts_with($call, 'POST https://tagmanager'))->values()->all();
     expect($urls)->toBe(['POST '.GTM_WORKSPACE.'/built_in_variables?type=event', 'POST '.GTM_WORKSPACE.'/triggers', 'POST '.GTM_WORKSPACE.'/tags']);
-    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST' && $request->url() === GTM_WORKSPACE.'/tags' && $request['firingTriggerId'] === ['7'] && $request['name'] === 'GA4 - Event - ecommerce');
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST' && $request->url() === GTM_WORKSPACE.'/tags' && $request['firingTriggerId'] === ['7'] && $request['name'] === 'GA4 - Event - ecommerce' && $request['parameter'] == [['type' => 'template', 'key' => 'eventName', 'value' => '{{Event}}']]);
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST' && $request->url() === GTM_WORKSPACE.'/triggers' && $request['customEventFilter'][0]['type'] === 'matchRegex');
     expect(GtmChangeProposal::query()->where(GtmChangeProposal::COLUMN_STATUS, MarketingSuggestionStatus::Applied)->count())->toBe(3)
         ->and(GtmChangeProposalChange::query()->where(GtmChangeProposalChange::COLUMN_USER_CONFIRMED, true)->count())->toBe(6);
 });
