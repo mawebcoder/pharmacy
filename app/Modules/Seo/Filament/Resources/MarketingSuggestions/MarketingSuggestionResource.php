@@ -19,6 +19,7 @@ use App\Modules\Seo\Filament\Resources\MarketingSuggestions\Pages\ManageMarketin
 use App\Modules\Seo\Filament\SearchConsolePage;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
+use App\Modules\Seo\Models\SeoChange;
 use App\Modules\Seo\Models\SeoProposal;
 use App\Modules\Shared\Filament\Tables\IdColumn;
 use App\Modules\Shared\Support\AdminNavigation;
@@ -47,7 +48,8 @@ use UnitEnum;
  * 2026-12-12), and linked to the run and findings it comes from. The user gives the #id to the fixing skill. Statuses are bookkeeping: an admin with Approve:MarketingSuggestion approves or
  * dismisses a suggestion, makes the change itself in the panel, then marks it applied (ChangeMarketingSuggestionStatus,
  * logged). An admin with Delete:MarketingSuggestion deletes a suggestion for good, one at a time after a
- * confirmation, with its status history (owner, 2026-12-22). Nothing here changes the site, except staged changes:
+ * confirmation, with its status history (owner, 2026-12-22); a staged change too, unless the SEO change log points at
+ * it (an applied SEO field change keeps its row for the log and seo_revert_change; owner, 2026-12-30). Nothing here changes the site, except staged changes:
  * since the merge (owner, 2026-12-29) the SEO field changes, search synonyms, tags and product category moves the agent
  * staged are rows here too («نوع»), and an admin with that kind's permission applies them («اعمال», the same action
  * as the user's yes in chat, with its stale check and change log) or rejects them («رد»).
@@ -193,7 +195,7 @@ final class MarketingSuggestionResource extends Resource
                 self::statusAction(MarketingSuggestionStatus::Applied, 'اجراشده', Heroicon::OutlinedCheckBadge, 'success'),
                 self::statusAction(MarketingSuggestionStatus::Dismissed, 'کنار گذاشتن', Heroicon::OutlinedXMark, 'danger'),
                 DeleteAction::make()
-                    ->visible(fn (MarketingSuggestion $record): bool => ! $record->isStagedChange())
+                    ->visible(fn (MarketingSuggestion $record): bool => ! self::isLogged($record))
                     ->label('حذف')
                     ->modalHeading('حذف پیشنهاد')
                     ->modalDescription('این پیشنهاد و تاریخچهٔ وضعیتش برای همیشه حذف شود؟')
@@ -362,6 +364,15 @@ final class MarketingSuggestionResource extends Resource
     private static function isPendingChange(MarketingSuggestion $record): bool
     {
         return $record->isStagedChange() && $record->getStatus() === MarketingSuggestionStatus::Proposed;
+    }
+
+    /**
+     * Whether an applied SEO field change in seo_change_log points at this row, which then cannot be deleted.
+     */
+    private static function isLogged(MarketingSuggestion $record): bool
+    {
+        return $record->getChangeKind() === StagedChangeKind::SeoField
+            && SeoChange::query()->where(SeoChange::COLUMN_SEO_PROPOSAL_ID, $record->getId())->exists();
     }
 
     private static function needsReviewNote(MarketingSuggestion $record): bool

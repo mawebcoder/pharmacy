@@ -47,6 +47,9 @@ use App\Modules\Seo\Mcp\Tools\MarketingUpdateSuggestionStatus;
 use App\Modules\Seo\Models\MarketingAnalysis;
 use App\Modules\Seo\Models\MarketingSuggestion;
 use App\Modules\Seo\Models\MarketingSuggestionEvent;
+use App\Modules\Seo\Models\SeoChange;
+use App\Modules\Seo\Models\SeoProposal;
+use App\Modules\Seo\Models\TagProposal;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Permission;
@@ -430,6 +433,31 @@ describe('panel', function (): void {
 
         expect(MarketingSuggestion::query()->pluck(MarketingSuggestion::COLUMN_ID)->all())->toBe([$kept->getId()])
             ->and(MarketingSuggestionEvent::query()->count())->toBe(0);
+    });
+
+    it('deletes a staged change, but not an SEO field change the change log points at', function (): void {
+        $tag = TagProposal::factory()->create();
+        $pending = SeoProposal::factory()->create();
+        $logged = SeoProposal::factory()->create();
+        SeoChange::query()->create([
+            SeoChange::COLUMN_SEO_PROPOSAL_ID => $logged->getId(),
+            SeoChange::COLUMN_ENTITY_TYPE => $logged->getEntityType()->value,
+            SeoChange::COLUMN_ENTITY_ID => $logged->getEntityId(),
+            SeoChange::COLUMN_FIELD => $logged->getField(),
+            SeoChange::COLUMN_URL => $logged->getUrl(),
+            SeoChange::COLUMN_BEFORE => $logged->getBefore(),
+            SeoChange::COLUMN_AFTER => $logged->getAfter(),
+            SeoChange::COLUMN_PROPOSED_BY => $logged->getProposedBy(),
+            SeoChange::COLUMN_APPROVED_VIA => SeoChange::VIA_CHAT,
+        ]);
+
+        livewire(ManageMarketingSuggestions::class)
+            ->callTableAction('delete', MarketingSuggestion::query()->find($tag->getId()))
+            ->callTableAction('delete', MarketingSuggestion::query()->find($pending->getId()))
+            ->assertHasNoTableActionErrors()
+            ->assertTableActionHidden('delete', MarketingSuggestion::query()->find($logged->getId()));
+
+        expect(MarketingSuggestion::query()->pluck(MarketingSuggestion::COLUMN_ID)->all())->toBe([$logged->getId()]);
     });
 
     it('hides deleting from admins without Delete:MarketingSuggestion', function (): void {
