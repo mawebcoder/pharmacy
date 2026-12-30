@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Catalog\Actions\DeleteAttribute;
 use App\Modules\Catalog\Actions\DeleteAttributeValue;
+use App\Modules\Catalog\Actions\MergeAttributeValue;
 use App\Modules\Catalog\Actions\SaveAttribute;
 use App\Modules\Catalog\Actions\SaveAttributeValue;
 use App\Modules\Catalog\Actions\UpdateProduct;
@@ -11,11 +12,13 @@ use App\Modules\Catalog\Data\ProductData;
 use App\Modules\Catalog\Database\Seeders\DemoProductAttributesSeeder;
 use App\Modules\Catalog\Database\Seeders\StandardAttributesSeeder;
 use App\Modules\Catalog\Enums\AttributeType;
+use App\Modules\Catalog\Events\ProductsSearchFieldsChanged;
 use App\Modules\Catalog\Exceptions\AttributeChangeRefused;
 use App\Modules\Catalog\Models\Attribute;
 use App\Modules\Catalog\Models\AttributeValue;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\Tag;
+use Illuminate\Support\Facades\Event;
 
 function productInput(Product $product, array $overrides = []): ProductData
 {
@@ -111,6 +114,36 @@ describe('values', function (): void {
 
         expect(fn () => app(SaveAttribute::class)($attribute->getNameFa(), $attribute->getCode(), AttributeType::Select, true, null, $attribute))
             ->toThrow(AttributeChangeRefused::class);
+    });
+
+    it('merges a value into another, moving its products (deleted ones too) and reindexing them', function (): void {
+        Event::fake([ProductsSearchFieldsChanged::class]);
+        $attribute = Attribute::factory()->multiple()->create();
+        [$hydrating, $moisturising] = AttributeValue::factory()->count(2)->for($attribute)->create();
+        $onlyMoisturising = Product::factory()->create();
+        $both = Product::factory()->create();
+        $deleted = Product::factory()->create();
+        $onlyMoisturising->attributeValues()->attach($moisturising);
+        $both->attributeValues()->attach([$hydrating->getId(), $moisturising->getId()]);
+        $deleted->attributeValues()->attach($moisturising);
+        $deleted->delete();
+
+        $moved = app(MergeAttributeValue::class)($moisturising, $hydrating);
+
+        expect($moved)->toBe(3)
+            ->and($moisturising->fresh())->toBeNull()
+            ->and($hydrating->products()->withTrashed()->pluck('products.id')->sort()->values()->all())
+            ->toBe([$onlyMoisturising->getId(), $both->getId(), $deleted->getId()]);
+        Event::assertDispatched(ProductsSearchFieldsChanged::class, fn (ProductsSearchFieldsChanged $event): bool => collect($event->productIds)->sort()->values()->all() === [$onlyMoisturising->getId(), $both->getId(), $deleted->getId()]);
+    });
+
+    it('refuses to merge a value into itself or into another attribute', function (): void {
+        $value = AttributeValue::factory()->create();
+        $otherAttributeValue = AttributeValue::factory()->create();
+
+        expect(fn () => app(MergeAttributeValue::class)($value, $value))->toThrow(AttributeChangeRefused::class)
+            ->and(fn () => app(MergeAttributeValue::class)($value, $otherAttributeValue))->toThrow(AttributeChangeRefused::class)
+            ->and($value->fresh())->not->toBeNull();
     });
 });
 

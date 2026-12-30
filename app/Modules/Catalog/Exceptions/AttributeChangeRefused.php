@@ -41,4 +41,14 @@ final class AttributeChangeRefused extends RuntimeException
     {
         return new self("مقدار «{$value}» در این ویژگی وجود دارد.");
     }
+
+    public static function mergeIntoItself(string $value): self
+    {
+        return new self("مقدار «{$value}» را نمی‌توان در خودش ادغام کرد.");
+    }
+
+    public static function mergeAcrossAttributes(): self
+    {
+        return new self('فقط مقدارهای یک ویژگی را می‌توان در هم ادغام کرد.');
+    }
 }

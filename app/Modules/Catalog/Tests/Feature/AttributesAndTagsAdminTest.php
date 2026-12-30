@@ -47,6 +47,21 @@ describe('as a content editor', function (): void {
         expect($attribute->values()->pluck(AttributeValue::COLUMN_VALUE_FA)->all())->toBe(['پرتقال']);
     });
 
+    it('merges a value into another from the values list', function (): void {
+        $attribute = Attribute::factory()->multiple()->create();
+        [$hydrating, $moisturising] = AttributeValue::factory()->count(2)->for($attribute)->create();
+        $product = Product::factory()->create();
+        $product->attributeValues()->attach($moisturising);
+
+        livewire(ValuesRelationManager::class, ['ownerRecord' => $attribute, 'pageClass' => EditAttribute::class])
+            ->callAction(TestAction::make('merge')->table($moisturising), ['target' => $hydrating->getId()])
+            ->assertHasNoFormErrors()
+            ->assertNotified();
+
+        expect($moisturising->fresh())->toBeNull()
+            ->and($product->attributeValues()->pluck('attribute_values.id')->all())->toBe([$hydrating->getId()]);
+    });
+
     it('rejects an attribute code that is not a lowercase Latin name', function (): void {
         livewire(CreateAttribute::class)
             ->fillForm([Attribute::COLUMN_NAME_FA => 'طعم', Attribute::COLUMN_CODE => 'طعم', Attribute::COLUMN_TYPE => 'select'])
