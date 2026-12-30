@@ -70,6 +70,16 @@ final class SearchText
     ];
 
     /**
+     * Whether a query is only a URL template's placeholder, such as «{search_term_string}» from the WebSite
+     * SearchAction, which bots open as is (marketing suggestion #83): no shopper's search, so it is never searched,
+     * shown or logged.
+     */
+    public static function isPlaceholder(string $query): bool
+    {
+        return preg_match('/^\{[^{}]*\}$/u', trim($query)) === 1;
+    }
+
+    /**
      * The searchable form of a text: "ويتامين D3 ۱۰۰۰ واحد" → "ویتامین d 3 1000 iu".
      */
     public static function normalize(string $text): string

@@ -41,6 +41,7 @@
         {{-- One search bar per page (owner, 2026-11-15): on /search the header's box holds the query. --}}
         @php
             $searchQuery = request()->routeIs('search') ? (string) request()->query('q', '') : '';
+            $searchQuery = \App\Modules\Shared\Support\SearchText::isPlaceholder($searchQuery) ? '' : $searchQuery;
         @endphp
         <livewire:search::instant-search :value="$searchQuery" class="hidden flex-1 md:block xl:max-w-xl" />
 

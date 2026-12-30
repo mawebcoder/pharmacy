@@ -435,7 +435,7 @@ describe('panel', function (): void {
             ->and(MarketingSuggestionEvent::query()->count())->toBe(0);
     });
 
-    it('deletes a staged change, but not an SEO field change the change log points at', function (): void {
+    it('deletes a staged change, and an applied SEO field change keeps its logged change', function (): void {
         $tag = TagProposal::factory()->create();
         $pending = SeoProposal::factory()->create();
         $logged = SeoProposal::factory()->create();
@@ -454,10 +454,11 @@ describe('panel', function (): void {
         livewire(ManageMarketingSuggestions::class)
             ->callTableAction('delete', MarketingSuggestion::query()->find($tag->getId()))
             ->callTableAction('delete', MarketingSuggestion::query()->find($pending->getId()))
-            ->assertHasNoTableActionErrors()
-            ->assertTableActionHidden('delete', MarketingSuggestion::query()->find($logged->getId()));
+            ->callTableAction('delete', MarketingSuggestion::query()->find($logged->getId()))
+            ->assertHasNoTableActionErrors();
 
-        expect(MarketingSuggestion::query()->pluck(MarketingSuggestion::COLUMN_ID)->all())->toBe([$logged->getId()]);
+        expect(MarketingSuggestion::query()->count())->toBe(0)
+            ->and(SeoChange::query()->sole()->getSeoProposalId())->toBeNull();
     });
 
     it('hides deleting from admins without Delete:MarketingSuggestion', function (): void {
