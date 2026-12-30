@@ -10,6 +10,7 @@ use App\Modules\Orders\Events\OrderPaid;
 use App\Modules\Orders\Jobs\CheckOrderReturns;
 use App\Modules\Orders\Jobs\ExpirePendingOrders;
 use App\Modules\Orders\Jobs\MarkDeliveredOrders;
+use App\Modules\Orders\Jobs\RemindUnpaidOrders;
 use App\Modules\Orders\Listeners\MarkOrderPaid;
 use App\Modules\Orders\Listeners\NotifyStaffOfPaidOrder;
 use App\Modules\Orders\Listeners\OpenCancelledOrderRefund;
@@ -49,6 +50,8 @@ final class OrdersServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             // Unpaid orders past their payment window (S23).
             $schedule->job(new ExpirePendingOrders)->everyMinute()->onOneServer();
+            // Their payment link by SMS while they can still pay (owner, 2026-12-29).
+            $schedule->job(new RemindUnpaidOrders)->everyMinute()->onOneServer();
             // Orders Tipax has delivered become «تحویل شد» (S37, owner 2026-11-19): every night at 00:00 Tehran time.
             $schedule->job(new MarkDeliveredOrders)->dailyAt('00:00')->timezone((string) config('app.display_timezone'))->onOneServer();
             // Returns Tipax is collecting move to «جمع‌آوری شد» / «تحویل انبار» (S27, owner 2026-11-19), with the delivery check.

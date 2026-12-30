@@ -85,6 +85,11 @@ final class Order extends Model implements HasActivityLogLabel
 
     public const string COLUMN_EXPIRES_AT = 'expires_at';
 
+    /**
+     * When the unpaid order's payment reminder SMS went out (owner, 2026-12-29); null until then.
+     */
+    public const string COLUMN_PAYMENT_REMINDED_AT = 'payment_reminded_at';
+
     public const string COLUMN_DIFFERENCE_DUE = 'difference_due';
 
     public const string COLUMN_DIFFERENCE_DUE_UNTIL = 'difference_due_until';
@@ -566,6 +571,16 @@ final class Order extends Model implements HasActivityLogLabel
         return $this->setAttribute(self::COLUMN_PAID_AT, $value);
     }
 
+    public function getPaymentRemindedAt(): ?Carbon
+    {
+        return $this->getAttribute(self::COLUMN_PAYMENT_REMINDED_AT);
+    }
+
+    public function setPaymentRemindedAt(?Carbon $value): static
+    {
+        return $this->setAttribute(self::COLUMN_PAYMENT_REMINDED_AT, $value);
+    }
+
     public function getSeenAt(): ?Carbon
     {
         return $this->getAttribute(self::COLUMN_SEEN_AT);
@@ -768,6 +783,7 @@ final class Order extends Model implements HasActivityLogLabel
             self::COLUMN_TOTAL => 'integer',
             self::COLUMN_PLACED_AT => 'datetime',
             self::COLUMN_EXPIRES_AT => 'datetime',
+            self::COLUMN_PAYMENT_REMINDED_AT => 'datetime',
             self::COLUMN_PAID_AT => 'datetime',
             self::COLUMN_SEEN_AT => 'datetime',
             self::COLUMN_CANCELLED_AT => 'datetime',

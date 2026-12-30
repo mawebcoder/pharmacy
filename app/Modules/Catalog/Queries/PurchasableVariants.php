@@ -30,7 +30,7 @@ final readonly class PurchasableVariants
         $variants = ProductVariant::query()
             ->withTrashed()
             ->whereKey($variantIds)
-            ->with(['product' => fn ($products) => $products->withTrashed()->with(['brand', 'media', 'variants'])])
+            ->with(['product' => fn ($products) => $products->withTrashed()->with(['brand', 'primaryCategory', 'primarySubcategory', 'media', 'variants'])])
             ->get();
         $storeLimit = $this->settings->maxQuantityPerOrder();
         $found = [];
@@ -60,6 +60,8 @@ final readonly class PurchasableVariants
                 productType: $product->getProductType()->value,
                 requiresPrescription: $product->requiresPrescription(),
                 flashDealId: $variant->getFlashDealId(),
+                categoryName: $product->getPrimaryCategory()?->getNameFa(),
+                subcategoryName: $product->getPrimarySubcategory()?->getNameFa(),
             );
         }
 

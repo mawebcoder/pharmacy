@@ -28,6 +28,20 @@ final readonly class OrderPayments
         return Payment::query()->where(Payment::COLUMN_ORDER_ID, $orderId)->where(Payment::COLUMN_KIND, '!=', PaymentKind::Refund)->exists();
     }
 
+    /**
+     * Whether the customer is taken to be on the bank's page (owner, 2026-12-29): they opened a payment link for the
+     * order within the last minutes and have not come back from the gateway (its attempt is still pending).
+     */
+    public function isAtGateway(int $orderId, int $withinMinutes): bool
+    {
+        return Payment::query()
+            ->open()
+            ->where(Payment::COLUMN_ORDER_ID, $orderId)
+            ->where(Payment::COLUMN_KIND, '!=', PaymentKind::Refund)
+            ->where(Payment::COLUMN_CREATED_AT, '>', now()->subMinutes($withinMinutes))
+            ->exists();
+    }
+
     public function paidReference(int $orderId): ?string
     {
         return Payment::query()

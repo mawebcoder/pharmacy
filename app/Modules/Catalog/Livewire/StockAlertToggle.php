@@ -91,7 +91,7 @@ final class StockAlertToggle extends Component
      */
     private function analyticsItem(int $productId): ?array
     {
-        $product = Product::query()->active()->with(['brand', 'variants'])->find($productId);
+        $product = Product::query()->active()->with(['brand', 'primaryCategory', 'primarySubcategory', 'variants'])->find($productId);
 
         return $product instanceof Product ? AnalyticsItems::fromProduct($product) : null;
     }
