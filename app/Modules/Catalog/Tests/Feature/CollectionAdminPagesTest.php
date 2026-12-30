@@ -2,15 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Modules\Catalog\Actions\AddProductsToCollection;
 use App\Modules\Catalog\Database\Seeders\PopularCollectionSeeder;
 use App\Modules\Catalog\Enums\CollectionKind;
 use App\Modules\Catalog\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Modules\Catalog\Filament\Resources\Collections\Pages\EditCollection;
+use App\Modules\Catalog\Filament\Resources\Collections\Pages\ListCollections;
 use App\Modules\Catalog\Filament\Resources\Collections\RelationManagers\CollectionProductsRelationManager;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductCollection;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Catalog\Queries\AdminOptions;
+use App\Modules\Content\Enums\HomeWidgetType;
+use App\Modules\Content\Models\HomeWidget;
 use App\Modules\Identity\Database\Seeders\RolesSeeder;
 use App\Modules\Identity\Enums\AdminRole;
 use App\Modules\Identity\Models\AdminUser;
@@ -132,6 +136,26 @@ describe('as a content editor', function (): void {
         expect($collection->getKind())->toBe(CollectionKind::Evergreen)
             ->and($collection->isNoindex())->toBeTrue()
             ->and($collection->getRedirectTo())->toBeNull();
+    });
+
+    it('tells whether the home page shows each collection\'s rail', function (): void {
+        $shown = ProductCollection::factory()->create();
+        $product = Product::factory()->active()->create();
+        ProductVariant::factory()->for($product)->create();
+        app(AddProductsToCollection::class)($shown, [$product->getId()]);
+        $empty = ProductCollection::factory()->create();
+        $paused = ProductCollection::factory()->create();
+        $none = ProductCollection::factory()->create();
+        HomeWidget::factory()->ofType(HomeWidgetType::Collection, ['collection_id' => $shown->getId()])->create([HomeWidget::COLUMN_IS_ACTIVE => false]);
+        HomeWidget::factory()->ofType(HomeWidgetType::Collection, ['collection_id' => $shown->getId()])->create();
+        HomeWidget::factory()->ofType(HomeWidgetType::Collection, ['collection_id' => $empty->getId()])->create();
+        HomeWidget::factory()->ofType(HomeWidgetType::Collection, ['collection_id' => $paused->getId()])->create([HomeWidget::COLUMN_IS_ACTIVE => false]);
+
+        livewire(ListCollections::class)
+            ->assertTableColumnStateSet('home_page', 'نمایش داده می‌شود', $shown)
+            ->assertTableColumnStateSet('home_page', 'کالکشن محصول موجودی ندارد', $empty)
+            ->assertTableColumnStateSet('home_page', 'غیرفعال', $paused)
+            ->assertTableColumnStateSet('home_page', null, $none);
     });
 
     it('cannot delete «محصولات محبوب»', function (): void {

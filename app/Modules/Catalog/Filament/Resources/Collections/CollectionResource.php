@@ -15,6 +15,8 @@ use App\Modules\Catalog\Filament\Resources\Collections\Pages\ListCollections;
 use App\Modules\Catalog\Filament\Resources\Collections\RelationManagers\CollectionProductsRelationManager;
 use App\Modules\Catalog\Http\Requests\StoreCollectionRequest;
 use App\Modules\Catalog\Models\ProductCollection;
+use App\Modules\Content\Models\HomeWidget;
+use App\Modules\Content\Queries\HomeWidgetItems;
 use App\Modules\Media\Filament\Forms\ImageUpload;
 use App\Modules\Media\Filament\Tables\ImageThumbnail;
 use App\Modules\Shared\Filament\Tables\IdColumn;
@@ -68,6 +70,11 @@ final class CollectionResource extends Resource
     protected static ?string $pluralModelLabel = 'کالکشن‌ها';
 
     protected static ?string $recordTitleAttribute = ProductCollection::COLUMN_NAME_FA;
+
+    /**
+     * The «صفحه اصلی» column text of a collection whose rail the home page shows.
+     */
+    private const string SHOWN_ON_HOME_PAGE = 'نمایش داده می‌شود';
 
     public static function form(Schema $schema): Schema
     {
@@ -201,6 +208,23 @@ final class CollectionResource extends Resource
                         CollectionData::fromArray([...$record->attributesToArray(), ProductCollection::COLUMN_IS_ACTIVE => $state]),
                         $record,
                     )->isActive()),
+                TextColumn::make('home_page')
+                    ->label('صفحه اصلی')
+                    ->badge()
+                    ->placeholder('—')
+                    ->state(function (ProductCollection $record): ?string {
+                        $rail = self::homeRails()[$record->getId()] ?? null;
+
+                        return $rail === null ? null : ($rail['hidden_reason'] ?? self::SHOWN_ON_HOME_PAGE);
+                    })
+                    ->color(fn (string $state, ProductCollection $record): string => match (true) {
+                        $state === self::SHOWN_ON_HOME_PAGE => 'success',
+                        self::homeRails()[$record->getId()]['widget']->isLive() => 'warning',
+                        default => 'gray',
+                    })
+                    ->tooltip(fn (ProductCollection $record): string => isset(self::homeRails()[$record->getId()])
+                        ? 'ردیف محصولات این کالکشن در «چیدمان صفحه اصلی»'
+                        : 'در «چیدمان صفحه اصلی» ردیفی برای این کالکشن نیست.'),
                 IconColumn::make('scheduled')
                     ->label('زمان‌بندی')
                     // A clock when a schedule is set; nothing otherwise (a false state would show a red cross).
@@ -231,6 +255,16 @@ final class CollectionResource extends Resource
 
                 return true;
             });
+    }
+
+    /**
+     * The home page's collection rails by collection id, read once per request.
+     *
+     * @return array<int, array{widget: HomeWidget, hidden_reason: ?string}>
+     */
+    private static function homeRails(): array
+    {
+        return once(fn (): array => app(HomeWidgetItems::class)->collectionRails());
     }
 
     private static function kind(Get $get): ?CollectionKind

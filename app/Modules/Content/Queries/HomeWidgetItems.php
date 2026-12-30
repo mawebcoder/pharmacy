@@ -71,6 +71,44 @@ final readonly class HomeWidgetItems
     }
 
     /**
+     * The collection rails of the home page by collection id, for the admin: each collection's rail that is shown
+     * now, else a live one that has nothing to show, else the first one by order, with why it is hidden (null when
+     * shown). A collection without a rail is left out.
+     *
+     * @return array<int, array{widget: HomeWidget, hidden_reason: ?string}>
+     */
+    public function collectionRails(): array
+    {
+        $rails = [];
+        $rank = fn (array $rail): int => match (true) {
+            $rail['hidden_reason'] === null => 0,
+            $rail['widget']->isLive() => 1,
+            default => 2,
+        };
+        $widgets = HomeWidget::query()
+            ->where(HomeWidget::COLUMN_TYPE, HomeWidgetType::Collection)
+            ->orderBy(HomeWidget::COLUMN_SORT)
+            ->orderBy(HomeWidget::COLUMN_ID)
+            ->get();
+
+        foreach ($widgets as $widget) {
+            $collectionId = $widget->getCollectionId();
+
+            if ($collectionId === null) {
+                continue;
+            }
+
+            $rail = ['widget' => $widget, 'hidden_reason' => $this->hiddenReason($widget)];
+
+            if (! isset($rails[$collectionId]) || $rank($rail) < $rank($rails[$collectionId])) {
+                $rails[$collectionId] = $rail;
+            }
+        }
+
+        return $rails;
+    }
+
+    /**
      * Why a widget is not on the home page now, in Persian for the admin, or null when it is shown.
      */
     public function hiddenReason(HomeWidget $widget): ?string
