@@ -28,7 +28,8 @@ it('renders the home page right-to-left in Persian inside the storefront layout'
 it('loads only the TallStackUI scripts the storefront uses', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('/tallstackui/script/tallstackui-select-', false)
+        ->assertSee('/tallstackui/script/tallstackui-', false)
+        ->assertDontSee('/tallstackui/script/tallstackui-select-', false)
         ->assertDontSee('/tallstackui/script/tallstackui-editor-', false)
         ->assertDontSee('/tallstackui/script/tallstackui-chart-', false);
 });
